@@ -115,6 +115,7 @@ public class PlayerClient implements IPlayerClient
                     player.motionY = stats.getPlatformVelocity(player.posY);
                     player.motionX = 0D;
                     player.motionZ = 0D;
+					player.fallDistance = 0;
                 }
             }
         }
