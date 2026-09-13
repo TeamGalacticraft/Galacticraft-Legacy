@@ -35,7 +35,7 @@ public class ContainerGasLiquefier extends Container
         this.addSlotToContainer(new Slot(tileEntity, 1, 7, 7));
 
         // 1 output slot
-        this.addSlotToContainer(new Slot(tileEntity, 2, 132, 7));
+        this.addSlotToContainer(new Slot(tileEntity, 2, 153, 7));
 
         int var3;
 
