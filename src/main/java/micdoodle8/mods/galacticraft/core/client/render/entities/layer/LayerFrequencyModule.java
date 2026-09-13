@@ -34,7 +34,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
 {
-
     private final RenderPlayer playerRenderer;
     private OBJModel.OBJBakedModel moduleModel;
     private OBJModel.OBJBakedModel radarModel;
@@ -54,7 +53,8 @@ public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
                 Function<ResourceLocation, TextureAtlasSprite> spriteFunction = location -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(location.toString());
                 this.moduleModel = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Main"), false), DefaultVertexFormats.ITEM, spriteFunction);
                 this.radarModel = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Radar"), false), DefaultVertexFormats.ITEM, spriteFunction);
-            } catch (Exception e)
+            }
+			catch (Exception e)
             {
                 throw new RuntimeException(e);
             }
@@ -64,49 +64,53 @@ public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
     @Override
     public void doRenderLayer(AbstractClientPlayer player, float f5, float f6, float partialTicks, float f8, float f2, float f7, float scale)
     {
-        if (!player.isInvisible())
-        {
-            PlayerGearData gearData = GalacticraftCore.proxy.getGearData(player);
+		if (player.isInvisible())
+		{
+			return;
+		}
 
-            if (gearData != null)
-            {
-                boolean wearingModule = gearData.getFrequencyModule() != GCPlayerHandler.GEAR_NOT_PRESENT;
-                boolean wearingHelmet = gearData.getMask() != GCPlayerHandler.GEAR_NOT_PRESENT;
-                FMLClientHandler.instance().getClient().renderEngine.bindTexture(ModelPlayerGC.playerTexture);
+		PlayerGearData gearData = GalacticraftCore.proxy.getGearData(player);
 
-                if (wearingModule)
-                {
-                    this.updateModels();
-                    GlStateManager.enableRescaleNormal();
-                    GlStateManager.pushMatrix();
-                    Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+		if (gearData != null)
+		{
+			boolean wearingModule = gearData.getFrequencyModule() != GCPlayerHandler.GEAR_NOT_PRESENT;
+			boolean wearingHelmet = gearData.getMask() != GCPlayerHandler.GEAR_NOT_PRESENT;
+			FMLClientHandler.instance().getClient().renderEngine.bindTexture(ModelPlayerGC.playerTexture);
 
-                    GlStateManager.rotate(180, 1, 0, 0);
-                    GlStateManager.pushMatrix();
-                    GlStateManager.rotate((float) (this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleY * -Constants.RADIANS_TO_DEGREES), 0, 1, 0);
-                    GlStateManager.rotate((float) (this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleX * Constants.RADIANS_TO_DEGREES), 1, 0, 0);
-                    GlStateManager.scale(0.3F, 0.3F, 0.3F);
+			if (wearingModule)
+			{
+				this.updateModels();
+				GlStateManager.enableRescaleNormal();
+				GlStateManager.pushMatrix();
+				Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 
-                    if (wearingHelmet)
-                    {
-                        GlStateManager.translate(-1.1F, player.isSneaking() ? 0.35F : 1.2F, 0);
-                    } else
-                    {
-                        GlStateManager.translate(-0.9F, player.isSneaking() ? 0.1F : 0.9F, 0);
-                    }
+				GlStateManager.rotate(180, 1, 0, 0);
+				GlStateManager.pushMatrix();
+				GlStateManager.rotate(this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleY * -Constants.RADIANS_TO_DEGREES, 0, 1, 0);
+				GlStateManager.rotate(this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleX * Constants.RADIANS_TO_DEGREES, 1, 0, 0);
+				GlStateManager.scale(0.3F, 0.3F, 0.3F);
 
-                    ClientUtil.drawBakedModel(this.moduleModel);
-                    GlStateManager.translate(0.0F, 1.3F, 0.0F);
-                    GlStateManager.rotate((float) (Math.sin(player.ticksExisted * 0.05) * 50.0F), 1, 0, 0);
-                    GlStateManager.rotate((float) (Math.cos(player.ticksExisted * 0.1) * 50.0F), 0, 1, 0);
-                    ClientUtil.drawBakedModel(this.radarModel);
-                    GlStateManager.popMatrix();
-                    GlStateManager.color(1.0F, 1.0F, 1.0F);
-                    GlStateManager.popMatrix();
-                }
-            }
-        }
-    }
+				if (wearingHelmet)
+				{
+					GlStateManager.translate(-1.1F, player.isSneaking() ? 0.35F : 1.2F, 0);
+				}
+				else
+				{
+					GlStateManager.translate(-0.9F, player.isSneaking() ? 0.1F : 0.9F, 0);
+				}
+
+				float ticks = player.ticksExisted + partialTicks;
+				ClientUtil.drawBakedModel(this.moduleModel);
+				GlStateManager.translate(0.0F, 1.3F, 0.0F);
+				GlStateManager.rotate((float) (Math.sin(ticks * 0.05) * 50.0F), 1, 0, 0);
+				GlStateManager.rotate((float) (Math.cos(ticks * 0.1) * 50.0F), 0, 1, 0);
+				ClientUtil.drawBakedModel(this.radarModel);
+				GlStateManager.popMatrix();
+				GlStateManager.color(1.0F, 1.0F, 1.0F);
+				GlStateManager.popMatrix();
+			}
+		}
+	}
 
     @Override
     public boolean shouldCombineTextures()
