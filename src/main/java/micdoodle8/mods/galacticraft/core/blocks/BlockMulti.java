@@ -12,6 +12,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
+import javax.annotation.Nullable;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -49,6 +51,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
+import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
 
 public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, ITileEntityProvider
 {
@@ -506,4 +509,21 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
             ((IMultiBlock) tile).onCreate(worldIn, pos);
         }
     }
+
+	@Override
+	public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player, World world, BlockPos pos)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
+
+		if (tileEntity instanceof TileEntityMulti)
+		{
+			BlockPos mainBlockPosition = ((TileEntityMulti) tileEntity).mainBlockPosition;
+
+			if (mainBlockPosition != null && !mainBlockPosition.equals(pos))
+			{
+				return world.getBlockState(mainBlockPosition).getPlayerRelativeBlockHardness(player, world, pos);
+			}
+		}
+		return super.getPlayerRelativeBlockHardness(state, player, world, pos);
+	}
 }

@@ -80,8 +80,9 @@ public class MarsBlocks
         setHarvestLevel(MarsBlocks.marsBlock, "shovel", 0, 5); // Top dirt
         setHarvestLevel(MarsBlocks.marsBlock, "shovel", 0, 6); // Dirt
         setHarvestLevel(MarsBlocks.rock, "pickaxe", 3);
-        //        setHarvestLevel(MarsBlocks.marsCobblestoneStairs, "pickaxe", 0);
-        //        setHarvestLevel(MarsBlocks.marsBricksStairs, "pickaxe", 3);
+
+		setHarvestLevel(MarsBlocks.machine, "pickaxe", 0);
+		setHarvestLevel(MarsBlocks.machineT2, "pickaxe", 0);
     }
 
     public static void registerBlock(Block block, Class<? extends ItemBlock> itemClass)

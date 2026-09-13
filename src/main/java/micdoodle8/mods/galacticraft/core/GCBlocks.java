@@ -229,8 +229,8 @@ public class GCBlocks
         GCBlocks.basicBlock = new BlockBasic("basic_block_core");
         GCBlocks.airLockFrame = new BlockAirLockFrame("air_lock_frame");
         GCBlocks.airLockSeal = new BlockAirLockWall("air_lock_seal");
-        // These glass types have to be registered as 6 separate blocks, 
-        //   - (a) to allow different coloring of each one and 
+        // These glass types have to be registered as 6 separate blocks,
+        //   - (a) to allow different coloring of each one and
         //   - (b) because the Forge
         // MultiLayer custom model does not allow for different textures to be set for different variants
         GCBlocks.spaceGlassVanilla = (BlockSpaceGlass) new BlockSpaceGlass("space_glass_vanilla", GlassType.VANILLA, GlassFrame.PLAIN, null).setHardness(0.3F).setResistance(3F);
@@ -350,6 +350,11 @@ public class GCBlocks
         block.setHarvestLevel(toolClass, level, block.getStateFromMeta(meta));
     }
 
+	private static void setHarvestLevel(Block block, String toolClass, int level)
+	{
+		block.setHarvestLevel(toolClass, level);
+	}
+
     public static void doOtherModsTorches(IForgeRegistry<Block> registry)
     {
         BlockUnlitTorch torch;
@@ -448,6 +453,14 @@ public class GCBlocks
 
         // Moon dungeon brick (actually unharvestable)
         setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 3, 14);
+
+		setHarvestLevel(GCBlocks.fluidTank, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.machineBase, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.machineBase2, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.machineBase3, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.machineBase4, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.machineTiered, "pickaxe", 0);
+		setHarvestLevel(GCBlocks.sealableBlock, "pickaxe", 0);
     }
 
     public static void register(String modid, Block block, Class<? extends ItemBlock> itemClass, Object... itemCtorArgs)

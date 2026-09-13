@@ -248,4 +248,21 @@ public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityPr
     {
         return (state.getValue(TOP) ? 1 : 0) + (state.getValue(CONNECTABLE) ? 2 : 0);
     }
+
+	@Override
+	public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player, World world, BlockPos pos)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
+
+		if (tileEntity instanceof TileEntityTelepadFake)
+		{
+			BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+
+			if (mainBlockPosition != null && !mainBlockPosition.equals(pos))
+			{
+				return world.getBlockState(mainBlockPosition).getPlayerRelativeBlockHardness(player, world, pos);
+			}
+		}
+		return super.getPlayerRelativeBlockHardness(state, player, world, pos);
+	}
 }
