@@ -33,27 +33,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class GuiWaterElectrolyzer extends GuiContainerGC
 {
-
-    private static final ResourceLocation refineryTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/water_electrolyzer.png");
-
-    private static final ResourceLocation gasTextures = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/gases_methane_oxygen_nitrogen.png");
+    private static final ResourceLocation GUI_TEXTURE = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/water_electrolyzer.png");
+    private static final ResourceLocation GAS_TEXTURE = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/gases_methane_oxygen_nitrogen.png");
 
     private final TileEntityElectrolyzer tileEntity;
 
-    private GuiButton buttonDisable;
+    private GuiButton disableButton;
 
-    private GuiElementInfoRegion fuelTankRegion =
-        new GuiElementInfoRegion((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<String>(), this.width, this.height, this);
-    private GuiElementInfoRegion fuelTank2Region =
-        new GuiElementInfoRegion((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<String>(), this.width, this.height, this);
-    private GuiElementInfoRegion gasTankRegion =
-        new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<String>(), this.width, this.height, this);
-    private GuiElementInfoRegion electricInfoRegion =
-        new GuiElementInfoRegion((this.width - this.xSize) / 2 + 62, (this.height - this.ySize) / 2 + 16, 56, 9, new ArrayList<String>(), this.width, this.height, this);
+	private GuiElementInfoRegion waterTankRegion;
+	private GuiElementInfoRegion electricInfoRegion;
+	private GuiElementInfoRegion fuelTankRegion;
+	private GuiElementInfoRegion fuelTank2Region;
 
-    public GuiWaterElectrolyzer(InventoryPlayer par1InventoryPlayer, TileEntityElectrolyzer tileEntity)
+    public GuiWaterElectrolyzer(InventoryPlayer inventoryPlayer, TileEntityElectrolyzer tileEntity)
     {
-        super(new ContainerElectrolyzer(par1InventoryPlayer, tileEntity, FMLClientHandler.instance().getClient().player));
+        super(new ContainerElectrolyzer(inventoryPlayer, tileEntity, FMLClientHandler.instance().getClient().player));
         this.tileEntity = tileEntity;
         this.ySize = 168;
     }
@@ -63,61 +57,45 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
     {
         super.initGui();
 
-        this.gasTankRegion.xPosition = (this.width - this.xSize) / 2 + 7;
-        this.gasTankRegion.yPosition = (this.height - this.ySize) / 2 + 28;
-        this.gasTankRegion.parentWidth = this.width;
-        this.gasTankRegion.parentHeight = this.height;
-        this.infoRegions.add(this.gasTankRegion);
+		this.waterTankRegion = new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 38, this);
+        this.infoRegions.add(this.waterTankRegion);
 
-        List<String> batterySlotDesc = new ArrayList<String>();
+        List<String> batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 33, (this.height - this.ySize) / 2 + 49, 18, 18, batterySlotDesc, this.width, this.height, this));
 
-        this.fuelTankRegion.xPosition = (this.width - this.xSize) / 2 + 132;
-        this.fuelTankRegion.yPosition = (this.height - this.ySize) / 2 + 28;
-        this.fuelTankRegion.parentWidth = this.width;
-        this.fuelTankRegion.parentHeight = this.height;
+		this.fuelTankRegion = new GuiElementInfoRegion((this.width - this.xSize) / 2 + 132, (this.height - this.ySize) / 2 + 28, 16, 38, this);
         this.infoRegions.add(this.fuelTankRegion);
 
-        this.fuelTank2Region.xPosition = (this.width - this.xSize) / 2 + 153;
-        this.fuelTank2Region.yPosition = (this.height - this.ySize) / 2 + 28;
-        this.fuelTank2Region.parentWidth = this.width;
-        this.fuelTank2Region.parentHeight = this.height;
+		this.fuelTank2Region = new GuiElementInfoRegion((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 28, 16, 38, this);
         this.infoRegions.add(this.fuelTank2Region);
 
-        List<String> fuelSlotDesc = new ArrayList<String>();
-        fuelSlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.water_bucket_slot.desc"));
+		List<String> fuelSlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.water_bucket_slot.desc"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 6, (this.height - this.ySize) / 2 + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
 
-        this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 42;
-        this.electricInfoRegion.yPosition = (this.height - this.ySize) / 2 + 16;
-        this.electricInfoRegion.parentWidth = this.width;
-        this.electricInfoRegion.parentHeight = this.height;
+		this.electricInfoRegion = new GuiElementInfoRegion((this.width - this.xSize) / 2 + 42, (this.height - this.ySize) / 2 + 16, 56, 9, this);
         this.infoRegions.add(this.electricInfoRegion);
 
         this.addToolTips();
 
-        this.buttonList.add(this.buttonDisable = new GuiButton(0, this.width / 2 - 49, this.height / 2 - 56, 76, 20, GCCoreUtil.translate("gui.button.liquefy.name")));
+        this.buttonList.add(this.disableButton = new GuiButton(0, this.width / 2 - 47, this.height / 2 - 57, 76, 20, GCCoreUtil.translate("gui.button.liquefy.name")));
     }
 
     @Override
-    protected void actionPerformed(GuiButton par1GuiButton)
+    protected void actionPerformed(GuiButton button)
     {
-        switch (par1GuiButton.id)
-        {
-            case 0:
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.tileEntity.getWorld()), new Object[]
-                {this.tileEntity.getPos(), 0}));
-                break;
-        }
+		if (button.id == 0)
+	    {
+		    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.tileEntity.getWorld()), new Object[] { this.tileEntity.getPos(), 0 }));
+		}
     }
 
     @Override
-    protected void drawGuiContainerForegroundLayer(int par1, int par2)
+    protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
     {
         this.fontRenderer.drawString(this.tileEntity.getName(), 30, 5, 4210752);
-        String displayText = "";
+        String displayText;
         int yOffset = -18;
 
         if (RedstoneUtil.isBlockReceivingRedstone(this.tileEntity.getWorld(), this.tileEntity.getPos()))
@@ -143,21 +121,17 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
             displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.unknown.name");
         }
 
-        this.buttonDisable.enabled = this.tileEntity.disableCooldown == 0;
-        this.buttonDisable.displayString = this.tileEntity.processTicks == 0 ? GCCoreUtil.translate("gui.button.liquefy.name") : GCCoreUtil.translate("gui.button.liquefy_stop.name");
+        this.disableButton.enabled = this.tileEntity.disableCooldown == 0;
+        this.disableButton.displayString = this.tileEntity.processTicks == 0 ? GCCoreUtil.translate("gui.button.liquefy.name") : GCCoreUtil.translate("gui.button.liquefy_stop.name");
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ":", 56, 45 + 23 + yOffset, 4210752);
         this.fontRenderer.drawString(displayText, 62, 45 + 33 + yOffset, 4210752);
-        // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.tileEntity.ueWattsPerTick
-        // * 20, ElectricUnit.WATT), 72, 56 + 23 + yOffset, 4210752);
-        // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.tileEntity.getVoltage(),
-        // ElectricUnit.VOLTAGE), 72, 68 + 23 + yOffset, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 118 + 2 + 23, 4210752);
     }
 
     @Override
-    protected void drawGuiContainerBackgroundLayer(float par1, int par2, int par3)
+    protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY)
     {
-        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.refineryTexture);
+        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.GUI_TEXTURE);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
         int edgeLeft = (this.width - this.xSize) / 2;
@@ -166,7 +140,7 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
 
         int waterLevel = this.tileEntity.getScaledGasLevel(38);
         // Water
-        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.gasTextures);
+        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.GAS_TEXTURE);
         this.drawTexturedModalRect(edgeLeft + 7, edgeTop + 17 + 49 - waterLevel, 1 + 4 * 17, 38 - waterLevel, 16, waterLevel);
         // Oxygen
         int displayInt = this.tileEntity.getScaledFuelLevel(38);
@@ -177,7 +151,7 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
 
         this.addToolTips();
 
-        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.refineryTexture);
+        this.mc.renderEngine.bindTexture(GuiWaterElectrolyzer.GUI_TEXTURE);
 
         if (this.tileEntity.getEnergyStoredGC() > 0)
         {
@@ -189,11 +163,15 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
 
     private void addToolTips()
     {
-        List<String> gasTankDesc = new ArrayList<String>();
-        gasTankDesc.add(GCCoreUtil.translate("gui.terraformer.desc.0"));
-        this.gasTankRegion.tooltipStrings = gasTankDesc;
+        List<String> waterTankDesc = new ArrayList<>();
+        waterTankDesc.add(GCCoreUtil.translate("gui.terraformer.desc.0"));
+		int waterLevel = this.tileEntity.waterTank != null ? this.tileEntity.waterTank.getFluidAmount() : 0;
+		int waterCapacity = this.tileEntity.waterTank != null ? this.tileEntity.waterTank.getCapacity() : 0;
+		waterTankDesc.add("");
+		waterTankDesc.add(EnumColor.YELLOW + " " + waterLevel + " / " + waterCapacity);
+        this.waterTankRegion.tooltipStrings = waterTankDesc;
 
-        List<String> fuelTankDesc = new ArrayList<String>();
+        List<String> fuelTankDesc = new ArrayList<>();
         fuelTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
         FluidStack gasTankContents = this.tileEntity.liquidTank != null ? this.tileEntity.liquidTank.getFluid() : null;
         if (gasTankContents != null)
@@ -209,7 +187,7 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
         fuelTankDesc.add(EnumColor.YELLOW + " " + fuelLevel + " / " + fuelCapacity);
         this.fuelTankRegion.tooltipStrings = fuelTankDesc;
 
-        fuelTankDesc = new ArrayList<String>();
+        fuelTankDesc = new ArrayList<>();
         fuelTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
         gasTankContents = this.tileEntity.liquidTank2 != null ? this.tileEntity.liquidTank2.getFluid() : null;
         if (gasTankContents != null)
@@ -225,7 +203,7 @@ public class GuiWaterElectrolyzer extends GuiContainerGC
         fuelTankDesc.add(EnumColor.YELLOW + " " + fuelLevel + " / " + fuelCapacity);
         this.fuelTank2Region.tooltipStrings = fuelTankDesc;
 
-        List<String> electricityDesc = new ArrayList<String>();
+        List<String> electricityDesc = new ArrayList<>();
         electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.tileEntity.getEnergyStoredGC(), this.tileEntity.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;

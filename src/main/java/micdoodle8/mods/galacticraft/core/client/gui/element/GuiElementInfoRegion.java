@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
@@ -21,7 +22,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class GuiElementInfoRegion extends Gui
 {
-
     protected int width;
     protected int height;
     public int xPosition;
@@ -33,6 +33,11 @@ public class GuiElementInfoRegion extends Gui
     public int parentWidth;
     public int parentHeight;
     public GuiContainerGC parentGui;
+
+	public GuiElementInfoRegion(int xPos, int yPos, int width, int height, GuiContainerGC parentGui)
+	{
+		this(xPos, yPos, width, height, new ArrayList<>(), parentGui.width, parentGui.height, parentGui);
+	}
 
     public GuiElementInfoRegion(int xPos, int yPos, int width, int height, List<String> tooltipStrings, int parentWidth, int parentHeight, GuiContainerGC parentGui)
     {
