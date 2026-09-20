@@ -108,7 +108,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 
         if (var9 instanceof IMultiBlock)
         {
-            ((IMultiBlock) var9).onDestroy(var9);
+            ((IMultiBlock) var9).onDestroy(var9, false);
         }
 
         super.breakBlock(worldIn, pos, state);

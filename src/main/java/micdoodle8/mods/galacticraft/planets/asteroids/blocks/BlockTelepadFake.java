@@ -94,18 +94,16 @@ public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityPr
         return this.blockHardness;
     }
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        TileEntity tileEntity = worldIn.getTileEntity(pos);
+	@Override
+	public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
 
-        if (tileEntity instanceof TileEntityTelepadFake)
-        {
-            ((TileEntityTelepadFake) tileEntity).onBlockRemoval();
-        }
-
-        super.breakBlock(worldIn, pos, state);
-    }
+		if (tileEntity instanceof TileEntityTelepadFake)
+		{
+			((TileEntityTelepadFake) tileEntity).onBlockRemoval(player.capabilities.isCreativeMode);
+		}
+	}
 
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
@@ -181,7 +179,7 @@ public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityPr
 			return mainBlockState.getBlock().getBedDirection(mainBlockState, world, mainBlockPosition);
         }
 
-        return getActualState(world.getBlockState(pos), world, pos).getValue(BlockDirectional.FACING);
+        return this.getActualState(world.getBlockState(pos), world, pos).getValue(BlockDirectional.FACING);
     }
 
     @Override

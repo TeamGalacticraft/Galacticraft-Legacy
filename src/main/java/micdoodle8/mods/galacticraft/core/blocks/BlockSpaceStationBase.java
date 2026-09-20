@@ -64,7 +64,7 @@ public class BlockSpaceStationBase extends BlockContainer implements ITileEntity
 
         if (tileAt instanceof IMultiBlock)
         {
-            ((IMultiBlock) tileAt).onDestroy(tileAt);
+            ((IMultiBlock) tileAt).onDestroy(tileAt, false);
         }
 
         super.breakBlock(worldIn, pos, state);

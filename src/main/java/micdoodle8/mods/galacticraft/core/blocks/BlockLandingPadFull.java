@@ -31,6 +31,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
@@ -48,6 +49,7 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
 
         ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -57,12 +59,7 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumLandingPadFullType[] values = values();
+		private static final EnumLandingPadFullType[] values = values();
 
         public static EnumLandingPadFullType byMetadata(int meta)
         {
@@ -83,13 +80,12 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
         this.setResistance(10.0F);
         this.setSoundType(SoundType.METAL);
         this.setTranslationKey(assetName);
-//        this.maxY = 0.25F;
     }
 
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
 
     @Override
@@ -98,18 +94,16 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
         return 9;
     }
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity var9 = worldIn.getTileEntity(pos);
+	@Override
+	public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
 
-        if (var9 instanceof IMultiBlock)
-        {
-            ((IMultiBlock) var9).onDestroy(var9);
-        }
-
-        super.breakBlock(worldIn, pos, state);
-    }
+		if (tileEntity instanceof IMultiBlock)
+		{
+			((IMultiBlock) tileEntity).onDestroy(tileEntity, player.capabilities.isCreativeMode);
+		}
+	}
 
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune)
@@ -160,7 +154,7 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
     @Override
     public TileEntity createTileEntity(World world, IBlockState state)
     {
-        switch (getMetaFromState(state))
+        switch (this.getMetaFromState(state))
         {
             case 0:
                 return new TileEntityLandingPad();
@@ -213,7 +207,7 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
     @Override
     public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
     {
-        int metadata = getMetaFromState(state);
+        int metadata = this.getMetaFromState(state);
         return new ItemStack(Item.getItemFromBlock(GCBlocks.landingPad), 1, metadata);
     }
 
@@ -226,7 +220,7 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumLandingPadFullType) state.getValue(PAD_TYPE)).getMeta();
+        return state.getValue(PAD_TYPE).getMeta();
     }
 
     @Override

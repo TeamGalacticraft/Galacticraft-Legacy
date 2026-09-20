@@ -173,7 +173,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
 
         if (var9 instanceof TileEntitySolar)
         {
-            ((TileEntitySolar) var9).onDestroy(var9);
+            ((TileEntitySolar) var9).onDestroy(var9, false);
         }
 
         super.breakBlock(worldIn, pos, state);

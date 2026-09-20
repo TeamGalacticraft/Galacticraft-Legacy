@@ -64,13 +64,13 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
         this.updateConnectable();
     }
 
-    public void onBlockRemoval()
+    public void onBlockRemoval(boolean isCreative)
     {
         TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
 
         if (telepad != null)
         {
-            telepad.onDestroy(this);
+            telepad.onDestroy(this, isCreative);
         }
     }
 
@@ -259,7 +259,7 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
 
         this.canConnect = false;
     }
-    
+
     @Override
     @Deprecated
     @ForRemoval(deadline = "4.1.0")

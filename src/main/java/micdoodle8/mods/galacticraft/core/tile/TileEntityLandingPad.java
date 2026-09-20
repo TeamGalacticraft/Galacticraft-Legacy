@@ -22,7 +22,6 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -65,11 +64,11 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 
 			boolean docked = false;
 
-			for (final Object o : list)
+			for (Entity entity : list)
 			{
-				if (o instanceof IDockable && !((Entity) o).isDead)
+				if (entity instanceof IDockable && !entity.isDead)
 				{
-					final IDockable fuelable = (IDockable) o;
+					final IDockable fuelable = (IDockable) entity;
 
 					if (!fuelable.inFlight())
 					{
@@ -98,12 +97,6 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 			}
 		}
 	}
-
-	//    @Override
-	//    public boolean canUpdate()
-	//    {
-	//        return true;
-	//    }
 
 	@Override
 	public boolean onActivated(EntityPlayer entityPlayer)
@@ -144,9 +137,9 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 	}
 
 	@Override
-	public void onDestroy(TileEntity callingBlock)
+	public void onDestroy(TileEntity callingBlock, boolean isCreative)
 	{
-		final BlockPos thisBlock = getPos();
+		final BlockPos thisBlock = this.getPos();
 		List<BlockPos> positions = new ArrayList<>();
 		this.getPositions(thisBlock, positions);
 
@@ -154,16 +147,12 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 		{
 			IBlockState stateAt = this.world.getBlockState(pos);
 
-			if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.ROCKET_PAD)
+			if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.ROCKET_PAD && !this.world.isRemote)
 			{
-				if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-				{
-					FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(pos));
-				}
 				this.world.destroyBlock(pos, false);
 			}
 		}
-		this.world.destroyBlock(thisBlock, true);
+		this.world.destroyBlock(thisBlock, !isCreative);
 
 		if (this.dockedEntity != null)
 		{
@@ -259,7 +248,7 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 	@SideOnly(Side.CLIENT)
 	public AxisAlignedBB getRenderBoundingBox()
 	{
-		return new AxisAlignedBB(getPos().getX() - 1, getPos().getY(), getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 0.4D, getPos().getZ() + 2);
+		return new AxisAlignedBB(this.getPos().getX() - 1d, this.getPos().getY(), this.getPos().getZ() - 1d, this.getPos().getX() + 2d, this.getPos().getY() + 0.4D, this.getPos().getZ() + 2d);
 	}
 
 	@Override
@@ -267,7 +256,7 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 	{
 		TileEntity tile = world.getTileEntity(pos);
 
-		if (tile != null && tile instanceof ILandingPadAttachable)
+		if (tile instanceof ILandingPadAttachable)
 		{
 			return ((ILandingPadAttachable) tile).canAttachToLandingPad(world, this.getPos());
 		}

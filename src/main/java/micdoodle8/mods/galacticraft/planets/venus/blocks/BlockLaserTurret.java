@@ -90,7 +90,7 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 
         if (tile instanceof TileEntityLaserTurret)
         {
-            ((TileEntityLaserTurret) tile).onDestroy(tile);
+            ((TileEntityLaserTurret) tile).onDestroy(tile, false);
         }
 
         super.breakBlock(worldIn, pos, state);

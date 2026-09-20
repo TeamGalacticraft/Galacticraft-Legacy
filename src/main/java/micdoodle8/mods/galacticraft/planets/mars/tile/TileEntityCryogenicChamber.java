@@ -29,7 +29,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -48,7 +47,7 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
     @SideOnly(Side.CLIENT)
     public AxisAlignedBB getRenderBoundingBox()
     {
-        return new AxisAlignedBB(getPos().getX() - 1, getPos().getY(), getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 3, getPos().getZ() + 2);
+        return new AxisAlignedBB(this.getPos().getX() - 1d, this.getPos().getY(), this.getPos().getZ() - 1d, this.getPos().getX() + 2d, this.getPos().getY() + 3d, this.getPos().getZ() + 2d);
     }
 
     @Override
@@ -118,12 +117,6 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
         return EntityPlayer.SleepResult.OK;
     }
 
-//    @Override
-//    public boolean canUpdate()
-//    {
-//        return true;
-//    }
-
     @Override
     public void update()
     {
@@ -166,9 +159,9 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(thisBlock, positions);
 
@@ -176,16 +169,12 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == GCBlocks.fakeBlock && (EnumBlockMultiType) stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.CRYO_CHAMBER)
-            {
-                if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-                {
-                    FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(pos));
-                }
-                this.world.destroyBlock(pos, false);
-            }
-        }
-        this.world.destroyBlock(thisBlock, true);
+            if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.CRYO_CHAMBER && !this.world.isRemote)
+			{
+				this.world.destroyBlock(pos, false);
+			}
+		}
+        this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     @Override

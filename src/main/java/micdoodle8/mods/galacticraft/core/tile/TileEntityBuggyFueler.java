@@ -22,7 +22,6 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.client.FMLClientHandler;
 
 import micdoodle8.mods.galacticraft.api.entity.ICargoEntity;
 import micdoodle8.mods.galacticraft.api.entity.IDockable;
@@ -32,8 +31,6 @@ import micdoodle8.mods.galacticraft.api.tile.ILandingPadAttachable;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti.EnumBlockMultiType;
-
-import com.google.common.base.Predicate;
 
 public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBlock, IFuelable, IFuelDock, ICargoEntity
 {
@@ -60,15 +57,15 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
         if (!this.world.isRemote)
         {
             final List<Entity> list = this.world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(this.getPos().getX() - 1.5D, this.getPos().getY() - 2.0, this.getPos().getZ() - 1.5D,
-                this.getPos().getX() + 1.5D, this.getPos().getY() + 4.0, this.getPos().getZ() + 1.5D), (Predicate<Entity>) input -> input instanceof IFuelable);
+                this.getPos().getX() + 1.5D, this.getPos().getY() + 4.0, this.getPos().getZ() + 1.5D), IFuelable.class::isInstance);
 
             boolean changed = false;
 
-            for (final Object o : list)
+            for (Entity entity : list)
             {
-                if (o != null && o instanceof IDockable && !this.world.isRemote)
+                if (entity instanceof IDockable && !this.world.isRemote)
                 {
-                    final IDockable fuelable = (IDockable) o;
+                    final IDockable fuelable = (IDockable) entity;
 
                     if (fuelable.isDockValid(this))
                     {
@@ -132,9 +129,9 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
@@ -142,16 +139,12 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == GCBlocks.fakeBlock && (EnumBlockMultiType) stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.BUGGY_FUEL_PAD)
-            {
-                if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-                {
-                    FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(pos));
-                }
-                this.world.destroyBlock(pos, false);
-            }
-        }
-        this.world.destroyBlock(thisBlock, true);
+			if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.BUGGY_FUEL_PAD && !this.world.isRemote)
+			{
+				this.world.destroyBlock(pos, false);
+			}
+		}
+        this.world.destroyBlock(thisBlock, !isCreative);
 
         if (this.dockedEntity != null)
         {
@@ -207,7 +200,7 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
     @Override
     public HashSet<ILandingPadAttachable> getConnectedTiles()
     {
-        HashSet<ILandingPadAttachable> connectedTiles = new HashSet<ILandingPadAttachable>();
+        HashSet<ILandingPadAttachable> connectedTiles = new HashSet<>();
 
         for (int x = -2; x < 3; x++)
         {
@@ -219,7 +212,7 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
                     {
                         final TileEntity tile = this.world.getTileEntity(new BlockPos(this.getPos().getX() + x, this.getPos().getY(), this.getPos().getZ() + z));
 
-                        if (tile != null && tile instanceof ILandingPadAttachable && ((ILandingPadAttachable) tile).canAttachToLandingPad(this.world, this.getPos()))
+                        if (tile instanceof ILandingPadAttachable && ((ILandingPadAttachable) tile).canAttachToLandingPad(this.world, this.getPos()))
                         {
                             connectedTiles.add((ILandingPadAttachable) tile);
                         }
@@ -236,7 +229,7 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
     {
         TileEntity tile = world.getTileEntity(pos);
 
-        if (tile != null && tile instanceof ILandingPadAttachable)
+        if (tile instanceof ILandingPadAttachable)
         {
             return ((ILandingPadAttachable) tile).canAttachToLandingPad(world, this.getPos());
         }

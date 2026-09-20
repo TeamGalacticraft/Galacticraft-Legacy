@@ -42,7 +42,16 @@ public class TileEntityMulti extends TileEntity
         this.mainBlockPosition = mainBlockPosition;
     }
 
-    public void onBlockRemoval()
+	/**
+	 * @deprecated Use onBlockRemoval with boolean parameter
+	 */
+	@Deprecated
+	public void onBlockRemoval()
+	{
+		this.onBlockRemoval(false);
+	}
+
+    public void onBlockRemoval(boolean isCreative)
     {
         if (this.mainBlockPosition != null)
         {
@@ -51,7 +60,7 @@ public class TileEntityMulti extends TileEntity
             if (tileEntity instanceof IMultiBlock)
             {
                 IMultiBlock mainBlock = (IMultiBlock) tileEntity;
-                mainBlock.onDestroy(this);
+                mainBlock.onDestroy(this, isCreative);
             }
         }
     }

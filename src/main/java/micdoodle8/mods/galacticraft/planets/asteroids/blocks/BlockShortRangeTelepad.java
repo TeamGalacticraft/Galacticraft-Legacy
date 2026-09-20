@@ -145,41 +145,17 @@ public class BlockShortRangeTelepad extends BlockTileGC implements IShiftDescrip
         return ((IMultiBlock) worldIn.getTileEntity(pos)).onActivated(playerIn);
     }
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity tileAt = worldIn.getTileEntity(pos);
+	@Override
+	public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
 
-        int fakeBlockCount = 0;
-
-        for (int x = -1; x <= 1; x++)
-        {
-            for (int y = 0; y < 3; y += 2)
-            {
-                for (int z = -1; z <= 1; z++)
-                {
-                    if (!(x == 0 && y == 0 && z == 0))
-                    {
-                        if (worldIn.getBlockState(pos.add(x, y, z)).getBlock() == AsteroidBlocks.fakeTelepad)
-                        {
-                            fakeBlockCount++;
-                        }
-                    }
-                }
-            }
-        }
-
-        if (tileAt instanceof TileEntityShortRangeTelepad)
-        {
-            if (fakeBlockCount > 0)
-            {
-                ((TileEntityShortRangeTelepad) tileAt).onDestroy(tileAt);
-            }
-            ShortRangeTelepadHandler.removeShortRangeTeleporter((TileEntityShortRangeTelepad) tileAt);
-        }
-
-        super.breakBlock(worldIn, pos, state);
-    }
+		if (tileEntity instanceof TileEntityShortRangeTelepad)
+		{
+			((TileEntityShortRangeTelepad) tileEntity).onDestroy(tileEntity, player.capabilities.isCreativeMode);
+			ShortRangeTelepadHandler.removeShortRangeTeleporter((TileEntityShortRangeTelepad) tileEntity);
+		}
+	}
 
     @Override
     @SideOnly(Side.CLIENT)
@@ -190,28 +166,15 @@ public class BlockShortRangeTelepad extends BlockTileGC implements IShiftDescrip
         if (tileAt instanceof TileEntityShortRangeTelepad)
         {
             TileEntityShortRangeTelepad telepad = (TileEntityShortRangeTelepad) tileAt;
-            float teleportTimeScaled = Math.min(1.0F, telepad.teleportTime / (float) TileEntityShortRangeTelepad.MAX_TELEPORT_TIME);
-            float f;
-            float r;
-            float g;
-            float b;
 
             for (int i = 0; i < 6; i++)
             {
                 for (int j = 0; j < 4; j++)
                 {
-                    f = rand.nextFloat() * 0.6F + 0.4F;
-                    r = f * 0.3F;
-                    g = f * (0.3F + (teleportTimeScaled * 0.7F));
-                    b = f * (1.0F - (teleportTimeScaled * 0.7F));
                     GalacticraftPlanets.spawnParticle("portalBlue", new Vector3(pos.getX() + 0.2 + rand.nextDouble() * 0.6, pos.getY() + 0.1, pos.getZ() + 0.2 + rand.nextDouble() * 0.6),
                         new Vector3(0.0, 1.4, 0.0), telepad, false);
                 }
 
-                f = rand.nextFloat() * 0.6F + 0.4F;
-                r = f * 0.3F;
-                g = f * (0.3F + (teleportTimeScaled * 0.7F));
-                b = f * (1.0F - (teleportTimeScaled * 0.7F));
                 GalacticraftPlanets.spawnParticle("portalBlue", new Vector3(pos.getX() + 0.0 + rand.nextDouble() * 0.2, pos.getY() + 2.9, pos.getZ() + rand.nextDouble()), new Vector3(0.0, -2.95, 0.0),
                     telepad, true);
                 GalacticraftPlanets.spawnParticle("portalBlue", new Vector3(pos.getX() + 0.8 + rand.nextDouble() * 0.2, pos.getY() + 2.9, pos.getZ() + rand.nextDouble()), new Vector3(0.0, -2.95, 0.0),

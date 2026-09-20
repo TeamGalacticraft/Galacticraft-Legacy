@@ -17,7 +17,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -100,9 +99,9 @@ public class TileEntityNasaWorkbench extends TileEntityMulti implements IMultiBl
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
@@ -112,20 +111,16 @@ public class TileEntityNasaWorkbench extends TileEntityMulti implements IMultiBl
 
             if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.NASA_WORKBENCH)
             {
-                if (this.world.isRemote && this.world.rand.nextDouble() < 0.05D)
-                {
-                    FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(thisBlock));
-                }
                 this.world.setBlockToAir(pos);
             }
         }
-        this.world.destroyBlock(thisBlock, true);
+        this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public AxisAlignedBB getRenderBoundingBox()
     {
-        return new AxisAlignedBB(getPos().getX() - 1, getPos().getY() - 1, getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 5, getPos().getZ() + 2);
+        return new AxisAlignedBB(this.getPos().getX() - 1d, this.getPos().getY() - 1d, this.getPos().getZ() - 1d, this.getPos().getX() + 2d, this.getPos().getY() + 5d, this.getPos().getZ() + 2d);
     }
 }

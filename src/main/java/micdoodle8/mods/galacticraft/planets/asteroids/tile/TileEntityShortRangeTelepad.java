@@ -332,9 +332,9 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(thisBlock, positions);
 
@@ -342,12 +342,12 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == AsteroidBlocks.fakeTelepad)
+            if (stateAt.getBlock() == AsteroidBlocks.fakeTelepad && !this.world.isRemote)
             {
                 this.world.destroyBlock(pos, false);
             }
         }
-        this.world.destroyBlock(thisBlock, true);
+        this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     @Override
@@ -663,7 +663,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     {
         return EnumFacing.NORTH;
     }
-    
+
     @Override
     @Deprecated
     @ForRemoval(deadline = "4.1.0")

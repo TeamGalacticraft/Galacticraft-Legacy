@@ -12,8 +12,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -38,20 +36,17 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
-import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
-import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
 
 public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, ITileEntityProvider
 {
@@ -78,7 +73,8 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
         DISH_LARGE(8, "dish_large"),
         LASER_TURRET(9, "laser_turret");
 
-        private final int    meta;
+        @Getter
+        private final int meta;
         private final String name;
 
         EnumBlockMultiType(int meta, String name)
@@ -87,12 +83,7 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumBlockMultiType[] values = values();
+		private static final EnumBlockMultiType[] values = values();
 
         public static EnumBlockMultiType byMetadata(int meta)
         {
@@ -192,7 +183,7 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
     @Override
     public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
     {
-        int metadata = getMetaFromState(worldIn.getBlockState(pos));
+        int metadata = this.getMetaFromState(worldIn.getBlockState(pos));
 
         // Landing pad and refueling pad
         if (metadata == 2 || metadata == 6)
@@ -209,18 +200,16 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
         return false;
     }
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        TileEntity tileEntity = worldIn.getTileEntity(pos);
+	@Override
+	public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player)
+	{
+		TileEntity tileEntity = world.getTileEntity(pos);
 
         if (tileEntity instanceof TileEntityMulti)
         {
-            ((TileEntityMulti) tileEntity).onBlockRemoval();
+            ((TileEntityMulti) tileEntity).onBlockRemoval(player.capabilities.isCreativeMode);
         }
-
-        super.breakBlock(worldIn, pos, state);
-    }
+	}
 
     @Override
     public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)

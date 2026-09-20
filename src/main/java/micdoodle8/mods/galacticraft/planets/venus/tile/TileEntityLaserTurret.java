@@ -699,7 +699,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
         BlockPos thisBlock = getPos();
         List<BlockPos> positions = new ArrayList<>();
@@ -714,17 +714,12 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                 BlockMulti.EnumBlockMultiType type = stateAt.getValue(BlockMulti.MULTI_TYPE);
                 if (type == BlockMulti.EnumBlockMultiType.LASER_TURRET)
                 {
-                    if (this.world.isRemote)
-                    {
-                        FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, VenusBlocks.laserTurret.getDefaultState());
-                    }
-
                     this.world.setBlockToAir(pos);
                 }
             }
         }
 
-        this.world.destroyBlock(getPos(), true);
+        this.world.destroyBlock(getPos(), !isCreative);
     }
 
     @Override
@@ -850,7 +845,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
             this.distance = distance;
         }
     }
-    
+
     @Override
     @Deprecated
     @ForRemoval(deadline = "4.1.0")

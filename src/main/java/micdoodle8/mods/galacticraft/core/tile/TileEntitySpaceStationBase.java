@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -51,7 +52,7 @@ public class TileEntitySpaceStationBase extends TileEntityMulti implements IMult
         this.mainBlockPosition = placedPosition;
         this.markDirty();
 
-        List<BlockPos> positions = new LinkedList<>();
+        List<BlockPos> positions = new ArrayList<>();
         this.getPositions(placedPosition, positions);
         ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions, placedPosition, this.getMultiType());
     }
@@ -78,21 +79,21 @@ public class TileEntitySpaceStationBase extends TileEntityMulti implements IMult
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
-        List<BlockPos> positions = new LinkedList<>();
-        this.getPositions(thisBlock, positions);
+        final BlockPos blockPos = this.getPos();
+        List<BlockPos> positions = new ArrayList<>();
+        this.getPositions(blockPos, positions);
 
         for (BlockPos pos : positions)
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == GCBlocks.fakeBlock && (EnumBlockMultiType) stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.SPACE_STATION_BASE)
+            if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.SPACE_STATION_BASE)
             {
                 this.world.setBlockToAir(pos);
             }
         }
-        this.world.destroyBlock(this.getPos(), false);
+        this.world.destroyBlock(blockPos, false);
     }
 }

@@ -37,7 +37,19 @@ public interface IMultiBlock extends ITickable
      *
      * @param callingBlock - The tile entity who called the onDestroy function
      */
-    void onDestroy(TileEntity callingBlock);
+	@Deprecated
+	default void onDestroy(TileEntity callingBlock)
+	{
+		this.onDestroy(callingBlock, false);
+	}
+
+	/**
+	 * Called when one of the multiblocks of this block is destroyed
+	 *
+	 * @param callingBlock - The tile entity who called the onDestroy function
+	 * @param isCreative - A creative player check
+	 */
+    default void onDestroy(TileEntity callingBlock, boolean isCreative) {}
 
     void getPositions(BlockPos placedPosition, List<BlockPos> positions);
 

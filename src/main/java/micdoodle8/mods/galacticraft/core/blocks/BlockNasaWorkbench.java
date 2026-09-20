@@ -162,7 +162,7 @@ public class BlockNasaWorkbench extends BlockContainer implements ITileEntityPro
 
         if (fakeBlockCount >= 11 && var9 instanceof IMultiBlock)
         {
-            ((IMultiBlock) var9).onDestroy(var9);
+            ((IMultiBlock) var9).onDestroy(var9, false);
         }
 
         super.breakBlock(worldIn, pos, state);

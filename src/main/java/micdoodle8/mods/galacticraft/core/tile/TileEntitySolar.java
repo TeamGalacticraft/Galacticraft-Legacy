@@ -25,7 +25,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -63,16 +62,17 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     @NetworkedField(targetSide = Side.CLIENT)
     public int              generateWatts      = 0;
 
-    private boolean         initialised        = false;
+    private boolean         initialised;
     private boolean         initialisedMulti   = false;
     private AxisAlignedBB   renderAABB;
 
+    @SuppressWarnings("unused")
     public TileEntitySolar()
     {
         this(1);
     }
 
-    /*
+    /**
      * @param tier: 1 = Basic Solar 2 = Advanced Solar
      */
     public TileEntitySolar(int tier)
@@ -130,7 +130,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
 
                 if (this.world.isDaytime() && (this.world.provider instanceof IGalacticraftWorldProvider || !this.world.isRaining() && !this.world.isThundering()))
                 {
-                    double distance = 100.0D;
+                    int distance = 100;
                     double sinA = -Math.sin((this.currentAngle - 77.5D) / Constants.RADIANS_TO_DEGREES_D);
                     double cosA = Math.abs(Math.cos((this.currentAngle - 77.5D) / Constants.RADIANS_TO_DEGREES_D));
 
@@ -165,19 +165,14 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
                                 boolean valid = true;
 
                                 BlockVec3 blockVec = new BlockVec3(this).translate(x, 3, z);
-                                for (double d = 0.0D; d < distance; d++)
+                                for (int d = 0; d < distance; d++)
                                 {
                                     BlockVec3 blockAt = blockVec.clone().translate((int) (d * sinA), (int) (d * cosA), 0);
                                     IBlockState state = blockAt.getBlockState(this.world);
 
                                     if (state == null)
                                     {
-                                        break;
-                                    }
-
-                                    if (state.getBlock().isOpaqueCube(state))
-                                    {
-                                        valid = false;
+										valid = !state.getBlock().isOpaqueCube(state);
                                         break;
                                     }
                                 }
@@ -319,7 +314,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     {
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(placedPosition, positions);
-        if (positions.size() > 0)
+        if (!positions.isEmpty())
         {
             ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions.get(0), placedPosition, EnumBlockMultiType.SOLAR_PANEL_0.getMeta());
             positions.remove(0);
@@ -359,9 +354,9 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
@@ -374,17 +369,11 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
                 EnumBlockMultiType type = stateAt.getValue(BlockMulti.MULTI_TYPE);
                 if ((type == EnumBlockMultiType.SOLAR_PANEL_0 || type == EnumBlockMultiType.SOLAR_PANEL_1))
                 {
-                    if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-                    {
-                        FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, GCBlocks.solarPanel.getDefaultState());
-                    }
-
                     this.world.setBlockToAir(pos);
                 }
             }
         }
-
-        this.world.destroyBlock(getPos(), true);
+		this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     @Override
@@ -413,10 +402,6 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
         return nbt;
     }
 
-    /*
-     * @Override public float getRequest(EnumFacing direction) { return 0; }
-     */
-
     @Override
     public EnumSet<EnumFacing> getElectricalInputDirections()
     {
@@ -425,7 +410,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
 
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockSolar)
         {
             return state.getValue(BlockSolar.FACING);
@@ -436,7 +421,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     @Override
     public EnumSet<EnumFacing> getElectricalOutputDirections()
     {
-        return EnumSet.of(byIndex());
+        return EnumSet.of(this.byIndex());
     }
 
     @Override
@@ -451,7 +436,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(getPos().getX() - 1, getPos().getY(), getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 4, getPos().getZ() + 2);
+            this.renderAABB = new AxisAlignedBB(this.getPos().getX() - 1d, this.getPos().getY(), this.getPos().getZ() - 1d, this.getPos().getX() + 2d, this.getPos().getY() + 4d, this.getPos().getZ() + 2d);
         }
         return this.renderAABB;
     }

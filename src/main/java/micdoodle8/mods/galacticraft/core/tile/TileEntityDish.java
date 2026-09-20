@@ -25,7 +25,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -57,7 +56,7 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
         super("tile.satellitedish.name");
         this.storage.setMaxExtract(100);
         this.setTierGC(1);
-        inventory = NonNullList.withSize(1, ItemStack.EMPTY);
+		this.inventory = NonNullList.withSize(1, ItemStack.EMPTY);
     }
 
     public float rotation(float partial)
@@ -67,7 +66,7 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
 
     public float elevation(float partial)
     {
-        return (MathHelper.sin(rotation(partial) / 40) + 1.0F) * 22.5F;
+        return (MathHelper.sin(this.rotation(partial) / 40) + 1.0F) * 22.5F;
     }
 
     @Override
@@ -80,36 +79,33 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
             this.initialised = this.initialiseMultiTiles(this.getPos(), this.world);
         }
 
-        if (!this.world.isRemote)
-        {
-            if (this.disableCooldown > 0)
-            {
-                this.disableCooldown--;
-            }
-        }
+        if (!this.world.isRemote && this.disableCooldown > 0)
+		{
+			this.disableCooldown--;
+		}
 
-        float angle = this.world.getCelestialAngle(1.0F) - 0.7845194F < 0 ? 1.0F - 0.7845194F : -0.7845194F;
+		float angle = this.world.getCelestialAngle(1.0F) - 0.7845194F < 0 ? 1.0F - 0.7845194F : -0.7845194F;
         float celestialAngle = (this.world.getCelestialAngle(1.0F) + angle) * 360.0F;
 
         celestialAngle %= 360;
 
-        {
-            if (celestialAngle > 30 && celestialAngle < 150)
-            {
-                float difference = this.targetAngle - celestialAngle;
-
-                this.targetAngle -= difference / 20.0F;
-            } else if (!this.world.isDaytime() || this.world.isRaining() || this.world.isThundering())
-            {
-                this.targetAngle = 77.5F + 180.0F;
-            } else if (celestialAngle < 50)
-            {
-                this.targetAngle = 50;
-            } else if (celestialAngle > 150)
-            {
-                this.targetAngle = 150;
-            }
-        }
+		if (celestialAngle > 30 && celestialAngle < 150)
+		{
+			float difference = this.targetAngle - celestialAngle;
+			this.targetAngle -= difference / 20.0F;
+		}
+		else if (!this.world.isDaytime() || this.world.isRaining() || this.world.isThundering())
+		{
+			this.targetAngle = 77.5F + 180.0F;
+		}
+		else if (celestialAngle < 50)
+		{
+			this.targetAngle = 50;
+		}
+		else if (celestialAngle > 150)
+		{
+			this.targetAngle = 150;
+		}
 
         float difference = this.targetAngle - this.currentAngle;
 
@@ -143,7 +139,7 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
     @Override
     public boolean onActivated(EntityPlayer entityPlayer)
     {
-        return false;    
+        return false;
     }
 
     @Override
@@ -253,9 +249,9 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(thisBlock, positions);
 
@@ -263,16 +259,12 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == GCBlocks.fakeBlock && (EnumBlockMultiType) stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.DISH_LARGE)
+            if (stateAt.getBlock() == GCBlocks.fakeBlock && stateAt.getValue(BlockMulti.MULTI_TYPE) == EnumBlockMultiType.DISH_LARGE)
             {
-                if (this.world.isRemote && this.world.rand.nextDouble() < 0.05D)
-                {
-                    FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(pos));
-                }
                 this.world.setBlockToAir(pos);
             }
         }
-        this.world.destroyBlock(thisBlock, true);
+        this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     @Override
@@ -313,7 +305,7 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos.add(-3, 0, -3), pos.add(3, 8, 3));
+            this.renderAABB = new AxisAlignedBB(this.pos.add(-3, 0, -3), this.pos.add(3, 8, 3));
         }
         return this.renderAABB;
     }

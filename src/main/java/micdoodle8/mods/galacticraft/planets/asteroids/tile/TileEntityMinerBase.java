@@ -573,7 +573,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         if (this.isMaster)
         {
             this.invalidate();
-            this.onDestroy(this);
+            this.onDestroy(this, false);
             return;
         }
 
@@ -636,9 +636,9 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        final BlockPos thisBlock = getPos();
+        final BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
@@ -646,21 +646,12 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == AsteroidBlocks.minerBaseFull) // GCBlocks.fakeBlock
-                                                                    // &&
-                                                                    // (EnumBlockMultiType)
-                                                                    // stateAt.getValue(BlockMulti.MULTI_TYPE)
-                                                                    // ==
-                                                                    // EnumBlockMultiType.MINER_BASE)
-            {
-                if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-                {
-                    FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, this.world.getBlockState(pos));
-                }
-                this.world.destroyBlock(pos, false);
-            }
-        }
-        this.world.destroyBlock(thisBlock, true);
+            if (stateAt.getBlock() == AsteroidBlocks.minerBaseFull && !this.world.isRemote)
+			{
+				this.world.destroyBlock(pos, false);
+			}
+		}
+        this.world.destroyBlock(thisBlock, !isCreative);
     }
 
     // TODO
@@ -1109,7 +1100,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public void setupMachineSides(int length)
     {
     }
-    
+
     @Override
     @Deprecated
     @ForRemoval(deadline = "4.1.0")

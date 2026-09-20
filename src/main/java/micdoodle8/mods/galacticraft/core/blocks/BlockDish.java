@@ -108,7 +108,7 @@ public class BlockDish extends BlockTileGC implements IShiftDescription, IPartia
 
         if (tile instanceof TileEntityDish)
         {
-            ((TileEntityDish) tile).onDestroy(tile);
+            ((TileEntityDish) tile).onDestroy(tile, false);
         }
 
         super.breakBlock(worldIn, pos, state);
