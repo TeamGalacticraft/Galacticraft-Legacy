@@ -95,6 +95,19 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
     }
 
 	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
+	{
+		final TileEntity var9 = worldIn.getTileEntity(pos);
+
+		if (var9 instanceof IMultiBlock)
+		{
+			((IMultiBlock) var9).onDestroy(var9, false);
+		}
+
+		super.breakBlock(worldIn, pos, state);
+	}
+
+	@Override
 	public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player)
 	{
 		TileEntity tileEntity = world.getTileEntity(pos);
