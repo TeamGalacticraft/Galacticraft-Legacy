@@ -1,0 +1,14 @@
+4.0.7-1 for 1.12.2
+New
+- Coal blocks can now be used a Coal Generator fuel
+
+Changes
+- Removed recipes for deprecated food can items (_BIG_G_)
+- Updated Circuit Fabricator gui to move the Diamond overlay down by one pixel and reflect the new silicon texture (_BIG_G_)
+- Restored unused Cheese Block item texture (_BIG_G_)
+
+Fixes
+- Moon sapphire ore not being affected by fortune (_BIG_G_)
+- Alien Villagers generating a new list of trades on top of the old one everytime the player got enough reputation with them (_BIG_G_)
+- Titanium dust having a malformed item model (_BIG_G_)
+- Cheese blocks returning the vanilla cake when using the pick block key or when looking at the block with waila (_BIG_G_)
