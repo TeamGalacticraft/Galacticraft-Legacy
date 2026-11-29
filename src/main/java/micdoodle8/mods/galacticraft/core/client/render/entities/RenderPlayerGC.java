@@ -23,7 +23,6 @@ import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 
@@ -54,7 +53,7 @@ import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
  * thermal armor render is done after the corresponding body part of the player
  * is drawn. This ALSO patches RenderPlayer so that it uses ModelPlayerGC in
  * place of ModelPlayer to draw the player. <p> Finally, this also adds a hook
- * into applyRotations so as to fire a RotatePlayerEvent - used by the Cryogenic
+ * into applyRotations to fire a RotatePlayerEvent - used by the Cryogenic
  * Chamber
  *
  * @author User
@@ -67,7 +66,6 @@ public class RenderPlayerGC extends RenderPlayer
     public static ResourceLocation thermalPaddingTexture1_T2;
     public static ResourceLocation heatShieldTexture;
     public static boolean          flagThermalOverride = false;
-    private static Boolean         isSmartRenderLoaded = null;
 
     public RenderPlayerGC()
     {
@@ -84,14 +82,15 @@ public class RenderPlayerGC extends RenderPlayer
     private void addGCLayers()
     {
         Field f1 = null;
-        Field f2 = null;
-        Field f3 = null;
         try
         {
             f1 = LayerArmorBase.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "renderer" : "field_177190_a");
             f1.setAccessible(true);
-        } catch (Exception ignore)
-        {}
+        }
+		catch (Exception ignore)
+        {
+			// no-op
+		}
         // The following code removes the vanilla skull and item layer renderers
         // and replaces them with the Galacticraft ones
         // Also updates all armor layers (including layers added by other mods)
@@ -100,7 +99,7 @@ public class RenderPlayerGC extends RenderPlayer
         int skullLayerIndex = -1;
         for (int i = 0; i < this.layerRenderers.size(); i++)
         {
-            LayerRenderer layer = this.layerRenderers.get(i);
+            LayerRenderer<?> layer = this.layerRenderers.get(i);
             if (layer instanceof LayerHeldItem)
             {
                 itemLayerIndex = i;
@@ -112,8 +111,11 @@ public class RenderPlayerGC extends RenderPlayer
                     try
                     {
                         f1.set(layer, this);
-                    } catch (Exception ignore)
-                    {}
+                    }
+					catch (Exception ignore)
+                    {
+						// no-op
+					}
                 }
             }
             else if (layer instanceof LayerCustomHead)
@@ -146,11 +148,13 @@ public class RenderPlayerGC extends RenderPlayer
         this.addLayer(new LayerShield(this));
     }
 
+    @SuppressWarnings("unchecked")
     private <V extends EntityLivingBase, U extends LayerRenderer<V>> void setLayer(int index, U layer)
     {
         this.layerRenderers.set(index, (LayerRenderer<AbstractClientPlayer>) layer);
     }
 
+    @SuppressWarnings("unchecked")
     public RenderPlayerGC(RenderPlayer old, boolean smallArms)
     {
         super(FMLClientHandler.instance().getClient().getRenderManager(), smallArms);
@@ -158,7 +162,7 @@ public class RenderPlayerGC extends RenderPlayer
 
         // Preserve any layers added by other mods, for example
         // WearableBackpacks
-        Class clazz = old.getClass().getSuperclass();
+        Class<?> clazz = old.getClass().getSuperclass();
         Field f = null;
         do
         {
@@ -166,66 +170,87 @@ public class RenderPlayerGC extends RenderPlayer
             {
                 f = clazz.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "layerRenderers" : "field_177097_h");
                 f.setAccessible(true);
-            } catch (Exception ignore)
-            {}
-            clazz = clazz.getSuperclass();
-        } while (f == null && clazz != null);
-        if (f != null)
-            try
-            {
-                List<LayerRenderer<?>> layers = (List<LayerRenderer<?>>) f.get(old);
-                if (layers.size() == 0)
-                {
-                    // Specifically fix for compatibility with MetaMorph's
-                    // non-standard "RenderSubPlayer" class
-                    try
-                    {
-                        Field g = old.getClass().getDeclaredField("original");
-                        old = (RenderPlayer) g.get(old);
-                        layers = (List<LayerRenderer<?>>) f.get(old);
-                    } catch (Exception ignore)
-                    {}
-                }
-                if (layers.size() > 0)
-                {
-                    for (LayerRenderer<?> oldLayer : layers)
-                    {
-                        if (this.hasNoLayer(oldLayer.getClass()))
-                        {
-                            LayerRenderer newInstance = null;
-                            try
-                            {
-                                newInstance = oldLayer.getClass().getConstructor(RenderLivingBase.class).newInstance(this);
-                            } catch (Exception ignore)
-                            {}
-                            if (newInstance == null)
-                            {
-                                try
-                                {
-                                    newInstance = oldLayer.getClass().getConstructor(RenderPlayer.class).newInstance(this);
-                                } catch (Exception ignore)
-                                {}
-                            }
-                            if (newInstance == null)
-                            {
-                                try
-                                {
-                                    newInstance = oldLayer.getClass().getConstructor(boolean.class, ModelPlayer.class).newInstance(smallArms, this.mainModel);
-                                } catch (Exception ignore)
-                                {}
-                            }
-                            if (newInstance != null)
-                            {
-                                oldLayer = newInstance;
-                            }
-                            this.addLayer(oldLayer);
-                        }
-                    }
-                }
-            } catch (Exception e)
-            {
-                e.printStackTrace();
             }
+			catch (Exception ignore)
+            {
+				// no-op
+			}
+            clazz = clazz.getSuperclass();
+        }
+		while (f == null && clazz != null);
+
+        if (f != null)
+		{
+			try
+			{
+				List<LayerRenderer<?>> layers = (List<LayerRenderer<?>>) f.get(old);
+				if (layers.isEmpty())
+				{
+					// Specifically fix for compatibility with MetaMorph's
+					// non-standard "RenderSubPlayer" class
+					try
+					{
+						Field g = old.getClass().getDeclaredField("original");
+						old = (RenderPlayer) g.get(old);
+						layers = (List<LayerRenderer<?>>) f.get(old);
+					}
+					catch (Exception ignore)
+					{
+						// no-op
+					}
+				}
+				if (!layers.isEmpty())
+				{
+					for (LayerRenderer<?> oldLayer : layers)
+					{
+						if (this.hasNoLayer(oldLayer.getClass()))
+						{
+							LayerRenderer<?> newInstance = null;
+
+							try
+							{
+								newInstance = oldLayer.getClass().getConstructor(RenderLivingBase.class).newInstance(this);
+							}
+					        catch (Exception ignore)
+							{
+								// no-op
+					        }
+							if (newInstance == null)
+							{
+								try
+								{
+									newInstance = oldLayer.getClass().getConstructor(RenderPlayer.class).newInstance(this);
+								}
+						        catch (Exception ignore)
+								{
+									// no-op
+						        }
+							}
+							if (newInstance == null)
+							{
+								try
+								{
+									newInstance = oldLayer.getClass().getConstructor(boolean.class, ModelPlayer.class).newInstance(smallArms, this.mainModel);
+								}
+						        catch (Exception ignore)
+								{
+									// no-op
+						        }
+							}
+							if (newInstance != null)
+							{
+								oldLayer = newInstance;
+							}
+							this.addLayer(oldLayer);
+						}
+					}
+				}
+			}
+	        catch (Exception e)
+			{
+				e.printStackTrace();
+			}
+		}
 
         this.addGCLayers();
     }
@@ -264,34 +289,34 @@ public class RenderPlayerGC extends RenderPlayer
     }
 
     @Override
-    protected void applyRotations(AbstractClientPlayer abstractClientPlayer, float par2, float par3, float par4)
+    protected void applyRotations(AbstractClientPlayer player, float par2, float par3, float par4)
     {
-        if (abstractClientPlayer.isEntityAlive() && abstractClientPlayer.isPlayerSleeping())
+        if (player.isEntityAlive() && player.isPlayerSleeping())
         {
-            RotatePlayerEvent event = new RotatePlayerEvent(abstractClientPlayer);
+            RotatePlayerEvent event = new RotatePlayerEvent(player);
             MinecraftForge.EVENT_BUS.post(event);
 
             if (!event.vanillaOverride)
             {
-                super.applyRotations(abstractClientPlayer, par2, par3, par4);
+                super.applyRotations(player, par2, par3, par4);
             }
             else if (event.shouldRotate == null)
             {
-                GlStateManager.rotate(abstractClientPlayer.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(player.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
             }
             else if (event.shouldRotate)
             {
                 float rotation = 0.0F;
 
-                if (abstractClientPlayer.bedLocation != null)
+                if (player.bedLocation != null)
                 {
-                    IBlockState bed = abstractClientPlayer.world.getBlockState(abstractClientPlayer.bedLocation);
+                    IBlockState bed = player.world.getBlockState(player.bedLocation);
 
-                    if (bed.getBlock().isBed(bed, abstractClientPlayer.world, abstractClientPlayer.bedLocation, abstractClientPlayer))
+                    if (bed.getBlock().isBed(bed, player.world, player.bedLocation, player))
                     {
                         if (bed.getBlock() == GCBlocks.fakeBlock && bed.getValue(BlockMulti.MULTI_TYPE) == BlockMulti.EnumBlockMultiType.CRYO_CHAMBER)
                         {
-                            TileEntity tile = event.getEntityPlayer().world.getTileEntity(abstractClientPlayer.bedLocation);
+                            TileEntity tile = event.getEntityPlayer().world.getTileEntity(player.bedLocation);
                             if (tile instanceof TileEntityMulti)
                             {
                                 bed = event.getEntityPlayer().world.getBlockState(((TileEntityMulti) tile).mainBlockPosition);
@@ -326,8 +351,6 @@ public class RenderPlayerGC extends RenderPlayer
         {
             if (Minecraft.getMinecraft().gameSettings.thirdPersonView != 0)
             {
-                final EntityPlayer player = abstractClientPlayer;
-
                 if (player.getRidingEntity() instanceof ICameraZoomEntity)
                 {
                     Entity rocket = player.getRidingEntity();
@@ -343,13 +366,12 @@ public class RenderPlayerGC extends RenderPlayer
                     }
                 }
             }
-            super.applyRotations(abstractClientPlayer, par2, par3, par4);
+            super.applyRotations(player, par2, par3, par4);
         }
     }
 
     public static class RotatePlayerEvent extends PlayerEvent
     {
-
         public Boolean shouldRotate    = null;
         public boolean vanillaOverride = false;
 
