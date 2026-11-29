@@ -33,7 +33,6 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class RenderBuggy extends Render<EntityBuggy>
 {
-
     private OBJModel.OBJBakedModel mainModel;
     private OBJModel.OBJBakedModel radarDish;
     private OBJModel.OBJBakedModel wheelLeftCover;
@@ -62,7 +61,8 @@ public class RenderBuggy extends Render<EntityBuggy>
                 this.cargoLeft = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("CargoLeft"), false), DefaultVertexFormats.ITEM, spriteFunction);
                 this.cargoMid = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("CargoMid"), false), DefaultVertexFormats.ITEM, spriteFunction);
                 this.cargoRight = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("CargoRight"), false), DefaultVertexFormats.ITEM, spriteFunction);
-            } catch (Exception e)
+            }
+			catch (Exception e)
             {
                 throw new RuntimeException(e);
             }
@@ -99,7 +99,8 @@ public class RenderBuggy extends Render<EntityBuggy>
         if (Minecraft.isAmbientOcclusionEnabled())
         {
             GlStateManager.shadeModel(GL11.GL_SMOOTH);
-        } else
+        }
+		else
         {
             GlStateManager.shadeModel(GL11.GL_FLAT);
         }
@@ -149,7 +150,7 @@ public class RenderBuggy extends Render<EntityBuggy>
         // Radar Dish
         GlStateManager.pushMatrix();
         GlStateManager.translate(-1.178F, 4.1F, -2.397F);
-        int ticks = entity.ticksExisted + entity.getEntityId() * 10000;
+        float ticks = entity.ticksExisted + entity.getEntityId() * 10000 + partialTicks;
         GlStateManager.rotate((float) Math.sin(ticks * 0.05) * 50.0F, 1, 0, 0);
         GlStateManager.rotate((float) Math.cos(ticks * 0.1) * 50.0F, 0, 0, 1);
         ClientUtil.drawBakedModel(this.radarDish);
