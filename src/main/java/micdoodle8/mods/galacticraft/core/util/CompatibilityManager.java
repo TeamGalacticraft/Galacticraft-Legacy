@@ -55,7 +55,7 @@ public class CompatibilityManager
     private static boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
     private static boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
     private static boolean     modAetherIILoaded;
-    private static boolean     modAppEngLoaded;
+    private static boolean     modAppEngLoaded        = Loader.isModLoaded("appliedenergistics2");
     private static boolean     modPneumaticCraftLoaded;
     private static boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
     private static boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
