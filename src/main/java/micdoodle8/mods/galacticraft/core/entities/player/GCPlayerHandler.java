@@ -1577,36 +1577,21 @@ public class GCPlayerHandler
             {
                 if (titaniumCount == 4)
                 {
-                    float speed = player.capabilities.getWalkSpeed();
-                    if (speed < 0.118F)
-                    {
-                        try
-                        {
-                            Field f = player.capabilities.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "walkSpeed" : "field_75097_g");
-                            f.setAccessible(true);
-                            f.set(player.capabilities, 0.118F);
-                            stats.setSavedSpeed(speed);
-                        } catch (Exception e)
-                        {
-                            e.printStackTrace();
-                        }
-                    }
-                }
+					float speed = player.capabilities.getWalkSpeed();
+
+					if (speed < 0.118F)
+					{
+						player.capabilities.walkSpeed = 0.118F;
+						stats.setSavedSpeed(speed);
+					}
+				}
             }
             else if (titaniumCount < 4)
-            {
-                try
-                {
-                    Field f = player.capabilities.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "walkSpeed" : "field_75097_g");
-                    f.setAccessible(true);
-                    f.set(player.capabilities, stats.getSavedSpeed());
-                    stats.setSavedSpeed(0F);
-                } catch (Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        }
+			{
+				player.capabilities.walkSpeed = stats.getSavedSpeed();
+				stats.setSavedSpeed(0F);
+			}
+		}
 
         stats.setLastOxygenSetupValid(stats.isOxygenSetupValid());
         stats.setLastUnlockedSchematics(stats.getUnlockedSchematics());

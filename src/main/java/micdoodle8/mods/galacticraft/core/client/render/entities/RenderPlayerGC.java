@@ -81,16 +81,6 @@ public class RenderPlayerGC extends RenderPlayer
 
     private void addGCLayers()
     {
-        Field f1 = null;
-        try
-        {
-            f1 = LayerArmorBase.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "renderer" : "field_177190_a");
-            f1.setAccessible(true);
-        }
-		catch (Exception ignore)
-        {
-			// no-op
-		}
         // The following code removes the vanilla skull and item layer renderers
         // and replaces them with the Galacticraft ones
         // Also updates all armor layers (including layers added by other mods)
@@ -105,19 +95,9 @@ public class RenderPlayerGC extends RenderPlayer
                 itemLayerIndex = i;
             }
             else if (layer instanceof LayerArmorBase)
-            {
-                if (f1 != null)
-                {
-                    try
-                    {
-                        f1.set(layer, this);
-                    }
-					catch (Exception ignore)
-                    {
-						// no-op
-					}
-                }
-            }
+			{
+				((LayerArmorBase) layer).renderer = this;
+			}
             else if (layer instanceof LayerCustomHead)
             {
                 skullLayerIndex = i;
