@@ -18,17 +18,13 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
 public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
 {
-
-    public static final String[] names =
-    {"wheel", // 0
+    public static final String[] names = { "wheel", // 0
             "seat", // 1
-            "storage"}; // 2
+            "storage" }; // 2
 
     public ItemBuggyMaterial(String assetName)
     {
         super();
-        this.setMaxStackSize(1);
-        this.setMaxDamage(0);
         this.setHasSubtypes(true);
         this.setTranslationKey(assetName);
     }
