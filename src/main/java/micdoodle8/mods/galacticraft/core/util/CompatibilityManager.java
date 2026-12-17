@@ -55,7 +55,7 @@ public class CompatibilityManager
     private static boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
     private static boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
     private static boolean     modAetherIILoaded;
-    private static boolean     modAppEngLoaded;
+    private static boolean     modAppEngLoaded        = Loader.isModLoaded("appliedenergistics2");
     private static boolean     modPneumaticCraftLoaded;
     private static boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
     private static boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
@@ -209,9 +209,8 @@ public class CompatibilityManager
             CompatibilityManager.modAetherIILoaded = true;
             GalacticraftCore.logger.info("Activating AetherII compatibility feature.");
         }
-        if (Loader.isModLoaded("appliedenergistics2"))
+        if (CompatibilityManager.modAppEngLoaded)
         {
-            CompatibilityManager.modAppEngLoaded = true;
             GalacticraftCore.logger.info("Activating AppliedEnergistics2 compatibility features.");
         }
         if (Loader.isModLoaded("pneumaticcraft"))
