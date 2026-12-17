@@ -209,9 +209,8 @@ public class CompatibilityManager
             CompatibilityManager.modAetherIILoaded = true;
             GalacticraftCore.logger.info("Activating AetherII compatibility feature.");
         }
-        if (Loader.isModLoaded("appliedenergistics2"))
+        if (CompatibilityManager.modAppEngLoaded)
         {
-            CompatibilityManager.modAppEngLoaded = true;
             GalacticraftCore.logger.info("Activating AppliedEnergistics2 compatibility features.");
         }
         if (Loader.isModLoaded("pneumaticcraft"))
