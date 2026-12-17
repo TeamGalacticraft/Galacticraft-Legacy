@@ -384,19 +384,24 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     e.printStackTrace();
                 }
             }
-        } else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMeta())
-        {
-            if (CompatibilityManager.isAppEngLoaded())
-            {
-				try {
+		}
+        else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMeta())
+		{
+			if (CompatibilityManager.isAppEngLoaded())
+			{
+				try
+		        {
 					Class<?> cableBusClass = Class.forName("appeng.tile.networking.TileCableBus");
 					return (TileEntity) cableBusClass.newInstance();
-				}catch (Exception e){
+				}
+		        catch (Exception e)
+		        {
 					GalacticraftCore.logger.catching(e);
 				}
-            }
-        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta())
-        {
+			}
+		}
+        else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta())
+		{
             return new TileEntityAluminumWire(1);
         } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMeta())
         {

@@ -7,47 +7,42 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.lang.reflect.Method;
-
-import appeng.container.slot.SlotRestrictedInput;
-import appeng.parts.PartPlacement;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import appeng.api.AEApi;
+import appeng.api.util.AEColor;
+import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
+import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed.EnumEnclosedBlockType;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
-import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed.EnumEnclosedBlockType;
-import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-
-import appeng.api.AEApi;
-import appeng.api.util.AEColor;
-
-public class ItemBlockEnclosed extends ItemBlockDesc implements GCRarity {
-
-	public ItemBlockEnclosed(Block block) {
+public class ItemBlockEnclosed extends ItemBlockDesc
+{
+	public ItemBlockEnclosed(Block block)
+	{
 		super(block);
 		this.setMaxDamage(0);
 		this.setHasSubtypes(true);
 	}
 
 	@Override
-	public String getTranslationKey(ItemStack par1ItemStack) {
+	public String getTranslationKey(ItemStack par1ItemStack)
+	{
 		String name;
 
-		try {
+		try
+		{
 			name = BlockEnclosed.EnumEnclosedBlockType.byMetadata(par1ItemStack.getItemDamage()).getName();
-			name = name.substring(9, name.length()); // Remove "enclosed_"
-		} catch (Exception e) {
+			name = name.substring(9); // Remove "enclosed_"
+		}
+		catch (Exception e)
+		{
 			name = "null";
 		}
 
@@ -55,27 +50,37 @@ public class ItemBlockEnclosed extends ItemBlockDesc implements GCRarity {
 	}
 
 	@Override
-	public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+	public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
+	{
 		ItemStack itemstack = playerIn.getHeldItem(hand);
 		int metadata = this.getMetadata(itemstack.getItemDamage());
-		if (metadata == EnumEnclosedBlockType.ME_CABLE.getMeta() && CompatibilityManager.isAppEngLoaded()) {
+
+		if (metadata == EnumEnclosedBlockType.ME_CABLE.getMeta() && CompatibilityManager.isAppEngLoaded())
+		{
 			IBlockState iblockstate = worldIn.getBlockState(pos);
 			Block block = iblockstate.getBlock();
 			BlockPos origPos = pos;
 
-			if (!block.isReplaceable(worldIn, pos)) {
+			if (!block.isReplaceable(worldIn, pos))
+			{
 				pos = pos.offset(side);
 			}
 
-			if (itemstack.getCount() == 0) {
+			if (itemstack.getCount() == 0)
+			{
 				return EnumActionResult.FAIL;
-			} else if (!playerIn.canPlayerEdit(pos, side, itemstack)) {
+			}
+			else if (!playerIn.canPlayerEdit(pos, side, itemstack))
+			{
 				return EnumActionResult.FAIL;
-			} else if (worldIn.mayPlace(this.block, pos, false, side, null)) {
+			}
+			else if (worldIn.mayPlace(this.block, pos, false, side, null))
+			{
 				int i = this.getMetadata(itemstack.getMetadata());
 				IBlockState iblockstate1 = this.block.getStateForPlacement(worldIn, pos, side, hitX, hitY, hitZ, i, playerIn);
 
-				if (placeBlockAt(itemstack, playerIn, worldIn, pos, side, hitX, hitY, hitZ, iblockstate1)) {
+				if (this.placeBlockAt(itemstack, playerIn, worldIn, pos, side, hitX, hitY, hitZ, iblockstate1))
+				{
 					itemstack.shrink(1);
 
 					ItemStack itemME = AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1);
@@ -84,20 +89,21 @@ public class ItemBlockEnclosed extends ItemBlockDesc implements GCRarity {
 					AEApi.instance().partHelper().placeBus(itemME, origPos, side, playerIn, hand, worldIn);
 				}
 				return EnumActionResult.SUCCESS;
-			} else {
+			}
+			else
+			{
 				return EnumActionResult.FAIL;
 			}
-		} else {
+		}
+		else
+		{
 			return super.onItemUse(playerIn, worldIn, pos, hand, side, hitX, hitY, hitZ);
 		}
 	}
 
-
-
-
-
 	@Override
-	public int getMetadata(int damage) {
+	public int getMetadata(int damage)
+	{
 		return damage;
 	}
 }
