@@ -7,13 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.item;
 
-import java.lang.reflect.Field;
-import java.util.Map;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -28,7 +25,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class TextureDungeonFinder extends TextureAtlasSprite
 {
-
     /** Current compass heading in radians */
     public double currentAngle;
     /** Speed and direction of compass rotation */
@@ -114,17 +110,8 @@ public class TextureDungeonFinder extends TextureAtlasSprite
         }
     }
 
-    public void register(TextureMap map)
-    {
-        try
-        {
-            Field f = map.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "mapRegisteredSprites" : "field_110574_e");
-            f.setAccessible(true);
-            Map<String, TextureAtlasSprite> textureMap = (Map<String, TextureAtlasSprite>) f.get(map);
-            textureMap.put(this.getIconName(), this);
-        } catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-    }
+	public void register(TextureMap map)
+	{
+		map.mapRegisteredSprites.put(this.getIconName(), this);
+	}
 }

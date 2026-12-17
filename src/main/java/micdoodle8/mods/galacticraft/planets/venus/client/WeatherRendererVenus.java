@@ -7,9 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.client;
 
-import java.lang.reflect.Field;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -25,7 +23,6 @@ import net.minecraftforge.client.IRenderHandler;
 
 public class WeatherRendererVenus extends IRenderHandler
 {
-
     private final Random random = new Random();
     private final float[] rainXCoords = new float[1024];
     private final float[] rainYCoords = new float[1024];
@@ -53,15 +50,7 @@ public class WeatherRendererVenus extends IRenderHandler
 
         if (strength > 0.0F)
         {
-            int rendererUpdateCount = 0;
-            try
-            {
-                Field fieldRUC = mc.entityRenderer.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "rendererUpdateCount" : "field_78529_t");
-                fieldRUC.setAccessible(true);
-                rendererUpdateCount = fieldRUC.getInt(mc.entityRenderer);
-            } catch (Exception e)
-            {
-            }
+            int rendererUpdateCount = mc.entityRenderer.rendererUpdateCount;
             mc.entityRenderer.enableLightmap();
             Entity entity = mc.getRenderViewEntity();
 

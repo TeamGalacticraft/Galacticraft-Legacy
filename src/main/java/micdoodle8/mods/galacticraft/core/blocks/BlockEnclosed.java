@@ -49,8 +49,6 @@ import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-import appeng.api.AEApi;
-import appeng.api.parts.IPartHelper;
 import ic2.api.network.INetworkManager;
 
 public class BlockEnclosed extends Block implements IPartialSealableBlock, ITileEntityProvider, IShiftDescription, ISortableBlock
@@ -383,30 +381,24 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     e.printStackTrace();
                 }
             }
-        } else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMeta())
-        {
-            if (CompatibilityManager.isAppEngLoaded())
-            {
-                // Emulate Api.INSTANCE.partHelper().getCombinedInstance(
-                // TileCableBus.class )
-                try
-                {
-                    IPartHelper apiPart = AEApi.instance().partHelper();
-                    Class classTileCableBus = Class.forName("appeng.tile.networking.TileCableBus");
-                    for (Method m : apiPart.getClass().getMethods())
-                    {
-                        if ("getCombinedInstance".equals(m.getName()))
-                        {
-                            return (TileEntity) ((Class) m.invoke(apiPart, classTileCableBus)).newInstance();
-                        }
-                    }
-                } catch (Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta())
-        {
+		}
+        else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMeta())
+		{
+			if (CompatibilityManager.isAppEngLoaded())
+			{
+				try
+		        {
+					Class<?> cableBusClass = Class.forName("appeng.tile.networking.TileCableBus");
+					return (TileEntity) cableBusClass.newInstance();
+				}
+		        catch (Exception e)
+		        {
+					GalacticraftCore.logger.catching(e);
+				}
+			}
+		}
+        else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta())
+		{
             return new TileEntityAluminumWire(1);
         } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMeta())
         {

@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 import net.minecraft.creativetab.CreativeTabs;
@@ -30,12 +29,10 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 
 public abstract class ItemCanisterGeneric extends ItemFluidContainer implements GCRarity
 {
-
     public final static int EMPTY = Fluid.BUCKET_VOLUME + 1;
     private static boolean isTELoaded = CompatibilityManager.isTELoaded();
 
@@ -213,11 +210,8 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
     {
         try
         {
-            Class itemStack = container.getClass();
-            Field itemId = itemStack.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "item" : "field_151002_e");
-            itemId.setAccessible(true);
-            itemId.set(container, newItem);
-            Method forgeInit = itemStack.getDeclaredMethod("forgeInit");
+			container.item = newItem;
+            Method forgeInit = container.getClass().getDeclaredMethod("forgeInit");
             forgeInit.setAccessible(true);
             forgeInit.invoke(container);
         } catch (Exception ignore)

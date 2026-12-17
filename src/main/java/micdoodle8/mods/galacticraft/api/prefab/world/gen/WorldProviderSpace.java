@@ -8,14 +8,12 @@
 package micdoodle8.mods.galacticraft.api.prefab.world.gen;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 import net.minecraft.command.CommandTime;
 import net.minecraft.entity.Entity;
@@ -34,22 +32,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public abstract class WorldProviderSpace extends WorldProvider implements IGalacticraftWorldProvider
 {
-
     private long timeCurrentOffset = 0L;
     public long preTickTime = Long.MIN_VALUE;
     private long saveTCO = 0L;
-    static Field tickCounter;
-
-    static
-    {
-        try
-        {
-            tickCounter = VillageCollection.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
-        } catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-    }
 
     /**
      * @return The fog color in this dimension
@@ -90,7 +75,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     /**
      * If possible you should not override this so that BiomeProviderDefault is
      * used (see Moon, Mars and Asteroids for examples)
-     * 
+     *
      * But this can be used for planets where you have multiple biomes In that
      * case if using BiomeAdaptive (see Venus for example) this will need a
      * BiomeAdaptive.setBodyMultiBiome() call;
@@ -119,8 +104,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
                 int savedTick = 0;
                 try
                 {
-                    tickCounter.setAccessible(true);
-                    savedTick = tickCounter.getInt(this.world.villageCollection);
+                    savedTick = this.world.villageCollection.tickCounter;
                     if (savedTick < 0)
                         savedTick = 0;
                 } catch (Exception ignore)
@@ -314,7 +298,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     /**
      * Do not override this.
-     * 
+     *
      * Returns true on clients (to allow rendering of sky etc, maybe even
      * clouds). Returns false on servers (to disable Nether Portal mob spawning
      * and sleeping in beds).
@@ -331,7 +315,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * position permanently loaded. It is also needed to be false so that the
      * 'Force Overworld Respawn' setting in core.conf will work correctly - see
      * also WorldProviderS[ace.getRespawnDimension().
-     * 
+     *
      * But: returning 'false' will cause beds to explode in this dimension. If
      * you want beds NOT to explode, you can override this, like in
      * WorldProviderMoon.
@@ -344,7 +328,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     /**
      * Do NOT override this in your add-ons.
-     * 
+     *
      * This controls whether the player will respawn in the space dimension or
      * the Overworld in accordance with the 'Force Overworld Respawn' setting on
      * core.conf.
@@ -357,7 +341,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     /**
      * If true, the the player should respawn in this dimension upon death.
-     * 
+     *
      * Obeying the 'Force Overworld Respawn' setting from core.conf is an
      * important protection for players are endlessly dying in a space
      * dimension: for example respawning in an airless environment with no
@@ -372,7 +356,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * If false (the default) then Nether Portals will have no function on this
      * world. Nether Portals can still be constructed, if the player can make
      * fire, they just won't do anything.
-     * 
+     *
      * @return True if Nether Portals should work like on the Overworld.
      */
     @Override
@@ -542,8 +526,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         try
         {
             VillageCollection vc = this.world.villageCollection;
-            tickCounter.setAccessible(true);
-            tickCounter.setInt(vc, (int) (this.getWorldTime()));
+			vc.tickCounter = (int) (this.getWorldTime());
             vc.markDirty();
         } catch (Exception ignore)
         {

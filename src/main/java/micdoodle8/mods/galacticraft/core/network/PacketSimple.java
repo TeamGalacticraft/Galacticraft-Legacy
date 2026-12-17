@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.network;
 
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -1314,8 +1313,6 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                     EntityPlayerMP emp = ((EntityPlayerMP) player);
                     try
                     {
-                        Field f = emp.interactionManager.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "gameType" : "field_73091_c");
-                        f.setAccessible(true);
                         if (noClip == false)
                         {
                             emp.fallDistance = 0.0F;
@@ -1324,12 +1321,12 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                             if (gt != null)
                             {
                                 savedSettings.remove(emp);
-                                f.set(emp.interactionManager, gt);
+								emp.interactionManager.gameType = gt;
                             }
                         } else
                         {
                             savedSettings.put(emp, emp.interactionManager.getGameType());
-                            f.set(emp.interactionManager, GameType.SPECTATOR);
+							emp.interactionManager.gameType = GameType.SPECTATOR;
                         }
                     } catch (Exception ee)
                     {
