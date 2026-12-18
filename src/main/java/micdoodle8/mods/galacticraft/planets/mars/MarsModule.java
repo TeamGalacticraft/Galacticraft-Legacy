@@ -64,7 +64,6 @@ import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityMethaneSynthesiz
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntitySlimelingEgg;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityTerraformer;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityTreasureChestMars;
-import micdoodle8.mods.galacticraft.planets.mars.world.gen.BiomeMars;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -146,7 +145,7 @@ public class MarsModule implements IPlanetsModule
         MarsBlocks.initBlocks();
         MarsItems.initItems();
 
-        MarsModule.planetMars.setBiomeInfo(BiomeMars.marsFlat);
+        MarsModule.planetMars.setBiomeInfo(MarsBiomes.marsFlat);
     }
 
     @Override

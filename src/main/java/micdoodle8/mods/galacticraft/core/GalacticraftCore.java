@@ -200,8 +200,6 @@ import micdoodle8.mods.galacticraft.core.util.GalacticLog;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
-import micdoodle8.mods.galacticraft.core.world.gen.BiomeMoon;
-import micdoodle8.mods.galacticraft.core.world.gen.BiomeOrbit;
 import micdoodle8.mods.galacticraft.core.world.gen.OreGenOtherMods;
 import micdoodle8.mods.galacticraft.core.world.gen.OverworldGenerator;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -213,12 +211,12 @@ import api.player.server.ServerPlayerAPI;
 
 //@noformat
 @Mod(
-	modid = Constants.MOD_ID_CORE, 
-	name = GalacticraftCore.NAME, 
-	version = Constants.VERSION, 
-	dependencies = Constants.DEPENDENCIES_FORGE + Constants.DEPENDENCIES_MICCORE, 
-	useMetadata = false, 
-	acceptedMinecraftVersions = "[1.12, 1.13)", 
+	modid = Constants.MOD_ID_CORE,
+	name = GalacticraftCore.NAME,
+	version = Constants.VERSION,
+	dependencies = Constants.DEPENDENCIES_FORGE + Constants.DEPENDENCIES_MICCORE,
+	useMetadata = false,
+	acceptedMinecraftVersions = "[1.12, 1.13)",
 	guiFactory = "micdoodle8.mods.galacticraft.core.client.gui.screen.ConfigGuiFactoryCore"
 )
 public class GalacticraftCore
@@ -329,8 +327,8 @@ public class GalacticraftCore
         // Force initialisation of GC biome types in preinit (after config load)
         // - this helps BiomeTweaker by initialising mod biomes in a fixed order
         // during mod loading
-        GalacticraftCore.satelliteSpaceStation.setBiomeInfo(BiomeOrbit.space);
-        GalacticraftCore.moonMoon.setBiomeInfo(BiomeMoon.moonFlat);
+        GalacticraftCore.satelliteSpaceStation.setBiomeInfo(GCBiomes.space);
+        GalacticraftCore.moonMoon.setBiomeInfo(GCBiomes.moonFlat);
     }
 
     @EventHandler

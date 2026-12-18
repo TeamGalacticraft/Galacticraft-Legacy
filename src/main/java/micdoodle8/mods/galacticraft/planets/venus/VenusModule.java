@@ -55,7 +55,6 @@ import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntitySolarArrayContr
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntitySolarArrayModule;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntitySpout;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityTreasureChestVenus;
-import micdoodle8.mods.galacticraft.planets.venus.world.gen.BiomeVenus;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialLiquid;
@@ -130,7 +129,7 @@ public class VenusModule implements IPlanetsModule
         VenusBlocks.initBlocks();
         VenusItems.initItems();
 
-        VenusModule.planetVenus.setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley);
+        VenusModule.planetVenus.setBiomeInfo(VenusBiomes.venusFlat, VenusBiomes.venusMountain, VenusBiomes.venusValley);
     }
 
     @Override

@@ -55,7 +55,7 @@ base {
     archivesName.set('Galacticraft')
 }
 
-tasks.decompressDecompiledSources.enabled !propertyBool('change_minecraft_sources') || !layout.buildDirectory.dir('rfg/minecraft-src').get().asFile.exists()
+tasks.decompressDecompiledSources.enabled = !propertyBool('change_minecraft_sources') || !layout.buildDirectory.dir('rfg/minecraft-src').get().asFile.exists()
 
 java {
     toolchain {
@@ -116,8 +116,8 @@ minecraft {
 
 repositories {
     maven {
-        name 'CleanroomMC Maven'
-        url 'https://maven.cleanroommc.com'
+        name = 'CleanroomMC Maven'
+        url = 'https://maven.cleanroommc.com'
     }
 }
 
@@ -190,43 +190,36 @@ if (propertyBool('use_access_transformer')) {
 }
 
 processResources {
+    def mixinConfigs = propertyStringList('mixin_configs')
+    def useAccessTransformer = propertyBool('use_access_transformer')
 
-    inputs.property 'mod_id', propertyString('mod_id')
-    inputs.property 'mod_name', propertyString('mod_name')
-    inputs.property 'mod_version', propertyString('mod_version')
-    inputs.property 'mod_description', propertyString('mod_description')
-    inputs.property 'mod_authors', "${propertyStringList('mod_authors', ',').join(', ')}"
-    inputs.property 'mod_credits', propertyString('mod_credits')
-    inputs.property 'mod_url', propertyString('mod_url')
-    inputs.property 'mod_update_json', propertyString('mod_update_json')
-    inputs.property 'mod_logo_path', propertyString('mod_logo_path')
-    inputs.property 'mixin_refmap', propertyString('mixin_refmap')
-    inputs.property 'mixin_package', propertyString('mixin_package')
-    inputs.property 'mixin_configs', propertyStringList('mixin_configs').join(' ')
+    def expandProps = [
+            'mod_id'         : propertyString('mod_id'),
+            'mod_name'       : propertyString('mod_name'),
+            'mod_version'    : propertyString('mod_version'),
+            'mod_description': propertyString('mod_description'),
+            'mod_authors'    : propertyStringList('mod_authors', ',').join(', '),
+            'mod_credits'    : propertyString('mod_credits'),
+            'mod_url'        : propertyString('mod_url'),
+            'mod_update_json': propertyString('mod_update_json'),
+            'mod_logo_path'  : propertyString('mod_logo_path'),
+            'mixin_refmap'   : propertyString('mixin_refmap'),
+            'mixin_package'  : propertyString('mixin_package')
+    ]
 
-    def filterList = ['mcmod.info', 'pack.mcmeta']
-    filterList.addAll(propertyStringList('mixin_configs'))
+    // Declare inputs so the task re-runs when any value changes
+    inputs.properties(expandProps)
+    inputs.property('mixin_configs', mixinConfigs.join(' '))
+
+    def filterList = ['mcmod.info', 'pack.mcmeta'] + mixinConfigs
 
     filesMatching(filterList) { fcd ->
-        fcd.expand(
-                'mod_id': propertyString('mod_id'),
-                'mod_name': propertyString('mod_name'),
-                'mod_version': propertyString('mod_version'),
-                'mod_description': propertyString('mod_description'),
-                'mod_authors': "${propertyStringList('mod_authors', ',').join(', ')}",
-                'mod_credits': propertyString('mod_credits'),
-                'mod_url': propertyString('mod_url'),
-                'mod_update_json': propertyString('mod_update_json'),
-                'mod_logo_path': propertyString('mod_logo_path'),
-                'mixin_refmap': propertyString('mixin_refmap'),
-                'mixin_package': propertyString('mixin_package')
-        )
+        fcd.expand(expandProps)
     }
 
-    if (propertyBool('use_access_transformer')) {
+    if (useAccessTransformer) {
         rename '(.+_at.cfg)', 'META-INF/$1'
     }
-
 }
 
 jar {
@@ -331,10 +324,11 @@ String parserChangelog() {
 }
 
 tasks.register('generateMixinJson') {
-    group 'cleanroom helpers'
+    group = 'cleanroom helpers'
     def missingConfig = propertyStringList('mixin_configs').findAll(config -> !file("src/main/resources/${config}").exists())
+    def useMixins = propertyBool('use_mixins') && propertyBool('generate_mixins_json')
     onlyIf {
-        if (propertyBool('use_mixins') && propertyBool('generate_mixins_json')) {
+        if (useMixins) {
             return !missingConfig.empty
         }
         return false
@@ -363,7 +357,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.register('cleanroomAfterSync') {
-    group 'cleanroom helpers'
+    group = 'cleanroom helpers'
     dependsOn 'injectTags', 'generateMixinJson'
 }
 
@@ -374,8 +368,9 @@ if (propertyBool('use_modern_java_syntax')) {
 }
 
 tasks.named('injectTags', InjectTagsTask).configure {
+    def useTags = propertyBool('use_tags')
     onlyIf {
-        return propertyBool('use_tags') && !it.getTags().get().isEmpty()
+        return useTags && !it.getTags().get().isEmpty()
     }
     it.outputClassName.set(propertyString('tag_class_name'))
 }
@@ -422,7 +417,7 @@ if (propertyBool('publish_to_curseforge')) {
 }
 
 spotless {
-    enforceCheck false
+    enforceCheck = false
     java {
         target 'src/*/java/micdoodle8/mods/**/*.java'
         endWithNewline()

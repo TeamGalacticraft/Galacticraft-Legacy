@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.items;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
@@ -81,6 +82,10 @@ public class AsteroidsItems
         AsteroidsItems.registerItems();
 
         AsteroidsItems.registerHarvestLevels();
+
+		EventHandlerGC.anvilRepairBlacklist.add(canisterLOX);
+		EventHandlerGC.anvilRepairBlacklist.add(canisterLN2);
+		EventHandlerGC.anvilRepairBlacklist.add(methaneCanister);
 
         GalacticraftCore.proxy.registerCanister(new PartialCanister(AsteroidsItems.methaneCanister, Constants.MOD_ID_PLANETS, "methane_canister_partial", 7));
         GalacticraftCore.proxy.registerCanister(new PartialCanister(AsteroidsItems.canisterLOX, Constants.MOD_ID_PLANETS, "canister_partial_lox", 7));

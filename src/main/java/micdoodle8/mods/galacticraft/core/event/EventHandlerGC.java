@@ -17,6 +17,7 @@ import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import micdoodle8.mods.galacticraft.core.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
 import net.minecraft.block.BlockLiquid;
@@ -61,6 +62,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -97,10 +99,6 @@ import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiPositionedContainer;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
@@ -126,7 +124,7 @@ import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 
 public class EventHandlerGC
 {
-
+	public static final List<Item> anvilRepairBlacklist = new ArrayList<>();
     public static Map<Block, Item> bucketList = new HashMap<>(4, 1F);
     public static boolean          bedActivated;
 
@@ -989,6 +987,17 @@ public class EventHandlerGC
             }
         }
     }
+
+	@SubscribeEvent
+	public void onAnvilUpdated(AnvilUpdateEvent event)
+	{
+		Item rightItem = event.getRight().getItem();
+
+		if (anvilRepairBlacklist.contains(rightItem))
+		{
+			event.setCanceled(true);
+		}
+	}
 
     private static class SoundPlayEntry
     {

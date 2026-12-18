@@ -8,8 +8,11 @@
 package micdoodle8.mods.galacticraft.core.world.gen;
 
 import java.util.Random;
+
+import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
+import micdoodle8.mods.galacticraft.core.GCBiomes;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeDecorator;
@@ -17,8 +20,9 @@ import net.minecraft.world.chunk.ChunkPrimer;
 
 public class BiomeMoon extends BiomeGenBaseGC
 {
-
-    public static final Biome moonFlat = new BiomeFlatMoon(BiomeData.builder().biomeName("Moon").baseHeight(1.5F).heightVariation(0.4F).build());
+	@Deprecated
+	@ForRemoval(deadline = "4.1.0")
+    public static final Biome moonFlat = GCBiomes.moonFlat;
 
     BiomeMoon(BiomeData properties)
     {
@@ -28,16 +32,10 @@ public class BiomeMoon extends BiomeGenBaseGC
     @Override
     public BiomeDecorator createBiomeDecorator()
     {
-        return getModdedBiomeDecorator(new BiomeDecoratorMoon());
+        return this.getModdedBiomeDecorator(new BiomeDecoratorMoon());
     }
 
-    @Override
-    public float getSpawningChance()
-    {
-        return 0.1F;
-    }
-
-    @Override
+	@Override
     public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal)
     {
         this.fillerBlock = ChunkProviderMoon.BLOCK_LOWER;

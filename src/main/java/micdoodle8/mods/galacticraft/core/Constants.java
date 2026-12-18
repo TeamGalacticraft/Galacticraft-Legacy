@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core;
 
+import micdoodle8.mods.galacticraft.Tags;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 
 public class Constants
@@ -16,7 +17,7 @@ public class Constants
     public static final String MOD_ID_PLANETS                        = "galacticraftplanets";
     public static final String MOD_NAME_SIMPLE                       = "Galacticraft";
 
-    public static final String VERSION                               = "4.0.7";
+    public static final String VERSION                               = Tags.VERSION;
 
     public static final String DEPENDENCIES_FORGE                    = "required-after:forge@[14.23.5.2847,); ";
     public static final String DEPENDENCIES_MICCORE                  = "required-after:micdoodlecore; ";

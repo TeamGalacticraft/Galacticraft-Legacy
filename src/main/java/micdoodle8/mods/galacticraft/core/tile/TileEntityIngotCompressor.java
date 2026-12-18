@@ -51,7 +51,6 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
 
     private ItemStack producingStack = ItemStack.EMPTY;
     public PersistantInventoryCrafting compressingCraftMatrix = new PersistantInventoryCrafting();
-    public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
     private static Random random = new Random();
 
     public TileEntityIngotCompressor()
