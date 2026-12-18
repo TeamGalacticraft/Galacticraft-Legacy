@@ -6,8 +6,8 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
-                name 'CleanroomMC CurseMaven'
-                url 'https://curse.cleanroommc.com'
+                name = 'CleanroomMC CurseMaven'
+                url = 'https://curse.cleanroommc.com'
             }
         }
         filter {
@@ -17,8 +17,8 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
-                name 'Modrinth'
-                url 'https://api.modrinth.com/maven'
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
             }
         }
         filter {
@@ -79,23 +79,21 @@ dependencies {
     //     transitive = false
     // }
 
-    compileOnly( (':Mekanism-1.12.2:9.8.3.390') )
-    compileOnly( (':industrialcraft-2:2.8.222-ex112') )
-    compileOnly( (':buildcraft-api:7.99.24.8') )
-    compileOnly (':BiomesOPlenty-1.12.2:7.0.1.2445-universal')
-    compileOnly (':appliedenergistics2:rv6-stable-7')
-    compileOnly (':RedstoneFlux-1.12:2.1.1.1-universal')
-    compileOnly (':ActuallyAdditions-1.12.2:r152')
-    compileOnly (':PlayerAPI-1.12.2:1.1')
-    compileOnly (':journeymap-1.12.2:5.7.1')
-    compileOnly (':jei_1.12.2:4.16.1.302:api')
-    runtimeOnly (':jei_1.12.2:4.16.1.302')
+    compileOnly("maven.modrinth:mekanism:${mekanism_version}")
+    compileOnly("maven.modrinth:industrial-craft:${industrialcraft_version}")
+    compileOnly("maven.modrinth:buildcraft:${buildcraft_version}") //TODO Update to 8.0.0?
+    compileOnly("maven.modrinth:biomes-o-plenty:${bop_version}")
+    compileOnly("curse.maven:applied-energistics-2-223794:${ae2_version}")
+    compileOnly("curse.maven:redstone-flux-270789:${redstone_flux_version}")
+    compileOnly("maven.modrinth:actually-additions:${actually_additions_version}")
+    compileOnly("curse.maven:playerapi-449521:${playerapi_version}")
+    implementation("maven.modrinth:jei:${jei_version}")
 
     // Project lombok
-    compileOnly 'org.projectlombok:lombok:1.18.48'
-    annotationProcessor 'org.projectlombok:lombok:1.18.48'
-    testCompileOnly 'org.projectlombok:lombok:1.18.48'
-    testAnnotationProcessor 'org.projectlombok:lombok:1.18.48'
+    compileOnly "org.projectlombok:lombok:${lombok_version}"
+    annotationProcessor "org.projectlombok:lombok:${lombok_version}"
+    testCompileOnly "org.projectlombok:lombok:${lombok_version}"
+    testAnnotationProcessor "org.projectlombok:lombok:${lombok_version}"
 }
 
 // Need reobfJar to use uber jars, so dependencies that are shaded in are present

@@ -42,7 +42,10 @@ String interpolate(String value) {
         return new GroovyShell(this.getClass().getClassLoader(), newBinding).evaluate(value)
     }
     if (value.contains('${')) {
-        return new SimpleTemplateEngine().createTemplate(value).make(project.properties as Map).toString()
+        Map lazyProps = [:].withDefault { key ->
+            project.findProperty(key.toString())
+        }
+        return new SimpleTemplateEngine().createTemplate(value).make(lazyProps).toString()
     }
     return value
 }
