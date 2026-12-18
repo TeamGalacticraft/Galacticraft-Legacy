@@ -25,8 +25,8 @@ jobs:
           ~/.gradle
         key: ${{ runner.os }}-gradle-${{ hashFiles('build.gradle') }}
 
-    - name: Validate Gradle wrapper
-      uses: gradle/wrapper-validation-action@v3
+    - name: Validate Gradle Wrapper
+      uses: gradle/actions/wrapper-validation@v6.4.1
 
     - uses: actions/setup-java@v6
       with:
