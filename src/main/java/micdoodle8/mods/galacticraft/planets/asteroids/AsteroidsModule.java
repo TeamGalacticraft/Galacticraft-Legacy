@@ -137,9 +137,9 @@ public class AsteroidsModule implements IPlanetsModule
 
         AsteroidsItems.initItems();
 
-        AsteroidsModule.planetAsteroids.setBiomeInfo(BiomeAsteroids.asteroid);
+        AsteroidsModule.planetAsteroids.setBiomeInfo(AsteroidsBiomes.asteroid);
         // This enables Endermen on Asteroids in Asteroids Challenge mode
-        ((BiomeAsteroids) BiomeAsteroids.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
+        ((BiomeAsteroids) AsteroidsBiomes.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
     }
 
     @Override

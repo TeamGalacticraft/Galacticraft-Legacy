@@ -23,7 +23,6 @@ import micdoodle8.mods.galacticraft.core.util.ASMUtil;
  */
 public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome
 {
-
     public final boolean isAdaptiveBiome;
 
     protected BiomeGenBaseGC(BiomeData data)
@@ -40,13 +39,13 @@ public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome
         this.setRegistryName(data.getBiomeName());
         this.isAdaptiveBiome = adaptive;
     }
-    
+
     protected BiomeGenBaseGC(BiomeProperties properties, boolean adaptive) {
         super(properties);
         this.setRegistryName(ASMUtil.getBiomeName(properties));
         this.isAdaptiveBiome = adaptive;
     }
-    
+
     protected BiomeGenBaseGC(BiomeProperties properties)
     {
         super(properties);
@@ -70,7 +69,7 @@ public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome
      * Cave, Monster or Creature lists according to whether the spawnable
      * entity's class is a subclass of EntityWaterMob, EntityAmbientCreature,
      * EntityMob or anything else (passive mobs or plain old EntityLiving).
-     * 
+     *
      * Override this if different behaviour is required.
      */
     @Override

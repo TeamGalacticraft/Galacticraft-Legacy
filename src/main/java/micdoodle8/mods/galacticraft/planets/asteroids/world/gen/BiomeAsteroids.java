@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
 import java.util.LinkedList;
+
+import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedCreeper;
@@ -16,15 +18,17 @@ import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedSkeleton;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedSpider;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBiomes;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 
 public class BiomeAsteroids extends BiomeGenBaseGC
 {
+	@Deprecated
+	@ForRemoval(deadline = "4.1.0")
+    public static final Biome asteroid = AsteroidsBiomes.asteroid;
 
-    public static final Biome asteroid = new BiomeAsteroids(BiomeData.builder().biomeName("Asteroids").build());
-
-    private BiomeAsteroids(BiomeData properties)
+    public BiomeAsteroids(BiomeData properties)
     {
         super(properties, true);
         this.spawnableMonsterList.clear();

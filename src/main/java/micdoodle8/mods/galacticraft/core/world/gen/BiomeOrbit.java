@@ -7,8 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
+import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
+import micdoodle8.mods.galacticraft.core.GCBiomes;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedSpider;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
 import net.minecraft.world.biome.Biome;
@@ -16,10 +18,11 @@ import net.minecraftforge.common.BiomeDictionary;
 
 public class BiomeOrbit extends BiomeGenBaseGC
 {
+	@Deprecated
+	@ForRemoval(deadline = "4.1.0")
+    public static final Biome space = GCBiomes.space;
 
-    public static final Biome space = new BiomeOrbit(BiomeData.builder().biomeName("Space").build());
-
-    private BiomeOrbit(BiomeData properties)
+    public BiomeOrbit(BiomeData properties)
     {
         super(properties, true);
         this.spawnableMonsterList.clear();

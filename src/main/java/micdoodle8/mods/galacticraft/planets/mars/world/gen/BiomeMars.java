@@ -8,9 +8,12 @@
 package micdoodle8.mods.galacticraft.planets.mars.world.gen;
 
 import java.util.Random;
+
+import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.prefab.core.BlockMetaPair;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
+import micdoodle8.mods.galacticraft.planets.mars.MarsBiomes;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -18,8 +21,9 @@ import net.minecraft.world.chunk.ChunkPrimer;
 
 public class BiomeMars extends BiomeGenBaseGC
 {
-
-    public static final Biome marsFlat = new BiomeGenFlatMars(BiomeData.builder().biomeName("Mars Flat").baseHeight(2.5F).heightVariation(0.4F).build());
+	@Deprecated
+	@ForRemoval(deadline = "4.1.0")
+    public static final Biome marsFlat = MarsBiomes.marsFlat;
 
     public static final BlockMetaPair BLOCK_TOP = new BlockMetaPair(MarsBlocks.marsBlock, (byte) 5);
     public static final BlockMetaPair BLOCK_FILL = new BlockMetaPair(MarsBlocks.marsBlock, (byte) 6);
