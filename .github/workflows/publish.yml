@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version (Example: 4.0.7)'
+        description: 'Version (Example: 4.0.8)'
         required: true
 
 jobs:
