@@ -212,25 +212,29 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
 
     @Override
     public int quantityDropped(IBlockState state, int fortune, Random random)
-    {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
-        switch (type)
-        {
-            case ORE_CHEESE_MOON:
-                if (fortune >= 1)
-                {
-                    return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
-                }
-			case ORE_SAPPHIRE:
-				if (fortune >= 1)
-				{
+	{
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+
+		if (fortune > 0)
+		{
+			switch (type)
+			{
+				case ORE_CHEESE_MOON:
 					return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
-				}
-                return 1;
-            default:
-                return 1;
-        }
-    }
+				case ORE_SAPPHIRE:
+					int i = random.nextInt(fortune + 2) - 1;
+
+					if (i < 0)
+					{
+						i = 0;
+					}
+					return this.quantityDropped(random) * (i + 1);
+				default:
+					return 1;
+			}
+		}
+		return 1;
+	}
 
     @SideOnly(Side.CLIENT)
     @Override
