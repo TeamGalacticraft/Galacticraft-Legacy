@@ -431,7 +431,7 @@ license {
     header = project.file('etc/HEADER')
     properties {
         company = 'Team Galacticraft'
-        year = '2023' //TODO Up to date later
+        year = '2026'
     }
     ignoreFailures = true
     include '**/*.java'
