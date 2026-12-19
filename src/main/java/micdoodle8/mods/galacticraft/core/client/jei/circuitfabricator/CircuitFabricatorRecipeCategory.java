@@ -24,9 +24,8 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
-public class CircuitFabricatorRecipeCategory implements IRecipeCategory
+public class CircuitFabricatorRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation circuitFabTex = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/circuit_fabricator.png");
 
     @Nonnull private final IDrawable background;

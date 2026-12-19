@@ -24,7 +24,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
-public class RefineryRecipeCategory implements IRecipeCategory
+public class RefineryRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
 
     private static final ResourceLocation refineryGuiTex = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/refinery_recipe.png");

@@ -11,6 +11,7 @@ import java.awt.Color;
 import java.util.Arrays;
 import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.api.recipe.ShapedRecipesGC;
 import micdoodle8.mods.galacticraft.core.client.jei.GalacticraftJEI;
@@ -22,19 +23,20 @@ import net.minecraft.item.crafting.FurnaceRecipes;
 
 public class IngotCompressorShapedRecipeWrapper implements IRecipeWrapper
 {
-
     @Nonnull private final ShapedRecipesGC recipe;
+	private final IIngredientType<ItemStack> stackIngredient;
 
-    public IngotCompressorShapedRecipeWrapper(@Nonnull ShapedRecipesGC recipe)
+    public IngotCompressorShapedRecipeWrapper(@Nonnull ShapedRecipesGC recipe, IIngredientType<ItemStack> stackIngredient)
     {
         this.recipe = recipe;
+		this.stackIngredient = stackIngredient;
     }
 
     @Override
     public void getIngredients(IIngredients ingredients)
     {
-        ingredients.setInputs(ItemStack.class, Arrays.asList(recipe.recipeItems));
-        ingredients.setOutput(ItemStack.class, recipe.getRecipeOutput());
+        ingredients.setInputs(this.stackIngredient, Arrays.asList(this.recipe.recipeItems));
+        ingredients.setOutput(this.stackIngredient, this.recipe.getRecipeOutput());
     }
 
     @Override
@@ -50,21 +52,14 @@ public class IngotCompressorShapedRecipeWrapper implements IRecipeWrapper
             return;
         }
         FurnaceRecipes furnaceRecipes = FurnaceRecipes.instance();
-        float experience = 0;
-
-        try
-        {
-            experience = furnaceRecipes.getSmeltingExperience(this.recipe.getRecipeOutput());
-        } catch (Exception e)
-        {
-        }
+        float experience = furnaceRecipes.getSmeltingExperience(this.recipe.getRecipeOutput());
 
         if (experience > 0)
         {
             String experienceString = GCCoreUtil.translateWithFormat("gui.jei.category.smelting.experience", experience);
             FontRenderer fontRendererObj = mc.fontRenderer;
             int stringWidth = fontRendererObj.getStringWidth(experienceString);
-            fontRendererObj.drawString(experienceString, recipeWidth + 6 - stringWidth, 8, Color.gray.getRGB());
+            fontRendererObj.drawString(experienceString, recipeWidth - stringWidth, 8, Color.gray.getRGB());
         }
     }
 

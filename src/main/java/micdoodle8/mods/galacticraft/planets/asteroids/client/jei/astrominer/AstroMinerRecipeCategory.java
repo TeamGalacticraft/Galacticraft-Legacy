@@ -20,9 +20,8 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.util.ResourceLocation;
 
-public class AstroMinerRecipeCategory implements IRecipeCategory
+public class AstroMinerRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation astroMinerGuiTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/schematic_astro_miner.png");
 
     @Nonnull private final IDrawable background;

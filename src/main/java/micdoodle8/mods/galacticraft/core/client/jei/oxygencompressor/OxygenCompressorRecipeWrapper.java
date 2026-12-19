@@ -9,23 +9,24 @@ package micdoodle8.mods.galacticraft.core.client.jei.oxygencompressor;
 
 import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
-import mezz.jei.api.recipe.BlankRecipeWrapper;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.wrapper.ICraftingRecipeWrapper;
 import net.minecraft.item.ItemStack;
 
-public class OxygenCompressorRecipeWrapper extends BlankRecipeWrapper implements ICraftingRecipeWrapper
+public class OxygenCompressorRecipeWrapper implements ICraftingRecipeWrapper
 {
-
     @Nonnull private final ItemStack output;
+	private final IIngredientType<ItemStack> stackIngredient;
 
-    public OxygenCompressorRecipeWrapper(@Nonnull ItemStack output)
+    public OxygenCompressorRecipeWrapper(@Nonnull ItemStack output, IIngredientType<ItemStack> stackIngredient)
     {
         this.output = output;
+		this.stackIngredient = stackIngredient;
     }
 
     @Override
     public void getIngredients(IIngredients ingredients)
     {
-        ingredients.setOutput(ItemStack.class, this.output);
+        ingredients.setOutput(this.stackIngredient, this.output);
     }
 }

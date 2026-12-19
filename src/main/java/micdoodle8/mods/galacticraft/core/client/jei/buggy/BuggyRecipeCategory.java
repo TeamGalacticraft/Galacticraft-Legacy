@@ -21,9 +21,8 @@ import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.util.ResourceLocation;
 
-public class BuggyRecipeCategory implements IRecipeCategory
+public class BuggyRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation buggyGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/buggybench.png");
 
     @Nonnull private final IDrawable background;

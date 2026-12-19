@@ -10,24 +10,26 @@ package micdoodle8.mods.galacticraft.planets.asteroids.client.jei.astrominer;
 import com.google.common.collect.Lists;
 import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import net.minecraft.item.ItemStack;
 
 public class AstroMinerRecipeWrapper implements IRecipeWrapper
 {
-
     @Nonnull private final INasaWorkbenchRecipe recipe;
+	private final IIngredientType<ItemStack> stackIngredient;
 
-    public AstroMinerRecipeWrapper(@Nonnull INasaWorkbenchRecipe recipe)
+    public AstroMinerRecipeWrapper(@Nonnull INasaWorkbenchRecipe recipe, IIngredientType<ItemStack> stackIngredient)
     {
         this.recipe = recipe;
+		this.stackIngredient = stackIngredient;
     }
 
     @Override
     public void getIngredients(IIngredients ingredients)
     {
-        ingredients.setInputs(ItemStack.class, Lists.newArrayList(this.recipe.getRecipeInput().values()));
-        ingredients.setOutput(ItemStack.class, this.recipe.getRecipeOutput());
+        ingredients.setInputs(this.stackIngredient, Lists.newArrayList(this.recipe.getRecipeInput().values()));
+        ingredients.setOutput(this.stackIngredient, this.recipe.getRecipeOutput());
     }
 }

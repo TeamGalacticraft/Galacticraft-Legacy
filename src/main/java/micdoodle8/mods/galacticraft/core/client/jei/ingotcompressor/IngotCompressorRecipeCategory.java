@@ -28,9 +28,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
-public class IngotCompressorRecipeCategory implements IRecipeCategory
+public class IngotCompressorRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation compressorTex = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/ingot_compressor.png");
     private static final ResourceLocation compressorTexBlank = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/ingot_compressor_blank.png");
 
@@ -39,12 +38,12 @@ public class IngotCompressorRecipeCategory implements IRecipeCategory
     @Nonnull private final String localizedName;
     @Nonnull private final IDrawableAnimated progressBar;
 
-    private boolean drawNothing = false;
+    private boolean drawNothing;
 
     public IngotCompressorRecipeCategory(IGuiHelper guiHelper)
     {
-        this.background = guiHelper.createDrawable(compressorTex, 18, 17, 137, 78);
-        this.backgroundBlank = guiHelper.createDrawable(compressorTexBlank, 18, 17, 137, 78);
+        this.background = guiHelper.createDrawable(compressorTex, 18, 17, 148, 54);
+        this.backgroundBlank = guiHelper.createDrawable(compressorTexBlank, 18, 17, 148, 54);
         this.localizedName = GCCoreUtil.translate("tile.machine.3.name");
 
         IDrawableStatic progressBarDrawable = guiHelper.createDrawable(compressorTex, 176, 13, 52, 17);
@@ -101,7 +100,7 @@ public class IngotCompressorRecipeCategory implements IRecipeCategory
 
         if (ConfigManagerCore.quickMode)
         {
-            List<ItemStack> output = ingredients.getOutputs(ItemStack.class).get(0);
+            List<ItemStack> output = ingredients.getOutputs(GalacticraftJEI.ingredientRegistry.getIngredientType(ItemStack.class)).get(0);
             ItemStack stackOutput = output.get(0);
             if (stackOutput.getItem().getTranslationKey(stackOutput).contains("compressed"))
             {

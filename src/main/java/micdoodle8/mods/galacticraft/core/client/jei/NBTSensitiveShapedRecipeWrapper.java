@@ -11,38 +11,34 @@ import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
-import mezz.jei.api.recipe.BlankRecipeWrapper;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.wrapper.IShapedCraftingRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.recipe.ShapedRecipeNBT;
 import net.minecraft.item.ItemStack;
 
-public class NBTSensitiveShapedRecipeWrapper extends BlankRecipeWrapper implements IShapedCraftingRecipeWrapper
+public class NBTSensitiveShapedRecipeWrapper implements IShapedCraftingRecipeWrapper
 {
-
     @Nonnull private final ShapedRecipeNBT recipe;
+	private final IIngredientType<ItemStack> stackIngredient;
 
-    public NBTSensitiveShapedRecipeWrapper(@Nonnull ShapedRecipeNBT recipe)
+    public NBTSensitiveShapedRecipeWrapper(@Nonnull ShapedRecipeNBT recipe, IIngredientType<ItemStack> stackIngredient)
     {
         this.recipe = recipe;
+		this.stackIngredient = stackIngredient;
     }
 
     @Override
     public void getIngredients(IIngredients ingredients)
-    {
-        List<ItemStack> recipeItems = Arrays.asList(recipe.recipeItems);
-        ItemStack recipeOutput = recipe.getRecipeOutput();
-        try
-        {
-            ingredients.setInputs(ItemStack.class, recipeItems);
-            if (recipeOutput != null)
-            {
-                ingredients.setOutput(ItemStack.class, recipeOutput);
-            }
-        } catch (RuntimeException e)
-        {
-            e.printStackTrace();
-        }
-    }
+	{
+		List<ItemStack> recipeItems = Arrays.asList(this.recipe.recipeItems);
+		ItemStack recipeOutput = this.recipe.getRecipeOutput();
+		ingredients.setInputs(this.stackIngredient, recipeItems);
+
+		if (recipeOutput != null)
+		{
+			ingredients.setOutput(this.stackIngredient, recipeOutput);
+		}
+	}
 
     @Override
     public int getWidth()

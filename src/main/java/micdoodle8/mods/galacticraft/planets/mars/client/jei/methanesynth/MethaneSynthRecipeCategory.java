@@ -22,14 +22,14 @@ import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
+import micdoodle8.mods.galacticraft.planets.mars.client.jei.GalacticraftMarsJEI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
-public class MethaneSynthRecipeCategory implements IRecipeCategory
+public class MethaneSynthRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation refineryGuiTex = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/methane_synthesizer_recipe.png");
     private static final ResourceLocation gasesTex = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/gases_methane_oxygen_nitrogen.png");
 
@@ -39,7 +39,7 @@ public class MethaneSynthRecipeCategory implements IRecipeCategory
     @Nonnull private final IDrawableAnimated carbonDioxideBarInput;
     @Nonnull private final IDrawableAnimated methaneBarOutput;
 
-    boolean fillAtmos = false;
+    boolean fillAtmos;
 
     public MethaneSynthRecipeCategory(IGuiHelper guiHelper)
     {
@@ -101,8 +101,7 @@ public class MethaneSynthRecipeCategory implements IRecipeCategory
 
         if (recipeWrapper instanceof MethaneSynthRecipeWrapper)
         {
-            MethaneSynthRecipeWrapper gasLiquefierRecipeWrapper = (MethaneSynthRecipeWrapper) recipeWrapper;
-            List<ItemStack> input = ingredients.getInputs(ItemStack.class).get(0);
+            List<ItemStack> input = ingredients.getInputs(GalacticraftMarsJEI.ingredientRegistry.getIngredientType(ItemStack.class)).get(0);
 
             Item inputItem = input.get(0).getItem();
             if (inputItem == AsteroidsItems.atmosphericValve)
@@ -115,7 +114,7 @@ public class MethaneSynthRecipeCategory implements IRecipeCategory
                 itemstacks.set(2, input);
             }
 
-            itemstacks.set(3, ingredients.getOutputs(ItemStack.class).get(0));
+            itemstacks.set(3, ingredients.getOutputs(GalacticraftMarsJEI.ingredientRegistry.getIngredientType(ItemStack.class)).get(0));
         }
     }
 

@@ -10,18 +10,10 @@ package micdoodle8.mods.galacticraft.core.client.jei;
 import java.util.LinkedList;
 import java.util.List;
 import javax.annotation.Nonnull;
-import mezz.jei.api.BlankModPlugin;
-import mezz.jei.api.IGuiHelper;
-import mezz.jei.api.IJeiRuntime;
-import mezz.jei.api.IModRegistry;
-import mezz.jei.api.IRecipeRegistry;
-import mezz.jei.api.JEIPlugin;
-import mezz.jei.api.recipe.IRecipeCategory;
-import mezz.jei.api.recipe.IRecipeCategoryRegistration;
-import mezz.jei.api.recipe.IRecipeWrapper;
-import mezz.jei.api.recipe.IRecipeWrapperFactory;
-import mezz.jei.api.recipe.IStackHelper;
-import mezz.jei.api.recipe.VanillaRecipeCategoryUid;
+
+import mezz.jei.api.*;
+import mezz.jei.api.ingredients.IIngredientRegistry;
+import mezz.jei.api.recipe.*;
 import micdoodle8.mods.galacticraft.api.recipe.CompressorRecipes;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import micdoodle8.mods.galacticraft.api.recipe.ShapedRecipesGC;
@@ -53,46 +45,37 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 
 @JEIPlugin
-public class GalacticraftJEI extends BlankModPlugin
+public class GalacticraftJEI implements IModPlugin
 {
+	public static IIngredientRegistry ingredientRegistry;
+    private static IRecipeRegistry recipesCached;
 
-    private static IModRegistry registryCached = null;
-    private static IRecipeRegistry recipesCached = null;
-
-    private static boolean hiddenSteel = false;
-    private static boolean hiddenAdventure = false;
+    private static boolean hiddenSteel;
+    private static boolean hiddenAdventure;
     public static List<IRecipeWrapper> hidden = new LinkedList<>();
-    private static IRecipeCategory ingotCompressorCategory;
 
     @Override
     public void register(@Nonnull IModRegistry registry)
     {
-        registryCached = registry;
         IStackHelper stackHelper = registry.getJeiHelpers().getStackHelper();
+		GalacticraftJEI.ingredientRegistry = registry.getIngredientRegistry();
+		IIngredientType<ItemStack> stackIngredient = GalacticraftJEI.ingredientRegistry.getIngredientType(ItemStack.class);
 
-        registry.handleRecipes(INasaWorkbenchRecipe.class, Tier1RocketRecipeWrapper::new, RecipeCategories.ROCKET_T1_ID);
-        registry.handleRecipes(INasaWorkbenchRecipe.class, BuggyRecipeWrapper::new, RecipeCategories.BUGGY_ID);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new Tier1RocketRecipeWrapper(recipe, stackIngredient), RecipeCategories.ROCKET_T1_ID);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new BuggyRecipeWrapper(recipe, stackIngredient), RecipeCategories.BUGGY_ID);
         registry.handleRecipes(CircuitFabricatorRecipeWrapper.class, recipe -> recipe, RecipeCategories.CIRCUIT_FABRICATOR_ID);
-        registry.handleRecipes(ShapedRecipesGC.class, IngotCompressorShapedRecipeWrapper::new, RecipeCategories.INGOT_COMPRESSOR_ID);
-        registry.handleRecipes(ShapelessOreRecipeGC.class, new IRecipeWrapperFactory<ShapelessOreRecipeGC>()
-        {
-
-            @Override
-            public IRecipeWrapper getRecipeWrapper(ShapelessOreRecipeGC recipe)
-            {
-                return new IngotCompressorShapelessRecipeWrapper(stackHelper, recipe);
-            }
-        }, RecipeCategories.INGOT_COMPRESSOR_ID);
+        registry.handleRecipes(ShapedRecipesGC.class, recipe -> new IngotCompressorShapedRecipeWrapper(recipe, stackIngredient), RecipeCategories.INGOT_COMPRESSOR_ID);
+        registry.handleRecipes(ShapelessOreRecipeGC.class, recipe -> new IngotCompressorShapelessRecipeWrapper(stackHelper, recipe, stackIngredient), RecipeCategories.INGOT_COMPRESSOR_ID);
         registry.handleRecipes(RefineryRecipeWrapper.class, recipe -> recipe, RecipeCategories.REFINERY_ID);
         registry.handleRecipes(OxygenCompressorRecipeWrapper.class, recipe -> recipe, RecipeCategories.OXYGEN_COMPRESSOR_ID);
-        registry.handleRecipes(ShapedRecipeNBT.class, NBTSensitiveShapedRecipeWrapper::new, VanillaRecipeCategoryUid.CRAFTING);
+        registry.handleRecipes(ShapedRecipeNBT.class, recipe -> new NBTSensitiveShapedRecipeWrapper(recipe, stackIngredient), VanillaRecipeCategoryUid.CRAFTING);
 
         registry.addRecipes(Tier1RocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_T1_ID);
         registry.addRecipes(BuggyRecipeMaker.getRecipesList(), RecipeCategories.BUGGY_ID);
-        registry.addRecipes(CircuitFabricatorRecipeMaker.getRecipesList(), RecipeCategories.CIRCUIT_FABRICATOR_ID);
+        registry.addRecipes(CircuitFabricatorRecipeMaker.getRecipesList(GalacticraftJEI.ingredientRegistry), RecipeCategories.CIRCUIT_FABRICATOR_ID);
         registry.addRecipes(CompressorRecipes.getRecipeListAll(), RecipeCategories.INGOT_COMPRESSOR_ID);
-        registry.addRecipes(OxygenCompressorRecipeMaker.getRecipesList(), RecipeCategories.OXYGEN_COMPRESSOR_ID);
-        registry.addRecipes(RefineryRecipeMaker.getRecipesList(), RecipeCategories.REFINERY_ID);
+        registry.addRecipes(OxygenCompressorRecipeMaker.getRecipesList(stackIngredient), RecipeCategories.OXYGEN_COMPRESSOR_ID);
+        registry.addRecipes(RefineryRecipeMaker.getRecipesList(stackIngredient), RecipeCategories.REFINERY_ID);
 
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.nasaWorkbench), RecipeCategories.ROCKET_T1_ID, RecipeCategories.BUGGY_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.compactNasaWorkbench), RecipeCategories.ROCKET_T1_ID, RecipeCategories.BUGGY_ID);
@@ -112,29 +95,34 @@ public class GalacticraftJEI extends BlankModPlugin
     public void registerCategories(IRecipeCategoryRegistration registry)
     {
         IGuiHelper guiHelper = registry.getJeiHelpers().getGuiHelper();
-        ingotCompressorCategory = new IngotCompressorRecipeCategory(guiHelper);
-        registry.addRecipeCategories(new Tier1RocketRecipeCategory(guiHelper), new BuggyRecipeCategory(guiHelper), new CircuitFabricatorRecipeCategory(guiHelper), ingotCompressorCategory,
-            new OxygenCompressorRecipeCategory(guiHelper), new RefineryRecipeCategory(guiHelper));
+        registry.addRecipeCategories(
+			new Tier1RocketRecipeCategory(guiHelper),
+			new BuggyRecipeCategory(guiHelper),
+			new CircuitFabricatorRecipeCategory(guiHelper),
+			new IngotCompressorRecipeCategory(guiHelper),
+			new OxygenCompressorRecipeCategory(guiHelper),
+			new RefineryRecipeCategory(guiHelper));
     }
 
     private void addInformationPages(IModRegistry registry)
     {
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenPipe), ItemStack.class, GCCoreUtil.translate("jei.fluid_pipe.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.fuelLoader), ItemStack.class, GCCoreUtil.translate("jei.fuel_loader.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenCollector), ItemStack.class, GCCoreUtil.translate("jei.oxygen_collector.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenDistributor), ItemStack.class, GCCoreUtil.translate("jei.oxygen_distributor.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenSealer), ItemStack.class, GCCoreUtil.translate("jei.oxygen_sealer.info"));
+		IIngredientType<ItemStack> stackIngredient = registry.getIngredientRegistry().getIngredientType(ItemStack.class);
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenPipe), stackIngredient, GCCoreUtil.translate("jei.fluid_pipe.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.fuelLoader), stackIngredient, GCCoreUtil.translate("jei.fuel_loader.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenCollector), stackIngredient, GCCoreUtil.translate("jei.oxygen_collector.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenDistributor), stackIngredient, GCCoreUtil.translate("jei.oxygen_distributor.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenSealer), stackIngredient, GCCoreUtil.translate("jei.oxygen_sealer.info"));
         if (CompatibilityManager.isAppEngLoaded())
         {
-            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, new String[]
-            {GCCoreUtil.translate("jei.electric_compressor.info"), GCCoreUtil.translate("jei.electric_compressor.appeng.info")});
-        } else
-        {
-            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, GCCoreUtil.translate("jei.electric_compressor.info"));
+            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), stackIngredient, GCCoreUtil.translate("jei.electric_compressor.info"), GCCoreUtil.translate("jei.electric_compressor.appeng.info"));
         }
-        registry.addIngredientInfo(new ItemStack(GCBlocks.crafting), ItemStack.class, GCCoreUtil.translate("jei.magnetic_crafting.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.brightLamp), ItemStack.class, GCCoreUtil.translate("jei.arc_lamp.info"));
-        registry.addIngredientInfo(new ItemStack(GCItems.wrench), ItemStack.class, GCCoreUtil.translate("jei.wrench.info"));
+		else
+        {
+            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), stackIngredient, GCCoreUtil.translate("jei.electric_compressor.info"));
+        }
+        registry.addIngredientInfo(new ItemStack(GCBlocks.crafting), stackIngredient, GCCoreUtil.translate("jei.magnetic_crafting.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.brightLamp), stackIngredient, GCCoreUtil.translate("jei.arc_lamp.info"));
+        registry.addIngredientInfo(new ItemStack(GCItems.wrench), stackIngredient, GCCoreUtil.translate("jei.wrench.info"));
     }
 
     @Override
@@ -161,7 +149,7 @@ public class GalacticraftJEI extends BlankModPlugin
             unhide();
             List<IRecipe> toHide = CompressorRecipes.getRecipeListHidden(hideSteel, hideAdventure);
             hidden.clear();
-            List<IRecipeWrapper> allRW = recipesCached.getRecipeWrappers(ingotCompressorCategory);
+
             for (IRecipe recipe : toHide)
             {
                 hidden.add(recipesCached.getRecipeWrapper(recipe, RecipeCategories.INGOT_COMPRESSOR_ID));
@@ -174,7 +162,7 @@ public class GalacticraftJEI extends BlankModPlugin
     {
         for (IRecipeWrapper wrapper : hidden)
         {
-            recipesCached.hideRecipe(wrapper);
+            recipesCached.hideRecipe(wrapper, VanillaRecipeCategoryUid.CRAFTING);
         }
     }
 
@@ -182,7 +170,7 @@ public class GalacticraftJEI extends BlankModPlugin
     {
         for (IRecipeWrapper wrapper : hidden)
         {
-            recipesCached.unhideRecipe(wrapper);
+            recipesCached.unhideRecipe(wrapper, VanillaRecipeCategoryUid.CRAFTING);
         }
     }
 }

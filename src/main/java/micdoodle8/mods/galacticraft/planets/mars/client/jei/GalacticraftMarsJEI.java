@@ -8,10 +8,10 @@
 package micdoodle8.mods.galacticraft.planets.mars.client.jei;
 
 import javax.annotation.Nonnull;
-import mezz.jei.api.BlankModPlugin;
-import mezz.jei.api.IGuiHelper;
-import mezz.jei.api.IModRegistry;
-import mezz.jei.api.JEIPlugin;
+
+import mezz.jei.api.*;
+import mezz.jei.api.ingredients.IIngredientRegistry;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.IRecipeCategoryRegistration;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -32,21 +32,24 @@ import micdoodle8.mods.galacticraft.planets.mars.client.jei.tier2rocket.Tier2Roc
 import net.minecraft.item.ItemStack;
 
 @JEIPlugin
-public class GalacticraftMarsJEI extends BlankModPlugin
+public class GalacticraftMarsJEI implements IModPlugin
 {
+	public static IIngredientRegistry ingredientRegistry;
 
     @Override
     public void register(@Nonnull IModRegistry registry)
     {
-        registry.handleRecipes(INasaWorkbenchRecipe.class, Tier2RocketRecipeWrapper::new, RecipeCategories.ROCKET_T2_ID);
+		GalacticraftMarsJEI.ingredientRegistry = registry.getIngredientRegistry();
+		IIngredientType<ItemStack> stackIngredient = GalacticraftMarsJEI.ingredientRegistry.getIngredientType(ItemStack.class);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new Tier2RocketRecipeWrapper(recipe, stackIngredient), RecipeCategories.ROCKET_T2_ID);
         registry.handleRecipes(GasLiquefierRecipeWrapper.class, recipe -> recipe, RecipeCategories.GAS_LIQUEFIER_ID);
-        registry.handleRecipes(INasaWorkbenchRecipe.class, CargoRocketRecipeWrapper::new, RecipeCategories.ROCKET_CARGO_ID);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new CargoRocketRecipeWrapper(recipe, stackIngredient), RecipeCategories.ROCKET_CARGO_ID);
         registry.handleRecipes(MethaneSynthRecipeWrapper.class, recipe -> recipe, RecipeCategories.METHANE_SYNTHESIZER_ID);
 
         registry.addRecipes(Tier2RocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_T2_ID);
-        registry.addRecipes(GasLiquefierRecipeMaker.getRecipesList(), RecipeCategories.GAS_LIQUEFIER_ID);
+        registry.addRecipes(GasLiquefierRecipeMaker.getRecipesList(stackIngredient), RecipeCategories.GAS_LIQUEFIER_ID);
         registry.addRecipes(CargoRocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_CARGO_ID);
-        registry.addRecipes(MethaneSynthRecipeMaker.getRecipesList(), RecipeCategories.METHANE_SYNTHESIZER_ID);
+        registry.addRecipes(MethaneSynthRecipeMaker.getRecipesList(stackIngredient), RecipeCategories.METHANE_SYNTHESIZER_ID);
 
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.nasaWorkbench), RecipeCategories.ROCKET_T2_ID, RecipeCategories.ROCKET_CARGO_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.compactNasaWorkbench), RecipeCategories.ROCKET_T2_ID, RecipeCategories.ROCKET_CARGO_ID);

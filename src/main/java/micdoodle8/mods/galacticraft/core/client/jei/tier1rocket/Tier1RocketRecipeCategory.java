@@ -21,7 +21,7 @@ import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.util.ResourceLocation;
 
-public class Tier1RocketRecipeCategory implements IRecipeCategory
+public class Tier1RocketRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
 
     private static final ResourceLocation rocketGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/rocketbench.png");

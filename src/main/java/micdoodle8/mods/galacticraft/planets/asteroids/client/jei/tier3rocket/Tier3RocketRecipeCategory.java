@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.util.ResourceLocation;
 
-public class Tier3RocketRecipeCategory implements IRecipeCategory
+public class Tier3RocketRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
 
     private static final ResourceLocation rocketGuiTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/schematic_rocket_t3_recipe.png");

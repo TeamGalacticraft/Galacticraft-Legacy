@@ -23,12 +23,13 @@ import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
+import micdoodle8.mods.galacticraft.planets.mars.client.jei.GalacticraftMarsJEI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
-public class GasLiquefierRecipeCategory implements IRecipeCategory
+public class GasLiquefierRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
 
     private static final ResourceLocation refineryGuiTex = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/gas_liquefier_recipe.png");
@@ -132,9 +133,8 @@ public class GasLiquefierRecipeCategory implements IRecipeCategory
 
         if (recipeWrapper instanceof GasLiquefierRecipeWrapper)
         {
-            GasLiquefierRecipeWrapper gasLiquefierRecipeWrapper = (GasLiquefierRecipeWrapper) recipeWrapper;
-            List<ItemStack> input = ingredients.getInputs(ItemStack.class).get(0);
-            List<ItemStack> output = ingredients.getOutputs(ItemStack.class).get(0);
+            List<ItemStack> input = ingredients.getInputs(GalacticraftMarsJEI.ingredientRegistry.getIngredientType(ItemStack.class)).get(0);
+            List<ItemStack> output = ingredients.getOutputs(GalacticraftMarsJEI.ingredientRegistry.getIngredientType(ItemStack.class)).get(0);
             itemstacks.set(0, input);
 
             Item inputItem = input.get(0).getItem();
