@@ -8,10 +8,9 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.client.jei;
 
 import javax.annotation.Nonnull;
-import mezz.jei.api.BlankModPlugin;
-import mezz.jei.api.IGuiHelper;
-import mezz.jei.api.IModRegistry;
-import mezz.jei.api.JEIPlugin;
+
+import mezz.jei.api.*;
+import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.IRecipeCategoryRegistration;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
@@ -25,14 +24,15 @@ import micdoodle8.mods.galacticraft.planets.asteroids.client.jei.tier3rocket.Tie
 import net.minecraft.item.ItemStack;
 
 @JEIPlugin
-public class GalacticraftAsteroidsJEI extends BlankModPlugin
+public class GalacticraftAsteroidsJEI implements IModPlugin
 {
 
     @Override
     public void register(@Nonnull IModRegistry registry)
     {
-        registry.handleRecipes(INasaWorkbenchRecipe.class, Tier3RocketRecipeWrapper::new, RecipeCategories.ROCKET_T3_ID);
-        registry.handleRecipes(INasaWorkbenchRecipe.class, AstroMinerRecipeWrapper::new, RecipeCategories.ASTRO_MINER_ID);
+		IIngredientType<ItemStack> stackIngredient = registry.getIngredientRegistry().getIngredientType(ItemStack.class);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new Tier3RocketRecipeWrapper(recipe, stackIngredient), RecipeCategories.ROCKET_T3_ID);
+        registry.handleRecipes(INasaWorkbenchRecipe.class, recipe -> new AstroMinerRecipeWrapper(recipe, stackIngredient), RecipeCategories.ASTRO_MINER_ID);
 
         registry.addRecipes(Tier3RocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_T3_ID);
         registry.addRecipes(GalacticraftRegistry.getAstroMinerRecipes(), RecipeCategories.ASTRO_MINER_ID);

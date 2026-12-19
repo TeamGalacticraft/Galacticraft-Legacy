@@ -20,9 +20,8 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.util.ResourceLocation;
 
-public class CargoRocketRecipeCategory implements IRecipeCategory
+public class CargoRocketRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation rocketGuiTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/schematic_rocket_cargo.png");
 
     @Nonnull private final IDrawable background;

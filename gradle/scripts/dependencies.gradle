@@ -25,6 +25,10 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    maven {
+        name = "Jared's maven"
+        url = "https://maven.blamejared.com/"
+    }
     mavenLocal() // Must be last for caching to work
     flatDir {
         dirs "$projectDir/deps"
@@ -87,7 +91,7 @@ dependencies {
     compileOnly("curse.maven:redstone-flux-270789:${redstone_flux_version}")
     compileOnly("maven.modrinth:actually-additions:${actually_additions_version}")
     compileOnly("curse.maven:playerapi-449521:${playerapi_version}")
-    implementation("maven.modrinth:jei:${jei_version}")
+    implementation("mezz.jei:jei_1.12.2:${jei_version}")
 
     // Project lombok
     compileOnly "org.projectlombok:lombok:${lombok_version}"

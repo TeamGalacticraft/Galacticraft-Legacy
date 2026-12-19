@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.client.jei;
 
 public class RecipeCategories
 {
-
     public static final String ROCKET_T1_ID = "galacticraft.rocketT1";
     public static final String ROCKET_T2_ID = "galacticraft.rocketT2";
     public static final String ROCKET_T3_ID = "galacticraft.rocketT3";
@@ -22,5 +21,4 @@ public class RecipeCategories
     public static final String GAS_LIQUEFIER_ID = "galacticraft.gas_liquefier";
     public static final String METHANE_SYNTHESIZER_ID = "galacticraft.methaneSynthesizer";
     public static final String ASTRO_MINER_ID = "galacticraft.astroMiner";
-    public static final String RECIPE_NBTSENSITIVE = "galacticraft.recipeShapedNBT";
 }

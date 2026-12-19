@@ -15,7 +15,7 @@ import mezz.jei.api.gui.IDrawableStatic;
 import mezz.jei.api.gui.IGuiItemStackGroup;
 import mezz.jei.api.gui.IRecipeLayout;
 import mezz.jei.api.ingredients.IIngredients;
-import mezz.jei.api.recipe.BlankRecipeCategory;
+import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -24,16 +24,15 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
-public class OxygenCompressorRecipeCategory extends BlankRecipeCategory
+public class OxygenCompressorRecipeCategory implements IRecipeCategory<IRecipeWrapper>
 {
-
     private static final ResourceLocation compressorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/compressor.png");
 
     @Nonnull private final IDrawable background;
     @Nonnull private final String localizedName;
 
-    private IDrawableAnimated oxygenBar;
-    private IDrawable oxygenLabel;
+    private final IDrawableAnimated oxygenBar;
+    private final IDrawable oxygenLabel;
 
     public OxygenCompressorRecipeCategory(IGuiHelper guiHelper)
     {

@@ -16,9 +16,8 @@ import net.minecraft.inventory.Slot;
 
 public class MagneticCraftingTransferInfo implements IRecipeTransferInfo<ContainerCrafting>
 {
-
     @Override
-    public Class getContainerClass()
+    public Class<ContainerCrafting> getContainerClass()
     {
         return ContainerCrafting.class;
     }
