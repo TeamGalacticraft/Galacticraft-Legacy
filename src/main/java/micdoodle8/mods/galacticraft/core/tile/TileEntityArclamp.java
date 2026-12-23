@@ -293,10 +293,31 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
     public void lightArea()
     {
-        if (this.usingBuckets.getAndSet(true) || this.usingLightList.getAndSet(true))
+        if (this.usingBuckets.getAndSet(true))
         {
             return;
         }
+
+        try
+        {
+            if (!this.usingLightList.getAndSet(true))
+            {
+                try
+                {
+                    this.doLightArea();
+                } finally
+                {
+                    this.usingLightList.set(false);
+                }
+            }
+        } finally
+        {
+            this.usingBuckets.set(false);
+        }
+    }
+
+    private void doLightArea()
+    {
 //        long time1 = System.nanoTime();
         int index = 0;
         Block air = Blocks.AIR;
@@ -495,7 +516,11 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         // Look for any holdover bright blocks which are no longer lit (e.g.
         // because the Arc Lamp became blocked in a tunnel)
-        airToRevert.removeAll(airNew);
+        // Not removeAll(): that scans the whole airNew list for every element
+        for (BlockVec3 vec : airNew)
+        {
+            airToRevert.remove(vec);
+        }
         index = 0;
         dirty = false;
         for (Object obj : airToRevert)
@@ -516,9 +541,6 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 //        long time3 = System.nanoTime();
 //        float total = (time3 - time1) / 1000000.0F;
 //        GalacticraftCore.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms");
-
-        this.usingBuckets.set(false);
-        this.usingLightList.set(false);
     }
 
     @Override
@@ -635,12 +657,17 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         }
         if (!this.usingLightList.getAndSet(true))
         {
-            for (BlockVec3 vec : this.airToRestore)
+            try
             {
-                index = this.checkLightPartA(EnumSkyBlock.BLOCK, vec.toBlockPos(), index);
+                for (BlockVec3 vec : this.airToRestore)
+                {
+                    index = this.checkLightPartA(EnumSkyBlock.BLOCK, vec.toBlockPos(), index);
+                }
+                this.checkLightPartB(EnumSkyBlock.BLOCK, index);
+            } finally
+            {
+                this.usingLightList.set(false);
             }
-            this.checkLightPartB(EnumSkyBlock.BLOCK, index);
-            this.usingLightList.set(false);
         }
         this.airToRestore.clear();
         this.checkLightFor(EnumSkyBlock.BLOCK, this.pos);
