@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
+import com.google.common.base.Predicate;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import net.minecraft.block.Block;
@@ -16,6 +17,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.common.IWorldGenerator;
@@ -64,6 +66,9 @@ public class OverworldGenerator implements IWorldGenerator
         double var13 = par5 + 8 - MathHelper.cos(var6) * this.amountPerVein / 8.0F;
         double var15 = par4 + par2Random.nextInt(3) - 2;
         double var17 = par4 + par2Random.nextInt(3) - 2;
+        final IBlockState oreState = this.oreBlock.getStateFromMeta(this.metadata);
+        final Predicate<IBlockState> stone = BlockMatcher.forBlock(Blocks.STONE);
+        Chunk chunk = null;
 
         for (int var19 = 0; var19 <= this.amountPerVein; ++var19)
         {
@@ -86,7 +91,7 @@ public class OverworldGenerator implements IWorldGenerator
 
                 if (var39 * var39 < 1.0D)
                 {
-                    for (int var41 = var33; var41 <= var36; ++var41)
+                    for (int var41 = Math.max(var33, 0); var41 <= var36 && var41 < 256; ++var41)
                     {
                         double var42 = (var41 + 0.5D - var22) / (var30 / 2.0D);
 
@@ -96,11 +101,21 @@ public class OverworldGenerator implements IWorldGenerator
                             {
                                 double var45 = (var44 + 0.5D - var24) / (var28 / 2.0D);
 
-                                BlockPos pos = new BlockPos(var38, var41, var44);
-                                IBlockState state = par1World.getBlockState(pos);
-                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0D && state.getBlock().isReplaceableOreGen(state, par1World, pos, BlockMatcher.forBlock(Blocks.STONE)))
+                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0D)
                                 {
-                                    par1World.setBlockState(new BlockPos(var38, var41, var44), this.oreBlock.getStateFromMeta(this.metadata), 2);
+                                    if (chunk == null || chunk.x != var38 >> 4 || chunk.z != var44 >> 4)
+                                    {
+                                        chunk = par1World.getChunk(var38 >> 4, var44 >> 4);
+                                    }
+
+                                    BlockPos pos = new BlockPos(var38, var41, var44);
+                                    IBlockState state = chunk.getBlockState(pos);
+
+                                    if (state.getBlock().isReplaceableOreGen(state, par1World, pos, stone))
+                                    {
+                                        // 16: no observer updates, there are no observers during worldgen
+                                        par1World.setBlockState(pos, oreState, 2 | 16);
+                                    }
                                 }
                             }
                         }

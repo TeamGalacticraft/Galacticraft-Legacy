@@ -20,6 +20,7 @@ import micdoodle8.mods.galacticraft.core.perlin.NoiseModule;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Billowed;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Gradient;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.world.gen.ChunkPrimerConverter;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.AsteroidBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
@@ -100,6 +101,12 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 
     private static final int ASTEROID_CHANCE = 800; // About 1 / n chance per XZ
                                                     // pair
+
+    // Upper limits of the noise, used to skip calculating it. 2D gradient noise
+    // cannot exceed sqrt(2) and 3D gradient noise cannot exceed 2, before
+    // multiplying by the amplitudes set in the constructor
+    private static final double MAX_DENSITY_NOISE = 1.1D;
+    private static final float MAX_TURBULENCE_NOISE = 1.01F;
 
     private static final int ASTEROID_CORE_CHANCE = 2; // 1 / n chance per
                                                        // asteroid
@@ -227,9 +234,11 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 {
                     for (int z = minZ; z < maxZ; z += 2)
                     {
-                        // The next line is called 3136 times per chunk
-                        // generated. getNoise is a little slow.
-                        if (this.randFromPointPos(x, z) < (this.asteroidDensity.getNoise(x, z) + .4) / asteroidChance)
+                        // This is called 2304 times per chunk generated.
+                        // getNoise is a little slow, so first rule out all
+                        // points which are too high for any noise value.
+                        final float point = this.randFromPointPos(x, z);
+                        if (point < (MAX_DENSITY_NOISE + .4) / asteroidChance && point < (this.asteroidDensity.getNoise(x, z) + .4) / asteroidChance)
                         {
                             random.setSeed(x + z * 3067);
                             int y = random.nextInt(rangeY) + ChunkProviderAsteroids.MIN_ASTEROID_Y;
@@ -381,6 +390,10 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                     int distanceY = asteroidY - y;
                     distanceY *= distanceY;
                     float distance = dSizeX + distanceY / sizeY + dSizeZ;
+                    if (distance > 1 + MAX_TURBULENCE_NOISE)
+                    {
+                        continue; // outside the asteroid, whatever the noise
+                    }
                     float distanceAbove = distance;
                     distance += this.asteroidTurbulance.getNoise(xx, y, zz);
 
@@ -480,6 +493,10 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                         int distanceY = asteroidY - y;
                         distanceY *= distanceY;
                         float distance = distanceX / sizeX + distanceY / sizeY + distanceZ / sizeZ;
+                        if (distance > 1 + MAX_TURBULENCE_NOISE)
+                        {
+                            continue;
+                        }
                         distance += this.asteroidTurbulance.getNoise(x + chunkX, y, z + chunkZ);
 
                         if (distance <= 1)
@@ -573,7 +590,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         }
 
 //        long time2 = System.nanoTime();
-        final Chunk var4 = new Chunk(this.world, primer, par1, par2);
+        final Chunk var4 = ChunkPrimerConverter.createChunk(this.world, primer, par1, par2, ChunkProviderAsteroids.CHUNK_SIZE_Y);
         final byte[] biomesArray = var4.getBiomeArray();
 
         final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
@@ -842,6 +859,8 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
             }
         }
 
+        final ExtendedBlockStorage[] storageArrays = chunk.getBlockStorageArray();
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int i = chunk.getTopFilledSegment();
         chunk.heightMapMinimum = Integer.MAX_VALUE;
 
@@ -858,7 +877,16 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 {
                     if (y > 0)
                     {
-                        if (chunk.getBlockLightOpacity(new BlockPos(j, y - 1, k)) == 0)
+                        final ExtendedBlockStorage storage = storageArrays[y - 1 >> 4];
+
+                        if (storage.isEmpty())
+                        {
+                            // Only air here, go on with the section below
+                            y = y - 1 >> 4 << 4;
+                            continue;
+                        }
+
+                        if (storage.get(j, y - 1 & 15, k).getBlock() == Blocks.AIR || chunk.getBlockLightOpacity(pos.setPos(j, y - 1, k)) == 0)
                         {
                             --y;
                             continue;
