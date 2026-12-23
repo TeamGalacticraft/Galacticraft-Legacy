@@ -71,9 +71,8 @@ public class MapGenVillageMoon extends MapGenStructure
         final int regionX = Math.floorDiv(i, spacing);
         final int regionZ = Math.floorDiv(j, spacing);
 
-        // Seed with the region, not with the chunk: every chunk of a region has
-        // to agree on the one position where its village goes.
-        // findNearestStructurePosBySpacing() relies on this as well.
+        // Seeded with the region, not the chunk: all chunks of a region must agree on the village
+        // position, and findNearestStructurePosBySpacing() relies on it
         final Random regionRand = this.world.setRandomSeed(regionX, regionZ, SEED_SALT);
         final int villageX = regionX * spacing + regionRand.nextInt(spacing - separation);
         final int villageZ = regionZ * spacing + regionRand.nextInt(spacing - separation);

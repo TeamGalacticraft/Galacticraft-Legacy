@@ -128,11 +128,7 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
         }
     }
 
-    /**
-     * The asteroids are lit by invisible bright air blocks, which worldgen
-     * places directly against the rock and ice. These have light level 15 but
-     * only imitate sunlight, so they must not melt the ice.
-     */
+    // The asteroids' invisible bright air has light level 15, but must not melt the ice
     private boolean isNextToHeatSource(World worldIn, BlockPos pos)
     {
         final int minLight = 14 - this.getLightOpacity(worldIn.getBlockState(pos));

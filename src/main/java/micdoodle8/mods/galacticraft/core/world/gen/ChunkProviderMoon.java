@@ -212,7 +212,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
                 {
                     for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++)
                     {
-                        // Called 6400 times per chunk: rule out nearly all points before getting the noise, which is slow
+                        // getNoise is slow, so rule out nearly all points first
                         final double point = Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000));
                         if (point < MAX_CRATER_NOISE / ChunkProviderMoon.CRATER_PROB
                             && point < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z) / ChunkProviderMoon.CRATER_PROB)
