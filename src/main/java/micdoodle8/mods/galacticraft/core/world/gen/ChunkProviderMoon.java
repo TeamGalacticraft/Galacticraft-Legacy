@@ -185,7 +185,10 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
         this.dungeonGeneratorMoon.generate(this.world, x, z, chunkprimer);
-        this.villageGenerator.generate(this.world, x, z, chunkprimer);
+        if (!ConfigManagerCore.disableMoonVillageGen)
+        {
+            this.villageGenerator.generate(this.world, x, z, chunkprimer);
+        }
 
         Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
         byte[] abyte = chunk.getBiomeArray();
