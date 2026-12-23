@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
+import micdoodle8.mods.galacticraft.api.event.wgen.GCCoreEventPopulate;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
@@ -47,6 +48,8 @@ import net.minecraft.world.gen.feature.WorldGenFlowers;
 import net.minecraft.world.gen.feature.WorldGenLakes;
 import net.minecraft.world.gen.feature.WorldGenTallGrass;
 import net.minecraft.world.gen.feature.WorldGenTrees;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.ForgeEventFactory;
 
 public class ChunkProviderAsteroids extends ChunkProviderBase
 {
@@ -651,6 +654,10 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         long var9 = this.rand.nextLong() / 2L * 2L + 1L;
         this.rand.setSeed(chunkX * var7 + chunkZ * var9 ^ this.world.getSeed());
 
+        final BlockPos chunkPos = new BlockPos(x, 0, z);
+        ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, chunkX, chunkZ, false);
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, this.rand, chunkPos));
+
         // 50:50 chance to include small blocks each chunk
         if (this.rand.nextBoolean())
         {
@@ -816,6 +823,9 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         }
 
         this.dungeonGenerator.generateStructure(this.world, this.rand, new ChunkPos(chunkX, chunkZ));
+
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, this.rand, chunkPos));
+        ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, chunkX, chunkZ, false);
     }
 
     @Override

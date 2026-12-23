@@ -103,6 +103,7 @@ public class AsteroidsModule implements IPlanetsModule
     public void preInit(FMLPreInitializationEvent event)
     {
         AsteroidsModule.planetAsteroids = new Planet("asteroids").setParentSolarSystem(GalacticraftCore.solarSystemSol);
+        AsteroidsModule.planetAsteroids.setSolidGround(false);
 
         playerHandler = new AsteroidsPlayerHandler();
         MinecraftForge.EVENT_BUS.register(playerHandler);

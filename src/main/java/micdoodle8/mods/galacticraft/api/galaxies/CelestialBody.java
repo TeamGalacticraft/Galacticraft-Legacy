@@ -45,6 +45,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     protected boolean isReachable = false;
     protected boolean forceStaticLoad = true;
     protected int tierRequired = 0;
+    protected boolean solidGround = true;
 
     public AtmosphereInfo atmosphere = new AtmosphereInfo(false, false, false, 0.0F, 0.0F, 1.0F);
     protected LinkedList<Biome> biomeInfo;
@@ -134,6 +135,20 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     public CelestialBody setTierRequired(int tierRequired)
     {
         this.tierRequired = tierRequired;
+        return this;
+    }
+
+    /**
+     *  Whether there is ground everywhere, false for places like asteroid belts and space stations. Structures and vehicles need another way to find a place there.
+     */
+    public boolean hasSolidGround()
+    {
+        return this.solidGround;
+    }
+
+    public CelestialBody setSolidGround(boolean solidGround)
+    {
+        this.solidGround = solidGround;
         return this;
     }
 

@@ -17,6 +17,7 @@ public class Satellite extends CelestialBody implements IChildBody
     public Satellite(String satelliteName)
     {
         super(CelestialType.SATELLITE, satelliteName);
+        this.setSolidGround(false);
     }
 
     @Override

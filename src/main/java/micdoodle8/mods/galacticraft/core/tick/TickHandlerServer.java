@@ -68,6 +68,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
+import micdoodle8.mods.galacticraft.core.util.PlanetSelectionHandler;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledBlockChange;
@@ -294,7 +295,10 @@ public class TickHandlerServer
                         {
                             final WorldServer world = (WorldServer) change.getPlayer().world;
 
-                            WorldUtil.transferEntityToDimension(change.getPlayer(), dim, world);
+                            if (WorldUtil.transferEntityToDimension(change.getPlayer(), dim, world, PlanetSelectionHandler.hasRocket(change.getPlayer()), null) != null)
+                            {
+                                PlanetSelectionHandler.onPilotArrived(change.getPlayer(), dim);
+                            }
                         }
                     } else
                     {
@@ -312,6 +316,7 @@ public class TickHandlerServer
             }
 
             TickHandlerServer.scheduledDimensionChanges.clear();
+            PlanetSelectionHandler.onServerTick();
 
             if (MapUtil.calculatingMap.get())
             {
