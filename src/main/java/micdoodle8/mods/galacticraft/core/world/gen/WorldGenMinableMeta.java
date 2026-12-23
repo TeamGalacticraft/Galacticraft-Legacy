@@ -100,8 +100,7 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
                                 if (xySquared + dz * dz < 1.0D)
                                 {
-                                    // Most of the ore tries hit nothing, so avoid the chunk
-                                    // lookup in World.getBlockState() for every block
+                                    // Avoids the chunk lookup of World.getBlockState() for every block
                                     if (chunk == null || chunk.x != x >> 4 || chunk.z != z >> 4)
                                     {
                                         chunk = worldIn.getChunk(x >> 4, z >> 4);
@@ -110,7 +109,7 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
                                     if (state.getBlock() == this.fillerID && state.getBlock().getMetaFromState(state) == this.fillerMetadata)
                                     {
-                                        // 16: no observer updates, there are no observers during worldgen
+                                        // 16: no observer updates
                                         worldIn.setBlockState(new BlockPos(x, y, z), oreState, 2 | 16);
                                     }
                                 }

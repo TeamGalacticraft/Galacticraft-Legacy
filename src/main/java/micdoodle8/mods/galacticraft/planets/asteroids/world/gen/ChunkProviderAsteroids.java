@@ -102,9 +102,8 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
     private static final int ASTEROID_CHANCE = 800; // About 1 / n chance per XZ
                                                     // pair
 
-    // Upper limits of the noise, used to skip calculating it. 2D gradient noise
-    // cannot exceed sqrt(2) and 3D gradient noise cannot exceed 2, before
-    // multiplying by the amplitudes set in the constructor
+    // Upper limits of the noise: gradient noise cannot exceed sqrt(2) in 2D and 2 in 3D,
+    // times the amplitudes set in the constructor
     private static final double MAX_DENSITY_NOISE = 1.1D;
     private static final float MAX_TURBULENCE_NOISE = 1.01F;
 
@@ -234,9 +233,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 {
                     for (int z = minZ; z < maxZ; z += 2)
                     {
-                        // This is called 2304 times per chunk generated.
-                        // getNoise is a little slow, so first rule out all
-                        // points which are too high for any noise value.
+                        // getNoise is slow, so rule out points which are too high for any noise value first
                         final float point = this.randFromPointPos(x, z);
                         if (point < (MAX_DENSITY_NOISE + .4) / asteroidChance && point < (this.asteroidDensity.getNoise(x, z) + .4) / asteroidChance)
                         {
@@ -392,7 +389,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                     float distance = dSizeX + distanceY / sizeY + dSizeZ;
                     if (distance > 1 + MAX_TURBULENCE_NOISE)
                     {
-                        continue; // outside the asteroid, whatever the noise
+                        continue;
                     }
                     float distanceAbove = distance;
                     distance += this.asteroidTurbulance.getNoise(xx, y, zz);
@@ -881,7 +878,6 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 
                         if (storage.isEmpty())
                         {
-                            // Only air here, go on with the section below
                             y = y - 1 >> 4 << 4;
                             continue;
                         }

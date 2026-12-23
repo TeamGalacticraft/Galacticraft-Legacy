@@ -113,7 +113,7 @@ public class OverworldGenerator implements IWorldGenerator
 
                                     if (state.getBlock().isReplaceableOreGen(state, par1World, pos, stone))
                                     {
-                                        // 16: no observer updates, there are no observers during worldgen
+                                        // 16: no observer updates
                                         par1World.setBlockState(pos, oreState, 2 | 16);
                                     }
                                 }

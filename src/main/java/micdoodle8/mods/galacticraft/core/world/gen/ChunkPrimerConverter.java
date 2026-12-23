@@ -18,14 +18,7 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 public class ChunkPrimerConverter
 {
 
-    /**
-     * Gives the same chunk as {@link Chunk#Chunk(World, ChunkPrimer, int, int)},
-     * but is faster for primers which are mostly air: it only looks at the
-     * blocks below the given height, and only asks for the material when the
-     * block changes.
-     *
-     * @param height the primer must be empty from this y level upwards
-     */
+    /** The primer must be empty from this height upwards. */
     public static Chunk createChunk(World world, ChunkPrimer primer, int chunkX, int chunkZ, int height)
     {
         final Chunk chunk = new Chunk(world, chunkX, chunkZ);

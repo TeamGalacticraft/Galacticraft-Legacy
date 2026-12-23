@@ -113,7 +113,6 @@ public class ChunkProviderVenus extends ChunkProviderBase
         this.biomesForGeneration = this.world.getBiomeProvider().getBiomesForGeneration(this.biomesForGeneration, chunkX * 4 - 2, chunkZ * 4 - 2, 10, 10);
         this.createLandPerBiome(chunkX * 4, chunkZ * 4);
 
-        // The same for the whole column, so only get this slow noise once for each
         final double[] surfaceNoise = new double[256];
 
         for (int x = 0; x < 16; ++x)
