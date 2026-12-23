@@ -19,10 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.server.permission.PermissionAPI;
 
-/**
- * Space travel for add-ons which have their own vehicles. Only use this on the
- * server.
- */
+/** Only use this on the server. */
 public final class SpaceTravelAPI
 {
 
@@ -30,37 +27,18 @@ public final class SpaceTravelAPI
     {
     }
 
-    /**
-     * Opens the planet selection for a pilot who does not use a Galacticraft
-     * rocket. The passengers wait, and travel to the destination the pilot picks.
-     * <p> A passenger gets their own planet selection if the pilot leaves the game,
-     * or if the passenger may not enter the space station the pilot picked. <p>
-     * Nobody gets a rocket back on arrival. Remove your vehicle and take care of
-     * its contents before calling this.
-     *
-     * @param pilot the player who picks the destination
-     * @param passengers the players who come along, can be empty
-     * @param tier the rocket tier, this limits the possible destinations
-     */
+    /** Remove your vehicle and its contents first: nobody gets a rocket back on arrival. */
     public static void openPlanetSelection(EntityPlayerMP pilot, Collection<EntityPlayerMP> passengers, int tier)
     {
         PlanetSelectionHandler.open(pilot, passengers, tier);
     }
 
-    /**
-     * @return whether the player has the planet selection open and did not travel
-     *         yet. This is false for waiting passengers.
-     */
+    /** False for passengers who wait for the pilot. */
     public static boolean isSelectingPlanet(EntityPlayerMP player)
     {
         return GCPlayerStats.get(player).isUsingPlanetSelectionGui();
     }
 
-    /**
-     * @param homePlanetID the dimension ID of the body the space station orbits
-     * @return the dimension ID of the player's space station, or null if the player
-     *         has none there
-     */
     @Nullable
     public static Integer getSpaceStation(EntityPlayerMP player, int homePlanetID)
     {
@@ -69,14 +47,7 @@ public final class SpaceTravelAPI
         return stationID == null || stationID == 0 || stationID == -1 ? null : stationID;
     }
 
-    /**
-     * Finds the player's space station, or creates it for free if there is none
-     * yet.
-     *
-     * @param homePlanetID the dimension ID of the body the space station orbits
-     * @return the dimension ID of the space station, or null if the player has none
-     *         and may not create one there
-     */
+    /** Null if the player has none and may not create one there. */
     @Nullable
     public static Integer getOrCreateSpaceStation(EntityPlayerMP player, int homePlanetID)
     {
@@ -91,10 +62,6 @@ public final class SpaceTravelAPI
         return stationID;
     }
 
-    /**
-     * @param homePlanetID the dimension ID of a celestial body
-     * @return whether space stations can orbit this body
-     */
     public static boolean canHaveSpaceStation(int homePlanetID)
     {
         for (Satellite satellite : GalaxyRegistry.getRegisteredSatellites().values())

@@ -138,9 +138,6 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
         return this;
     }
 
-    /**
-     *  Whether there is ground everywhere, false for places like asteroid belts and space stations. Structures and vehicles need another way to find a place there.
-     */
     public boolean hasSolidGround()
     {
         return this.solidGround;

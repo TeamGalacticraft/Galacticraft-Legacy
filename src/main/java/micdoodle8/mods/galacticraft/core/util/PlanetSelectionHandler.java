@@ -21,14 +21,9 @@ import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
 
-/**
- * Keeps track of players who travel without a Galacticraft rocket, see
- * {@link SpaceTravelAPI#openPlanetSelection}
- */
 public class PlanetSelectionHandler
 {
 
-    /** Space between the landers of the passengers, in blocks */
     private static final int LANDER_DISTANCE = 8;
     private static final List<Selection> selections = new ArrayList<>();
 
@@ -80,9 +75,7 @@ public class PlanetSelectionHandler
         }
     }
 
-    /**
-     * Removes what is left from the last rocket, or the player would get it again
-     */
+    // Otherwise the player would get the last rocket again
     private static void prepare(EntityPlayerMP player, int offset)
     {
         GCPlayerStats stats = GCPlayerStats.get(player);
@@ -99,17 +92,11 @@ public class PlanetSelectionHandler
         return !passenger.hasDisconnected() && !passenger.isDead && passenger.getRidingEntity() instanceof EntityCelestialFake;
     }
 
-    /**
-     * @return whether the pilot has a rocket which has to come along
-     */
     public static boolean hasRocket(EntityPlayerMP pilot)
     {
         return selections.stream().noneMatch(selection -> selection.pilot == pilot);
     }
 
-    /**
-     * The pilot has travelled to this dimension, so bring the passengers.
-     */
     public static void onPilotArrived(EntityPlayerMP pilot, int dimensionID)
     {
         for (Selection selection : new ArrayList<>(selections))
@@ -150,7 +137,6 @@ public class PlanetSelectionHandler
             {
                 selections.remove(selection);
 
-                // Nobody picks a destination for them any more
                 for (EntityPlayerMP passenger : selection.passengers)
                 {
                     open(passenger, Collections.emptyList(), selection.tier);
@@ -159,10 +145,7 @@ public class PlanetSelectionHandler
         }
     }
 
-    /**
-     * Waiting passengers cannot get out, so they pick a destination themselves when
-     * they come back. This is called before the player is saved.
-     */
+    // Waiting passengers cannot get out, so they choose when they return. Runs before the player is saved.
     @SubscribeEvent
     public void onPlayerLoggedOut(PlayerLoggedOutEvent event)
     {

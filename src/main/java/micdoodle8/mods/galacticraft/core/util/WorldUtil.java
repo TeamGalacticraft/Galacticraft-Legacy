@@ -1059,7 +1059,6 @@ public class WorldUtil
                 stats.setChestSpawnCooldown(0);
             } else
             {
-                // Spawn in a lander if appropriate
                 type.onSpaceDimensionChanged(worldNew, (EntityPlayerMP) entity, ridingRocket != null);
             }
         }
