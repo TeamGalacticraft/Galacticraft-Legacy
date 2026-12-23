@@ -29,12 +29,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
-/**
- * Small things earlier visitors left on the moon: a landing site, a buried
- * outpost and a crashed satellite. <p> The moon is divided into squares, with one
- * structure in each of them. All structures are small enough to be generated
- * while a single chunk is decorated.
- */
 public class WorldGenMoonStructures
 {
 
@@ -45,20 +39,16 @@ public class WorldGenMoonStructures
     private static final IBlockState FLOOR = GCBlocks.basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_0);
     private static final IBlockState WALL = GCBlocks.basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_1);
 
-    // Size of the outpost, including the walls
     private static final int OUTPOST_X = 13;
     private static final int OUTPOST_Y = 5;
     private static final int OUTPOST_Z = 9;
     private static final int OUTPOST_DEPTH = 4;
 
-    /**
-     * @return the chunk with the structure of this square
-     */
     public static ChunkPos getStructureChunk(World world, int regionX, int regionZ)
     {
         final Random rand = getRandom(world, regionX, regionZ);
         final int spacing = ConfigManagerCore.moonStructureSpacing;
-        // Leave a gap, so that the structures of two squares are never side by side
+        // Keeps structures of neighbouring squares apart
         final int range = spacing - spacing / 3;
         return new ChunkPos(regionX * spacing + rand.nextInt(range), regionZ * spacing + rand.nextInt(range));
     }
@@ -68,9 +58,7 @@ public class WorldGenMoonStructures
         return new Random(regionX * 341873128712L + regionZ * 132897987541L + world.getSeed() + SEED_SALT);
     }
 
-    /**
-     * This has its own random numbers, to not change what else generates on the moon
-     */
+    // Own random numbers, so that terrain and ores of existing seeds stay the same
     public void generate(World world, int chunkX, int chunkZ)
     {
         final int regionX = Math.floorDiv(chunkX, ConfigManagerCore.moonStructureSpacing);
@@ -82,11 +70,10 @@ public class WorldGenMoonStructures
         }
 
         final Random rand = new Random(getRandom(world, regionX, regionZ).nextLong());
-        // The usual offset, so that all chunks around this area are loaded
+        // Structures must stay within 16 blocks of this, or they generate neighbouring chunks
         final BlockPos origin = new BlockPos(chunkX * 16 + 8, 0, chunkZ * 16 + 8);
         final int type = rand.nextInt(3);
 
-        // If one does not fit here, try the others
         for (int i = 0; i < 3; i++)
         {
             if (this.generate(world, rand, origin, (type + i) % 3))
@@ -122,7 +109,7 @@ public class WorldGenMoonStructures
 
         for (int i = 0; i < 9; i++)
         {
-            // Without all nine blocks this does not turn into a working launch pad
+            // With all nine blocks this would be a working launch pad
             if (i != missing && rand.nextInt(6) != 0)
             {
                 this.set(world, pad.add(i % 3 - 1, 0, i / 3 - 1), GCBlocks.landingPad.getDefaultState());
@@ -134,7 +121,7 @@ public class WorldGenMoonStructures
         final EntityLander lander = new EntityLander(world);
         lander.setSizeInventory(3);
         lander.setPosition(landerPos.getX() + 0.5D, landerPos.getY(), landerPos.getZ() + 0.5D);
-        // It landed long ago
+        // Otherwise it would start its landing
         lander.onGround = true;
         world.spawnEntity(lander);
 
@@ -178,13 +165,11 @@ public class WorldGenMoonStructures
                     this.set(world, floor, ROCK);
                 } else if (distanceSq <= (radius + 1) * (radius + 1) && rand.nextBoolean() && this.isMoon(world.getBlockState(top.down())))
                 {
-                    // Thrown out by the impact
                     this.set(world, top, TURF);
                 }
             }
         }
 
-        // The body, with a wing on each side. One of them is broken off.
         final BlockPos body = new BlockPos(center.getX(), surface - 4, center.getZ());
         this.set(world, body.north(), WALL);
         this.set(world, body.south(), WALL);
@@ -213,9 +198,6 @@ public class WorldGenMoonStructures
         return true;
     }
 
-    /**
-     * Three rooms in a row, with a ladder up to a small crater
-     */
     private boolean generateOutpost(World world, Random rand, BlockPos corner)
     {
         if (!this.isGround(world, corner, OUTPOST_X, OUTPOST_Z, 10))
@@ -255,7 +237,6 @@ public class WorldGenMoonStructures
                         state = FLOOR;
                     } else if (y == OUTPOST_Y - 1 || z == 0 || z == OUTPOST_Z - 1 || x == 0 || x == OUTPOST_X - 1)
                     {
-                        // Some of the wall has given way
                         state = rand.nextInt(12) == 0 ? ROCK : WALL;
                     } else if (x % 4 == 0 && (z != middle || y > 2))
                     {
@@ -269,12 +250,11 @@ public class WorldGenMoonStructures
 
         this.generateEntrance(world, base.add(1, 1, middle));
 
-        // The machines are in the middle room, and the supplies in the last one
         this.set(world, base.add(6, 1, 1), GCBlocks.oxygenSealer.getDefaultState());
         this.set(world, base.add(5, 1, 1), Blocks.IRON_BARS.getDefaultState());
         this.set(world, base.add(7, 1, OUTPOST_Z - 2), Blocks.CRAFTING_TABLE.getDefaultState());
         this.set(world, base.add(6, OUTPOST_Y - 2, middle), GCBlocks.brightLamp.getDefaultState().withProperty(BlockBrightLamp.FACING, EnumFacing.UP));
-        // The lamp needs something to hold on to
+        // The lamp drops without a solid support
         this.set(world, base.add(6, OUTPOST_Y - 1, middle), WALL);
         this.set(world, base.add(9, 1, 1), FLOOR);
         this.set(world, base.add(9, 1, OUTPOST_Z - 2), FLOOR);
@@ -282,9 +262,6 @@ public class WorldGenMoonStructures
         return true;
     }
 
-    /**
-     * @param bottom the lowest part of the ladder, with a wall to the west
-     */
     private void generateEntrance(World world, BlockPos bottom)
     {
         final int radius = 4;
@@ -324,10 +301,6 @@ public class WorldGenMoonStructures
         }
     }
 
-    /**
-     * @return whether the outpost fits here without cutting into caves or other
-     *         structures
-     */
     private boolean isUndisturbed(World world, BlockPos base)
     {
         int open = 0;
@@ -348,10 +321,6 @@ public class WorldGenMoonStructures
         return open < OUTPOST_X * OUTPOST_Y * OUTPOST_Z / 5;
     }
 
-    /**
-     * @return whether there is only natural ground in this area, which is not
-     *         steeper than allowed
-     */
     private boolean isGround(World world, BlockPos corner, int sizeX, int sizeZ, int maxDifference)
     {
         int min = 255;
@@ -381,9 +350,6 @@ public class WorldGenMoonStructures
         return state.getBlock() == GCBlocks.blockMoon && state.getValue(BlockBasicMoon.BASIC_TYPE_MOON) != BlockBasicMoon.EnumBlockBasicMoon.MOON_DUNGEON_BRICK;
     }
 
-    /**
-     * Makes the ground around this position level, with this position just above it
-     */
     private void level(World world, BlockPos center, int radius)
     {
         for (int x = -radius; x <= radius; x++)
@@ -419,7 +385,7 @@ public class WorldGenMoonStructures
 
     private void set(World world, BlockPos pos, IBlockState state)
     {
-        // 16: no observer updates, there are no observers during worldgen
+        // 16: no observer updates
         world.setBlockState(pos, state, 2 | 16);
     }
 }
