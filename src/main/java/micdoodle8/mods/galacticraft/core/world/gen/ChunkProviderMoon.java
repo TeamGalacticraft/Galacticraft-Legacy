@@ -57,6 +57,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
             5, 6, RoomBoss.class, RoomTreasure.class));
 
     private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
+    private final WorldGenMoonStructures structureGenerator = new WorldGenMoonStructures();
 
     private static final int CRATER_PROB = 300;
 
@@ -286,6 +287,10 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.dungeonGeneratorMoon.generateStructure(this.world, this.rand, new ChunkPos(x, z));
 
         biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
+        if (!ConfigManagerCore.disableMoonStructureGen && !flag)
+        {
+            this.structureGenerator.generate(this.world, x, z);
+        }
         ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
         BlockFalling.fallInstantly = false;
     }

@@ -115,6 +115,8 @@ public class ConfigManagerCore
     public static boolean                    disableSapphireMoon;
     public static int[]                      externalOilGen;
     public static double                     oilGenFactor;
+    public static boolean                    disableMoonStructureGen;
+    public static int                        moonStructureSpacing           = 14;
     public static boolean                    retrogenOil;
     public static String[]                   oregenIDs                      = {};
     public static boolean                    enableOtherModsFeatures;
@@ -381,6 +383,19 @@ public class ConfigManagerCore
             prop.setComment("Disable Sapphire Ore Gen on Moon.");
             prop.setLanguageKey("gc.configgui.disable_sapphire_moon");
             disableSapphireMoon = prop.getBoolean(false);
+            finishProp(prop);
+
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Structure Gen", false);
+            prop.setComment("If true, landing sites, crashed satellites and outposts will not generate on the moon.");
+            prop.setLanguageKey("gc.configgui.disable_moon_structure_gen");
+            disableMoonStructureGen = prop.getBoolean(false);
+            finishProp(prop);
+
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Moon Structure Spacing", 14);
+            prop.setComment("Average distance between landing sites, crashed satellites and outposts on the moon, in chunks. Only affects newly generated chunks.");
+            prop.setLanguageKey("gc.configgui.moon_structure_spacing");
+            prop.setMinValue(6).setMaxValue(512);
+            moonStructureSpacing = Math.min(512, Math.max(6, prop.getInt(14)));
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Village Gen", false);
