@@ -186,7 +186,7 @@ public class MoonSurveyCamp extends MoonStructure
     {
         final BlockBasicMoon.EnumBlockBasicMoon[] ores =
             {BlockBasicMoon.EnumBlockBasicMoon.ORE_COPPER_MOON, BlockBasicMoon.EnumBlockBasicMoon.ORE_TIN_MOON, BlockBasicMoon.EnumBlockBasicMoon.ORE_CHEESE_MOON};
-        return GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, ores[this.rand.nextInt(ores.length)]);
+        return moonOre(ores[this.rand.nextInt(ores.length)]);
     }
 
     private void placeHabitat(int ground)

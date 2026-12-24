@@ -19,7 +19,7 @@ public class LootHandlerGC
     public static ResourceLocation TABLE_MOON_SUPPLIES;
     public static ResourceLocation TABLE_MOON_CRASHED_FREIGHTER;
     public static ResourceLocation TABLE_MOON_BASE;
-    public static ResourceLocation TABLE_MOON_RADIO_TELESCOPE;
+    public static ResourceLocation TABLE_MOON_EXTRACTION_SITE;
 
     public static void registerAll()
     {
@@ -27,7 +27,7 @@ public class LootHandlerGC
         TABLE_MOON_SUPPLIES = register("moon_supplies");
         TABLE_MOON_CRASHED_FREIGHTER = register("moon_crashed_freighter");
         TABLE_MOON_BASE = register("moon_base");
-        TABLE_MOON_RADIO_TELESCOPE = register("moon_radio_telescope");
+        TABLE_MOON_EXTRACTION_SITE = register("moon_extraction_site");
     }
 
     private static ResourceLocation register(String table)

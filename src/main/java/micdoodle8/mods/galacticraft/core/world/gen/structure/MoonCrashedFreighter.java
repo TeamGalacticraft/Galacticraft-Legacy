@@ -10,11 +10,9 @@ package micdoodle8.mods.galacticraft.core.world.gen.structure;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.event.LootHandlerGC;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityFallenMeteor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -224,19 +222,7 @@ public class MoonCrashedFreighter extends MoonStructure
             }
         }
 
-        this.placeMeteor(10, 22);
-        this.placeMeteor(18, 5);
-    }
-
-    private void placeMeteor(int x, int z)
-    {
-        final int y = this.getGround(x, z);
-        this.place(x, y, z, GCBlocks.fallenMeteor.getDefaultState());
-        final TileEntity meteor = this.getWorld().getTileEntity(this.getPos(x, y, z));
-
-        if (meteor instanceof TileEntityFallenMeteor)
-        {
-            ((TileEntityFallenMeteor) meteor).setHeatLevel(0);
-        }
+        this.placeMeteor(10, this.getGround(10, 22), 22);
+        this.placeMeteor(18, this.getGround(18, 5), 5);
     }
 }

@@ -1,7 +1,7 @@
 {
     "pools": [
         {
-            "name": "moon_radio_telescope",
+            "name": "moon_extraction_site",
             "rolls": {
                 "min": 4,
                 "max": 7

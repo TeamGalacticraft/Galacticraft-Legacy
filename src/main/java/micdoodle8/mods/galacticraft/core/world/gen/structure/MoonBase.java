@@ -9,6 +9,8 @@ package micdoodle8.mods.galacticraft.core.world.gen.structure;
 
 import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.blocks.BlockBasic;
+import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachine;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachine2;
 import micdoodle8.mods.galacticraft.core.event.LootHandlerGC;
@@ -40,7 +42,7 @@ public class MoonBase extends MoonStructure
     @Override
     protected boolean canBuild(int ground)
     {
-        return this.isUndisturbed(8, ground - LAB_DEPTH - 1, 8, 18, ground - 3, 18);
+        return this.isUndisturbed(8, ground - LAB_DEPTH - 1, 8, 27, ground - 3, 18);
     }
 
     @Override
@@ -52,7 +54,9 @@ public class MoonBase extends MoonStructure
         this.placeGreenhouse(ground);
         this.placeWorkshop(ground);
         this.placeAirLock(ground);
+        this.placeControlCenter(ground);
         this.placeLab(ground);
+        this.placeReactorRoom(ground - LAB_DEPTH - 1);
         this.placeAntenna(ground);
 
         for (int z = 21; z <= 25; z += 4)
@@ -95,6 +99,44 @@ public class MoonBase extends MoonStructure
         this.placeMachine(CENTER - 3, ground, CENTER + 4, GCBlocks.oxygenDistributor.getDefaultState(), EnumFacing.NORTH);
         this.placeMachine(CENTER + 4, ground, CENTER + 3, GCBlocks.machineTiered.getDefaultState(), EnumFacing.WEST);
         this.placeMachine(CENTER + 3, ground, CENTER + 4, GCBlocks.machineTiered.getDefaultState(), EnumFacing.NORTH);
+    }
+
+    private void placeControlCenter(int ground)
+    {
+        for (int dx = -2; dx <= 2; dx++)
+        {
+            for (int dz = -2; dz <= 2; dz++)
+            {
+                if (Math.abs(dx) + Math.abs(dz) < 4)
+                {
+                    this.place(CENTER + dx, ground, CENTER + dz, carpet(Math.abs(dx) + Math.abs(dz) == 3 ? EnumDyeColor.GRAY : EnumDyeColor.CYAN));
+                }
+            }
+        }
+
+        this.placeFuelTank(CENTER, ground, CENTER, 4);
+        this.fill(CENTER, ground + 1, CENTER, CENTER, ground + 2, CENTER, GCBlocks.fluidTank.getDefaultState());
+        this.fill(CENTER, ground + 3, CENTER, CENTER, ground + DOME_RADIUS - 1, CENTER, PANEL);
+        this.placeTorch(CENTER + 1, ground + 3, CENTER, EnumFacing.EAST);
+        this.placeTorch(CENTER - 1, ground + 3, CENTER, EnumFacing.WEST);
+        this.placeTorch(CENTER, ground + 3, CENTER + 1, EnumFacing.SOUTH);
+        this.placeTorch(CENTER, ground + 3, CENTER - 1, EnumFacing.NORTH);
+
+        this.fill(CENTER + 2, ground, CENTER - 4, CENTER + 3, ground + 2, CENTER - 4, PANEL);
+        this.fill(CENTER + 2, ground, CENTER - 3, CENTER + 3, ground, CENTER - 3, TABLE);
+
+        for (int x = CENTER + 2; x <= CENTER + 3; x++)
+        {
+            this.placeScreen(x, ground + 1, CENTER - 3, EnumFacing.SOUTH);
+            this.placeScreen(x, ground + 2, CENTER - 3, EnumFacing.SOUTH);
+        }
+
+        this.placeSeat(CENTER + 3, ground, CENTER - 2, EnumFacing.NORTH);
+
+        this.placeSeat(CENTER - 4, ground, CENTER - 2, EnumFacing.EAST);
+        this.placeSeat(CENTER - 4, ground, CENTER - 3, EnumFacing.EAST);
+        this.place(CENTER - 3, ground, CENTER - 4, TABLE);
+        this.placeDeadPlant(CENTER - 3, ground + 1, CENTER - 4);
     }
 
     private IBlockState getDomeBlock(int dx, int y, int dz)
@@ -237,15 +279,22 @@ public class MoonBase extends MoonStructure
 
         for (int x = 10; x <= 16; x += 6)
         {
-            this.place(x, floor + 1, 14, PLATE);
-            this.fill(x, floor + 2, 14, x, floor + 3, 14, GLASS);
             this.place(x, floor + 1, 11, PLATE);
-            this.fill(x, floor + 2, 11, x, floor + 3, 11, GLASS);
+            this.place(x, floor + 1, 14, PLATE);
+            this.place(x, ground - 4, 13, LIGHT);
         }
 
-        this.place(10, floor + 1, 14, LIGHT);
+        this.fill(9, floor + 1, 9, 11, floor + 2, 9, GCBlocks.fluidTank.getDefaultState());
+        this.fill(15, floor + 1, 9, 17, floor + 2, 9, Blocks.BOOKSHELF.getDefaultState());
+
+        this.placeMeteor(10, floor + 2, 11);
+        this.place(16, floor + 2, 11, moonOre(BlockBasicMoon.EnumBlockBasicMoon.ORE_CHEESE_MOON));
+        this.place(10, floor + 2, 14, moonOre(BlockBasicMoon.EnumBlockBasicMoon.ORE_SAPPHIRE));
+        this.place(16, floor + 2, 14, moonOre(BlockBasicMoon.EnumBlockBasicMoon.ORE_COPPER_MOON));
+        this.fill(12, floor + 1, 12, 14, floor + 1, 12, carpet(EnumDyeColor.CYAN));
         this.fill(12, floor + 1, 14, 14, floor + 1, 14, WHITE);
         this.placeMachine(CENTER, floor + 1, 14, CIRCUIT_FABRICATOR, EnumFacing.SOUTH);
+        this.placeScreen(CENTER, floor + 2, 14, EnumFacing.SOUTH);
         this.placeDeadPlant(12, floor + 2, 14);
         this.placeSeat(CENTER, floor + 1, 15, EnumFacing.NORTH);
         this.fill(9, floor + 1, 16, 9, floor + 3, 17, Blocks.BOOKSHELF.getDefaultState());
@@ -253,7 +302,56 @@ public class MoonBase extends MoonStructure
         this.placeChest(11, floor + 1, 17, EnumFacing.NORTH, LootHandlerGC.TABLE_MOON_BASE);
         this.placeChest(15, floor + 1, 17, EnumFacing.NORTH, LootHandlerGC.TABLE_MOON_BASE);
         this.placeTorch(9, floor + 2, 13, EnumFacing.EAST);
-        this.placeTorch(17, floor + 2, 13, EnumFacing.WEST);
+        this.placeTorch(17, floor + 2, 12, EnumFacing.WEST);
+    }
+
+    private void placeReactorRoom(int floor)
+    {
+        final int ceiling = floor + LAB_DEPTH - 3;
+        final IBlockState pillar = metal(BlockBasic.EnumBlockBasic.DECO_BLOCK_METEOR_IRON);
+        this.placeRoom(19, floor, 8, 27, ceiling, 18, PLATE, PANEL);
+        this.fill(18, floor + 1, 13, 19, floor + 2, 13, AIR);
+        this.fill(21, floor, 11, 25, floor, 15, GRAY);
+
+        for (int x = 22; x <= 24; x += 2)
+        {
+            for (int z = 12; z <= 14; z += 2)
+            {
+                this.fill(x, floor + 1, z, x, ceiling - 1, z, pillar);
+            }
+        }
+
+        this.fill(22, floor, 12, 24, floor, 14, pillar);
+        this.placeFuelTank(23, floor + 1, 13, 8);
+        this.fill(23, floor + 2, 13, 23, ceiling - 1, 13, GCBlocks.fluidTank.getDefaultState());
+
+        for (int x = 22; x <= 24; x += 2)
+        {
+            this.placeTorch(x, floor + 3, 11, EnumFacing.NORTH);
+            this.placeTorch(x, floor + 3, 15, EnumFacing.SOUTH);
+        }
+
+        for (int x = 21; x <= 25; x += 2)
+        {
+            this.placeMachine(x, floor + 1, 17, GCBlocks.machineTiered.getDefaultState(), EnumFacing.NORTH);
+            this.fill(x, floor + 2, 17, x, floor + 3, 17, metal(BlockBasic.EnumBlockBasic.DECO_BLOCK_COPPER));
+        }
+
+        this.placeMachine(21, floor + 1, 9, GCBlocks.refinery.getDefaultState(), EnumFacing.SOUTH);
+        this.placeMachine(22, floor + 1, 9, GCBlocks.machineBase.getDefaultState(), EnumFacing.SOUTH);
+        this.fill(24, floor + 1, 9, 25, floor + 1, 9, PLATE);
+        this.place(25, floor + 2, 9, PLATE);
+
+        for (int z = 12; z <= 14; z++)
+        {
+            this.placeMachine(26, floor + 1, z, GCBlocks.machineTiered.getDefaultState(), EnumFacing.WEST);
+        }
+
+        this.placeTorch(26, floor + 3, 12, EnumFacing.WEST);
+        this.placeTorch(26, floor + 3, 14, EnumFacing.WEST);
+
+        this.placeChest(26, floor + 1, 11, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_BASE);
+        this.placeChest(26, floor + 1, 15, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_SUPPLIES);
     }
 
     private void placeAntenna(int ground)

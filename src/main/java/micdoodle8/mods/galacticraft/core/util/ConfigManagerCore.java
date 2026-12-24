@@ -388,13 +388,13 @@ public class ConfigManagerCore
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Structure Gen", false);
-            prop.setComment("If true, survey camps, crashed freighters, bases and radio telescopes will not generate on the moon.");
+            prop.setComment("If true, survey camps, crashed freighters and satellites, bases and extraction sites will not generate on the moon.");
             prop.setLanguageKey("gc.configgui.disable_moon_structure_gen");
             disableMoonStructureGen = prop.getBoolean(false);
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Moon Structure Spacing", 14);
-            prop.setComment("Average distance between survey camps, crashed freighters, bases and radio telescopes on the moon, in chunks. Only affects newly generated chunks.");
+            prop.setComment("Average distance between survey camps, crashed freighters and satellites, bases and extraction sites on the moon, in chunks. Only affects newly generated chunks.");
             prop.setLanguageKey("gc.configgui.moon_structure_spacing");
             prop.setMinValue(6).setMaxValue(512);
             moonStructureSpacing = Math.min(512, Math.max(6, prop.getInt(14)));

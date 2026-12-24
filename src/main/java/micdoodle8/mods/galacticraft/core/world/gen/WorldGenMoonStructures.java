@@ -11,7 +11,8 @@ import java.util.Random;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonBase;
 import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonCrashedFreighter;
-import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonRadioTelescope;
+import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonCrashedSatellite;
+import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonExtractionSite;
 import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonStructure;
 import micdoodle8.mods.galacticraft.core.world.gen.structure.MoonSurveyCamp;
 import net.minecraft.util.math.BlockPos;
@@ -22,7 +23,7 @@ public class WorldGenMoonStructures
 {
 
     private static final int SEED_SALT = 72518391;
-    private static final int STRUCTURE_TYPES = 4;
+    private static final int STRUCTURE_TYPES = 5;
 
     public static ChunkPos getStructureChunk(World world, int regionX, int regionZ)
     {
@@ -73,8 +74,10 @@ public class WorldGenMoonStructures
                 return new MoonBase(world, rand, corner);
             case 2:
                 return new MoonSurveyCamp(world, rand, corner);
+            case 3:
+                return new MoonCrashedSatellite(world, rand, corner);
             default:
-                return new MoonRadioTelescope(world, rand, corner);
+                return new MoonExtractionSite(world, rand, corner);
         }
     }
 }

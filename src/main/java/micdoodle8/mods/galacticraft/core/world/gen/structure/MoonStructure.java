@@ -9,12 +9,16 @@ package micdoodle8.mods.galacticraft.core.world.gen.structure;
 
 import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBasic;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBrightLamp;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGlowstoneTorch;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
+import micdoodle8.mods.galacticraft.core.blocks.BlockScreen;
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityFallenMeteor;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTank;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderMoon;
 import net.minecraft.block.Block;
@@ -40,6 +44,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 /** Uses local coordinates from 0 to SIZE - 1, which are turned in a random direction. */
 public abstract class MoonStructure
@@ -305,6 +311,33 @@ public abstract class MoonStructure
         this.placeStairs(x, y, z, Blocks.QUARTZ_STAIRS, front.getOpposite(), BlockStairs.EnumHalf.BOTTOM);
     }
 
+    protected final void placeFuelTank(int x, int y, int z, int buckets)
+    {
+        this.place(x, y, z, GCBlocks.fluidTank.getDefaultState());
+        final TileEntity tank = this.world.getTileEntity(this.getPos(x, y, z));
+
+        if (tank instanceof TileEntityFluidTank)
+        {
+            ((TileEntityFluidTank) tank).fluidTank.fill(new FluidStack(GCFluids.fluidFuel, buckets * Fluid.BUCKET_VOLUME), true);
+        }
+    }
+
+    protected final void placeScreen(int x, int y, int z, EnumFacing front)
+    {
+        this.place(x, y, z, GCBlocks.screen.getDefaultState().withProperty(BlockScreen.FACING, this.turn(front)));
+    }
+
+    protected final void placeMeteor(int x, int y, int z)
+    {
+        this.place(x, y, z, GCBlocks.fallenMeteor.getDefaultState());
+        final TileEntity meteor = this.world.getTileEntity(this.getPos(x, y, z));
+
+        if (meteor instanceof TileEntityFallenMeteor)
+        {
+            ((TileEntityFallenMeteor) meteor).setHeatLevel(0);
+        }
+    }
+
     protected final void placeFurnace(int x, int y, int z, EnumFacing front)
     {
         this.place(x, y, z, Blocks.FURNACE.getDefaultState().withProperty(BlockHorizontal.FACING, this.turn(front)));
@@ -380,10 +413,19 @@ public abstract class MoonStructure
         this.placeSolarPanel(x, ground, z);
     }
 
-
     protected final World getWorld()
     {
         return this.world;
+    }
+
+    protected static IBlockState metal(BlockBasic.EnumBlockBasic type)
+    {
+        return GCBlocks.basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, type);
+    }
+
+    protected static IBlockState moonOre(BlockBasicMoon.EnumBlockBasicMoon ore)
+    {
+        return GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, ore);
     }
 
     protected static IBlockState carpet(EnumDyeColor color)
