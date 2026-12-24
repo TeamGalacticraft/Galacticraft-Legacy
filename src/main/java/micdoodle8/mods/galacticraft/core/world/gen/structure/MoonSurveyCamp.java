@@ -55,7 +55,7 @@ public class MoonSurveyCamp extends MoonStructure
         this.placeDrillRig(ground);
         this.placeShaft(ground);
         this.placeHabitat(ground);
-        this.placeRover(ground);
+        this.placeBuggyParkingSpace(ground);
         this.placeSolarPanelOnGround(3, ground, 10);
         this.placeSolarPanelOnGround(3, ground, 13);
         this.placeInstruments(ground);
@@ -218,28 +218,25 @@ public class MoonSurveyCamp extends MoonStructure
         this.place(7, ground, 7, AIR);
         this.fill(7, ground, 6, 7, ground + 1, 7, AIR);
         this.placeChest(4, ground, 4, EnumFacing.EAST, LootHandlerGC.TABLE_MOON_SUPPLIES);
-        this.fill(5, ground, 2, 6, ground, 2, Blocks.WOOL.getDefaultState());
-        this.place(9, ground, 2, Blocks.CRAFTING_TABLE.getDefaultState());
+        this.placeBed(5, ground, 2, EnumFacing.WEST, EnumDyeColor.ORANGE);
+        this.placeBed(5, ground, 6, EnumFacing.WEST, EnumDyeColor.ORANGE);
+        this.fill(5, ground, 4, 9, ground, 4, carpet(EnumDyeColor.GRAY));
+        this.place(8, ground, 2, Blocks.CRAFTING_TABLE.getDefaultState());
+        this.placeFurnace(7, ground, 2, EnumFacing.SOUTH);
+        this.fill(9, ground, 2, 10, ground, 2, TABLE);
+        this.placeDeadPlant(10, ground + 1, 2);
         this.placeSeat(9, ground, 3, EnumFacing.NORTH);
+        this.fill(9, ground, 6, 10, ground, 6, Blocks.BOOKSHELF.getDefaultState());
         this.placeTorch(4, ground + 2, 4, EnumFacing.EAST);
     }
 
-    private void placeRover(int ground)
+    private void placeBuggyParkingSpace(int ground)
     {
-        for (int x = 18; x <= 22; x += 2)
-        {
-            this.place(x, ground, 19, BLACK);
-            this.place(x, ground, 22, BLACK);
-        }
-
-        this.fill(18, ground + 1, 20, 22, ground + 1, 21, PLATE);
-        this.fill(18, ground, 20, 22, ground, 21, AIR);
-        this.placeSeat(20, ground + 2, 20, EnumFacing.EAST);
-        this.placeSeat(20, ground + 2, 21, EnumFacing.EAST);
-        this.fill(22, ground + 2, 20, 22, ground + 2, 21, BARS);
-        this.placeChest(18, ground + 2, 20, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_SUPPLIES);
-        this.fill(18, ground + 2, 21, 18, ground + 4, 21, BARS);
-        this.place(24, ground, 23, BLACK);
+        this.fill(18, ground - 1, 19, 22, ground - 1, 22, DIRT);
+        this.placeBuggy(20, ground, 20, EnumFacing.EAST);
+        this.placeChest(17, ground, 22, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_SUPPLIES);
+        this.fill(17, ground, 23, 18, ground, 23, PLATE);
+        this.place(17, ground + 1, 23, PANEL);
     }
 
     private void placeInstruments(int ground)
@@ -247,6 +244,5 @@ public class MoonSurveyCamp extends MoonStructure
         this.place(14, ground, 18, WHITE);
         this.place(14, ground + 1, 18, Blocks.DAYLIGHT_DETECTOR.getDefaultState());
         this.fill(25, ground, 15, 25, ground + 2, 15, BARS);
-        this.fill(24, ground + 3, 15, 26, ground + 3, 15, BARS);
     }
 }

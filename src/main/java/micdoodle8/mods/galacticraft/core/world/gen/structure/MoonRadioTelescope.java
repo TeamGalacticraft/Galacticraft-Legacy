@@ -124,7 +124,6 @@ public class MoonRadioTelescope extends MoonStructure
         final int floor = ground + RECEIVER_HEIGHT;
         this.placeModule(CENTER_X - 2, CENTER_Z - 2, CENTER_X + 2, CENTER_Z + 2, floor + 1, 4, WHITE, RED);
         this.fill(CENTER_X, floor + 6, CENTER_Z, CENTER_X, floor + 9, CENTER_Z, BARS);
-        this.fill(CENTER_X - 1, floor + 8, CENTER_Z, CENTER_X + 1, floor + 8, CENTER_Z, BARS);
         this.fill(CENTER_X - 1, floor + 2, CENTER_Z - 2, CENTER_X + 1, floor + 2, CENTER_Z - 2, GLASS);
         this.fill(CENTER_X - 1, floor + 2, CENTER_Z + 2, CENTER_X + 1, floor + 2, CENTER_Z + 2, GLASS);
         this.fill(CENTER_X - 2, floor + 1, CENTER_Z, CENTER_X - 2, floor + 2, CENTER_Z, AIR);
@@ -160,7 +159,11 @@ public class MoonRadioTelescope extends MoonStructure
         this.placeModule(0, 0, 6, 6, ground, 4, WHITE, RED);
         this.fill(6, ground, 3, 6, ground + 1, 3, AIR);
         this.fill(2, ground + 1, 6, 4, ground + 2, 6, GLASS);
-        this.fill(2, ground, 5, 4, ground, 5, GRAY);
+        this.fill(2, ground, 5, 4, ground, 5, TABLE);
+        this.placeDeadPlant(4, ground + 1, 5);
+        this.place(1, ground, 5, Blocks.CRAFTING_TABLE.getDefaultState());
+        this.placeFurnace(5, ground, 5, EnumFacing.NORTH);
+        this.fill(3, ground, 2, 3, ground, 3, carpet(EnumDyeColor.RED));
         this.placeSeat(3, ground, 4, EnumFacing.SOUTH);
         this.fill(1, ground, 1, 1, ground + 2, 2, Blocks.BOOKSHELF.getDefaultState());
         this.placeChest(3, ground, 1, EnumFacing.SOUTH, LootHandlerGC.TABLE_MOON_SUPPLIES);

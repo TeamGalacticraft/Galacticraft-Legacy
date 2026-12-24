@@ -211,7 +211,7 @@ public class MoonCrashedFreighter extends MoonStructure
 
     private void scatterDebris()
     {
-        final IBlockState[] debris = {WHITE, PANEL, GRATING, BARS, ORANGE, PLATE};
+        final IBlockState[] debris = {WHITE, PANEL, BARS, ORANGE, PLATE};
 
         for (int i = 0; i < 34; i++)
         {

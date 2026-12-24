@@ -14,18 +14,27 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBrightLamp;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGlowstoneTorch;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
+import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderMoon;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockBed;
+import net.minecraft.block.BlockCarpet;
 import net.minecraft.block.BlockChest;
 import net.minecraft.block.BlockColored;
+import net.minecraft.block.BlockHorizontal;
 import net.minecraft.block.BlockLadder;
+import net.minecraft.block.BlockSlab;
 import net.minecraft.block.BlockStairs;
+import net.minecraft.block.BlockStoneSlab;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.EnumDyeColor;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.tileentity.TileEntityBed;
 import net.minecraft.tileentity.TileEntityChest;
+import net.minecraft.tileentity.TileEntityFlowerPot;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -46,6 +55,7 @@ public abstract class MoonStructure
     protected static final IBlockState GRATING = GCBlocks.grating.getDefaultState();
     protected static final IBlockState BARS = Blocks.IRON_BARS.getDefaultState();
     protected static final IBlockState GLASS = Blocks.GLASS.getDefaultState();
+    protected static final IBlockState TABLE = Blocks.STONE_SLAB.getDefaultState().withProperty(BlockStoneSlab.VARIANT, BlockStoneSlab.EnumType.QUARTZ).withProperty(BlockSlab.HALF, BlockSlab.EnumBlockHalf.TOP);
     protected static final IBlockState LIGHT = Blocks.SEA_LANTERN.getDefaultState();
 
     protected final Random rand;
@@ -295,6 +305,51 @@ public abstract class MoonStructure
         this.placeStairs(x, y, z, Blocks.QUARTZ_STAIRS, front.getOpposite(), BlockStairs.EnumHalf.BOTTOM);
     }
 
+    protected final void placeFurnace(int x, int y, int z, EnumFacing front)
+    {
+        this.place(x, y, z, Blocks.FURNACE.getDefaultState().withProperty(BlockHorizontal.FACING, this.turn(front)));
+    }
+
+    /** @param head the direction from the foot to the head of the bed */
+    protected final void placeBed(int x, int y, int z, EnumFacing head, EnumDyeColor color)
+    {
+        final IBlockState bed = Blocks.BED.getDefaultState().withProperty(BlockHorizontal.FACING, this.turn(head));
+        this.place(x, y, z, bed.withProperty(BlockBed.PART, BlockBed.EnumPartType.FOOT));
+        this.place(x + head.getXOffset(), y, z + head.getZOffset(), bed.withProperty(BlockBed.PART, BlockBed.EnumPartType.HEAD));
+        this.setBedColor(x, y, z, color);
+        this.setBedColor(x + head.getXOffset(), y, z + head.getZOffset(), color);
+    }
+
+    private void setBedColor(int x, int y, int z, EnumDyeColor color)
+    {
+        final TileEntity bed = this.world.getTileEntity(this.getPos(x, y, z));
+
+        if (bed instanceof TileEntityBed)
+        {
+            ((TileEntityBed) bed).setColor(color);
+        }
+    }
+
+    protected final void placeDeadPlant(int x, int y, int z)
+    {
+        this.place(x, y, z, Blocks.FLOWER_POT.getDefaultState());
+        final TileEntity pot = this.world.getTileEntity(this.getPos(x, y, z));
+
+        if (pot instanceof TileEntityFlowerPot)
+        {
+            ((TileEntityFlowerPot) pot).setItemStack(new ItemStack(Blocks.DEADBUSH));
+        }
+    }
+
+    protected final void placeBuggy(int x, int y, int z, EnumFacing front)
+    {
+        final BlockPos pos = this.getPos(x, y, z);
+        final EntityBuggy buggy = new EntityBuggy(this.world, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 1);
+        buggy.rotationYaw = this.turn(front).getHorizontalAngle();
+        buggy.prevRotationYaw = buggy.rotationYaw;
+        this.world.spawnEntity(buggy);
+    }
+
     protected final void placeStairs(int x, int y, int z, Block stairs, EnumFacing highSide, BlockStairs.EnumHalf half)
     {
         this.place(x, y, z, stairs.getDefaultState().withProperty(BlockStairs.FACING, this.turn(highSide)).withProperty(BlockStairs.HALF, half));
@@ -329,6 +384,11 @@ public abstract class MoonStructure
     protected final World getWorld()
     {
         return this.world;
+    }
+
+    protected static IBlockState carpet(EnumDyeColor color)
+    {
+        return Blocks.CARPET.getDefaultState().withProperty(BlockCarpet.COLOR, color);
     }
 
     protected static IBlockState concrete(EnumDyeColor color)
