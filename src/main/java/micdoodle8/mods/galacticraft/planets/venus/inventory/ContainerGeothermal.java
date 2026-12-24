@@ -20,7 +20,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerGeothermal extends Container
 {
 
-    private TileEntityGeothermalGenerator tileEntity;
+    private final TileEntityGeothermalGenerator tileEntity;
 
     public ContainerGeothermal(InventoryPlayer par1InventoryPlayer, TileEntityGeothermalGenerator geothermalGenerator)
     {

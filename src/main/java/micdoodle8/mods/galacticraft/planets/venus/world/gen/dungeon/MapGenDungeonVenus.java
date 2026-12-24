@@ -22,17 +22,11 @@ public class MapGenDungeonVenus extends MapGenStructure
 {
 
     private static boolean initialized;
-    private DungeonConfigurationVenus configuration;
+    private final DungeonConfigurationVenus configuration;
 
     static
     {
-        try
-        {
-            MapGenDungeonVenus.initiateStructures();
-        } catch (Throwable e)
-        {
-
-        }
+        MapGenDungeonVenus.initiateStructures();
     }
 
     public MapGenDungeonVenus(DungeonConfigurationVenus configuration)
@@ -40,7 +34,7 @@ public class MapGenDungeonVenus extends MapGenStructure
         this.configuration = configuration;
     }
 
-    public static void initiateStructures() throws Throwable
+    public static void initiateStructures()
     {
         if (!MapGenDungeonVenus.initialized)
         {
@@ -80,7 +74,7 @@ public class MapGenDungeonVenus extends MapGenStructure
     }
 
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean p_180706_3_)
+    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean findUnexplored)
     {
         return null;
     }

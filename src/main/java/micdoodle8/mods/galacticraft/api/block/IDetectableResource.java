@@ -16,7 +16,7 @@ public interface IDetectableResource
 {
 
     /**
-     * @return array of metadata values that are considered valueable.
+     * @return boolean of block states that are considered valueable.
      */
-    boolean isValueable(IBlockState metadata);
+    boolean isValueable(IBlockState blockState);
 }

@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.recipe;
 
 import java.util.HashMap;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.CompressorRecipes;
 import micdoodle8.mods.galacticraft.core.GCItems;
@@ -57,7 +59,7 @@ public class RecipeManagerAsteroids
         CompressorRecipes.addShapelessRecipe(new ItemStack(AsteroidsItems.basicItem, 1, 6), titaniumIngot, titaniumIngot);
         CompressorRecipes.addShapelessRecipe(platingTier3, new ItemStack(MarsItems.marsItemBasic, 1, 3), new ItemStack(MarsItems.marsItemBasic, 1, 5));
 
-        HashMap<Integer, ItemStack> input = new HashMap<>();
+        Map<Integer, ItemStack> input = new HashMap<>();
         ItemStack plateTier3 = new ItemStack(AsteroidsItems.basicItem, 1, 5);
         ItemStack rocketFinsTier2 = new ItemStack(AsteroidsItems.basicItem, 1, 2);
         input.put(1, new ItemStack(AsteroidsItems.heavyNoseCone));
@@ -88,43 +90,43 @@ public class RecipeManagerAsteroids
 
         for (ItemStack woodChest : woodChests)
         {
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, woodChest);
             input2.put(20, ItemStack.EMPTY);
             input2.put(21, ItemStack.EMPTY);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 1), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, ItemStack.EMPTY);
             input2.put(20, woodChest);
             input2.put(21, ItemStack.EMPTY);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 1), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, ItemStack.EMPTY);
             input2.put(20, ItemStack.EMPTY);
             input2.put(21, woodChest);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 1), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, woodChest);
             input2.put(20, woodChest);
             input2.put(21, ItemStack.EMPTY);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 2), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, woodChest);
             input2.put(20, ItemStack.EMPTY);
             input2.put(21, woodChest);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 2), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, ItemStack.EMPTY);
             input2.put(20, woodChest);
             input2.put(21, woodChest);
             GalacticraftRegistry.addT3RocketRecipe(new NasaWorkbenchRecipe(new ItemStack(AsteroidsItems.tier3Rocket, 1, 2), input2));
 
-            input2 = new HashMap<Integer, ItemStack>(input);
+            input2 = new HashMap<>(input);
             input2.put(19, woodChest);
             input2.put(20, woodChest);
             input2.put(21, woodChest);
@@ -133,7 +135,7 @@ public class RecipeManagerAsteroids
 
         for (ItemStack woodChest : woodChests)
         {
-            input = new HashMap<Integer, ItemStack>();
+            input = new HashMap<>();
             input.put(1, new ItemStack(GCItems.heavyPlatingTier1));
             input.put(3, new ItemStack(GCItems.heavyPlatingTier1));
             input.put(5, new ItemStack(GCItems.heavyPlatingTier1));

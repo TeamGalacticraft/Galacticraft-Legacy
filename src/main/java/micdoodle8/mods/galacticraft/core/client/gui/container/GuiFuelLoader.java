@@ -87,7 +87,7 @@ public class GuiFuelLoader extends GuiContainerGC
     {
         this.fontRenderer.drawString(this.fuelLoader.getName(), 60, 10, 4210752);
         this.buttonLoadFuel.enabled = this.fuelLoader.disableCooldown == 0 && !(this.fuelLoader.fuelTank.getFluid() == null || this.fuelLoader.fuelTank.getFluid().amount == 0);
-        this.buttonLoadFuel.displayString = !this.fuelLoader.getDisabled(0) ? GCCoreUtil.translate("gui.button.stoploading.name") : GCCoreUtil.translate("gui.button.loadfuel.name");
+        this.buttonLoadFuel.displayString = this.fuelLoader.getDisabled(0) ? GCCoreUtil.translate("gui.button.loadfuel.name") : GCCoreUtil.translate("gui.button.stoploading.name");
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ": " + this.getStatus(), 28, 45 + 23 - 46, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 118 + 2 + 11, 4210752);
     }

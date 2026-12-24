@@ -10,11 +10,8 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockEmergencyBox extends ItemBlockDesc implements GCRarity
+public class ItemBlockEmergencyBox extends ItemBlockDesc
 {
-
     public ItemBlockEmergencyBox(Block block)
     {
         super(block);

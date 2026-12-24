@@ -20,14 +20,14 @@ public abstract class AbstractFixer
     public AbstractFixer(String modId, int version)
     {
         this.compoundDataFixer = FMLCommonHandler.instance().getDataFixer();
-        this.modFixs = compoundDataFixer.init(modId, version);
+        this.modFixs = this.compoundDataFixer.init(modId, version);
     }
 
     public abstract void registerAll();
 
     protected void registerFixer(AbstractFixableData fixer)
     {
-        modFixs.registerFix(fixer.getGCFix().geFixType(), fixer);
+        this.modFixs.registerFix(fixer.getGCFix().getFixType(), fixer);
     }
 
 }

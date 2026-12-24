@@ -89,7 +89,7 @@ public class LayerOxygenTanks implements LayerRenderer<AbstractClientPlayer>
                 ModelPlayer.copyModelAngles(this.playerRenderer.getMainModel().bipedBody, this.redOxygenTanks[0]);
                 ModelPlayer.copyModelAngles(this.playerRenderer.getMainModel().bipedBody, this.redOxygenTanks[1]);
 
-                if (playerRenderer.getMainModel().isSneak)
+                if (this.playerRenderer.getMainModel().isSneak)
                 {
                     this.greenOxygenTanks[0].rotationPointY = 2.0F;
                     this.greenOxygenTanks[1].rotationPointY = 2.0F;

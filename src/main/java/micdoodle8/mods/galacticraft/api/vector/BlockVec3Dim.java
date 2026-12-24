@@ -45,8 +45,6 @@ public class BlockVec3Dim implements Cloneable
     public static int chunkCacheDim = Integer.MAX_VALUE;
     private static int chunkCacheX = 1876000; // outside the world edge
     private static int chunkCacheZ = 1876000; // outside the world edge
-    // INVALID_VECTOR is used in cases where a null vector cannot be used
-    public static final BlockVec3Dim INVALID_VECTOR = new BlockVec3Dim(-1, -1, -1, -2);
 
     public BlockVec3Dim()
     {
@@ -105,7 +103,7 @@ public class BlockVec3Dim implements Cloneable
             return null;
         }
 
-        World world = getWorldForId(this.dim);
+        World world = this.getWorldForId(this.dim);
         if (world == null)
             return null;
 
@@ -120,8 +118,7 @@ public class BlockVec3Dim implements Cloneable
                 return BlockVec3Dim.chunkCached.getBlockState(this.x & 15, this.y, this.z & 15);
             } else
             {
-                Chunk chunk = null;
-                chunk = world.getChunk(chunkx, chunkz);
+                Chunk chunk = world.getChunk(chunkx, chunkz);
                 BlockVec3Dim.chunkCached = chunk;
                 BlockVec3Dim.chunkCacheDim = world.provider.getDimension();
                 BlockVec3Dim.chunkCacheX = chunkx;
@@ -152,7 +149,7 @@ public class BlockVec3Dim implements Cloneable
             return null;
         }
 
-        World world = getWorldForId(this.dim);
+        World world = this.getWorldForId(this.dim);
         if (world == null)
             return null;
 
@@ -169,8 +166,7 @@ public class BlockVec3Dim implements Cloneable
                     return BlockVec3Dim.chunkCached.getBlockState(this.x & 15, this.y, this.z & 15);
                 } else
                 {
-                    Chunk chunk = null;
-                    chunk = world.getChunk(chunkx, chunkz);
+                    Chunk chunk = world.getChunk(chunkx, chunkz);
                     BlockVec3Dim.chunkCached = chunk;
                     BlockVec3Dim.chunkCacheDim = world.provider.getDimension();
                     BlockVec3Dim.chunkCacheX = chunkx;
@@ -293,7 +289,7 @@ public class BlockVec3Dim implements Cloneable
 
     public TileEntity getTileEntityNoLoad()
     {
-        World world = getWorldForId(this.dim);
+        World world = this.getWorldForId(this.dim);
         if (world == null)
             return null;
         BlockPos pos = new BlockPos(this.x, this.y, this.z);
@@ -379,7 +375,7 @@ public class BlockVec3Dim implements Cloneable
 
     public BlockPos toBlockPos()
     {
-        return new BlockPos(x, y, z);
+        return new BlockPos(this.x, this.y, this.z);
     }
 
     private World getWorldForId(int dimensionID)
@@ -389,7 +385,7 @@ public class BlockVec3Dim implements Cloneable
             return WorldUtil.getWorldForDimensionServer(dimensionID);
         } else
         {
-            return getWorldForIdClient(dimensionID);
+            return this.getWorldForIdClient(dimensionID);
         }
     }
 

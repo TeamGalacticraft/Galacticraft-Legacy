@@ -34,7 +34,7 @@ public class PathfinderChecker extends Pathfinder
             @Override
             public Set<BlockVec3> getConnectedNodes(Pathfinder finder, BlockVec3 currentNode)
             {
-                Set<BlockVec3> neighbors = new HashSet<BlockVec3>();
+                Set<BlockVec3> neighbors = new HashSet<>();
 
                 for (int i = 0; i < 6; i++)
                 {

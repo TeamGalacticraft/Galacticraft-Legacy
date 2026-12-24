@@ -54,6 +54,6 @@ public class SchematicAdd extends SchematicPage
     @Override
     public Container getResultContainer(EntityPlayer player, BlockPos pos)
     {
-        return new ContainerSchematic(player.inventory, pos);
+        return new ContainerSchematic(player.inventory);
     }
 }

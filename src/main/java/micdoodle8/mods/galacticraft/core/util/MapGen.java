@@ -14,6 +14,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -23,7 +25,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.BiomeProvider;
 import net.minecraft.world.gen.ChunkGeneratorSettings;
 import net.minecraft.world.gen.NoiseGeneratorOctaves;
@@ -43,7 +44,7 @@ public class MapGen extends BiomeProvider implements Runnable
     public static boolean disabled;
     private static final float[] parabolicField = new float[25];
 
-    public boolean mapNeedsCalculating = false;
+    public boolean mapNeedsCalculating;
     public AtomicBoolean finishedCalculating;
     private AtomicBoolean paused;
     private AtomicBoolean aborted;
@@ -59,11 +60,10 @@ public class MapGen extends BiomeProvider implements Runnable
     private final int tickLimit;
     private int imagefactor;
 
-    private BiomeCache biomeCache;
     private GenLayer genBiomes;
     private GenLayer biomeIndexLayer;
     public File biomeMapFile;
-    private byte[] biomeAndHeightArray = null;
+    private byte[] biomeAndHeightArray;
     private int biomeMapSizeX;
     private int biomeMapSizeZ;
 
@@ -73,13 +73,12 @@ public class MapGen extends BiomeProvider implements Runnable
     private World world;
     private WorldType worldType;
     private WorldInfo worldInfo;
-    private ChunkGeneratorSettings settings = null;
+    private ChunkGeneratorSettings settings;
 
-    private int[] biomesGrid = null; // Memory efficient to keep re-using the
+    private int[] biomesGrid; // Memory efficient to keep re-using the
                                      // same one.
-    private Biome[] biomesGridHeights = null;
-    private int[] biomeCount = null;
-    private final int dimID;
+    private Biome[] biomesGridHeights;
+    private int[] biomeCount;
 
     static
     {
@@ -95,7 +94,6 @@ public class MapGen extends BiomeProvider implements Runnable
 
     public MapGen(World worldIn, int sx, int sz, int cx, int cz, int scale, File file)
     {
-        this.dimID = GCCoreUtil.getDimensionID(worldIn);
         this.biomeMapFactor = scale;
         this.tickLimit = Math.min(scale, 16);
         if (MapGen.disabled)
@@ -121,13 +119,13 @@ public class MapGen extends BiomeProvider implements Runnable
         this.biomeMapCx = cx >> 4;
         this.biomeMapCz = cz >> 4;
         this.biomeMapFile = file;
-        this.imagefactor = 16 / biomeMapFactor;
+        this.imagefactor = 16 / this.biomeMapFactor;
         if (this.imagefactor < 1)
         {
             this.imagefactor = 1;
         }
-        int limitX = biomeMapSizeX * biomeMapFactor / 32;
-        int limitZ = biomeMapSizeZ * biomeMapFactor / 32;
+        int limitX = this.biomeMapSizeX * this.biomeMapFactor / 32;
+        int limitZ = this.biomeMapSizeZ * this.biomeMapFactor / 32;
         this.biomeMap0 = -limitZ;
         this.biomeMapX = -limitX;
         this.biomeMapZ = this.biomeMap0;
@@ -135,17 +133,13 @@ public class MapGen extends BiomeProvider implements Runnable
         this.progressZ = 0;
         this.world = worldIn;
         this.worldInfo = worldIn.getWorldInfo();
-        this.worldType = worldInfo.getTerrainType();
-        long seed = worldInfo.getSeed();
-        this.biomeCache = new BiomeCache(this);
-        String options = worldInfo.getGeneratorOptions();
+        this.worldType = this.worldInfo.getTerrainType();
+        long seed = this.worldInfo.getSeed();
+        String options = this.worldInfo.getGeneratorOptions();
         GenLayer[] agenlayer;
         try
         {
-            if (options != null)
-            {
-                this.settings = ChunkGeneratorSettings.Factory.jsonToFactory(options).build();
-            }
+            this.settings = ChunkGeneratorSettings.Factory.jsonToFactory(options).build();
             if (CompatibilityManager.isBOPWorld(this.worldType))
             {
                 Object settingsBOP = CompatibilityManager.classBOPws.getConstructor(String.class).newInstance(options);
@@ -153,9 +147,9 @@ public class MapGen extends BiomeProvider implements Runnable
                 agenlayer = (GenLayer[]) bopSetup.invoke(null, seed, settingsBOP);
             } else
             {
-                agenlayer = GenLayer.initializeAllBiomeGenerators(seed, worldType, this.settings);
+                agenlayer = GenLayer.initializeAllBiomeGenerators(seed, this.worldType, this.settings);
             }
-            agenlayer = getModdedBiomeGenerators(worldType, seed, agenlayer);
+            agenlayer = this.getModdedBiomeGenerators(this.worldType, seed, agenlayer);
         } catch (Exception e)
         {
             GalacticraftCore.logger.error("Galacticraft background map image generator not able to run (probably a mod conflict?)");
@@ -168,7 +162,7 @@ public class MapGen extends BiomeProvider implements Runnable
         this.genBiomes = agenlayer[0];
         this.biomeIndexLayer = agenlayer[1];
 
-        GalacticraftCore.logger.debug("Starting map generation " + file.getName() + " top left " + ((biomeMapCx - limitX) * 16) + "," + ((biomeMapCz - limitZ) * 16));
+        GalacticraftCore.logger.debug("Starting map generation " + file.getName() + " top left " + (this.biomeMapCx - limitX) * 16 + "," + (this.biomeMapCz - limitZ) * 16);
         if (progress > 0)
         {
             this.resumeProgress(progress);
@@ -179,14 +173,14 @@ public class MapGen extends BiomeProvider implements Runnable
      * Returns -1 if the map file saved by the server on disk is already
      * complete. Returns 0 if a new file is needed Returns >0 if an existing
      * file is in progress (in this case, initialises biomeAndHeightArray and
-     * smaller arrays to match that existing file.
+     * smaller arrays to match that existing file.)
      */
     private int checkProgress(File file)
     {
         if (!file.exists())
             return 0;
 
-        if (file.length() != biomeMapSizeX * biomeMapSizeZ * 2)
+        if (file.length() != (long) this.biomeMapSizeX * this.biomeMapSizeZ * 2)
         {
             return 0;
         }
@@ -198,8 +192,8 @@ public class MapGen extends BiomeProvider implements Runnable
             FileChannel fc;
             try
             {
-                fc = (FileChannel.open(file.toPath()));
-                fc.position(len - 8);
+                fc = FileChannel.open(file.toPath());
+                fc.position(len - 8L);
                 byte[] flagdata = new byte[8];
                 ByteBuffer databuff = ByteBuffer.wrap(flagdata);
                 fc.read(databuff);
@@ -220,7 +214,7 @@ public class MapGen extends BiomeProvider implements Runnable
                 e.printStackTrace();
             }
 
-            if (progress > 0 && progress <= biomeMapSizeX - imagefactor)
+            if (progress > 0 && progress <= this.biomeMapSizeX - this.imagefactor)
             {
                 try
                 {
@@ -253,7 +247,7 @@ public class MapGen extends BiomeProvider implements Runnable
         {
         }
 
-        long seed = worldInfo.getSeed();
+        long seed = this.worldInfo.getSeed();
         this.initialise(seed);
 
         // Generate this map from start to finish within the thread
@@ -300,7 +294,7 @@ public class MapGen extends BiomeProvider implements Runnable
     private void flagProgress()
     {
         int progX = this.progressX.get();
-        if (progX > biomeMapSizeX - imagefactor)
+        if (progX > this.biomeMapSizeX - this.imagefactor)
             return;
 
         GalacticraftCore.logger.debug("Saving partial map image progress " + progX);
@@ -322,18 +316,18 @@ public class MapGen extends BiomeProvider implements Runnable
 
     private void resumeProgress(int progress)
     {
-        int multifactor = biomeMapFactor >> 4;
+        int multifactor = this.biomeMapFactor >> 4;
         if (multifactor < 1)
         {
             multifactor = 1;
         }
-        int progCount = progress / imagefactor;
+        int progCount = progress / this.imagefactor;
 
-        progressX.set(progress);
-        biomeMapX = multifactor * progCount - (biomeMapSizeX * biomeMapFactor / 32);
-        if (biomeMapX > -biomeMap0 * 4)
+        this.progressX.set(progress);
+        this.biomeMapX = multifactor * progCount - this.biomeMapSizeX * this.biomeMapFactor / 32;
+        if (this.biomeMapX > -this.biomeMap0 * 4)
         {
-            biomeMapX += biomeMap0 * 8;
+            this.biomeMapX += this.biomeMap0 * 8;
         }
     }
 
@@ -350,7 +344,7 @@ public class MapGen extends BiomeProvider implements Runnable
         {
             try
             {
-                if (!this.biomeMapFile.exists() || (this.biomeMapFile.canWrite() && this.biomeMapFile.canRead()))
+                if (!this.biomeMapFile.exists() || this.biomeMapFile.canWrite() && this.biomeMapFile.canRead())
                 {
                     this.flagProgress();
                     FileUtils.writeByteArrayToFile(this.biomeMapFile, this.biomeAndHeightArray);
@@ -378,7 +372,7 @@ public class MapGen extends BiomeProvider implements Runnable
 
     public static void arrayClear(int[] array, int len)
     {
-        int lenB = len < 16 ? len : 16;
+        int lenB = Math.min(len, 16);
         for (int i = 0; i < lenB; i++)
         {
             array[i] = 0;
@@ -397,10 +391,10 @@ public class MapGen extends BiomeProvider implements Runnable
     {
         if (this.biomeAndHeightArray == null)
         {
-            this.biomeAndHeightArray = new byte[biomeMapSizeX * biomeMapSizeZ * 2];
+            this.biomeAndHeightArray = new byte[this.biomeMapSizeX * this.biomeMapSizeZ * 2];
             this.initialiseSmallerArrays();
         }
-        int multifactor = biomeMapFactor >> 4;
+        int multifactor = this.biomeMapFactor >> 4;
         if (multifactor < 1)
         {
             multifactor = 1;
@@ -408,7 +402,7 @@ public class MapGen extends BiomeProvider implements Runnable
         int progX = this.progressX.get();
         try
         {
-            biomeMapOneChunk(biomeMapCx + biomeMapX, biomeMapCz + biomeMapZ, progX, progressZ, tickLimit);
+            this.biomeMapOneChunk(this.biomeMapCx + this.biomeMapX, this.biomeMapCz + this.biomeMapZ, progX, this.progressZ, this.tickLimit);
         } catch (Exception e)
         {
             GalacticraftCore.logger.error("Galacticraft background map image generator hit an error (probably a mod conflict?)");
@@ -418,42 +412,39 @@ public class MapGen extends BiomeProvider implements Runnable
             this.aborted.set(true);
             return true;
         }
-        biomeMapZ += multifactor;
-        progressZ += imagefactor;
-        if (progressZ > biomeMapSizeZ - imagefactor)
+        this.biomeMapZ += multifactor;
+        this.progressZ += this.imagefactor;
+        if (this.progressZ > this.biomeMapSizeZ - this.imagefactor)
         {
-            progressZ = 0;
+            this.progressZ = 0;
 //            if (progX % 3 == 0)
 //            {
 //                System.out.println("Finished map column " + progX + " at " + (biomeMapCx + biomeMapX) + "," + (biomeMapCz + biomeMapZ));
 //            }
-            this.progressX.set(progX + imagefactor);
-            biomeMapZ = biomeMap0;
-            biomeMapX += multifactor;
-            if (biomeMapX > -biomeMap0 * 4)
+            this.progressX.set(progX + this.imagefactor);
+            this.biomeMapZ = this.biomeMap0;
+            this.biomeMapX += multifactor;
+            if (this.biomeMapX > -this.biomeMap0 * 4)
             {
-                biomeMapX += biomeMap0 * 8;
+                this.biomeMapX += this.biomeMap0 * 8;
             }
-            return progX > biomeMapSizeX - imagefactor - imagefactor;
+            return progX > this.biomeMapSizeX - this.imagefactor - this.imagefactor;
         }
         return false;
     }
 
     private void biomeMapOneChunk(int x0, int z0, int ix, int iz, int limit)
     {
-        biomesGrid = this.getBiomeGenAt(biomesGrid, x0 << 4, z0 << 4, 16, 16);
-        if (biomesGrid == null)
+        this.biomesGrid = this.getBiomeGenAt(this.biomesGrid, x0 << 4, z0 << 4, 16, 16);
+        if (this.biomesGrid == null)
         {
             return;
         }
         this.getHeightMap(x0, z0);
         int factor = this.biomeMapFactor;
         int halfFactor = limit * limit / 2;
-        ArrayList<Integer> cols = new ArrayList<>();
-        for (int j = 0; j < biomeCount.length; j++)
-        {
-            biomeCount[j] = 0;
-        }
+        List<Integer> cols = new ArrayList<>();
+        Arrays.fill(this.biomeCount, 0);
         for (int x = 0; x < 16; x += factor)
         {
             int izstore = iz;
@@ -462,7 +453,7 @@ public class MapGen extends BiomeProvider implements Runnable
                 cols.clear();
                 int maxcount = 0;
                 int maxindex = -1;
-                int biome = -1;
+                int biome;
                 int lastcol = -1;
                 int idx = 0;
                 int avgHeight = 0;
@@ -470,13 +461,13 @@ public class MapGen extends BiomeProvider implements Runnable
                 // TODO: start in centre instead of top left
                 BIOMEDONE: for (int xx = 0; xx < limit; xx++)
                 {
-                    int hidx = ((xx + x) << 4) + z;
+                    int hidx = (xx + x << 4) + z;
                     for (int zz = 0; zz < limit; zz++)
                     {
-                        int height = heights[hidx + zz];
+                        int height = this.heights[hidx + zz];
                         avgHeight += height;
                         divisor++;
-                        biome = biomesGrid[xx + x + ((zz + z) << 4)];
+                        biome = this.biomesGrid[xx + x + (zz + z << 4)];
                         if (biome != lastcol)
                         {
                             idx = cols.indexOf(biome);
@@ -487,10 +478,10 @@ public class MapGen extends BiomeProvider implements Runnable
                             }
                             lastcol = biome;
                         }
-                        biomeCount[idx]++;
-                        if (biomeCount[idx] > maxcount)
+                        this.biomeCount[idx]++;
+                        if (this.biomeCount[idx] > maxcount)
                         {
-                            maxcount = biomeCount[idx];
+                            maxcount = this.biomeCount[idx];
                             maxindex = idx;
                             if (maxcount > halfFactor)
                             {
@@ -500,10 +491,10 @@ public class MapGen extends BiomeProvider implements Runnable
                     }
                 }
                 // Clear the array for next time
-                arrayClear(biomeCount, cols.size());
+                arrayClear(this.biomeCount, cols.size());
 
-                int arrayIndex = (ix * biomeMapSizeZ + iz) * 2;
-                this.biomeAndHeightArray[arrayIndex] = (byte) (cols.get(maxindex).intValue());
+                int arrayIndex = (ix * this.biomeMapSizeZ + iz) * 2;
+                this.biomeAndHeightArray[arrayIndex] = (byte) cols.get(maxindex).intValue();
                 this.biomeAndHeightArray[arrayIndex + 1] = (byte) ((avgHeight + (divisor + 1) / 2) / divisor);
                 iz++;
             }
@@ -514,8 +505,8 @@ public class MapGen extends BiomeProvider implements Runnable
 
     public void getHeightMap(int cx, int cz)
     {
-        rand.setSeed(cx * 341873128712L + cz * 132897987541L);
-        biomesGridHeights = this.getBiomesForGeneration(biomesGridHeights, cx * 4 - 2, cz * 4 - 2, 10, 10);
+        this.rand.setSeed(cx * 341873128712L + cz * 132897987541L);
+        this.biomesGridHeights = this.getBiomesForGeneration(this.biomesGridHeights, cx * 4 - 2, cz * 4 - 2, 10, 10);
         this.generateHeightMap(cx * 4, 0, cz * 4);
 
         final double d0 = 0.125D;
@@ -535,14 +526,14 @@ public class MapGen extends BiomeProvider implements Runnable
 
                 for (int yy = 2; yy < 18; ++yy)
                 {
-                    double d1 = heighttemp[aa + yy];
-                    double d2 = heighttemp[ab + yy];
-                    double d3 = heighttemp[ba + yy];
-                    double d4 = heighttemp[bb + yy];
-                    double d5 = (heighttemp[aa + yy + 1] - d1) * d0;
-                    double d6 = (heighttemp[ab + yy + 1] - d2) * d0;
-                    double d7 = (heighttemp[ba + yy + 1] - d3) * d0;
-                    double d8 = (heighttemp[bb + yy + 1] - d4) * d0;
+                    double d1 = this.heighttemp[aa + yy];
+                    double d2 = this.heighttemp[ab + yy];
+                    double d3 = this.heighttemp[ba + yy];
+                    double d4 = this.heighttemp[bb + yy];
+                    double d5 = (this.heighttemp[aa + yy + 1] - d1) * d0;
+                    double d6 = (this.heighttemp[ab + yy + 1] - d2) * d0;
+                    double d7 = (this.heighttemp[ba + yy + 1] - d3) * d0;
+                    double d8 = (this.heighttemp[bb + yy + 1] - d4) * d0;
 
                     for (int y = 0; y < 8; ++y)
                     {
@@ -562,7 +553,7 @@ public class MapGen extends BiomeProvider implements Runnable
                             {
                                 if ((d15 += d16) > 0.0D)
                                 {
-                                    heights[idx + z] = truey;
+                                    this.heights[idx + z] = truey;
                                 }
                             }
 
@@ -591,33 +582,32 @@ public class MapGen extends BiomeProvider implements Runnable
 
     public void initialise(long seed)
     {
-        rand = new Random(seed);
-        noiseGen1 = new NoiseGeneratorOctaves(rand, 16);
-        noiseGen2 = new NoiseGeneratorOctaves(rand, 16);
-        noiseGen3 = new NoiseGeneratorOctaves(rand, 8);
+        this.rand = new Random(seed);
+        this.noiseGen1 = new NoiseGeneratorOctaves(this.rand, 16);
+        this.noiseGen2 = new NoiseGeneratorOctaves(this.rand, 16);
+        this.noiseGen3 = new NoiseGeneratorOctaves(this.rand, 8);
         NoiseGeneratorPerlin ignore1 = new NoiseGeneratorPerlin(this.rand, 4);
         NoiseGeneratorOctaves ignore2 = new NoiseGeneratorOctaves(this.rand, 10);
-        noiseGen4 = new NoiseGeneratorOctaves(rand, 16);
+        this.noiseGen4 = new NoiseGeneratorOctaves(this.rand, 16);
         NoiseGeneratorOctaves ignore3 = new NoiseGeneratorOctaves(this.rand, 8);
         net.minecraftforge.event.terraingen.InitNoiseGensEvent.ContextOverworld ctx =
-            new net.minecraftforge.event.terraingen.InitNoiseGensEvent.ContextOverworld(noiseGen1, noiseGen2, noiseGen3, ignore1, ignore2, noiseGen4, ignore3);
+            new net.minecraftforge.event.terraingen.InitNoiseGensEvent.ContextOverworld(this.noiseGen1, this.noiseGen2, this.noiseGen3, ignore1, ignore2, this.noiseGen4, ignore3);
         ctx = net.minecraftforge.event.terraingen.TerrainGen.getModdedNoiseGenerators(this.world, this.rand, ctx);
-        noiseGen1 = ctx.getLPerlin1();
-        noiseGen2 = ctx.getLPerlin2();
-        noiseGen3 = ctx.getPerlin();
-        noiseGen4 = ctx.getDepth();
+        this.noiseGen1 = ctx.getLPerlin1();
+        this.noiseGen2 = ctx.getLPerlin2();
+        this.noiseGen3 = ctx.getPerlin();
+        this.noiseGen4 = ctx.getDepth();
     }
 
     private void generateHeightMap(int cx, int cy, int cz)
     {
         float f = this.settings.coordinateScale;
         float f1 = this.settings.heightScale;
-        depthRegion =
-            noiseGen4.generateNoiseOctaves(depthRegion, cx, cz, 5, 5, this.settings.depthNoiseScaleX, this.settings.depthNoiseScaleZ, this.settings.depthNoiseScaleExponent);
-        mainNoiseRegion = noiseGen3.generateNoiseOctaves(mainNoiseRegion, cx, cy, cz, 5, 33, 5, f / this.settings.mainNoiseScaleX, f1 / this.settings.mainNoiseScaleY,
+        depthRegion = this.noiseGen4.generateNoiseOctaves(depthRegion, cx, cz, 5, 5, this.settings.depthNoiseScaleX, this.settings.depthNoiseScaleZ, this.settings.depthNoiseScaleExponent);
+        mainNoiseRegion = this.noiseGen3.generateNoiseOctaves(mainNoiseRegion, cx, cy, cz, 5, 33, 5, f / this.settings.mainNoiseScaleX, f1 / this.settings.mainNoiseScaleY,
             f / this.settings.mainNoiseScaleZ);
-        minLimitRegion = noiseGen1.generateNoiseOctaves(minLimitRegion, cx, cy, cz, 5, 33, 5, f, f1, f);
-        maxLimitRegion = noiseGen2.generateNoiseOctaves(maxLimitRegion, cx, cy, cz, 5, 33, 5, f, f1, f);
+        minLimitRegion = this.noiseGen1.generateNoiseOctaves(minLimitRegion, cx, cy, cz, 5, 33, 5, f, f1, f);
+        maxLimitRegion = this.noiseGen2.generateNoiseOctaves(maxLimitRegion, cx, cy, cz, 5, 33, 5, f, f1, f);
         boolean amplified = this.worldType == WorldType.AMPLIFIED;
         double minLimitScale = this.settings.lowerLimitScale;
         double maxLimitScale = this.settings.upperLimitScale;
@@ -634,14 +624,14 @@ public class MapGen extends BiomeProvider implements Runnable
                 float f2 = 0.0F;
                 float f3 = 0.0F;
                 float f4 = 0.0F;
-                float theMinHeight = biomesGridHeights[xx + 22 + zz * 10].getBaseHeight();
+                float theMinHeight = this.biomesGridHeights[xx + 22 + zz * 10].getBaseHeight();
 
                 for (int x = -2; x <= 2; ++x)
                 {
                     int baseIndex = xx + x + 22;
                     for (int z = -2; z <= 2; ++z)
                     {
-                        Biome biomegenbase1 = biomesGridHeights[baseIndex + (zz + z) * 10];
+                        Biome biomegenbase1 = this.biomesGridHeights[baseIndex + (zz + z) * 10];
                         float f5 = this.settings.biomeDepthOffSet + biomegenbase1.getBaseHeight() * this.settings.biomeDepthWeight;
                         float f6 = this.settings.biomeScaleOffset + biomegenbase1.getHeightVariation() * this.settings.biomeScaleWeight;
 
@@ -668,7 +658,7 @@ public class MapGen extends BiomeProvider implements Runnable
                 f3 = f3 / f4;
                 f2 = f2 * 0.9F + 0.1F;
                 f3 = (f3 * 4.0F - 1.0F) / 8.0F;
-                double d7 = this.depthRegion[j] / 8000.0D;
+                double d7 = depthRegion[j] / 8000.0D;
 
                 if (d7 < 0.0D)
                 {
@@ -713,11 +703,11 @@ public class MapGen extends BiomeProvider implements Runnable
                         d1 *= 4.0D;
                     }
 
-                    double d2 = this.minLimitRegion[i] / minLimitScale;
-                    double d3 = this.maxLimitRegion[i] / maxLimitScale;
-                    double d4 = (this.mainNoiseRegion[i] / 10.0D + 1.0D) / 2.0D;
+                    double d2 = minLimitRegion[i] / minLimitScale;
+                    double d3 = maxLimitRegion[i] / maxLimitScale;
+                    double d4 = (mainNoiseRegion[i] / 10.0D + 1.0D) / 2.0D;
                     double d5 = MathHelper.clampedLerp(d2, d3, d4) - d1;
-                    heighttemp[i] = d5;
+                    this.heighttemp[i] = d5;
                     ++i;
                 }
                 i += 16; // We skip j2 = 0-1 and 19-32
@@ -756,7 +746,7 @@ public class MapGen extends BiomeProvider implements Runnable
      * REPLICATES method in WorldChunkManager (with higher performance!) Return
      * a list of ints representing mapgen biomes at the specified coordinates.
      * Args: listToReuse, x, y, width, height This is after all genlayers
-     * (oceans, islands, hills, rivers, etc)
+     * (oceans, islands, hills, rivers, etc.)
      */
     public int[] getBiomeGenAt(int[] listToReuse, int x, int z, int width, int height)
     {

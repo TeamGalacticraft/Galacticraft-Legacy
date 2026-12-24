@@ -14,7 +14,6 @@ import java.util.List;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -31,7 +30,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import micdoodle8.mods.miccore.Annotations.NetworkedField;
 
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti;
@@ -40,15 +38,15 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectrical;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 
-public class TileEntityDish extends TileBaseUniversalElectrical implements IMultiBlock, IDisableableMachine, IInventoryDefaults, ISidedInventory, IConnector
+public class TileEntityDish extends TileBaseUniversalElectrical implements IMultiBlock, IDisableableMachine, IInventoryDefaults
 {
 
     public float targetAngle;
     public float currentAngle;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean disabled = false;
-    @NetworkedField(targetSide = Side.CLIENT) public int disableCooldown = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean disabled;
+    @NetworkedField(targetSide = Side.CLIENT) public int disableCooldown;
 
-    private boolean initialised = false;
+    private boolean initialised;
     private AxisAlignedBB renderAABB;
 
     public TileEntityDish()

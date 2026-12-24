@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.event;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -131,13 +130,13 @@ public class EventHandlerGC
     @SubscribeEvent
     public void onWorldSave(Save event)
     {
-        ChunkLoadingCallback.save((WorldServer) event.getWorld());
+        ChunkLoadingCallback.save();
     }
 
     @SubscribeEvent
     public void onChunkDataLoad(ChunkDataEvent.Load event)
     {
-        ChunkLoadingCallback.load((WorldServer) event.getWorld());
+        ChunkLoadingCallback.load();
     }
 
     @SubscribeEvent
@@ -145,7 +144,7 @@ public class EventHandlerGC
     {
         if (!event.getWorld().isRemote)
         {
-            ChunkLoadingCallback.load((WorldServer) event.getWorld());
+            ChunkLoadingCallback.load();
         }
     }
 
@@ -230,7 +229,7 @@ public class EventHandlerGC
     public void onPlayerLeftClickedBlock(PlayerInteractEvent.LeftClickBlock event)
     {
         // Skip events triggered from Thaumcraft Golems and other non-players
-        if (event.getEntityPlayer() == null || event.getEntityPlayer().inventory == null || event.getPos() == null || (event.getPos().getX() == 0 && event.getPos().getY() == 0 && event.getPos().getZ() == 0))
+        if (event.getEntityPlayer() == null || event.getEntityPlayer().inventory == null || event.getPos().equals(BlockPos.ORIGIN))
         {
             return;
         }
@@ -241,17 +240,9 @@ public class EventHandlerGC
             return;
         }
 
-        final ItemStack heldStack = event.getEntityPlayer().inventory.getCurrentItem();
-        final TileEntity tileClicked = worldObj.getTileEntity(event.getPos());
+        TileEntity tileClicked = worldObj.getTileEntity(event.getPos());
 
-        if (!heldStack.isEmpty())
-        {
-            if (tileClicked != null && tileClicked instanceof IKeyable)
-            {
-                event.setCanceled(!((IKeyable) tileClicked).canBreak() && !event.getEntityPlayer().capabilities.isCreativeMode);
-            }
-        }
-        else if (tileClicked != null && tileClicked instanceof IKeyable)
+        if (tileClicked instanceof IKeyable)
         {
             event.setCanceled(!((IKeyable) tileClicked).canBreak() && !event.getEntityPlayer().capabilities.isCreativeMode);
         }
@@ -261,7 +252,7 @@ public class EventHandlerGC
     public void onPlayerRightClickedBlock(PlayerInteractEvent.RightClickBlock event)
     {
         // Skip events triggered from Thaumcraft Golems and other non-players
-        if (event.getEntityPlayer() == null || event.getEntityPlayer().inventory == null || event.getPos() == null || (event.getPos().getX() == 0 && event.getPos().getY() == 0 && event.getPos().getZ() == 0))
+        if (event.getEntityPlayer() == null || event.getEntityPlayer().inventory == null || event.getPos().equals(BlockPos.ORIGIN))
         {
             return;
         }
@@ -313,7 +304,7 @@ public class EventHandlerGC
 
         if (!heldStack.isEmpty())
         {
-            if (tileClicked != null && tileClicked instanceof IKeyable)
+            if (tileClicked instanceof IKeyable)
             {
                 if (heldStack.getItem() instanceof IKeyItem)
                 {
@@ -343,7 +334,7 @@ public class EventHandlerGC
                 }
             }
         }
-        else if (tileClicked != null && tileClicked instanceof IKeyable)
+        else if (tileClicked instanceof IKeyable)
         {
             event.setCanceled(((IKeyable) tileClicked).onActivatedWithoutKey(event.getEntityPlayer(), event.getFace()));
         }
@@ -424,7 +415,7 @@ public class EventHandlerGC
     @SubscribeEvent
     public void onBucketFill(FillBucketEvent event)
     {
-        if (event.getEmptyBucket() == null || !(event.getEmptyBucket().getItem() instanceof ItemBucket))
+        if (!(event.getEmptyBucket().getItem() instanceof ItemBucket))
         {
             return;
         }
@@ -434,7 +425,7 @@ public class EventHandlerGC
             return;
         }
 
-        ItemStack ret = fillBucket(event.getWorld(), pos);
+        ItemStack ret = this.fillBucket(event.getWorld(), pos);
 
         if (ret == null) // Intentional null check - see fillBucket()
         {
@@ -671,11 +662,7 @@ public class EventHandlerGC
         {
             return true;
         }
-        if (b instanceof BlockGravel)
-        {
-            return true;
-        }
-        return false;
+        return b instanceof BlockGravel;
     }
 
     @SubscribeEvent
@@ -686,7 +673,7 @@ public class EventHandlerGC
         if (!stats.getUnlockedSchematics().contains(event.page))
         {
             stats.getUnlockedSchematics().add(event.page);
-            Collections.sort(stats.getUnlockedSchematics());
+            stats.getUnlockedSchematics().sort(null);
 
             if (event.player != null && event.player.connection != null)
             {
@@ -746,7 +733,7 @@ public class EventHandlerGC
         GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
 
         final int size = stats.getUnlockedSchematics().size();
-        final HashMap<Integer, Integer> idList = new HashMap<>(size, 1F);
+        Map<Integer, Integer> idList = new HashMap<>(size, 1F);
         for (int i = 0; i < size; i++)
         {
             idList.put(i, stats.getUnlockedSchematics().get(i).getPageID());
@@ -783,7 +770,7 @@ public class EventHandlerGC
         GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
 
         final int size = stats.getUnlockedSchematics().size();
-        final HashMap<Integer, Integer> idList = new HashMap<>(size, 1F);
+        Map<Integer, Integer> idList = new HashMap<>(size, 1F);
         for (int i = 0; i < size; i++)
         {
             idList.put(i, stats.getUnlockedSchematics().get(i).getPageID());
@@ -901,12 +888,11 @@ public class EventHandlerGC
                 event.setRed((float) vec.x);
                 event.setGreen((float) vec.y);
                 event.setBlue((float) vec.z);
-                return;
             }
         }
     }
 
-    private List<SoundPlayEntry> soundPlayList = new ArrayList<>();
+    private final List<SoundPlayEntry> soundPlayList = new ArrayList<>();
 
     @SideOnly(Side.CLIENT)
     @SubscribeEvent
@@ -941,7 +927,7 @@ public class EventHandlerGC
                     AxisAlignedBB bb = new AxisAlignedBB(x - 0.0015D, y - 0.0015D, z - 0.0015D, x + 0.0015D, y + 0.0015D, z + 0.0015D);
                     boolean playerInAtmosphere = OxygenUtil.isAABBInBreathableAirBlock(player);
                     boolean soundInAtmosphere = OxygenUtil.isAABBInBreathableAirBlock(player.world, bb);
-                    if ((!playerInAtmosphere || !soundInAtmosphere))
+                    if (!playerInAtmosphere || !soundInAtmosphere)
                     {
                         float volume = 1.0F;
                         float pitch = 1.0F;

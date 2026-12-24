@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.dimension;
 
-import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.Map;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerServer;
@@ -20,9 +20,8 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 public class ShortRangeTelepadHandler extends WorldSavedData
 {
-
     public static final String saveDataID = "ShortRangeTelepads";
-    private static Map<Integer, TelepadEntry> tileMap = Maps.newHashMap();
+    private static final Map<Integer, TelepadEntry> tileMap = new HashMap<>();
 
     public ShortRangeTelepadHandler(String saveDataID)
     {
@@ -46,7 +45,7 @@ public class ShortRangeTelepadHandler extends WorldSavedData
         @Override
         public int hashCode()
         {
-            return new HashCodeBuilder().append(dimensionID).append(position.hashCode()).append(enabled).toHashCode();
+            return new HashCodeBuilder().append(this.dimensionID).append(this.position.hashCode()).append(this.enabled).toHashCode();
         }
 
         @Override

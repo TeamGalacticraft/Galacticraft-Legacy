@@ -8,8 +8,9 @@
 package micdoodle8.mods.galacticraft.core.entities.player;
 
 import java.lang.ref.WeakReference;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -242,9 +243,9 @@ public abstract class GCPlayerStats
 
     public abstract void setCoordsTeleportedFromZ(double coordsTeleportedFromZ);
 
-    public abstract HashMap<Integer, Integer> getSpaceStationDimensionData();
+    public abstract Map<Integer, Integer> getSpaceStationDimensionData();
 
-    public abstract void setSpaceStationDimensionData(HashMap<Integer, Integer> spaceStationDimensionData);
+    public abstract void setSpaceStationDimensionData(Map<Integer, Integer> spaceStationDimensionData);
 
     public abstract boolean isOxygenSetupValid();
 

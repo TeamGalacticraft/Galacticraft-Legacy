@@ -8,8 +8,9 @@
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
 import java.util.Collections;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
@@ -26,9 +27,10 @@ import org.lwjgl.opengl.GL11;
 public class GuiElementSlider extends GuiButton
 {
 
-    private Vector3 firstColor;
-    private Vector3 lastColor;
+    private final Vector3 firstColor;
+    private final Vector3 lastColor;
     private final boolean isVertical;
+    @Getter
     private int sliderPos;
 
     public GuiElementSlider(int id, int x, int y, int width, int height, boolean vertical, Vector3 firstColor, Vector3 lastColor)
@@ -148,7 +150,7 @@ public class GuiElementSlider extends GuiButton
         {
             FontRenderer font = FMLClientHandler.instance().getClient().fontRenderer;
             Minecraft mc = FMLClientHandler.instance().getClient();
-            ScaledResolution scaledresolution = ClientUtil.getScaledRes(mc, mc.displayWidth, mc.displayHeight);
+            ScaledResolution scaledresolution = new ScaledResolution(mc);
             int width = scaledresolution.getScaledWidth();
             int height = scaledresolution.getScaledHeight();
             int x = Mouse.getX() * width / mc.displayWidth;
@@ -162,11 +164,6 @@ public class GuiElementSlider extends GuiButton
         this.sliderPos = (int) Math.floor(this.height * pos);
     }
 
-    public int getSliderPos()
-    {
-        return this.sliderPos;
-    }
-
     public float getNormalizedValue()
     {
         return this.sliderPos / (float) this.height;
@@ -174,7 +171,7 @@ public class GuiElementSlider extends GuiButton
 
     public double getColorValueD()
     {
-        return (this.sliderPos * 255.0D) / (this.height - 1);
+        return this.sliderPos * 255.0D / (this.height - 1);
     }
 
     public int getButtonHeight()

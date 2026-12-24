@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.energy.tile;
 
 import buildcraft.api.mj.MjAPI;
 import ic2.api.energy.tile.IEnergyAcceptor;
-import ic2.api.energy.tile.IEnergyEmitter;
 import ic2.api.energy.tile.IEnergySource;
 import ic2.api.energy.tile.IEnergyTile;
 import ic2.api.item.ElectricItem;
@@ -46,7 +45,7 @@ import net.minecraftforge.fml.common.Optional.Method;
     @Interface(iface = "ic2.api.energy.tile.IEnergySource", modid = CompatibilityManager.modidIC2),
     @Interface(iface = "mekanism.api.energy.IStrictEnergyStorage", modid = CompatibilityManager.modidMekanism)
 })
-public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversalElectrical implements IEnergyEmitter, IEnergySource, IStrictEnergyStorage
+public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversalElectrical implements IEnergySource, IStrictEnergyStorage
 {
 
     public TileBaseUniversalElectricalSource(String tileName)
@@ -54,7 +53,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
         super(tileName);
     }
 
-    /*
+    /**
      * The main function to output energy each tick from a source. The source
      * will attempt to produce into its outputDirections whatever energy it has
      * available, and will reduce its stored energy by the amount which is in
@@ -73,7 +72,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
         return produced;
     }
 
-    /*
+    /**
      * Function to produce energy each tick into the outputs of a source. If
      * simulate is true, no energy is in fact transferred. Note: even if
      * simulate is false this does NOT reduce the source's own energy storage by
@@ -106,7 +105,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
                         IElectricityNetwork network = ((IConductor) tileAdj).getNetwork();
                         if (network != null)
                         {
-                            amountProduced += (toSend - network.produce(toSend, !simulate, this.tierGC, this));
+                            amountProduced += toSend - network.produce(toSend, !simulate, this.tierGC, this);
                         }
                     } else if (tileAdj instanceof TileBaseUniversalElectrical)
                     {
@@ -268,7 +267,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
     {
         if (cap == CapabilityEnergy.ENERGY && this.getElectricalOutputDirections().contains(side))
             return (T) new ForgeEmitter(this);
-        if (cap != null && (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage))
+        if (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage)
         {
             return (T) this;
         }
@@ -325,7 +324,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
     private static class ForgeEmitter implements net.minecraftforge.energy.IEnergyStorage
     {
 
-        private TileBaseUniversalElectrical tile;
+        private final TileBaseUniversalElectrical tile;
 
         public ForgeEmitter(TileBaseUniversalElectrical tileElectrical)
         {
@@ -350,7 +349,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
             if (EnergyConfigHandler.disableFEOutput)
                 return 0;
 
-            return MathHelper.floor(tile.getEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
+            return MathHelper.floor(this.tile.getEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
         }
 
         @Override
@@ -359,16 +358,16 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
             if (EnergyConfigHandler.disableFEOutput)
                 return 0;
 
-            return MathHelper.floor(tile.getMaxEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
+            return MathHelper.floor(this.tile.getMaxEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
         }
 
         @Override
         public int extractEnergy(int maxExtract, boolean simulate)
         {
-            if (!canExtract())
+            if (!this.canExtract())
                 return 0;
 
-            return MathHelper.floor(tile.storage.extractEnergyGC(maxExtract / EnergyConfigHandler.TO_RF_RATIO, !simulate) * EnergyConfigHandler.TO_RF_RATIO);
+            return MathHelper.floor(this.tile.storage.extractEnergyGC(maxExtract / EnergyConfigHandler.TO_RF_RATIO, !simulate) * EnergyConfigHandler.TO_RF_RATIO);
         }
 
         @Override

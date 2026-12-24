@@ -14,7 +14,6 @@ import javax.annotation.Nullable;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
-import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
@@ -33,7 +32,6 @@ import net.minecraft.block.BlockSapling;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -50,27 +48,25 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory implements ISidedInventory, IDisableableMachine, IBubbleProviderColored, IFluidHandlerWrapper
+public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory implements IBubbleProviderColored, IFluidHandlerWrapper
 {
-
-    private final int           tankCapacity                = 2000;
+    private static final int TANK_CAPACITY = 2000;
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank            waterTank                   = new FluidTank(this.tankCapacity);
+    public FluidTank            waterTank                   = new FluidTank(TANK_CAPACITY);
     public boolean              active;
     public boolean              lastActive;
-    public static final int     WATTS_PER_TICK              = 1;
-    private ArrayList<BlockPos> terraformableBlocksList     = new ArrayList<>();
-    private ArrayList<BlockPos> grassBlockList              = new ArrayList<>();
-    private ArrayList<BlockPos> grownTreesList              = new ArrayList<>();
+    private final List<BlockPos> terraformableBlocksList     = new ArrayList<>();
+    private final List<BlockPos> grassBlockList              = new ArrayList<>();
+    private final List<BlockPos> grownTreesList              = new ArrayList<>();
     @NetworkedField(targetSide = Side.CLIENT)
-    public int                  terraformableBlocksListSize = 0;
+    public int                  terraformableBlocksListSize;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int                  grassBlocksListSize         = 0;
+    public int                  grassBlocksListSize;
     @NetworkedField(targetSide = Side.CLIENT)
     public boolean              treesDisabled;
     @NetworkedField(targetSide = Side.CLIENT)
     public boolean              grassDisabled;
-    public final double         MAX_SIZE                    = 15.0D;
+    public static final double         MAX_SIZE                    = 15.0D;
     private int[]               useCount                    = new int[2];
     private int                 saplingIndex                = 6;
     public float                bubbleSize;
@@ -88,7 +84,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     {
         final double fuelLevel = this.waterTank.getFluid() == null ? 0 : this.waterTank.getFluid().amount;
 
-        return (int) (fuelLevel * i / this.tankCapacity);
+        return (int) (fuelLevel * i / TANK_CAPACITY);
     }
 
     @Override
@@ -118,7 +114,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
                 FluidUtil.loadFromContainer(this.waterTank, FluidRegistry.WATER, this.getInventory(), 0, liquid.amount);
             }
 
-            this.active = this.bubbleSize == this.MAX_SIZE && this.hasEnoughEnergyToRun && !this.getFirstBonemealStack().isEmpty() && this.waterTank.getFluid() != null && this.waterTank.getFluid().amount > 0;
+            this.active = this.bubbleSize == MAX_SIZE && this.hasEnoughEnergyToRun && !this.getFirstBonemealStack().isEmpty() && this.waterTank.getFluid() != null && this.waterTank.getFluid().amount > 0;
         }
 
         if (!this.world.isRemote && (this.active != this.lastActive || this.ticks % 60 == 0))
@@ -141,12 +137,8 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
                         {
                             BlockPos pos = new BlockPos(x, y, z);
                             Block blockID = this.world.getBlockState(pos).getBlock();
-                            if (blockID == null)
-                            {
-                                continue;
-                            }
 
-                            if (!(blockID.isAir(this.world.getBlockState(pos), this.world, pos)) && this.getDistanceFromServer(x, y, z) < bubbleSizeSq)
+                            if (!blockID.isAir(this.world.getBlockState(pos), this.world, pos) && this.getDistanceFromServer(x, y, z) < bubbleSizeSq)
                             {
                                 if (doGrass && blockID instanceof ITerraformableBlock && ((ITerraformableBlock) blockID).isTerraformable(this.world, pos))
                                 {
@@ -167,9 +159,9 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
             }
         }
 
-        if (!this.world.isRemote && this.terraformableBlocksList.size() > 0 && this.ticks % 15 == 0)
+        if (!this.world.isRemote && !this.terraformableBlocksList.isEmpty() && this.ticks % 15 == 0)
         {
-            ArrayList<BlockPos> terraformableBlocks2 = new ArrayList<>(this.terraformableBlocksList);
+            List<BlockPos> terraformableBlocks2 = new ArrayList<>(this.terraformableBlocksList);
 
             int randomIndex = this.world.rand.nextInt(this.terraformableBlocksList.size());
             BlockPos vec = terraformableBlocks2.get(randomIndex);
@@ -213,10 +205,10 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
             this.terraformableBlocksList.remove(randomIndex);
         }
 
-        if (!this.world.isRemote && !this.treesDisabled && this.grassBlockList.size() > 0 && this.ticks % 50 == 0)
+        if (!this.world.isRemote && !this.treesDisabled && !this.grassBlockList.isEmpty() && this.ticks % 50 == 0)
         {
             int randomIndex = this.world.rand.nextInt(this.grassBlockList.size());
-            BlockPos vecGrass = grassBlockList.get(randomIndex);
+            BlockPos vecGrass = this.grassBlockList.get(randomIndex);
 
             if (this.world.getBlockState(vecGrass).getBlock() == Blocks.GRASS)
             {
@@ -256,7 +248,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
                             {
                                 if (this.world.getBlockState(vecSapling).getBlock() == b)
                                 {
-                                    ((BlockBush) b).updateTick(this.world, vecSapling, this.world.getBlockState(vecSapling), this.world.rand);
+                                    b.updateTick(this.world, vecSapling, this.world.getBlockState(vecSapling), this.world.rand);
                                 }
                                 else
                                 {
@@ -284,11 +276,11 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
 
         if (this.hasEnoughEnergyToRun && (!this.grassDisabled || !this.treesDisabled))
         {
-            this.bubbleSize = (float) Math.min(Math.max(0, this.bubbleSize + 0.1F), this.MAX_SIZE);
+            this.bubbleSize = (float) Math.min(Math.max(0, this.bubbleSize + 0.1F), MAX_SIZE);
         }
         else
         {
-            this.bubbleSize = (float) Math.min(Math.max(0, this.bubbleSize - 0.1F), this.MAX_SIZE);
+            this.bubbleSize = (float) Math.min(Math.max(0, this.bubbleSize - 0.1F), MAX_SIZE);
         }
 
         this.lastActive = this.active;
@@ -314,7 +306,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
 
     private void checkUsage(int type)
     {
-        ItemStack stack = null;
+        ItemStack stack;
 
         if ((this.useCount[0] + this.useCount[1]) % 4 == 0)
         {
@@ -508,12 +500,6 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     }
 
     @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
-    @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
     {
         switch (slotID)
@@ -677,7 +663,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockMachineMars)
         {
             return state.getValue(BlockMachineMars.FACING);
@@ -688,7 +674,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override

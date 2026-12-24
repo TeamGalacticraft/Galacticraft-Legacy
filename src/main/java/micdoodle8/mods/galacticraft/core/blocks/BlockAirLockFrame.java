@@ -25,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAirLock;
@@ -36,11 +37,12 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescription, ISortableBlock
 {
 
-    private enum EnumAirLockType implements IStringSerializable
+    public enum EnumAirLockType implements IStringSerializable
     {
 
         AIR_LOCK_FRAME(0, "air_lock_frame"), AIR_LOCK_CONTROLLER(1, "air_lock_controller");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -50,12 +52,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumAirLockType[] values = values();
+        private static final EnumAirLockType[] values = values();
 
         public static EnumAirLockType byMetadata(int meta)
         {
@@ -108,7 +105,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
 
         if (tile instanceof TileEntityAirLockController && placer instanceof EntityPlayer)
         {
-            ((TileEntityAirLockController) tile).ownerName = PlayerUtil.getName(((EntityPlayer) placer));
+            ((TileEntityAirLockController) tile).ownerName = PlayerUtil.getName((EntityPlayer) placer);
         }
     }
 
@@ -160,7 +157,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
 
     @Override

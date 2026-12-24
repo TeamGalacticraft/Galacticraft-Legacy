@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 public class ItemCanister extends Item implements ISortableItem, GCRarity
 {
 
-    public static final String[] names =
+    public static final String[] NAMES =
     {"tin", // 0
             "copper"}; // 1
 
@@ -40,7 +40,7 @@ public class ItemCanister extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack itemStack)
     {
-        return this.getTranslationKey() + "." + ItemCanister.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + ItemCanister.NAMES[itemStack.getItemDamage()];
     }
 
     @Override

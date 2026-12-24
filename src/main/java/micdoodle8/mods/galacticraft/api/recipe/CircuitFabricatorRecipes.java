@@ -16,15 +16,16 @@ import net.minecraft.util.NonNullList;
 public class CircuitFabricatorRecipes
 {
 
-    private static List<NonNullList<Object>> recipeInputs = new ArrayList<>();
-    private static List<ItemStack> recipeOutputs = new ArrayList<>();
+    private static final List<NonNullList<Object>> recipeInputs = new ArrayList<>();
+    private static final List<ItemStack> recipeOutputs = new ArrayList<>();
 
-    public static ArrayList<ArrayList<ItemStack>> slotValidItems = new ArrayList<>(5);
+    public static final List<List<ItemStack>> slotValidItems = new ArrayList<>(5);
 
     /**
-     * Input list must be array with 5 elements matching the 5 slots in the
-     * machine. Use null if no item is used in the slot. Use a List&lt;net.minecraft.item.ItemStack&gt;
-     * for Oredicted ingredients. <p>0: Diamond 1: Silicon 2: Silicon 3: Redstone dust 4: Recipe item</p>
+     * Input list must be arrayed with 5 elements matching the 5 slots in the
+     * machine. Use null if no item is used in the slot. Use a List<ItemStack>
+     * for Oredicted ingredients. <p> 0: Diamond 1: Silicon 2: Silicon 3:
+     * Redstone dust 4: Recipe item
      *
      * @param output net.minecraft.item.ItemStack
      * @param inputList Object array. Must contain only null, ItemStack, or
@@ -43,11 +44,11 @@ public class CircuitFabricatorRecipes
             {
                 continue;
             }
-            if (o instanceof List<?> && ((List<?>) o).size() > 0)
+            if (o instanceof List<?> && !((List<?>) o).isEmpty())
             {
                 continue;
             }
-            throw new RuntimeException("Invalid circuit fabricator recipe!  Input must be ItemStack or List<ItemStack>: " + o.toString());
+            throw new RuntimeException("Invalid circuit fabricator recipe!  Input must be ItemStack or List<ItemStack>: " + o);
         }
 
         NonNullList<Object> inputs = NonNullList.create();
@@ -65,12 +66,12 @@ public class CircuitFabricatorRecipes
     @SuppressWarnings("unchecked")
     private static void validateItems(List<Object> inputList)
     {
-        // First initialise the ArrayList if this is the first time it's used
-        if (CircuitFabricatorRecipes.slotValidItems.size() == 0)
+        // First initialize the ArrayList if this is the first time it's used
+        if (CircuitFabricatorRecipes.slotValidItems.isEmpty())
         {
             for (int i = 0; i < 5; i++)
             {
-                ArrayList<ItemStack> entry = new ArrayList<>(3);
+                List<ItemStack> entry = new ArrayList<>(3);
                 CircuitFabricatorRecipes.slotValidItems.add(entry);
             }
         }
@@ -99,12 +100,12 @@ public class CircuitFabricatorRecipes
             return;
         }
 
-        ArrayList<ItemStack> validItems = CircuitFabricatorRecipes.slotValidItems.get(i);
+        List<ItemStack> validItems = CircuitFabricatorRecipes.slotValidItems.get(i);
 
         boolean found = false;
-        for (int j = 0; j < validItems.size(); j++)
+        for (ItemStack validItem : validItems)
         {
-            if (inputStack.isItemEqual(validItems.get(j)))
+            if (inputStack.isItemEqual(validItem))
             {
                 found = true;
                 break;
@@ -148,7 +149,7 @@ public class CircuitFabricatorRecipes
                     }
                 } else if (recipeStack instanceof ItemStack)
                 {
-                    ItemStack stack = ((ItemStack) recipeStack);
+                    ItemStack stack = (ItemStack) recipeStack;
                     if (stack.getItem() != inputStack.getItem() || stack.getItemDamage() != inputStack.getItemDamage() || !RecipeUtil.areItemStackTagsEqual(stack, inputStack))
                     {
                         found = false;
@@ -165,7 +166,7 @@ public class CircuitFabricatorRecipes
                             break;
                         }
                     }
-                    if (listMatchOne == false)
+                    if (!listMatchOne)
                     {
                         found = false;
                         break;
@@ -201,7 +202,7 @@ public class CircuitFabricatorRecipes
     public static void removeRecipe(ItemStack match)
     {
         int count = 0;
-        for (ItemStack output : new ArrayList<ItemStack>(recipeOutputs))
+        for (ItemStack output : recipeOutputs)
         {
             if (ItemStack.areItemStacksEqual(match, output))
             {
@@ -219,24 +220,19 @@ public class CircuitFabricatorRecipes
         if (ingredient == null)
             return;
         CircuitFabricatorRecipes.slotValidItems.clear();
-        Object newIngredient = replacement;
 
         for (NonNullList<Object> recipe : CircuitFabricatorRecipes.recipeInputs)
         {
             for (int i = 0; i < 5; i++)
             {
                 Object recipeStack = recipe.get(i);
-                if (recipeStack == null)
-                {
-                    continue;
-                }
 
                 if (recipeStack instanceof ItemStack)
                 {
-                    ItemStack stack = ((ItemStack) recipeStack);
+                    ItemStack stack = (ItemStack) recipeStack;
                     if (stack.getItem() == ingredient.getItem() && stack.getItemDamage() == ingredient.getItemDamage() && ItemStack.areItemStackTagsEqual(stack, ingredient))
                     {
-                        recipe.set(i, newIngredient);
+                        recipe.set(i, replacement);
                     }
                 } else if (recipeStack instanceof List<?>)
                 {
@@ -244,7 +240,7 @@ public class CircuitFabricatorRecipes
                     {
                         if (stack.getItem() == ingredient.getItem() && stack.getItemDamage() == ingredient.getItemDamage() && ItemStack.areItemStackTagsEqual(stack, ingredient))
                         {
-                            recipe.set(i, newIngredient);
+                            recipe.set(i, replacement);
                             break;
                         }
                     }

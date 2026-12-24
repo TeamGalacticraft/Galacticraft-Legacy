@@ -48,8 +48,8 @@ public class RoomSpawnerVenus extends RoomEmptyVenus
                 }
             }
 
-            this.placeMobSpawner(worldIn, random, chunkBox, 1, 0, 1);
-            this.placeMobSpawner(worldIn, random, chunkBox, this.sizeX - 1, 0, this.sizeZ - 1);
+            this.placeMobSpawner(worldIn, random);
+            this.placeMobSpawner(worldIn, random);
 
             return true;
         }
@@ -57,9 +57,9 @@ public class RoomSpawnerVenus extends RoomEmptyVenus
         return false;
     }
 
-    private void placeMobSpawner(World worldIn, Random random, StructureBoundingBox chunkBox, int x, int y, int z)
+    private void placeMobSpawner(World worldIn, Random random)
     {
-        this.setBlockState(worldIn, Blocks.MOB_SPAWNER.getDefaultState(), 1, 0, 1, boundingBox);
+        this.setBlockState(worldIn, Blocks.MOB_SPAWNER.getDefaultState(), 1, 0, 1, this.boundingBox);
         BlockPos blockpos = new BlockPos(this.getXWithOffset(1, 1), this.getYWithOffset(0), this.getZWithOffset(1, 1));
         TileEntityMobSpawner spawner = (TileEntityMobSpawner) worldIn.getTileEntity(blockpos);
 

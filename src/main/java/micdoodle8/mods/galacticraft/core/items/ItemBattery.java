@@ -50,6 +50,6 @@ public class ItemBattery extends ItemElectricBase implements ISortableItem, GCRa
         {
             return 1;
         }
-        return this.getItemStackLimit();
+        return super.getItemStackLimit(stack);
     }
 }

@@ -42,7 +42,7 @@ public class EntityFlag extends Entity
     public double xPosition;
     public double yPosition;
     public double zPosition;
-    public boolean indestructable = false;
+    public boolean indestructable;
     public FlagData flagData;
 
     public EntityFlag(World world)
@@ -91,12 +91,9 @@ public class EntityFlag extends Entity
                         this.removePassengers();
                     }
 
-                    if (flag)
+                    this.setDead();
+                    if (!flag)
                     {
-                        this.setDead();
-                    } else
-                    {
-                        this.setDead();
                         this.dropItemStack();
                     }
                 }
@@ -144,12 +141,6 @@ public class EntityFlag extends Entity
     }
 
     @Override
-    public boolean canBePushed()
-    {
-        return false;
-    }
-
-    @Override
     protected void entityInit()
     {
         this.dataManager.register(OWNER, "");
@@ -175,7 +166,7 @@ public class EntityFlag extends Entity
     protected void writeEntityToNBT(NBTTagCompound par1NBTTagCompound)
     {
         par1NBTTagCompound.setString("Owner", String.valueOf(this.getOwner()));
-        par1NBTTagCompound.setInteger("Type", Integer.valueOf(this.getType()));
+        par1NBTTagCompound.setInteger("Type", this.getType());
         par1NBTTagCompound.setBoolean("Indestructable", this.indestructable);
         par1NBTTagCompound.setInteger("AngleI", this.getFacingAngle());
         par1NBTTagCompound.setDouble("TileX", this.xPosition);
@@ -240,7 +231,7 @@ public class EntityFlag extends Entity
 
     public void setDamage(float par1)
     {
-        this.dataManager.set(DAMAGE, Float.valueOf(par1));
+        this.dataManager.set(DAMAGE, par1);
     }
 
     public float getDamage()
@@ -250,7 +241,7 @@ public class EntityFlag extends Entity
 
     public void setType(int par1)
     {
-        this.dataManager.set(TYPE, Integer.valueOf(par1));
+        this.dataManager.set(TYPE, par1);
     }
 
     public int getType()
@@ -260,7 +251,7 @@ public class EntityFlag extends Entity
 
     public void setFacingAngle(int par1)
     {
-        this.dataManager.set(FACING_ANGLE, Integer.valueOf(par1));
+        this.dataManager.set(FACING_ANGLE, par1);
     }
 
     public int getFacingAngle()

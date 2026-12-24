@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityCoalGenerator;
 public class ContainerCoalGenerator extends Container
 {
 
-    private TileEntityCoalGenerator tileEntity;
+    private final TileEntityCoalGenerator tileEntity;
 
     public ContainerCoalGenerator(InventoryPlayer inventoryPlayer, TileEntityCoalGenerator tileEntity)
     {
@@ -54,7 +54,7 @@ public class ContainerCoalGenerator extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override

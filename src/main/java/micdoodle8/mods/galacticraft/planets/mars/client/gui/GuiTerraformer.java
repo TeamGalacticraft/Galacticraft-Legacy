@@ -34,12 +34,12 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
 {
 
     private static final ResourceLocation terraformerGui = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/terraformer.png");
-    private TileEntityTerraformer terraformer;
+    private final TileEntityTerraformer terraformer;
     private GuiButton enableTreesButton;
     private GuiButton enableGrassButton;
     private GuiElementCheckbox checkboxRenderBubble;
-    private GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 52, 9, null, 0, 0, this);
-    private GuiElementInfoRegion waterTankInfoRegion = new GuiElementInfoRegion(0, 0, 41, 28, null, 0, 0, this);
+    private final GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 52, 9, null, 0, 0, this);
+    private final GuiElementInfoRegion waterTankInfoRegion = new GuiElementInfoRegion(0, 0, 41, 28, null, 0, 0, this);
 
     public GuiTerraformer(InventoryPlayer par1InventoryPlayer, TileEntityTerraformer terraformer)
     {
@@ -73,20 +73,20 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
     public void initGui()
     {
         super.initGui();
-        this.electricInfoRegion.tooltipStrings = new ArrayList<String>();
+        this.electricInfoRegion.tooltipStrings = new ArrayList<>();
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 44;
         this.electricInfoRegion.yPosition = (this.height - this.ySize) / 2 + 47;
         this.electricInfoRegion.parentWidth = this.width;
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
-        List<String> batterySlotDesc = new ArrayList<String>();
+        List<String> batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 24, (this.height - this.ySize) / 2 + 38, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
+        batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.show_bubble.desc.0"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 85, (this.height - this.ySize) / 2 + 132, 85, 13, batterySlotDesc, this.width, this.height, this));
-        this.waterTankInfoRegion.tooltipStrings = new ArrayList<String>();
+        this.waterTankInfoRegion.tooltipStrings = new ArrayList<>();
         this.waterTankInfoRegion.xPosition = (this.width - this.xSize) / 2 + 55;
         this.waterTankInfoRegion.yPosition = (this.height - this.ySize) / 2 + 17;
         this.waterTankInfoRegion.parentWidth = this.width;
@@ -111,14 +111,12 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
             switch (par1GuiButton.id)
             {
                 case 0:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                     {this.terraformer.getPos(), 0}));
                     break;
                 case 1:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                     {this.terraformer.getPos(), 1}));
-                    break;
-                case 2:
                     break;
                 default:
                     break;
@@ -129,14 +127,10 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2)
     {
-        String displayString = terraformer.getName();
+        String displayString = this.terraformer.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 5, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 144, 4210752);
         this.fontRenderer.drawSplitString(this.getStatus(), 105, 24, this.xSize - 105, 4210752);
-        // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.terraformer.ueWattsPerTick
-        // * 20, ElectricUnit.WATT), 105, 56, 4210752);
-        // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.terraformer.getVoltage(),
-        // ElectricUnit.VOLTAGE), 105, 68, 4210752);
     }
 
     private String getStatus()
@@ -176,7 +170,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
             return EnumColor.RED + GCCoreUtil.translate("gui.message.no_saplings.name");
         }
 
-        if (this.terraformer.getBubbleSize() < this.terraformer.MAX_SIZE - 0.5)
+        if (this.terraformer.getBubbleSize() < TileEntityTerraformer.MAX_SIZE - 0.5)
         {
             return EnumColor.YELLOW + GCCoreUtil.translate("gui.message.bubble_exp.name");
         }
@@ -205,14 +199,13 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
         int scale = this.terraformer.getScaledElecticalLevel(54);
         this.drawTexturedModalRect(var5 + 45, var6 + 48, 176, 26, Math.min(scale, 54), 7);
 
-        List<String> electricityDesc = new ArrayList<String>();
+        List<String> electricityDesc = new ArrayList<>();
         electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.terraformer.getEnergyStoredGC(), this.terraformer.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
         int waterLevel = this.terraformer.getScaledWaterLevel(100);
-        List<String> processDesc = new ArrayList<String>();
-        processDesc.clear();
+        List<String> processDesc = new ArrayList<>();
         processDesc.add(GCCoreUtil.translate("gui.terraformer.desc.0") + ": " + waterLevel + "%");
         this.waterTankInfoRegion.tooltipStrings = processDesc;
 
@@ -226,7 +219,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected)
     {
         this.terraformer.shouldRenderBubble = newSelected;
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCCoreUtil.getDimensionID(mc.world), new Object[]
+        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
         {6, this.terraformer.getPos(), newSelected ? 1 : 0}));
     }
 

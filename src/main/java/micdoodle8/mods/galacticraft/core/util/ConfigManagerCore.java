@@ -73,7 +73,7 @@ public class ConfigManagerCore
     public static int[]                      staticLoadDimensions           = {};
     public static int[]                      disableRocketLaunchDimensions  = {-1, 1};
     public static boolean                    disableRocketLaunchAllNonGC;
-    public static int                        otherPlanetWorldBorders        = 0;
+    public static int                        otherPlanetWorldBorders;
     public static boolean                    keepLoadedNewSpaceStations;
 
     // SCHEMATICS
@@ -142,8 +142,8 @@ public class ConfigManagerCore
     // CHUNKLOADING
     public static boolean                    loadOnLogin;
 
-    public static ArrayList<Object>          clientSave                     = null;
-    private static Map<String, List<String>> propOrder                      = new TreeMap<>();
+    public static List<Object>          clientSave;
+    private static final Map<String, List<String>> propOrder                      = new TreeMap<>();
     private static String                    currentCat;
 
     public static void initialize(File file)
@@ -237,7 +237,7 @@ public class ConfigManagerCore
             disableRocketsToOverworld = prop.getBoolean(false);
             finishProp(prop);
 
-            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "World border for landing location on other planets (Moon, Mars, etc)", 0);
+            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "World border for landing location on other planets (Moon, Mars, etc.)", 0);
             prop.setComment("Set this to 0 for no borders (default).  If set to e.g. 2000, players will land on the Moon inside the x,z range -2000 to 2000.)");
             prop.setLanguageKey("gc.configgui.planet_worldborders");
             otherPlanetWorldBorders = prop.getInt(0);
@@ -390,7 +390,7 @@ public class ConfigManagerCore
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Generate all other mods features on planets", false);
-            prop.setComment("If this is enabled, other mods' standard ores and all other features (eg. plants) can generate on the Moon and planets. Apart from looking wrong, this make cause 'Already Decorating!' type crashes.  NOT RECOMMENDED!  See Wiki.");
+            prop.setComment("If this is enabled, other mods' standard ores and all other features (e.g. plants) can generate on the Moon and planets. Apart from looking wrong, this make cause 'Already Decorating!' type crashes.  NOT RECOMMENDED!  See Wiki.");
             prop.setLanguageKey("gc.configgui.enable_other_mods_features");
             enableOtherModsFeatures = prop.getBoolean(false);
             finishProp(prop);
@@ -545,7 +545,7 @@ public class ConfigManagerCore
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Must use GC's own space metals in recipes", true);
-            prop.setComment("Should normally be true. If you set this to false, in a modpack with other mods with the same metals, players may be able to craft advanced GC items without travelling to Moon, Mars, Asteroids etc.");
+            prop.setComment("Should normally be true. If you set this to false, in a modpack with other mods with the same metals, players may be able to craft advanced GC items without traveling to Moon, Mars, Asteroids etc.");
             prop.setLanguageKey("gc.configgui.disable_ore_dict_space_metals");
             recipesRequireGCAdvancedMetals = prop.getBoolean(true);
             finishProp(prop);
@@ -725,10 +725,7 @@ public class ConfigManagerCore
 
     private static void finishProp(Property prop)
     {
-        if (propOrder.get(currentCat) == null)
-        {
-            propOrder.put(currentCat, new ArrayList<>());
-        }
+        propOrder.computeIfAbsent(currentCat, k -> new ArrayList<>());
         propOrder.get(currentCat).add(prop.getName());
     }
 
@@ -870,7 +867,7 @@ public class ConfigManagerCore
 
     public static List<Object> getServerConfigOverride()
     {
-        ArrayList<Object> returnList = new ArrayList<>();
+        List<Object> returnList = new ArrayList<>();
         int modeFlags = ConfigManagerCore.hardMode ? 1 : 0;
         modeFlags += ConfigManagerCore.quickMode ? 2 : 0;
         modeFlags += ConfigManagerCore.challengeMode ? 4 : 0;
@@ -929,11 +926,11 @@ public class ConfigManagerCore
             {
                 ConfigManagerCore.detectableIDs = new String[sizeIDs];
                 for (int j = 0; j < sizeIDs; j++)
-                    ConfigManagerCore.detectableIDs[j] = new String((String) configs.get(dataCount++));
+                    ConfigManagerCore.detectableIDs[j] = (String) configs.get(dataCount++);
             }
             else if (dataLast instanceof String[])
             {
-                ConfigManagerCore.detectableIDs = ((String[]) dataLast);
+                ConfigManagerCore.detectableIDs = (String[]) dataLast;
             }
             TickHandlerClient.registerDetectableBlocks(false);
         }
@@ -946,7 +943,7 @@ public class ConfigManagerCore
     {
         if (ConfigManagerCore.clientSave == null)
         {
-            ConfigManagerCore.clientSave = (ArrayList<Object>) ConfigManagerCore.getServerConfigOverride();
+            ConfigManagerCore.clientSave = ConfigManagerCore.getServerConfigOverride();
         }
     }
 

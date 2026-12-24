@@ -66,7 +66,7 @@ public class EntityHangingSchematic extends EntityHanging
             if (!this.world.isRemote && !this.isDead && !this.onValidSurface())
             {
                 this.setDead();
-                this.onBroken((Entity) null);
+                this.onBroken(null);
             }
         }
     }
@@ -133,7 +133,7 @@ public class EntityHangingSchematic extends EntityHanging
     public void setLocationAndAngles(double x, double y, double z, float yaw, float pitch)
     {
         BlockPos blockpos = this.hangingPosition.add(x - this.posX, y - this.posY, z - this.posZ);
-        this.setPosition((double) blockpos.getX(), (double) blockpos.getY(), (double) blockpos.getZ());
+        this.setPosition(blockpos.getX(), blockpos.getY(), blockpos.getZ());
     }
 
     @Override

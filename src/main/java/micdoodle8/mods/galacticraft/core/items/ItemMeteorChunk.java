@@ -38,7 +38,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
 {
 
-    public static final String[] names =
+    public static final String[] NAMES =
     {"meteor_chunk", "meteor_chunk_hot"};
 
     public static final int METEOR_BURN_TIME = 45 * 20;
@@ -118,7 +118,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     {
         if (itemstack.getItemDamage() > 0)
         {
-            float burnTime = 0.0F;
+            float burnTime;
 
             if (itemstack.hasTagCompound())
             {
@@ -136,7 +136,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack itemStack)
     {
-        return "item." + ItemMeteorChunk.names[itemStack.getItemDamage()];
+        return "item." + ItemMeteorChunk.NAMES[itemStack.getItemDamage()];
     }
 
     @Override

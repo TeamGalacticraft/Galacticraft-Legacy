@@ -110,18 +110,18 @@ public class AsteroidsModule implements IPlanetsModule
         MinecraftForge.EVENT_BUS.register(eventHandler);
         RecipeSorter.register("galacticraftplanets:canisterRecipe", CanisterRecipes.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 
-        registerFluid("methane", 1, 11, 295, true);
-        registerFluid("atmosphericgases", 1, 13, 295, true);
-        registerFluid("liquidmethane", 450, 120, 109, false);
+        this.registerFluid("methane", 1, 11, 295, true);
+        this.registerFluid("atmosphericgases", 1, 13, 295, true);
+        this.registerFluid("liquidmethane", 450, 120, 109, false);
         // Data source for liquid methane:
         // http://science.nasa.gov/science-news/science-at-nasa/2005/25feb_titan2/
-        registerFluid("liquidoxygen", 1141, 140, 90, false);
-        registerFluid("liquidnitrogen", 808, 130, 90, false);
-        registerFluid("nitrogen", 1, 12, 295, true);
-        registerFluid("carbondioxide", 2, 20, 295, true);
-        registerFluid("argon", 1, 4, 295, true);
-        registerFluid("liquidargon", 900, 100, 87, false);
-        registerFluid("helium", 1, 1, 295, true);
+        this.registerFluid("liquidoxygen", 1141, 140, 90, false);
+        this.registerFluid("liquidnitrogen", 808, 130, 90, false);
+        this.registerFluid("nitrogen", 1, 12, 295, true);
+        this.registerFluid("carbondioxide", 2, 20, 295, true);
+        this.registerFluid("argon", 1, 4, 295, true);
+        this.registerFluid("liquidargon", 900, 100, 87, false);
+        this.registerFluid("helium", 1, 1, 295, true);
         AsteroidsModule.fluidMethaneGas = FluidRegistry.getFluid("methane");
         AsteroidsModule.fluidAtmosphericGases = FluidRegistry.getFluid("atmosphericgases");
         AsteroidsModule.fluidLiquidMethane = FluidRegistry.getFluid("liquidmethane");
@@ -205,19 +205,19 @@ public class AsteroidsModule implements IPlanetsModule
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         if (side == Side.SERVER)
         {
             TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
 
-            switch (ID)
+            switch (id)
             {
                 case GuiIdsPlanets.MACHINE_ASTEROIDS:
 
                     if (tile instanceof TileEntityShortRangeTelepad)
                     {
-                        return new ContainerShortRangeTelepad(player.inventory, ((TileEntityShortRangeTelepad) tile), player);
+                        return new ContainerShortRangeTelepad(player.inventory, (TileEntityShortRangeTelepad) tile, player);
                     }
                     if (tile instanceof TileEntityMinerBase)
                     {
@@ -282,12 +282,12 @@ public class AsteroidsModule implements IPlanetsModule
 
     private void registerTileEntities()
     {
-        register(TileEntityBeamReflector.class, "gc_beam_reflector");
-        register(TileEntityBeamReceiver.class, "gc_beam_receiver");
-        register(TileEntityShortRangeTelepad.class, "gc_short_range_telepad");
-        register(TileEntityTelepadFake.class, "gc_fake_short_range_telepad");
-        register(TileEntityMinerBaseSingle.class, "gc_astro_miner_base_builder");
-        register(TileEntityMinerBase.class, "gc_astro_miner_base");
+        this.register(TileEntityBeamReflector.class, "gc_beam_reflector");
+        this.register(TileEntityBeamReceiver.class, "gc_beam_receiver");
+        this.register(TileEntityShortRangeTelepad.class, "gc_short_range_telepad");
+        this.register(TileEntityTelepadFake.class, "gc_fake_short_range_telepad");
+        this.register(TileEntityMinerBaseSingle.class, "gc_astro_miner_base_builder");
+        this.register(TileEntityMinerBase.class, "gc_astro_miner_base");
     }
 
     @Override
@@ -299,6 +299,6 @@ public class AsteroidsModule implements IPlanetsModule
     @Override
     public void syncConfig()
     {
-        ConfigManagerAsteroids.syncConfig(false, false);
+        ConfigManagerAsteroids.syncConfig(false);
     }
 }

@@ -58,12 +58,11 @@ public class GameScreenText implements IGameScreen
     {
         if (GCCoreUtil.getEffectiveSide().isClient())
         {
-            planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
+            this.planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
             try
             {
-                Class clazz = RenderLivingBase.class;
                 int count = 0;
-                for (Method m : clazz.getDeclaredMethods())
+                for (Method m : RenderLivingBase.class.getDeclaredMethods())
                 {
                     String s = m.getName();
                     if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderModel" : "func_77036_a"))
@@ -94,7 +93,6 @@ public class GameScreenText implements IGameScreen
         this.frameA = frameSize;
     }
 
-    
     // TODO: Pretty this up a bit maybe?
     @Override
     @SideOnly(Side.CLIENT)
@@ -102,22 +100,22 @@ public class GameScreenText implements IGameScreen
     {
         DrawGameScreen screen = (DrawGameScreen) scr;
 
-        frameBx = sizeX - frameA;
-        frameBy = sizeY - frameA;
-        drawBlackBackground(0.0F);
-        planeEquation(frameA, frameA, 0, frameA, frameBy, 0, frameA, frameBy, 1);
-        GL11.glClipPlane(GL11.GL_CLIP_PLANE0, planes);
+        this.frameBx = sizeX - this.frameA;
+        this.frameBy = sizeY - this.frameA;
+        this.drawBlackBackground(0.0F);
+        this.planeEquation(this.frameA, this.frameA, 0, this.frameA, this.frameBy, 0, this.frameA, this.frameBy, 1);
+        GL11.glClipPlane(GL11.GL_CLIP_PLANE0, this.planes);
         GL11.glEnable(GL11.GL_CLIP_PLANE0);
-        planeEquation(frameBx, frameBy, 0, frameBx, frameA, 0, frameBx, frameA, 1);
-        GL11.glClipPlane(GL11.GL_CLIP_PLANE1, planes);
+        this.planeEquation(this.frameBx, this.frameBy, 0, this.frameBx, this.frameA, 0, this.frameBx, this.frameA, 1);
+        GL11.glClipPlane(GL11.GL_CLIP_PLANE1, this.planes);
         GL11.glEnable(GL11.GL_CLIP_PLANE1);
-        planeEquation(frameA, frameBy, 0, frameBx, frameBy, 0, frameBx, frameBy, 1);
-        GL11.glClipPlane(GL11.GL_CLIP_PLANE2, planes);
+        this.planeEquation(this.frameA, this.frameBy, 0, this.frameBx, this.frameBy, 0, this.frameBx, this.frameBy, 1);
+        GL11.glClipPlane(GL11.GL_CLIP_PLANE2, this.planes);
         GL11.glEnable(GL11.GL_CLIP_PLANE2);
-        planeEquation(frameBx, frameA, 0, frameA, frameA, 0, frameA, frameA, 1);
-        GL11.glClipPlane(GL11.GL_CLIP_PLANE3, planes);
+        this.planeEquation(this.frameBx, this.frameA, 0, this.frameA, this.frameA, 0, this.frameA, this.frameA, 1);
+        GL11.glClipPlane(GL11.GL_CLIP_PLANE3, this.planes);
         GL11.glEnable(GL11.GL_CLIP_PLANE3);
-        yPos = 0;
+        this.yPos = 0;
 
         TileEntityTelemetry telemeter = TileEntityTelemetry.getNearest(screen.driver);
         // Make the text to draw. To look good it's important the width and
@@ -150,7 +148,7 @@ public class GameScreenText implements IGameScreen
                     {
                         strName = telemeter.clientName;
                         entity = new EntityOtherPlayerMP(screen.driver.getWorld(), telemeter.clientGameProfile);
-                        renderEntity = (Render) FMLClientHandler.instance().getClient().getRenderManager().getEntityRenderObject(entity);
+                        renderEntity = FMLClientHandler.instance().getClient().getRenderManager().getEntityRenderObject(entity);
                     } else
                     {
                         try
@@ -163,7 +161,7 @@ public class GameScreenText implements IGameScreen
                         {
                             strName = entity.getName();
                         }
-                        renderEntity = (Render) FMLClientHandler.instance().getClient().getRenderManager().entityRenderMap.get(telemeter.clientClass);
+                        renderEntity = FMLClientHandler.instance().getClient().getRenderManager().entityRenderMap.get(telemeter.clientClass);
                     }
                 }
 
@@ -218,7 +216,7 @@ public class GameScreenText implements IGameScreen
                 {
                     str[1] = "";
                 }
-                str[2] = "" + telemeter.clientData[2] + " " + GCCoreUtil.translate("gui.player.bpm");
+                str[2] = telemeter.clientData[2] + " " + GCCoreUtil.translate("gui.player.bpm");
                 if (telemeter.clientData[3] > -1)
                 {
                     str[3] = GCCoreUtil.translate("gui.player.food") + ": " + telemeter.clientData[3] + "%";
@@ -226,7 +224,7 @@ public class GameScreenText implements IGameScreen
                 if (telemeter.clientData[4] > -1)
                 {
                     int oxygen = telemeter.clientData[4];
-                    oxygen = (oxygen % 4096) + (oxygen / 4096);
+                    oxygen = oxygen % 4096 + oxygen / 4096;
                     if (oxygen == 180 || oxygen == 90)
                     {
                         str[4] = GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": OK";
@@ -247,8 +245,8 @@ public class GameScreenText implements IGameScreen
             // Default - draw a simple time display just to show the Display
             // Screen is working
             World w1 = screen.driver.getWorld();
-            int time1 = w1 != null ? (int) ((w1.getWorldTime() + 6000L) % 24000L) : 0;
-            str[2] = makeTimeString(time1 * 360);
+            int time1 = (int) ((w1.getWorldTime() + 6000L) % 24000L);
+            str[2] = this.makeTimeString(time1 * 360);
         }
 
         int textWidthPixels = 155;
@@ -263,7 +261,7 @@ public class GameScreenText implements IGameScreen
         }
 
         // First pass - approximate border size
-        float borders = frameA * 2 + 0.05F * Math.min(sizeX, sizeY);
+        float borders = this.frameA * 2 + 0.05F * Math.min(sizeX, sizeY);
         float scaleXTest = (sizeX - borders) / textWidthPixels;
         float scaleYTest = (sizeY - borders) / textHeightPixels;
         float scale = sizeX;
@@ -272,7 +270,7 @@ public class GameScreenText implements IGameScreen
             scale = sizeY;
         }
         // Second pass - the border size may be more accurate now
-        borders = frameA * 2 + 0.05F * scale;
+        borders = this.frameA * 2 + 0.05F * scale;
         scaleXTest = (sizeX - borders) / textWidthPixels;
         scaleYTest = (sizeY - borders) / textHeightPixels;
         scale = sizeX;
@@ -283,8 +281,8 @@ public class GameScreenText implements IGameScreen
             scaleText = scaleYTest;
         }
 
-        // Centre the text in the display
-        float border = frameA + 0.025F * scale;
+        // Center the text in the display
+        float border = this.frameA + 0.025F * scale;
         if (entity != null && renderEntity != null)
         {
             Xmargin = (sizeX - borders) / 2;
@@ -296,17 +294,17 @@ public class GameScreenText implements IGameScreen
 
         // Actually draw the text
         int whiteColour = ColorUtil.to32BitColor(255, 240, 216, 255);
-        drawText(strName, whiteColour);
-        drawText(str[0], whiteColour);
-        drawText(str[1], whiteColour);
-        drawText(str[2], whiteColour);
-        drawText(str[3], whiteColour);
-        drawText(str[4], whiteColour);
+        this.drawText(strName, whiteColour);
+        this.drawText(str[0], whiteColour);
+        this.drawText(str[1], whiteColour);
+        this.drawText(str[2], whiteColour);
+        this.drawText(str[3], whiteColour);
+        this.drawText(str[4], whiteColour);
 
         // If there is an entity to render, draw it on the left of the text
         if (renderEntity != null && entity != null)
         {
-            GlStateManager.translate(-Xmargin / 2 / scaleText, textHeightPixels / 2 + (-Yoffset + (sizeY - borders) / 2) / scaleText, -0.0005F);
+            GlStateManager.translate(-Xmargin / 2 / scaleText, textHeightPixels / 2f + (-Yoffset + (sizeY - borders) / 2) / scaleText, -0.0005F);
             float scalefactor = 38F / (float) Math.pow(Math.max(entity.height, entity.width), 0.65);
             GlStateManager.scale(scalefactor, scalefactor, 0.0015F);
             GlStateManager.rotate(180F, 0, 0, 1);
@@ -316,18 +314,14 @@ public class GameScreenText implements IGameScreen
                 ((ITelemetry) entity).adjustDisplay(telemeter.clientData);
             }
             RenderPlayerGC.flagThermalOverride = true;
-            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase && renderModelMethod != null)
+            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase && this.renderModelMethod != null)
             {
-                this.renderLiving((EntityLivingBase) entity, (RenderLivingBase) renderEntity, ticks % 1F);
+                this.renderLiving((EntityLivingBase) entity, (RenderLivingBase<?>) renderEntity, ticks % 1F);
             } else
             {
                 renderEntity.doRender(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F);
             }
             RenderPlayerGC.flagThermalOverride = false;
-//            GlStateManager.enableRescaleNormal();
-//            OpenGlHelper.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-//            GlStateManager.disableTexture2D();
-//            OpenGlHelper.setActiveTexture(OpenGlHelper.defaultTexUnit);
         }
 
         // TODO Cross-dimensional tracking (i.e. old entity setDead, new entity
@@ -335,7 +329,7 @@ public class GameScreenText implements IGameScreen
         // TODO Deal with text off screen (including where localizations longer
         // than English)
 
-        screen.telemetryLastClass = (telemeter == null) ? null : telemeter.clientClass;
+        screen.telemetryLastClass = telemeter == null ? null : telemeter.clientClass;
         screen.telemetryLastEntity = entity;
         screen.telemetryLastRender = renderEntity;
         screen.telemetryLastName = strName;
@@ -348,7 +342,7 @@ public class GameScreenText implements IGameScreen
     // This is a simplified version of doRender() in RenderLivingEntity
     // No lighting adjustment, no sitting, no name text, no sneaking and no
     // Forge events
-    private void renderLiving(EntityLivingBase entity, RenderLivingBase render, float partialTicks)
+    private void renderLiving(EntityLivingBase entity, RenderLivingBase<?> render, float partialTicks)
     {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
@@ -364,7 +358,6 @@ public class GameScreenText implements IGameScreen
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.enableRescaleNormal();
             GlStateManager.scale(-1.0F, -1.0F, 1.0F);
-            float f4 = 0.0625F;
             GlStateManager.translate(0.0F, -1.5078125F, 0.0F);
             float f5 = entity.prevLimbSwingAmount + (entity.limbSwingAmount - entity.prevLimbSwingAmount) * partialTicks;
             float f6 = entity.limbSwing - entity.limbSwingAmount * (1.0F - partialTicks);
@@ -383,9 +376,9 @@ public class GameScreenText implements IGameScreen
             render.getMainModel().setLivingAnimations(entity, f6, f5, partialTicks);
             render.getMainModel().setRotationAngles(f6, f5, f8, f2, f7, 0.0625F, entity);
 
-            renderModelMethod.invoke(render, entity, f6, f5, f8, f2, f7, 0.0625F);
+            this.renderModelMethod.invoke(render, entity, f6, f5, f8, f2, f7, 0.0625F);
             GlStateManager.depthMask(true);
-            renderLayersMethod.invoke(render, entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
+            this.renderLayersMethod.invoke(render, entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
 
             GlStateManager.disableRescaleNormal();
         } catch (Exception exception)
@@ -413,7 +406,7 @@ public class GameScreenText implements IGameScreen
     public static String makeSpeedString(int speed100)
     {
         int sp1 = speed100 / 100;
-        int sp2 = (speed100 % 100);
+        int sp2 = speed100 % 100;
         String spstr1 = GCCoreUtil.translate("gui.rocket.speed") + ": " + sp1;
         String spstr2 = (sp2 > 9 ? "" : "0") + sp2;
         return spstr1 + "." + spstr2 + " " + GCCoreUtil.translate("gui.lander.velocityu");
@@ -423,7 +416,7 @@ public class GameScreenText implements IGameScreen
     {
         // Server takes 1 air away every 9 ticks (OxygenUtil.getDrainSpacing)
         int sp1 = oxygen * 9 / 20;
-        int sp2 = ((oxygen * 9) % 20) / 2;
+        int sp2 = oxygen * 9 % 20 / 2;
         String spstr1 = "" + sp1;
         String spstr2 = "" + sp2;
         return spstr1 + "." + spstr2;
@@ -431,8 +424,8 @@ public class GameScreenText implements IGameScreen
 
     private void drawText(String str, int colour)
     {
-        Minecraft.getMinecraft().fontRenderer.drawString(str, 0, yPos, colour, false);
-        yPos += 10;
+        Minecraft.getMinecraft().fontRenderer.drawString(str, 0, this.yPos, colour, false);
+        this.yPos += 10;
     }
 
     private void drawBlackBackground(float greyLevel)
@@ -443,10 +436,10 @@ public class GameScreenText implements IGameScreen
         BufferBuilder worldRenderer = tess.getBuffer();
         GlStateManager.color(greyLevel, greyLevel, greyLevel, 1.0F);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-        worldRenderer.pos(frameA, frameBy, 0.005F).endVertex();
-        worldRenderer.pos(frameBx, frameBy, 0.005F).endVertex();
-        worldRenderer.pos(frameBx, frameA, 0.005F).endVertex();
-        worldRenderer.pos(frameA, frameA, 0.005F).endVertex();
+        worldRenderer.pos(this.frameA, this.frameBy, 0.005F).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameBy, 0.005F).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameA, 0.005F).endVertex();
+        worldRenderer.pos(this.frameA, this.frameA, 0.005F).endVertex();
         tess.draw();
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -460,7 +453,7 @@ public class GameScreenText implements IGameScreen
         result[1] = z1 * (x2 - x3) + z2 * (x3 - x1) + z3 * (x1 - x2);
         result[2] = x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2);
         result[3] = -(x1 * (y2 * z3 - y3 * z2) + x2 * (y3 * z1 - y1 * z3) + x3 * (y1 * z2 - y2 * z1));
-        planes.put(result, 0, 4);
-        planes.position(0);
+        this.planes.put(result, 0, 4);
+        this.planes.position(0);
     }
 }

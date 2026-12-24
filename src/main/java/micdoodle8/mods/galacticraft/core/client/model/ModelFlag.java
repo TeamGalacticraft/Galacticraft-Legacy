@@ -51,12 +51,12 @@ public class ModelFlag extends ModelBase
         if (entity instanceof EntityFlag)
         {
             EntityFlag flag = (EntityFlag) entity;
-            this.renderPole(flag, f5);
+            this.renderPole(f5);
             this.renderFlag(flag, flag.ticksExisted);
         }
     }
 
-    public void renderPole(Entity entity, float f5)
+    public void renderPole(float f5)
     {
         this.base.render(f5);
         this.pole.render(f5);

@@ -35,8 +35,8 @@ import lombok.Getter;
 public class BlockUtil
 {
 
-    public static final String FULL_ID_MATCHER   = "^(?<resloc>(?<namespace>[a-z\\d\\._-]+):(?<path>[a-z\\d\\._-]+))(?::(?<meta>[0-9\\*]{1,}))?$";
-    public static final String SHORTHAND_MATCHER = "^(?<resloc>[a-z\\d\\._-]+)(?::(?<meta>[0-9\\*]{1,}))?$";
+    public static final String FULL_ID_MATCHER   = "^(?<resloc>(?<namespace>[a-z\\d._-]+):(?<path>[a-z\\d._-]+))(?::(?<meta>[0-9*]+))?$";
+    public static final String SHORTHAND_MATCHER = "^(?<resloc>[a-z\\d._-]+)(?::(?<meta>[0-9*]+))?$";
 
     public static final Pattern FULL_ID_REGEX   = Pattern.compile(FULL_ID_MATCHER);
     public static final Pattern SHORTHAND_REGEX = Pattern.compile(SHORTHAND_MATCHER);
@@ -58,7 +58,7 @@ public class BlockUtil
         {
             Block b = ((ItemBlock) stack.getItem()).getBlock();
             IBlockState state = b.getStateFromMeta(stack.getItem().getMetadata(stack.getMetadata()));
-            if (stateList.keySet().contains(b))
+            if (stateList.containsKey(b))
             {
                 if (!stateList.get(b).contains(state))
                 {
@@ -107,7 +107,7 @@ public class BlockUtil
         {
             try
             {
-                meta = Integer.parseInt(string.substring(lastColon + 1, string.length()));
+                meta = Integer.parseInt(string.substring(lastColon + 1));
             } catch (NumberFormatException ex)
             {
             }
@@ -169,6 +169,7 @@ public class BlockUtil
     {
 
         private String rawInput;
+        @Getter
         private int meta;
 
         public static Resloc of(String resourceName, String meta)
@@ -190,13 +191,13 @@ public class BlockUtil
         {
             super(resourceName);
             this.rawInput = resourceName;
-            setMetaValue(meta);
+            this.setMetaValue(meta);
         }
 
         private void setMetaValue(String meta)
         {
-            this.rawInput = meta.isEmpty() ? rawInput : rawInput + ":" + meta;
-            this.meta = (meta.equals("*")) ? OreDictionary.WILDCARD_VALUE : safeParse(meta);
+            this.rawInput = meta.isEmpty() ? this.rawInput : this.rawInput + ":" + meta;
+            this.meta = meta.equals("*") ? OreDictionary.WILDCARD_VALUE : this.safeParse(meta);
         }
 
         public boolean isBlock(Block block)
@@ -215,11 +216,6 @@ public class BlockUtil
             }
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
         public boolean isWildcard()
         {
             return this.meta == OreDictionary.WILDCARD_VALUE;
@@ -227,7 +223,7 @@ public class BlockUtil
 
         public ItemStack toItemStack(Block block)
         {
-            return meta > 0 ? new ItemStack(block, 1, this.meta) : new ItemStack(block);
+            return this.meta > 0 ? new ItemStack(block, 1, this.meta) : new ItemStack(block);
         }
     }
 
@@ -235,12 +231,8 @@ public class BlockUtil
     public static class MultiBlockStateHolder
     {
 
-        private Block       block;
-        private List<IBlockState> blockstateList = new ArrayList<>();
-
-        private MultiBlockStateHolder()
-        {
-        }
+        private final Block       block;
+        private final List<IBlockState> blockstateList;
 
         public MultiBlockStateHolder(Block block, List<IBlockState> blockstateList)
         {

@@ -14,11 +14,10 @@ import java.util.Set;
  *
  * @param  <N> - the class/interface Type value in which you implement this
  * @param  <C> - the class/interface Type which makes up the network's conductor Set
- * @param  <A> - the class/interface Type which makes up the network's acceptor Set
- * 
+ *
  * @author     aidancbrady
  */
-public interface IGridNetwork<N, C, A>
+public interface IGridNetwork<N, C>
 {
 
     /**

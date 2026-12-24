@@ -13,13 +13,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Predicate;
 
 import javax.vecmath.Quat4f;
@@ -157,7 +151,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.IPlayerClient;
 import micdoodle8.mods.galacticraft.core.entities.player.PlayerClient;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.inventory.InventoryExtended;
-import micdoodle8.mods.galacticraft.core.items.ItemFood;
+import micdoodle8.mods.galacticraft.core.items.ItemFoodGC;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
@@ -185,20 +179,16 @@ import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 
 import api.player.client.ClientPlayerAPI;
 
 public class ClientProxyCore extends CommonProxyCore implements ISelectiveResourceReloadListener
 {
-
     public static List<String>                  flagRequestsSent     = new ArrayList<>();
-    public static Set<BlockVec3>                valueableBlocks      = Sets.newHashSet();
-    public static HashSet<BlockMetaList>        detectableBlocks     = Sets.newHashSet();
-    public static List<BlockVec3>               leakTrace            = null;
-    public static Map<String, PlayerGearData>   playerItemData       = Maps.newHashMap();
+    public static Set<BlockVec3>                valueableBlocks      = new HashSet<>();
+    public static Set<BlockMetaList>            detectableBlocks     = new HashSet<>();
+    public static List<BlockVec3>               leakTrace;
+    public static Map<String, PlayerGearData>   playerItemData       = new HashMap<>();
     public static double                        playerPosX;
     public static double                        playerPosY;
     public static double                        playerPosZ;
@@ -206,30 +196,29 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public static float                         playerRotationPitch;
     public static boolean                       lastSpacebarDown;
 
-    public static HashMap<Integer, Integer>     clientSpaceStationID = Maps.newHashMap();
+    public static Map<Integer, Integer>     clientSpaceStationID = new HashMap<>();
     public static MusicTicker.MusicType         MUSIC_TYPE_MARS;
     public static InventoryExtended             dummyInventory       = new InventoryExtended();
-    public static Map<Fluid, ResourceLocation>  submergedTextures    = Maps.newHashMap();
+    public static Map<Fluid, ResourceLocation>  submergedTextures    = new HashMap<>();
     public static IPlayerClient                 playerClientHandler  = new PlayerClient();
     public static Minecraft                     mc                   = FMLClientHandler.instance().getClient();
-    public static List<UUID>                    gearDataRequests     = Lists.newArrayList();
+    public static List<UUID>                    gearDataRequests     = new ArrayList<>();
     public static DynamicTextureProper          overworldTextureClient;
     public static DynamicTextureProper          overworldTextureWide;
-    public static DynamicTextureProper          overworldTextureLarge;
     public static boolean                       overworldTextureRequestSent;
     public static boolean                       overworldTexturesValid;
     public static float                         PLAYER_Y_OFFSET      = 1.6200000047683716F;
-    public static ResourceLocation              playerHead           = null;
+    public static ResourceLocation              playerHead;
     public static final ResourceLocation        saturnRingTexture    = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/saturn_rings.png");
     public static final ResourceLocation        uranusRingTexture    = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/uranus_rings.png");
-    private static List<Item>                   itemsToRegisterJson  = Lists.newArrayList();
-    private static ModelResourceLocation        fuelLocation         = new ModelResourceLocation(Constants.TEXTURE_PREFIX + "fuel", "fluid");
-    private static ModelResourceLocation        oilLocation          = new ModelResourceLocation(Constants.TEXTURE_PREFIX + "oil", "fluid");
-    private static List<PartialCanister>        canisters            = Lists.newArrayList();
+    private static final List<Item>                   itemsToRegisterJson  = new ArrayList<>();
+    private static final ModelResourceLocation        fuelLocation         = new ModelResourceLocation(Constants.TEXTURE_PREFIX + "fuel", "fluid");
+    private static final ModelResourceLocation        oilLocation          = new ModelResourceLocation(Constants.TEXTURE_PREFIX + "oil", "fluid");
+    private static final List<PartialCanister>        canisters            = new ArrayList<>();
     public static Map<String, ResourceLocation> capeMap              = new HashMap<>();
 
     @Deprecated
-    public static EnumRarity                    galacticraftItem     = EnumHelper.addRarity("GCRarity", TextFormatting.BLUE, "Space");
+    public static final EnumRarity                    galacticraftItem     = EnumHelper.addRarity("GCRarity", TextFormatting.BLUE, "Space");
 
     @Override
     public void preInit(FMLPreInitializationEvent event)
@@ -254,15 +243,12 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientProxyCore.updateCapeList();
         ClientProxyCore.registerInventoryJsons();
 
-        Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) ->
-        {
-            return BlockFallenMeteor.colorMultiplier(world, pos);
-        }, GCBlocks.fallenMeteor);
+        Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) -> BlockFallenMeteor.colorMultiplier(world, pos), GCBlocks.fallenMeteor);
 
         Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) ->
         {
             Block b = state.getBlock();
-            return (b instanceof BlockSpaceGlass) ? ((BlockSpaceGlass) b).color : 0xFFFFFF;
+            return b instanceof BlockSpaceGlass ? ((BlockSpaceGlass) b).color : 0xFFFFFF;
         }, GCBlocks.spaceGlassVanilla, GCBlocks.spaceGlassClear, GCBlocks.spaceGlassStrong);
 
         Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) ->
@@ -491,8 +477,8 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         // Specified transformations only take effect on the "inventory"
         // variant, not other variants.
         Quat4f rot = TRSRTransformation.quatFromXYZDegrees(new Vector3f(30, 225, 0));
-        replaceModelDefault(event, "rocket_workbench", "block/workbench.obj", ImmutableList.of("Cube"), ItemModelWorkbench.class, new TRSRTransformation(new javax.vecmath.Vector3f(0.7F, 0.1F, 0.0F), rot, new javax.vecmath.Vector3f(0.2604F, 0.2604F, 0.2604F), new javax.vecmath.Quat4f()), "inventory", "normal");
-        replaceModelDefault(event, "rocket_t1", "rocket_t1.obj", ImmutableList.of("Rocket"), ItemModelRocket.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "rocket_workbench", "block/workbench.obj", ImmutableList.of("Cube"), ItemModelWorkbench.class, new TRSRTransformation(new javax.vecmath.Vector3f(0.7F, 0.1F, 0.0F), rot, new javax.vecmath.Vector3f(0.2604F, 0.2604F, 0.2604F), new javax.vecmath.Quat4f()), "inventory", "normal");
+        this.replaceModelDefault(event, "rocket_t1", "rocket_t1.obj", ImmutableList.of("Rocket"), ItemModelRocket.class, TRSRTransformation.identity());
 
         for (int i = 0; i < 4; ++i)
         {
@@ -511,10 +497,10 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
                     objects = ImmutableList.of("MainBody", "RadarDish_Dish", "Wheel_Back_Left", "Wheel_Back_Right", "Wheel_Front_Left", "Wheel_Front_Right", "CargoLeft", "CargoMid", "CargoRight");
                     break;
             }
-            replaceModelDefault(event, "buggy" + (i > 0 ? "_" + i : ""), "buggy_inv.obj", objects, ItemModelBuggy.class, TRSRTransformation.identity());
+            this.replaceModelDefault(event, "buggy" + (i > 0 ? "_" + i : ""), "buggy_inv.obj", objects, ItemModelBuggy.class, TRSRTransformation.identity());
         }
 
-        replaceModelDefault(event, "flag", "flag.obj", ImmutableList.of("Flag", "Pole"), ItemModelFlag.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "flag", "flag.obj", ImmutableList.of("Flag", "Pole"), ItemModelFlag.class, TRSRTransformation.identity());
         ModelResourceLocation blockLoc = new ModelResourceLocation(Constants.ASSET_PREFIX + ":panel_lighting", "normal");
         ModelResourceLocation defaultLoc;
         defaultLoc = new ModelResourceLocation(GalacticraftPlanets.ASSET_PREFIX + ":asteroids_block", "basictypeasteroids=asteroid_deco");
@@ -542,22 +528,22 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public static void registerEntityRenderers()
     {
         RenderingRegistry.registerEntityRenderingHandler(EntityTier1Rocket.class, (RenderManager manager) -> new RenderTier1Rocket(manager, new ModelRocketTier1(), Constants.ASSET_PREFIX, "rocket_t1"));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSpider.class, (RenderManager manager) -> new RenderEvolvedSpider(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedZombie.class, (RenderManager manager) -> new RenderEvolvedZombie(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedCreeper.class, (RenderManager manager) -> new RenderEvolvedCreeper(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSkeleton.class, (RenderManager manager) -> new RenderEvolvedSkeleton(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonBoss.class, (RenderManager manager) -> new RenderEvolvedSkeletonBoss(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityMeteor.class, (RenderManager manager) -> new RenderMeteor(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityFlag.class, (RenderManager manager) -> new RenderFlag(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityParachest.class, (RenderManager manager) -> new RenderParaChest(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityAlienVillager.class, (RenderManager manager) -> new RenderAlienVillager(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityLander.class, (RenderManager manager) -> new RenderLander(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityCelestialFake.class, (RenderManager manager) -> new RenderEntityFake(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityBuggy.class, (RenderManager manager) -> new RenderBuggy(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityMeteorChunk.class, (RenderManager manager) -> new RenderMeteorChunk(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityHangingSchematic.class, (RenderManager manager) -> new RenderSchematic(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedEnderman.class, (RenderManager manager) -> new RenderEvolvedEnderman(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedWitch.class, (RenderManager manager) -> new RenderEvolvedWitch(manager));
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSpider.class, RenderEvolvedSpider::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedZombie.class, RenderEvolvedZombie::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedCreeper.class, RenderEvolvedCreeper::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSkeleton.class, RenderEvolvedSkeleton::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntitySkeletonBoss.class, RenderEvolvedSkeletonBoss::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityMeteor.class, RenderMeteor::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityFlag.class, RenderFlag::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityParachest.class, RenderParaChest::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityAlienVillager.class, RenderAlienVillager::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityLander.class, RenderLander::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityCelestialFake.class, RenderEntityFake::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityBuggy.class, RenderBuggy::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityMeteorChunk.class, RenderMeteorChunk::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityHangingSchematic.class, RenderSchematic::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedEnderman.class, RenderEvolvedEnderman::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedWitch.class, RenderEvolvedWitch::new);
     }
 
     private static void registerHandlers()
@@ -650,9 +636,9 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.basicItem, 19, "frequency_module");
         ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.basicItem, 20, "ambient_thermal_controller");
         ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.foodItem, 0, "food");
-        for (int j = 1; j < ItemFood.names.length; j++)
+        for (int j = 1; j < ItemFoodGC.NAMES.length; j++)
         {
-            ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.foodItem, j, ItemFood.names[j]);
+            ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.foodItem, j, ItemFoodGC.NAMES[j]);
         }
         ClientUtil.registerItemJson(Constants.TEXTURE_PREFIX, GCItems.itemBasicMoon, 0, "item_basic_moon"); // This
         // was
@@ -851,7 +837,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         addCoreVariant("key", "key");
         addCoreVariant("buggymat", "buggymat", "seat", "storage");
         addCoreVariant("basic_item", "basic_item", "solar_module_1", "raw_silicon", "ingot_copper", "ingot_tin", "ingot_aluminum", "compressed_copper", "compressed_tin", "compressed_aluminum", "compressed_steel", "compressed_bronze", "compressed_iron", "wafer_solar", "wafer_basic", "wafer_advanced", "food", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato", "frequency_module", "ambient_thermal_controller");
-        addCoreVariant("food", "food", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato", ItemFood.names[4], ItemFood.names[5], ItemFood.names[6], ItemFood.names[7], ItemFood.names[8], ItemFood.names[9]);
+        addCoreVariant("food", "food", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato", ItemFoodGC.NAMES[4], ItemFoodGC.NAMES[5], ItemFoodGC.NAMES[6], ItemFoodGC.NAMES[7], ItemFoodGC.NAMES[8], ItemFoodGC.NAMES[9]);
         addCoreVariant("item_basic_moon", "item_basic_moon", "compressed_meteoric_iron", "lunar_sapphire");
         addCoreVariant("meteor_chunk", "meteor_chunk", "meteor_chunk_hot");
         addCoreVariant("buggy", "buggy", "buggy_1", "buggy_2", "buggy_3");
@@ -876,7 +862,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 
     public static void registerInventoryTabs()
     {
-        if (TabRegistry.getTabList().size() == 0)
+        if (TabRegistry.getTabList().isEmpty())
         {
             TabRegistry.registerTab(new InventoryTabVanilla());
         }
@@ -944,32 +930,30 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         }
 
         InputStreamReader streamReader = new InputStreamReader(stream);
-        BufferedReader reader = new BufferedReader(streamReader);
 
-        String line;
-        try
-        {
-            while ((line = reader.readLine()) != null)
-            {
-                if (line.contains(":"))
-                {
-                    capeMap.put(line.split(":")[0], new ResourceLocation(Constants.MOD_ID_CORE, "textures/misc/capes/cape_" + line.split(":")[1].split(" ")[0].substring(4).toLowerCase() + ".png"));
-                }
-            }
-        } catch (IOException e)
-        {
-            if (ConfigManagerCore.enableDebug)
-                e.printStackTrace();
-        } finally
+        try (BufferedReader reader = new BufferedReader(streamReader))
         {
             try
             {
-                reader.close();
-            } catch (IOException e)
+                String line;
+                while ((line = reader.readLine()) != null)
+                {
+                    if (line.contains(":"))
+                    {
+                        capeMap.put(line.split(":")[0], new ResourceLocation(Constants.MOD_ID_CORE, "textures/misc/capes/cape_" + line.split(":")[1].split(" ")[0].substring(4).toLowerCase() + ".png"));
+                    }
+                }
+            }
+            catch (IOException e)
             {
                 if (ConfigManagerCore.enableDebug)
                     e.printStackTrace();
             }
+        }
+        catch (IOException e)
+        {
+            if (ConfigManagerCore.enableDebug)
+                e.printStackTrace();
         }
     }
 

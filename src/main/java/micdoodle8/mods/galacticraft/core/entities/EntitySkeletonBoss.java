@@ -53,12 +53,9 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreathable, IRangedAttackMob, IIgnoreShift
+public class EntitySkeletonBoss extends EntityBossBase<EntitySkeletonBoss> implements IEntityBreathable, IRangedAttackMob, IIgnoreShift
 {
-
-    protected long ticks = 0;
-    private static final ItemStack defaultHeldItem = new ItemStack(Items.BOW, 1);
-
+    protected long ticks;
     public int throwTimer;
     public int postThrowDelay = 20;
     public Entity thrownEntity;
@@ -178,13 +175,6 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
         return null;
     }
 
-//    @Override
-//    @SideOnly(Side.CLIENT)
-//    public ItemStack getHeldItem()
-//    {
-//        return EntitySkeletonBoss.defaultHeldItem;
-//    }
-
     @Override
     public EnumCreatureAttribute getCreatureAttribute()
     {
@@ -196,9 +186,9 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
     {
         this.ticks++;
 
-        for (int j2 = 0; j2 < world.playerEntities.size(); ++j2) // World#isAnyPlayerWithinRangeAt
+        for (int j2 = 0; j2 < this.world.playerEntities.size(); ++j2) // World#isAnyPlayerWithinRangeAt
         {
-            EntityPlayer entityplayer = world.playerEntities.get(j2);
+            EntityPlayer entityplayer = this.world.playerEntities.get(j2);
 
             if (EntitySelectors.NOT_SPECTATING.apply(entityplayer) && entityplayer instanceof EntityPlayerMP)
             {
@@ -206,7 +196,7 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
 
                 if (d0 < 20 * 20)
                 {
-                    GCTriggers.FIND_MOON_BOSS.trigger(((EntityPlayerMP) entityplayer));
+                    GCTriggers.FIND_MOON_BOSS.trigger((EntityPlayerMP) entityplayer);
 
                 }
             }
@@ -389,7 +379,6 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
     @Override
     public void setSwingingArms(boolean swingingArms)
     {
-        // TODO Auto-generated method stub
         // Unused in this Galacticraft entity
     }
 }

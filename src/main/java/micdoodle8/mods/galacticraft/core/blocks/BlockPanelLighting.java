@@ -24,12 +24,10 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
@@ -41,6 +39,7 @@ import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.item.IPaintable;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
@@ -68,9 +67,10 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         // PacketSimple.C_UPDATE_STATS!!!!!!
 
         private final String name;
+        @Getter
         private final int light;
 
-        private PanelType(String name, int lightValue)
+        PanelType(String name, int lightValue)
         {
             this.name = name;
             this.light = lightValue;
@@ -82,17 +82,11 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
             return this.name;
         }
 
-        public int getLight()
-        {
-            return this.light;
-        }
     }
 
     public static final int PANELTYPES_LENGTH = PanelType.values().length;
-    private static IBlockState[] superState = new IBlockState[PANELTYPES_LENGTH]; // -
-                                                                                  // only
-                                                                                  // used
-                                                                                  // clientSide
+    // only used clientSide
+    private static final IBlockState[] superState = new IBlockState[PANELTYPES_LENGTH];
 
     public BlockPanelLighting(String assetName)
     {
@@ -130,7 +124,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
     @Override
     public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
     {
-        ArrayList<ItemStack> result = new ArrayList<ItemStack>();
+        List<ItemStack> result = new ArrayList<>();
         result.add(new ItemStack(this.getItemDropped(state, null, fortune), 1, this.getMetaFromState(state)));
         return result;
     }
@@ -150,8 +144,9 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         TileEntity tile = worldIn.getTileEntity(pos);
         if (tile instanceof TileEntityPanelLight && placer instanceof EntityPlayer)
         {
+            state.getBlock();
             ((TileEntityPanelLight) tile).initialise(damage, EnumFacing.getDirectionFromEntityLiving(pos, placer), (EntityPlayer) placer, worldIn.isRemote,
-                ((BlockPanelLighting) state.getBlock()).superState[damage]);
+                superState[damage]);
         }
     }
 
@@ -168,7 +163,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         {
             return false;
         }
-        PanelType type = (PanelType) bs.getValue(BlockPanelLighting.TYPE);
+        PanelType type = bs.getValue(BlockPanelLighting.TYPE);
         TileEntityPanelLight tilegood = (TileEntityPanelLight) tile;
         int metadata = tilegood.meta;
         if (metadata < 8 && (type == PanelType.LINEAR || type == PanelType.SF) || metadata < 24 && type == PanelType.SFDIAG)
@@ -232,12 +227,6 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
     }
 
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
-
-    @Override
     public IBlockState getStateFromMeta(int meta)
     {
         if (meta >= PANELTYPES_LENGTH)
@@ -248,7 +237,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((PanelType) state.getValue(BlockPanelLighting.TYPE)).ordinal();
+        return state.getValue(BlockPanelLighting.TYPE).ordinal();
     }
 
     @Override
@@ -274,7 +263,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         {
             return 0;
         }
-        return ((PanelType) bs.getValue(BlockPanelLighting.TYPE)).getLight();
+        return bs.getValue(BlockPanelLighting.TYPE).getLight();
     }
 
     @Override
@@ -307,7 +296,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         color = (Integer) data.get(2 * PANELTYPES_LENGTH + 1);
     }
 
-    public static void getNetworkedData(Object[] result, IBlockState[] panel_lighting)
+    public static void getNetworkedData(Object[] result, IBlockState[] panelLighting)
     {
         // IF CHANGING THIS, MAKE SURE TO CHANGE DEFINITION OF
         // PacketSimple.C_UPDATE_STATS
@@ -315,11 +304,11 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         IBlockState bs;
         for (int i = 0; i < PANELTYPES_LENGTH; i++)
         {
-            bs = panel_lighting[i];
+            bs = panelLighting[i];
             if (bs == null)
                 bs = Blocks.AIR.getDefaultState();
             block = bs.getBlock();
-            result[i + i + 1] = ((ResourceLocation) Block.REGISTRY.getNameForObject(block)).toString();
+            result[i + i + 1] = Block.REGISTRY.getNameForObject(block).toString();
             result[i + i + 2] = block.getMetaFromState(bs);
         }
     }

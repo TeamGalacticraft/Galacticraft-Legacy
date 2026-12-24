@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.client.render.entity;
 
-import com.google.common.base.Function;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.render.item.ItemModelGrapple;
@@ -19,7 +18,6 @@ import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.culling.ICamera;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,12 +38,10 @@ public class RenderGrapple extends Render<EntityGrapple>
 
     private void updateModel()
     {
-        if (grappleModel == null)
+        if (this.grappleModel == null)
         {
-            Function<ResourceLocation, TextureAtlasSprite> TEXTUREGETTER = input -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(input.toString());
-
             ModelResourceLocation modelResourceLocation = new ModelResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "grapple", "inventory");
-            grappleModel = (ItemModelGrapple) FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().getModelManager().getModel(modelResourceLocation);
+            this.grappleModel = (ItemModelGrapple) FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().getModelManager().getModel(modelResourceLocation);
         }
     }
 
@@ -95,7 +91,7 @@ public class RenderGrapple extends Render<EntityGrapple>
         GlStateManager.rotate(grapple.prevRotationPitch + (grapple.rotationPitch - grapple.prevRotationPitch) * partialTicks - 180, 0.0F, 0.0F, 1.0F);
         GlStateManager.rotate(grapple.prevRotationRoll + (grapple.rotationRoll - grapple.prevRotationRoll) * partialTicks, 1.0F, 0.0F, 0.0F);
 
-        updateModel();
+        this.updateModel();
 
         this.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 
@@ -107,18 +103,9 @@ public class RenderGrapple extends Render<EntityGrapple>
             GlStateManager.shadeModel(GL11.GL_FLAT);
         }
 
-        ClientUtil.drawBakedModel(grappleModel);
-
-//        this.bindEntityTexture(grapple);
-//        ItemRendererGrappleHook.modelGrapple.renderAll(); TODO
-
+        ClientUtil.drawBakedModel(this.grappleModel);
         GlStateManager.popMatrix();
     }
-
-//    protected ResourceLocation getEntityTexture(EntityGrapple grapple)
-//    {
-////        return ItemRendererGrappleHook.grappleTexture;
-//    }
 
     @Override
     protected ResourceLocation getEntityTexture(EntityGrapple entity)

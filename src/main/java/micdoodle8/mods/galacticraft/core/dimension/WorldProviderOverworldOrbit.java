@@ -36,7 +36,7 @@ import micdoodle8.mods.galacticraft.core.world.gen.dungeon.RoomTreasure;
 public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation implements IOrbitDimension, IZeroGDimension, ISolarLevel, IExitHeight
 {
 
-    Set<Entity> freefallingEntities = new HashSet<Entity>();
+    Set<Entity> freefallingEntities = new HashSet<>();
 
     @Override
     public DimensionType getDimensionType()
@@ -120,18 +120,6 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
         return true;
     }
 
-//	@Override
-//	public String getWelcomeMessage()
-//	{
-//		return "Entering Earth Orbit";
-//	}
-//
-//	@Override
-//	public String getDepartMessage()
-//	{
-//		return "Leaving Earth Orbit";
-//	}
-
     @Override
     public CelestialBody getCelestialBody()
     {
@@ -208,19 +196,19 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
     @Override
     public boolean inFreefall(Entity entity)
     {
-        return freefallingEntities.contains(entity);
+        return this.freefallingEntities.contains(entity);
     }
 
     @Override
     public void setInFreefall(Entity entity)
     {
-        freefallingEntities.add(entity);
+        this.freefallingEntities.add(entity);
     }
 
     @Override
     public void updateWeather()
     {
-        freefallingEntities.clear();
+        this.freefallingEntities.clear();
         super.updateWeather();
     }
 
@@ -228,7 +216,7 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
     @SideOnly(Side.CLIENT)
     public void setSpinDeltaPerTick(float angle)
     {
-        SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
+        SkyProviderOrbit skyProvider = (SkyProviderOrbit) this.getSkyRenderer();
         if (skyProvider != null)
             skyProvider.spinDeltaPerTick = angle;
     }
@@ -237,7 +225,7 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
     @SideOnly(Side.CLIENT)
     public float getSkyRotation()
     {
-        SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
+        SkyProviderOrbit skyProvider = (SkyProviderOrbit) this.getSkyRenderer();
         return skyProvider.spinAngle;
     }
 

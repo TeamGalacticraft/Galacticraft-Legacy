@@ -7,13 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.energy.tile;
 
-import com.google.common.collect.Lists;
 import ic2.api.tile.IWrenchable;
+
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -32,16 +32,16 @@ import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.relauncher.Side;
 
 @Interface(iface = "ic2.api.tile.IWrenchable", modid = CompatibilityManager.modidIC2, striprefs = true)
-public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical implements IDisableableMachine, IConnector, IWrenchable
+public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical implements IDisableableMachine, IWrenchable
 {
 
     @NetworkedField(targetSide = Side.CLIENT)
-    public boolean disabled             = false;
+    public boolean disabled;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int     disableCooldown      = 0;
+    public int     disableCooldown;
     @NetworkedField(targetSide = Side.CLIENT)
-    public boolean hasEnoughEnergyToRun = false;
-    public boolean noRedstoneControl = false;
+    public boolean hasEnoughEnergyToRun;
+    public boolean noRedstoneControl;
 
     public TileBaseElectricBlock(String tileName)
     {
@@ -146,7 +146,7 @@ public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical 
     public abstract EnumFacing getFront();
 
     public EnumFacing byIndex() {
-        return getFront();
+        return this.getFront();
     }
 
     @Override
@@ -180,7 +180,7 @@ public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical 
     @Method(modid = CompatibilityManager.modidIC2)
     public List<ItemStack> getWrenchDrops(World world, BlockPos pos, IBlockState state, TileEntity te, EntityPlayer player, int fortune)
     {
-        List<ItemStack> drops = Lists.newArrayList();
+        List<ItemStack> drops = new ArrayList<>();
         drops.add(this.getBlockType().getPickBlock(state, null, this.world, this.getPos(), player));
         return drops;
     }

@@ -28,9 +28,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemThermalPadding extends Item implements IItemThermal, ISortableItem, GCRarity
 {
-
-    public static String[] names =
-    {"thermal_helm", "thermal_chestplate", "thermal_leggings", "thermal_boots", "thermal_helm0", "thermal_chestplate0", "thermal_leggings0", "thermal_boots0"};
+    public static final String[] NAMES = {"thermal_helm", "thermal_chestplate", "thermal_leggings", "thermal_boots", "thermal_helm0", "thermal_chestplate0", "thermal_leggings0", "thermal_boots0"};
 
     public ItemThermalPadding(String assetName)
     {
@@ -53,7 +51,7 @@ public class ItemThermalPadding extends Item implements IItemThermal, ISortableI
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemThermalPadding.names.length / 2; i++)
+            for (int i = 0; i < ItemThermalPadding.NAMES.length / 2; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -63,9 +61,9 @@ public class ItemThermalPadding extends Item implements IItemThermal, ISortableI
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (names.length > par1ItemStack.getItemDamage())
+        if (NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemThermalPadding.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemThermalPadding.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";

@@ -101,18 +101,18 @@ public class BlockConcealedRepeater extends BlockRedstoneRepeater implements ISo
     @Override
     protected IBlockState getPoweredState(IBlockState unpoweredState)
     {
-        Integer integer = (Integer) unpoweredState.getValue(DELAY);
-        Boolean obool = (Boolean) unpoweredState.getValue(LOCKED);
-        EnumFacing enumfacing = (EnumFacing) unpoweredState.getValue(FACING);
+        Integer integer = unpoweredState.getValue(DELAY);
+        Boolean obool = unpoweredState.getValue(LOCKED);
+        EnumFacing enumfacing = unpoweredState.getValue(FACING);
         return GCBlocks.concealedRepeater_Powered.getDefaultState().withProperty(FACING, enumfacing).withProperty(DELAY, integer).withProperty(LOCKED, obool);
     }
 
     @Override
     protected IBlockState getUnpoweredState(IBlockState poweredState)
     {
-        Integer integer = (Integer) poweredState.getValue(DELAY);
-        Boolean obool = (Boolean) poweredState.getValue(LOCKED);
-        EnumFacing enumfacing = (EnumFacing) poweredState.getValue(FACING);
+        Integer integer = poweredState.getValue(DELAY);
+        Boolean obool = poweredState.getValue(LOCKED);
+        EnumFacing enumfacing = poweredState.getValue(FACING);
         return GCBlocks.concealedRepeater_Unpowered.getDefaultState().withProperty(FACING, enumfacing).withProperty(DELAY, integer).withProperty(LOCKED, obool);
     }
 

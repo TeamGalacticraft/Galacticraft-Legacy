@@ -21,7 +21,6 @@ public class InventoryRocketBench implements IInventory
 {
 
     public NonNullList<ItemStack> stacks;
-    private final int inventoryWidth;
     private final Container eventHandler;
 
     public InventoryRocketBench(Container par1Container)
@@ -29,23 +28,6 @@ public class InventoryRocketBench implements IInventory
         final int size = 18;
         this.stacks = NonNullList.withSize(size, ItemStack.EMPTY);
         this.eventHandler = par1Container;
-        this.inventoryWidth = 5;
-    }
-
-    public ItemStack getStackInRowAndColumn(int par1, int par2)
-    {
-        if (par1 >= 0 && par1 < this.inventoryWidth)
-        {
-            final int var3 = par1 + par2 * this.inventoryWidth;
-            if (var3 >= 18)
-            {
-                return ItemStack.EMPTY;
-            }
-            return this.getStackInSlot(var3);
-        } else
-        {
-            return ItemStack.EMPTY;
-        }
     }
 
     @Override
@@ -185,6 +167,6 @@ public class InventoryRocketBench implements IInventory
     @Override
     public ITextComponent getDisplayName()
     {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

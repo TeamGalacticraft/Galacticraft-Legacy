@@ -9,11 +9,12 @@ package micdoodle8.mods.galacticraft.planets.venus.entities;
 
 import java.util.Map;
 import java.util.Random;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
-import micdoodle8.mods.galacticraft.core.entities.IScaleableFuelLevel;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
@@ -24,10 +25,11 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableFuelLevel, ICameraZoomEntity, IIgnoreShift
+@Getter
+public class EntityEntryPodVenus extends EntityLanderBase implements ICameraZoomEntity, IIgnoreShift
 {
 
-    private Integer groundPosY = null;
+    private Integer groundPosY;
 
     public EntityEntryPodVenus(World var1)
     {
@@ -37,7 +39,7 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
 
     public EntityEntryPodVenus(EntityPlayerMP player)
     {
-        super(player, 0.0F);
+        super(player);
         this.setSize(1.5F, 3.0F);
     }
 
@@ -102,7 +104,7 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
 
                 if (this.posY <= 242.0F)
                 {
-                    if (groundPosY == null)
+                    if (this.groundPosY == null)
                     {
                         this.groundPosY = this.world.getTopSolidOrLiquidBlock(new BlockPos(this.posX, this.posY, this.posZ)).getY();
                     }
@@ -175,12 +177,6 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
     }
 
     @Override
-    protected boolean canTriggerWalking()
-    {
-        return false;
-    }
-
-    @Override
     public AxisAlignedBB getCollisionBoundingBox()
     {
         return null;
@@ -190,18 +186,6 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
     public AxisAlignedBB getCollisionBox(Entity par1Entity)
     {
         return null;
-    }
-
-    @Override
-    public boolean canBePushed()
-    {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith()
-    {
-        return !this.isDead;
     }
 
     @Override
@@ -247,8 +231,4 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
         return !this.onGround;
     }
 
-    public Integer getGroundPosY()
-    {
-        return groundPosY;
-    }
 }

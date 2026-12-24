@@ -7,27 +7,35 @@
 
 package micdoodle8.mods.galacticraft.api.recipe;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
+
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
+import lombok.Getter;
+
+@Getter
 public class SpaceStationRecipe
 {
-
-    private final HashMap<Object, Integer> input = new HashMap<Object, Integer>(4, 1.0F);
+    /**
+     * -- GETTER --
+     *  Returns the input for this recipe, any mod accessing this value should
+     * never manipulate the values in this array as it will affect the recipe
+     * itself.
+     *
+     * @return The recipes input vales.
+     */
+    private final Map<Object, Integer> input = new HashMap<>(4, 1.0F);
 
     /**
      * @param objMap a map of the items required. Each entry should be an object
      *        of ItemStack, Item/Block or String(OreDict) and the amount of that
      *        item required
      */
-    public SpaceStationRecipe(HashMap<Object, Integer> objMap)
+    public SpaceStationRecipe(Map<Object, Integer> objMap)
     {
         for (final Object obj : objMap.keySet())
         {
@@ -64,15 +72,10 @@ public class SpaceStationRecipe
     @SuppressWarnings("unchecked")
     public boolean matches(EntityPlayer player, boolean remove)
     {
-        final HashMap<Object, Integer> required = new HashMap<Object, Integer>();
-        required.putAll(this.input);
+        Map<Object, Integer> required = new HashMap<>(this.input);
 
-        final Iterator<Object> req = this.input.keySet().iterator();
-
-        while (req.hasNext())
+        for (Object next : this.input.keySet())
         {
-            final Object next = req.next();
-
             final int amountRequired = required.get(next);
             int amountInInv = 0;
 
@@ -80,8 +83,7 @@ public class SpaceStationRecipe
             {
                 final ItemStack slot = player.inventory.getStackInSlot(x);
 
-                if (slot != null && slot.getCount() > 0) // Intentional
-                                                         // ItemStack null check
+                if (slot.getCount() > 0)
                 {
                     if (next instanceof ItemStack)
                     {
@@ -89,7 +91,8 @@ public class SpaceStationRecipe
                         {
                             amountInInv += slot.getCount();
                         }
-                    } else if (next instanceof List)
+                    }
+                    else if (next instanceof List)
                     {
                         for (final ItemStack item : (List<ItemStack>) next)
                         {
@@ -119,23 +122,19 @@ public class SpaceStationRecipe
     @SuppressWarnings("unchecked")
     public void removeItems(EntityPlayer player)
     {
-        final HashMap<Object, Integer> required = new HashMap<Object, Integer>(this.input);
+        Map<Object, Integer> required = new HashMap<>(this.input);
 
-        final Iterator<Object> req = required.keySet().iterator();
-
-        while (req.hasNext())
+        for (Object next : required.keySet())
         {
-            final Object next = req.next();
-
             final int amountRequired = required.get(next);
             int amountRemoved = 0;
 
-            InventoryLoop: for (int x = 0; x < player.inventory.getSizeInventory(); x++)
+            InventoryLoop:
+            for (int x = 0; x < player.inventory.getSizeInventory(); x++)
             {
                 final ItemStack slot = player.inventory.getStackInSlot(x);
 
-                if (slot != null && slot.getCount() > 0) // Intentional
-                                                         // ItemStack null check
+                if (slot.getCount() > 0)
                 {
                     final int amountRemaining = amountRequired - amountRemoved;
 
@@ -157,7 +156,8 @@ public class SpaceStationRecipe
                             if (amountRemoved == amountRequired)
                                 break;
                         }
-                    } else if (next instanceof List)
+                    }
+                    else if (next instanceof List)
                     {
                         for (final ItemStack item : (List<ItemStack>) next)
                         {
@@ -187,17 +187,5 @@ public class SpaceStationRecipe
     public static boolean checkItemEquals(ItemStack target, ItemStack input)
     {
         return target.getItem() == input.getItem() && (target.getItemDamage() == OreDictionary.WILDCARD_VALUE || target.getItemDamage() == input.getItemDamage());
-    }
-
-    /**
-     * Returns the input for this recipe, any mod accessing this value should
-     * never manipulate the values in this array as it will effect the recipe
-     * itself.
-     *
-     * @return The recipes input vales.
-     */
-    public HashMap<Object, Integer> getInput()
-    {
-        return this.input;
     }
 }

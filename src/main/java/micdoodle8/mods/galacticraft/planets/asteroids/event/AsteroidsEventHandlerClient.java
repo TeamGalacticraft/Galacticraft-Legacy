@@ -40,19 +40,16 @@ public class AsteroidsEventHandlerClient
         Minecraft minecraft = Minecraft.getMinecraft();
         WorldClient world = minecraft.world;
 
-        if (world != null)
+        if (world != null && world.provider instanceof WorldProviderAsteroids)
         {
-            if (world.provider instanceof WorldProviderAsteroids)
+            if (world.provider.getSkyRenderer() == null)
             {
-                if (world.provider.getSkyRenderer() == null)
-                {
-                    world.provider.setSkyRenderer(new SkyProviderAsteroids((IGalacticraftWorldProvider) world.provider));
-                }
+                world.provider.setSkyRenderer(new SkyProviderAsteroids((IGalacticraftWorldProvider) world.provider));
+            }
 
-                if (world.provider.getCloudRenderer() == null)
-                {
-                    world.provider.setCloudRenderer(new CloudRenderer());
-                }
+            if (world.provider.getCloudRenderer() == null)
+            {
+                world.provider.setCloudRenderer(new CloudRenderer());
             }
         }
     }

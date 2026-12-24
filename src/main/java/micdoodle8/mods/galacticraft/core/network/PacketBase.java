@@ -28,7 +28,7 @@ public abstract class PacketBase implements IPacket
     @Override
     public void encodeInto(ByteBuf buffer)
     {
-        if (dimensionID == INVALID_DIMENSION_ID)
+        if (this.dimensionID == INVALID_DIMENSION_ID)
         {
             throw new IllegalStateException("Invalid Dimension ID! [GC]");
         }
@@ -44,6 +44,6 @@ public abstract class PacketBase implements IPacket
     @Override
     public int getDimensionID()
     {
-        return dimensionID;
+        return this.dimensionID;
     }
 }

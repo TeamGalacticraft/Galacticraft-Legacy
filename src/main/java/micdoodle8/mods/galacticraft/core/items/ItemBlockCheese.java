@@ -11,12 +11,10 @@ import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
-public class ItemBlockCheese extends ItemBlockDesc implements GCRarity
+public class ItemBlockCheese extends ItemBlockDesc
 {
-
     public ItemBlockCheese(Block par2Block)
     {
         super(par2Block);

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
-import java.util.LinkedList;
+import java.util.List;
 
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.passive.EntityAmbientCreature;
@@ -69,11 +69,11 @@ public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome
      * Cave, Monster or Creature lists according to whether the spawnable
      * entity's class is a subclass of EntityWaterMob, EntityAmbientCreature,
      * EntityMob or anything else (passive mobs or plain old EntityLiving).
-     *
-     * Override this if different behaviour is required.
+     * <p>
+     * Override this if different behavior is required.
      */
     @Override
-    public void initialiseMobLists(LinkedList<SpawnListEntry> mobInfo)
+    public void initialiseMobLists(List<SpawnListEntry> mobInfo)
     {
         this.spawnableMonsterList.clear();
         this.spawnableWaterCreatureList.clear();

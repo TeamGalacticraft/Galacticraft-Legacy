@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.core;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -14,6 +15,7 @@ import net.minecraft.block.state.IBlockState;
 /**
  * Do not include this prefab class in your released mod download.
  */
+@Getter
 @Deprecated
 @ForRemoval(deadline = "4.1.0")
 public class BlockMetaPair
@@ -26,16 +28,6 @@ public class BlockMetaPair
     {
         this.block = block;
         this.metadata = metadata;
-    }
-
-    public Block getBlock()
-    {
-        return this.block;
-    }
-
-    public byte getMetadata()
-    {
-        return this.metadata;
     }
 
     public IBlockState getBlockState()

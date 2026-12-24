@@ -57,7 +57,7 @@ public class BaseRoom extends SizedPiece
     {
     }
 
-    public BaseRoom(BaseConfiguration configuration, Random rand, int blockPosX, int yPos, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing entranceDir, EnumRoomType roomType, boolean near, boolean far, int deckTier)
+    public BaseRoom(BaseConfiguration configuration, int blockPosX, int yPos, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing entranceDir, EnumRoomType roomType, boolean near, boolean far, int deckTier)
     {
         super(configuration, sizeX, sizeY, sizeZ, entranceDir.getOpposite());
         this.setCoordBaseMode(this.direction);
@@ -75,7 +75,7 @@ public class BaseRoom extends SizedPiece
         super.writeStructureToNBT(tagCompound);
 
         int details = this.deckTier + (this.nearEnd ? 16 : 0) + (this.farEnd ? 32 : 0);
-        tagCompound.setInteger("brT", type.ordinal());
+        tagCompound.setInteger("brT", this.type.ordinal());
         tagCompound.setInteger("brD", details);
     }
 
@@ -99,7 +99,7 @@ public class BaseRoom extends SizedPiece
         } catch (Exception e)
         {
             System.err.println("Failed to read Abandoned Base configuration from NBT");
-            System.err.println(tagCompound.toString());
+            System.err.println(tagCompound);
         }
     }
 
@@ -109,7 +109,7 @@ public class BaseRoom extends SizedPiece
         IBlockState blockAir = Blocks.AIR.getDefaultState();
         Block blockStair = GCBlocks.moonStoneStairs;
 
-        boolean axisEW = getDirection().getAxis() == EnumFacing.Axis.X;
+        boolean axisEW = this.getDirection().getAxis() == EnumFacing.Axis.X;
         int maxX = axisEW ? this.sizeZ : this.sizeX;
         int maxZ = axisEW ? this.sizeX : this.sizeZ;
         int randomInt = random.nextInt(99);
@@ -122,16 +122,16 @@ public class BaseRoom extends SizedPiece
                 for (int zz = 0; zz <= maxZ; zz++)
                 {
                     // 5 outer walls of the room
+                    boolean xEntrance = maxX > 6 ? xx > 2 && xx < maxX - 2 : xx > 1 && xx < maxX - 1;
                     if (xx == 0 || xx == maxX || yy == 0 || yy == this.sizeY || zz == maxZ)
                     {
-                        boolean xEntrance = maxX > 6 ? (xx > 2 && xx < maxX - 2) : (xx > 1 && xx < maxX - 1);
                         if (this.type.blockEntrance != null && yy == 0 && zz == 0 && xEntrance && this.configuration.getDeckType() != EnumBaseType.TUNNELER)
                         {
                             this.setBlockState(worldIn, this.type.blockEntrance, xx, yy, zz, chunkBoundary);
                             this.setBlockState(worldIn, this.configuration.getWallBlock(), xx, yy - 1, zz, chunkBoundary);
                         }
                         // Shave the top and bottom corners
-                        else if (!((zz == maxZ || near || far) && (yy == 0 && (this.deckTier & 1) == 1 || yy == this.sizeY && (this.deckTier & 2) == 2 || (zz == maxZ && (near || far))))
+                        else if (!((zz == maxZ || near || far) && (yy == 0 && (this.deckTier & 1) == 1 || yy == this.sizeY && (this.deckTier & 2) == 2 || zz == maxZ && (near || far)))
                             || zz == 0 && yy == 0)
                         {
                             this.setBlockState(worldIn, this.configuration.getWallBlock(), xx, yy, zz, chunkBoundary);
@@ -148,12 +148,12 @@ public class BaseRoom extends SizedPiece
                     } else
                     {
                         // Room internals
-                        if ((xx > 1 && xx < maxX - 1) && (zz > 0 && zz < maxZ - 1) || (yy > 1 && yy < this.sizeY - 1) || this.type.doEntryWallsToo)
+                        if (xx > 1 && xx < maxX - 1 && zz > 0 && zz < maxZ - 1 || yy > 1 && yy < this.sizeY - 1 || this.type.doEntryWallsToo)
                         {
                             BlockPos blockpos = new BlockPos(this.getXWithOffset(xx, zz), this.getYWithOffset(yy), this.getZWithOffset(xx, zz));
                             if (chunkBoundary.isVecInside(blockpos))
                             {
-                                this.buildRoomContents(worldIn, xx, yy, zz, maxX - 1, maxZ - 1, blockpos, randomInt);
+                                this.buildRoomContents(worldIn, xx, yy, zz, maxX - 1, maxZ - 1, blockpos);
                             }
                         } else if (this.configuration.getDeckType() == EnumBaseType.TUNNELER && (yy == 1 || yy == this.sizeY - 1))
                         {
@@ -172,12 +172,11 @@ public class BaseRoom extends SizedPiece
                                 meta ^= 2 + meta / 2;
                             } else if (this.direction == EnumFacing.EAST)
                                 meta ^= 1;
-                            meta += (yy == 1) ? 0 : 4;
+                            meta += yy == 1 ? 0 : 4;
                             this.setBlockState(worldIn, blockStair.getStateFromMeta(meta), xx, yy, zz, chunkBoundary);
                         } else if (yy == 1 && this.type.blockFloor != null)
                         {
-                            boolean xEntrance = maxX > 6 ? (xx > 2 && xx < maxX - 2) : (xx > 1 && xx < maxX - 1);
-                            if (zz == 0 && (this.type.blockEntrance != null && xEntrance))
+                            if (zz == 0 && this.type.blockEntrance != null && xEntrance)
                             {
                                 this.setBlockState(worldIn, blockAir, xx, yy, zz, chunkBoundary);
                             } else
@@ -200,7 +199,7 @@ public class BaseRoom extends SizedPiece
      * Room contents boundaries are: x from 1 to maxX y from 1 to this.sizeY - 1
      * z from 1 to maxZ
      */
-    private void buildRoomContents(World worldIn, int x, int y, int z, int maxX, int maxZ, BlockPos blockpos, int randomInt)
+    private void buildRoomContents(World worldIn, int x, int y, int z, int maxX, int maxZ, BlockPos blockpos)
     {
         IBlockState state = Blocks.AIR.getDefaultState();
         int semirand = ((blockpos.getY() * 379 + blockpos.getX()) * 373 + blockpos.getZ()) * 7 & 15;
@@ -292,8 +291,7 @@ public class BaseRoom extends SizedPiece
                 switch (y)
                 {
                     case 1:
-                        // Layer 1: wall blocks with sealable alu wire in the
-                        // centre
+                        // Layer 1: wall blocks with sealable alu wire in the center
                         if (z == 3 && xx >= 4 && x <= maxX - 2)
                             state = GCBlocks.sealableBlock.getStateFromMeta(14);
                         else if (xx >= 3 && z > 1 && (z < maxZ - 1 || z == 4))
@@ -304,12 +302,12 @@ public class BaseRoom extends SizedPiece
                         if (z == 2)
                         {
                             if (xx == 3)
-                                state = GCBlocks.machineTiered.getStateFromMeta(0 + facing);
+                                state = GCBlocks.machineTiered.getStateFromMeta(facing);
                             else if (xx > 3 && x < maxX - 2)
                                 state = GCBlocks.aluminumWire.getStateFromMeta(0);
                             else if (x == maxX - 2)
                                 state = GCBlocks.aluminumWire.getStateFromMeta(2);
-                            else if ((xx == 3 || x == maxX - 1))
+                            else if (x == maxX - 1)
                                 state = AsteroidBlocks.blockMinerBase.getDefaultState();
                         } else if (z == 3 && x == maxX - 2)
                             state = GCBlocks.aluminumWire.getStateFromMeta(0);
@@ -349,8 +347,8 @@ public class BaseRoom extends SizedPiece
             case ENGINEERING:
                 if (y == 1)
                 {
-                    int closerz = (maxZ <= 5) ? 2 : 3;
-                    if ((z == maxZ - 2 && x == maxX / 2 + 1 || (z == closerz && (x == 2 || x == maxX - 1) && maxX > 5)) && maxZ > 3)
+                    int closerz = maxZ <= 5 ? 2 : 3;
+                    if ((z == maxZ - 2 && x == maxX / 2 + 1 || z == closerz && (x == 2 || x == maxX - 1) && maxX > 5) && maxZ > 3)
                     {
                         state = GCBlocks.nasaWorkbench.getDefaultState();
                     } else
@@ -414,9 +412,9 @@ public class BaseRoom extends SizedPiece
                 {
                     if (x == 2 || x == maxX - 1)
                     {
-                        if ((z % 2) == 1)
+                        if (z % 2 == 1)
                         {
-                            state = GCBlocks.wallGC.getStateFromMeta((z == 1) ? 3 : 2);
+                            state = GCBlocks.wallGC.getStateFromMeta(z == 1 ? 3 : 2);
                         }
                     } else
                     {
@@ -453,7 +451,7 @@ public class BaseRoom extends SizedPiece
                         state = GCBlocks.telemetry.getDefaultState();
                     } else if ((x == 2 || x == maxX - 1) && !(z == 0 || z == maxZ))
                     {
-                        state = GCBlocks.screen.getStateFromMeta((x == 2 ? facingLamp : facingLamp ^ 1));
+                        state = GCBlocks.screen.getStateFromMeta(x == 2 ? facingLamp : facingLamp ^ 1);
                     } else if (z == maxZ && x > 2 && x < maxX - 1)
                     {
                         state = GCBlocks.screen.getStateFromMeta(facingScreen);
@@ -464,7 +462,7 @@ public class BaseRoom extends SizedPiece
                 }
                 break;
             case CRYO:
-                boolean xEntrance = maxX > 5 ? (x > 2 && x < maxX - 1) : (x > 1 && x < maxX);
+                boolean xEntrance = maxX > 5 ? x > 2 && x < maxX - 1 : x > 1 && x < maxX;
                 boolean highEntrance = this.configuration.isHangarDeck() && this.configuration.getDeckType() == EnumBaseType.AVIAN;
                 if (y == 1)
                 {
@@ -500,7 +498,7 @@ public class BaseRoom extends SizedPiece
                     {
                         state = AsteroidBlocks.blockBasic.getStateFromMeta(6);
                     }
-                } else if (y > 5 || y == this.configuration.getRoomHeight() || (z == maxZ || x == 1 || x == maxX))
+                } else if (y > 5 || y == this.configuration.getRoomHeight() || z == maxZ || x == 1 || x == maxX)
                 {
                     // Dark top section of walls and ceiling
                     state = AsteroidBlocks.blockBasic.getStateFromMeta(6);
@@ -562,7 +560,7 @@ public class BaseRoom extends SizedPiece
                     case 2:
                         // Creeper or Zombie head
                         int slot = semirand % 9;
-                        ((TileEntityCrafting) tile).setInventorySlotContents(slot, new ItemStack(Items.SKULL, 1, (semirand % 13 < 6) ? 4 : 2));
+                        ((TileEntityCrafting) tile).setInventorySlotContents(slot, new ItemStack(Items.SKULL, 1, semirand % 13 < 6 ? 4 : 2));
                         break;
                     case 3:
                         ((TileEntityCrafting) tile).setInventorySlotContents(0, new ItemStack(Items.IRON_INGOT));
@@ -598,11 +596,8 @@ public class BaseRoom extends SizedPiece
                 hangingDirection = hangingDirection.getOpposite();
             }
             EntityHangingSchematic entityhanging = new EntityHangingSchematic(worldIn, blockpos, hangingDirection, x / 3 - 1);
-            if (entityhanging != null)
-            {
-                worldIn.spawnEntity(entityhanging);
-                entityhanging.setSendToClient();
-            }
+            worldIn.spawnEntity(entityhanging);
+            entityhanging.setSendToClient();
         }
     }
 

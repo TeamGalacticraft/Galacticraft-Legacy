@@ -28,9 +28,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity
 {
-
-    public static String[] names =
-    {"shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer"};
+    public static final String[] NAMES = {"shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer"};
 
     public ItemBasicVenus(String name)
     {
@@ -52,7 +50,7 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemBasicVenus.names.length; i++)
+            for (int i = 0; i < ItemBasicVenus.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -62,9 +60,9 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (names.length > par1ItemStack.getItemDamage())
+        if (NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemBasicVenus.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemBasicVenus.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";

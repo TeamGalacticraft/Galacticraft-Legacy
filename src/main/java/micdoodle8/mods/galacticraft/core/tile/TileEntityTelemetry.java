@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.block.state.IBlockState;
@@ -60,14 +61,14 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
     public int[] clientData =
     {-1};
     public String clientName;
-    public GameProfile clientGameProfile = null;
+    public GameProfile clientGameProfile;
 
-    public static HashSet<BlockVec3Dim> loadedList = new HashSet<BlockVec3Dim>();
+    public static Set<BlockVec3Dim> loadedList = new HashSet<>();
     public Entity linkedEntity;
-    private UUID toUpdate = null;
+    private UUID toUpdate;
     private int pulseRate = 400;
-    private int lastHurttime = 0;
-    private int ticks = 0;
+    private int lastHurttime;
+    private int ticks;
 
     @Override
     public void onLoad()
@@ -104,22 +105,22 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
             {-1, -1, -1, -1, -1};
             String strUUID = "";
 
-            if (linkedEntity != null)
+            if (this.linkedEntity != null)
             {
                 // Help the Garbage Collector
-                if (linkedEntity.isDead)
+                if (this.linkedEntity.isDead)
                 {
-                    linkedEntity = null;
+                    this.linkedEntity = null;
                     name = "";
                     // TODO: track players after death and respawn? or not?
                 } else
                 {
-                    if (linkedEntity instanceof EntityPlayerMP)
+                    if (this.linkedEntity instanceof EntityPlayerMP)
                     {
-                        name = "$" + linkedEntity.getName();
+                        name = "$" + this.linkedEntity.getName();
                     } else
                     {
-                        EntityEntry entityEntry = EntityRegistry.getEntry(linkedEntity.getClass());
+                        EntityEntry entityEntry = EntityRegistry.getEntry(this.linkedEntity.getClass());
                         if (entityEntry != null && entityEntry.getRegistryName() != null)
                         {
                             name = entityEntry.getRegistryName().toString();
@@ -128,21 +129,21 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
 
                     if (name == null)
                     {
-                        GalacticraftCore.logger.info("Telemetry Unit: Error finding name for " + linkedEntity.getClass().getSimpleName());
+                        GalacticraftCore.logger.info("Telemetry Unit: Error finding name for " + this.linkedEntity.getClass().getSimpleName());
                         name = "";
                     }
 
-                    double xmotion = linkedEntity.motionX;
-                    double ymotion = linkedEntity instanceof EntityLivingBase ? linkedEntity.motionY + 0.078D : linkedEntity.motionY;
-                    double zmotion = linkedEntity.motionZ;
+                    double xmotion = this.linkedEntity.motionX;
+                    double ymotion = this.linkedEntity instanceof EntityLivingBase ? this.linkedEntity.motionY + 0.078D : this.linkedEntity.motionY;
+                    double zmotion = this.linkedEntity.motionZ;
                     data[2] = (int) (MathHelper.sqrt(xmotion * xmotion + ymotion * ymotion + zmotion * zmotion) * 2000D);
 
-                    if (linkedEntity instanceof ITelemetry)
+                    if (this.linkedEntity instanceof ITelemetry)
                     {
-                        ((ITelemetry) linkedEntity).transmitData(data);
-                    } else if (linkedEntity instanceof EntityLivingBase)
+                        ((ITelemetry) this.linkedEntity).transmitData(data);
+                    } else if (this.linkedEntity instanceof EntityLivingBase)
                     {
-                        EntityLivingBase eLiving = (EntityLivingBase) linkedEntity;
+                        EntityLivingBase eLiving = (EntityLivingBase) this.linkedEntity;
                         data[0] = eLiving.hurtTime;
 
                         // Calculate a "pulse rate" based on motion and taking
@@ -161,7 +162,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
                         {
                             this.pulseRate += 2;
                         }
-                        this.pulseRate += Math.max(data[2] - pulseRate, 0) / 4;
+                        this.pulseRate += Math.max(data[2] - this.pulseRate, 0) / 4;
                         if (this.pulseRate > 2000)
                         {
                             this.pulseRate = 2000;
@@ -178,14 +179,10 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
                             data[3] = ((EntityPlayerMP) eLiving).getFoodStats().getFoodLevel() * 5;
                             GCPlayerStats stats = GCPlayerStats.get(eLiving);
                             data[4] = stats.getAirRemaining() * 4096 + stats.getAirRemaining2();
-                            UUID uuid = ((EntityPlayerMP) eLiving).getUniqueID();
-                            if (uuid != null)
-                            {
-                                strUUID = uuid.toString();
-                            }
+                            UUID uuid = eLiving.getUniqueID();
+                            strUUID = uuid.toString();
                         } else if (eLiving instanceof EntityHorse)
                         {
-//                            data[3] = ((EntityHorse) eLiving).getType().ordinal();
                             data[4] = ((EntityHorse) eLiving).getHorseVariant();
                         } else if (eLiving instanceof EntityVillager)
                         {
@@ -208,7 +205,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
                         } else if (eLiving instanceof EntityZombie)
                         {
 //                            data[3] = ((EntityZombie) eLiving).isVillager() ? 1 : 0; TODO Fix for MC 1.10
-                            data[4] = ((EntityZombie) eLiving).isChild() ? 1 : 0;
+                            data[4] = eLiving.isChild() ? 1 : 0;
                         }
                     }
                 }
@@ -249,8 +246,8 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
     public void readFromNBT(NBTTagCompound nbt)
     {
         super.readFromNBT(nbt);
-        Long msb = nbt.getLong("entityUUIDMost");
-        Long lsb = nbt.getLong("entityUUIDLeast");
+        long msb = nbt.getLong("entityUUIDMost");
+        long lsb = nbt.getLong("entityUUIDLeast");
         this.toUpdate = new UUID(msb, lsb);
     }
 

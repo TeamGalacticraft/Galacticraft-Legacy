@@ -16,8 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.Cancelable;
 @Cancelable
 public class EventWakePlayer extends PlayerEvent
 {
-
-    public EntityPlayer.SleepResult result = null;
+    public EntityPlayer.SleepResult result;
     public final BlockPos pos;
     public final boolean immediately;
     public final boolean updateWorld;

@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 
@@ -28,7 +27,7 @@ public class TileEntityDishRenderer extends TileEntitySpecialRenderer<TileEntity
     private static IBakedModel modelSupport;
     private static IBakedModel modelFork;
     private static IBakedModel modelDish;
-    private TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
+    private final TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
 
     private void updateModels()
     {
@@ -50,11 +49,8 @@ public class TileEntityDishRenderer extends TileEntitySpecialRenderer<TileEntity
     public void render(TileEntityDish tile, double par2, double par4, double par6, float partialTickTime, int par9, float alpha)
     {
         this.updateModels();
-        TileEntityDish dish = (TileEntityDish) tile;
-        float hour = dish.rotation(partialTickTime) % 360F;
-        float declination = dish.elevation(partialTickTime) % 360F;
-
-        final EntityPlayer player = FMLClientHandler.instance().getClient().player;
+        float hour = tile.rotation(partialTickTime) % 360F;
+        float declination = tile.elevation(partialTickTime) % 360F;
 
         GlStateManager.pushMatrix();
         GlStateManager.enableRescaleNormal();

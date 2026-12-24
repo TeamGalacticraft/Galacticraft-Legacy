@@ -17,7 +17,6 @@ import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityCrashedProbe;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -38,7 +37,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockCrashedProbe extends BlockTileGC implements ISortableBlock, ITileEntityProvider
+public class BlockCrashedProbe extends BlockTileGC implements ISortableBlock
 {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
@@ -94,7 +93,7 @@ public class BlockCrashedProbe extends BlockTileGC implements ISortableBlock, IT
 
         if (tile instanceof TileEntityCrashedProbe && ((TileEntityCrashedProbe) tile).getDropCore())
         {
-            spawnItem(worldIn, pos);
+            this.spawnItem(worldIn, pos);
         }
 
         super.breakBlock(worldIn, pos, state);
@@ -118,7 +117,7 @@ public class BlockCrashedProbe extends BlockTileGC implements ISortableBlock, IT
     {
         int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
     }
 
     @Override

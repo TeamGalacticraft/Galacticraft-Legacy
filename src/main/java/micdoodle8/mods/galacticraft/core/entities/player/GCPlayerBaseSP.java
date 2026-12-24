@@ -22,8 +22,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class GCPlayerBaseSP extends ClientPlayerBase
 {
-
-    boolean lastIsFlying;
     int lastLandingTicks;
 
     public GCPlayerBaseSP(ClientPlayerAPI playerAPI)
@@ -84,7 +82,7 @@ public class GCPlayerBaseSP extends ClientPlayerBase
         {
             this.player.setJumping(false);
             AxisAlignedBB aABB = this.player.getEntityBoundingBox();
-            if ((aABB.minY % 1D) == 0.5D)
+            if (aABB.minY % 1D == 0.5D)
                 this.player.setEntityBoundingBox(aABB.offset(0D, 0.00001D, 0D));
         }
     }

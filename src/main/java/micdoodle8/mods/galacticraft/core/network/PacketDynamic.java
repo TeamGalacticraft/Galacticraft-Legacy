@@ -47,8 +47,8 @@ public class PacketDynamic extends PacketBase
         super(GCCoreUtil.getDimensionID(entity.world));
         assert entity instanceof IPacketReceiver : "Entity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 0;
-        this.identifier = new Integer(entity.getEntityId());
-        this.sendData = new ArrayList<Object>();
+        this.identifier = entity.getEntityId();
+        this.sendData = new ArrayList<>();
         ((IPacketReceiver) entity).getNetworkedData(this.sendData);
     }
 
@@ -58,13 +58,13 @@ public class PacketDynamic extends PacketBase
         assert tile instanceof IPacketReceiver : "TileEntity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 1;
         this.identifier = tile.getPos();
-        this.sendData = new ArrayList<Object>();
+        this.sendData = new ArrayList<>();
         ((IPacketReceiver) tile).getNetworkedData(this.sendData);
     }
 
     public boolean isEmpty()
     {
-        return sendData.isEmpty();
+        return this.sendData.isEmpty();
     }
 
     @Override
@@ -116,17 +116,17 @@ public class PacketDynamic extends PacketBase
         switch (this.type)
         {
             case 0:
-                this.identifier = new Integer(buffer.readInt());
+                this.identifier = buffer.readInt();
 
                 int length = buffer.readInt();
-                payloadData = Unpooled.copiedBuffer(buffer.readBytes(length));
+                this.payloadData = Unpooled.copiedBuffer(buffer.readBytes(length));
 //                if (entity instanceof IPacketReceiver && buffer.readableBytes() > 0)
                 break;
             case 1:
                 this.identifier = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
 
                 length = buffer.readInt();
-                payloadData = Unpooled.copiedBuffer(buffer.readBytes(length));
+                this.payloadData = Unpooled.copiedBuffer(buffer.readBytes(length));
 
                 break;
         }
@@ -155,12 +155,12 @@ public class PacketDynamic extends PacketBase
                 {
                     if (this.payloadData.readableBytes() > 0)
                     {
-                        ((IPacketReceiver) entity).decodePacketdata(payloadData);
+                        ((IPacketReceiver) entity).decodePacketdata(this.payloadData);
                     }
 
                     // Treat any packet received by a server from a client as an
                     // update request specifically to that client
-                    if (side == Side.SERVER && player instanceof EntityPlayerMP && entity != null)
+                    if (side == Side.SERVER && player instanceof EntityPlayerMP)
                     {
                         GalacticraftCore.packetPipeline.sendTo(new PacketDynamic(entity), (EntityPlayerMP) player);
                     }
@@ -177,12 +177,12 @@ public class PacketDynamic extends PacketBase
                     {
                         if (this.payloadData.readableBytes() > 0)
                         {
-                            ((IPacketReceiver) tile).decodePacketdata(payloadData);
+                            ((IPacketReceiver) tile).decodePacketdata(this.payloadData);
                         }
 
                         // Treat any packet received by a server from a client
                         // as an update request specifically to that client
-                        if (side == Side.SERVER && player instanceof EntityPlayerMP && tile != null)
+                        if (side == Side.SERVER && player instanceof EntityPlayerMP)
                         {
                             GalacticraftCore.packetPipeline.sendTo(new PacketDynamic(tile), (EntityPlayerMP) player);
                         }

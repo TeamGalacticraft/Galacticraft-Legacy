@@ -9,12 +9,9 @@ package micdoodle8.mods.galacticraft.planets.mars.items;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import micdoodle8.mods.galacticraft.api.recipe.ISchematicItem;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
@@ -25,10 +22,9 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemSchematicTier2 extends ItemSchematic implements ISchematicItem, ISortableItem
+public class ItemSchematicTier2 extends ItemSchematic
 {
-
-    private static int indexOffset = 0;
+    private static int indexOffset;
 
     public ItemSchematicTier2()
     {
@@ -70,12 +66,6 @@ public class ItemSchematicTier2 extends ItemSchematic implements ISchematicItem,
                 tooltip.add(GCCoreUtil.translate("schematic.astro_miner.name"));
                 break;
         }
-    }
-
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.SCHEMATIC;
     }
 
     /**

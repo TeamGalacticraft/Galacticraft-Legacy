@@ -38,6 +38,7 @@ import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
@@ -68,6 +69,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
         ORE_SAPPHIRE(6, "ore_sapphire_moon"),
         MOON_DUNGEON_BRICK(14, "moon_dungeon_brick");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -77,12 +79,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumBlockBasicMoon[] values = values();
+        private static final EnumBlockBasicMoon[] values = values();
 
         public static EnumBlockBasicMoon byMetadata(int meta)
         {
@@ -182,7 +179,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune)
     {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
+        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
         switch (type)
         {
             case ORE_CHEESE_MOON:
@@ -197,7 +194,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     @Override
     public int damageDropped(IBlockState state)
     {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
+        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
         if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON)
         {
             return 0;
@@ -206,7 +203,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
             return 2;
         } else
         {
-            return getMetaFromState(state);
+            return this.getMetaFromState(state);
         }
     }
 
@@ -220,7 +217,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
 			switch (type)
 			{
 				case ORE_CHEESE_MOON:
-					return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
+					return random.nextFloat() < fortune * 0.29F - 0.25F ? 2 : 1;
 				case ORE_SAPPHIRE:
 					int i = random.nextInt(fortune + 2) - 1;
 
@@ -249,7 +246,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     @Override
     public boolean isValueable(IBlockState state)
     {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
+        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
         switch (type)
         {
             case ORE_CHEESE_MOON:
@@ -315,7 +312,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
     {
         super.breakBlock(worldIn, pos, state);
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
+        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
 
         if (!worldIn.isRemote && type == EnumBlockBasicMoon.MOON_TURF)
         {
@@ -328,7 +325,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
 
                 if (footprintList != null && !footprintList.isEmpty())
                 {
-                    List<Footprint> toRemove = new ArrayList<Footprint>();
+                    List<Footprint> toRemove = new ArrayList<>();
 
                     for (Footprint footprint : footprintList)
                     {
@@ -365,7 +362,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON)).getMeta();
+        return state.getValue(BASIC_TYPE_MOON).getMeta();
     }
 
     @Override
@@ -377,7 +374,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
     @Override
     public EnumSortCategoryBlock getCategory(int meta)
     {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) getStateFromMeta(meta).getValue(BASIC_TYPE_MOON));
+        EnumBlockBasicMoon type = this.getStateFromMeta(meta).getValue(BASIC_TYPE_MOON);
         switch (type)
         {
             case ORE_CHEESE_MOON:

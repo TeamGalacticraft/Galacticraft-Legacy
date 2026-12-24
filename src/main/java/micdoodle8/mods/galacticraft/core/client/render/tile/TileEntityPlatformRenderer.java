@@ -32,17 +32,12 @@ import org.lwjgl.opengl.GL11;
 public class TileEntityPlatformRenderer extends TileEntitySpecialRenderer<TileEntityPlatform>
 {
 
-    public class ModelPlatform extends ModelBase
+    public static class ModelPlatform extends ModelBase
     {
 
         ModelRenderer panelMain;
 
         public ModelPlatform()
-        {
-            this(0.0F);
-        }
-
-        public ModelPlatform(float var1)
         {
             this.textureWidth = 128;
             this.textureHeight = 128;
@@ -69,8 +64,8 @@ public class TileEntityPlatformRenderer extends TileEntitySpecialRenderer<TileEn
 
     public static final ResourceLocation platformTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/platform_moving.png");
     public static final ResourceLocation lightTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/light.png");
-    private ModelPlatform platform = new ModelPlatform();
-    private static Map<Integer, Float> lastYMap = new HashMap<>();
+    private final ModelPlatform platform = new ModelPlatform();
+    private static final Map<Integer, Float> lastYMap = new HashMap<>();
     private static float lastPartialTicks = -1F;
 
     @Override
@@ -95,8 +90,8 @@ public class TileEntityPlatformRenderer extends TileEntitySpecialRenderer<TileEn
             // Render a moving platform
             boolean renderPlatformForThisTE = false;
             float newY = (float) d1 + yOffset;
-            int xz = tenLSB(tileEntity.getPos().getX()) << 10;
-            xz += tenLSB(tileEntity.getPos().getZ());
+            int xz = this.tenLSB(tileEntity.getPos().getX()) << 10;
+            xz += this.tenLSB(tileEntity.getPos().getZ());
             Float lastYF = lastYMap.get(xz);
             float lastY = lastYF == null ? -1 : lastYF;
             if (!tileEntity.isMoving() || Math.abs(newY - lastY) > 0.001F || Math.abs(f - lastPartialTicks) > 0.001F)
@@ -110,7 +105,7 @@ public class TileEntityPlatformRenderer extends TileEntitySpecialRenderer<TileEn
                 } else
                 {
                     int light = tileEntity.getBlendedLight();
-                    OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) (light % 65536), (float) (light / 65536));
+                    OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, light % 65536f, light / 65536f);
                 }
                 GlStateManager.translate(0F, 0.79F + yOffset, 0F);
                 this.bindTexture(TileEntityPlatformRenderer.platformTexture);

@@ -92,7 +92,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
-        int oldMeta = getMetaFromState(state);
+        int oldMeta = this.getMetaFromState(state);
         int meta = this.getMetadataFromAngle(worldIn, pos, EnumFacing.byIndex(oldMeta).getOpposite());
 
         if (meta == -1)
@@ -100,7 +100,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
             worldIn.destroyBlock(pos, true);
         } else if (meta != oldMeta)
         {
-            worldIn.setBlockState(pos, getStateFromMeta(meta), 3);
+            worldIn.setBlockState(pos, this.getStateFromMeta(meta), 3);
             TileEntity thisTile = worldIn.getTileEntity(pos);
             if (thisTile instanceof TileEntityBeamReceiver)
             {
@@ -120,7 +120,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
         TileEntity thisTile = world.getTileEntity(pos);
         if (thisTile instanceof TileEntityBeamReceiver)
         {
-            ((TileEntityBeamReceiver) thisTile).setFacing(EnumFacing.byIndex(getMetaFromState(state)));
+            ((TileEntityBeamReceiver) thisTile).setFacing(EnumFacing.byIndex(this.getMetaFromState(state)));
         }
     }
 
@@ -176,7 +176,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand)
     {
-        return getStateFromMeta(this.getMetadataFromAngle(world, pos, facing));
+        return this.getStateFromMeta(this.getMetadataFromAngle(world, pos, facing));
     }
 
     @Override
@@ -223,12 +223,6 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
     public EnumBlockRenderType getRenderType(IBlockState state)
     {
         return EnumBlockRenderType.INVISIBLE;
-    }
-
-    @Override
-    public int damageDropped(IBlockState metadata)
-    {
-        return 0;
     }
 
     @Override
@@ -279,7 +273,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getIndex();
+        return state.getValue(FACING).getIndex();
     }
 
     @Override

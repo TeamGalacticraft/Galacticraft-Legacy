@@ -33,8 +33,6 @@ public abstract class EntityFXLaunchParticle extends Particle
     public void move(double x, double y, double z)
     {
         double d0 = y;
-        double origX = x;
-        double origZ = z;
 
         List<AxisAlignedBB> list = this.getCollidingBoundingBoxes(this.getBoundingBox().expand(x, y, z));
         AxisAlignedBB axisalignedbb = this.getBoundingBox();
@@ -91,7 +89,7 @@ public abstract class EntityFXLaunchParticle extends Particle
 
         for (int x = xs; x <= xe; ++x)
         {
-            xends = (x == xs || x == xe);
+            xends = x == xs || x == xe;
             for (int z = zs; z <= ze; ++z)
             {
                 if (xends)

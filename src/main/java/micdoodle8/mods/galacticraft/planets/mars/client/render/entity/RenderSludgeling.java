@@ -41,9 +41,9 @@ public class RenderSludgeling extends RenderLiving<EntitySludgeling>
         super.doRender(entity, par2, par4, par6, par8, par9);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, par2, par4, par6, par8, par9);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }
@@ -51,14 +51,14 @@ public class RenderSludgeling extends RenderLiving<EntitySludgeling>
     @Override
     protected ResourceLocation getEntityTexture(EntitySludgeling entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : sludgelingTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : sludgelingTexture;
     }
 
     @Override
     protected void preRenderCallback(EntitySludgeling entity, float par2)
     {
         super.preRenderCallback(entity, par2);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }

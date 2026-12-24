@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.wrappers;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.math.BlockPos;
@@ -14,8 +16,12 @@ import net.minecraft.util.math.BlockPos;
 public class ScheduledBlockChange
 {
 
+    @Getter
+    @Setter
     private BlockPos changePosition;
     private IBlockState change;
+    @Setter
+    @Getter
     private int changeUpdateFlag;
 
     public ScheduledBlockChange(BlockVec3 changePosition, IBlockState change)
@@ -30,16 +36,6 @@ public class ScheduledBlockChange
         this.changeUpdateFlag = changeUpdateFlag;
     }
 
-    public BlockPos getChangePosition()
-    {
-        return this.changePosition;
-    }
-
-    public void setChangePosition(BlockPos changePosition)
-    {
-        this.changePosition = changePosition;
-    }
-
     public IBlockState getChangeState()
     {
         return this.change;
@@ -50,13 +46,4 @@ public class ScheduledBlockChange
         this.change = change;
     }
 
-    public int getChangeUpdateFlag()
-    {
-        return changeUpdateFlag;
-    }
-
-    public void setChangeUpdateFlag(int changeUpdateFlag)
-    {
-        this.changeUpdateFlag = changeUpdateFlag;
-    }
 }

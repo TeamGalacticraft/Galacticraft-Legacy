@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -41,7 +40,7 @@ import io.netty.buffer.ByteBuf;
 public abstract class EntityAdvancedMotion extends InventoryEntity implements IControllableEntity, IEntityFullSync
 {
 
-    protected long ticks = 0;
+    protected long ticks;
 
     public float currentDamage;
     public int timeSinceHit;
@@ -77,12 +76,6 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
 
     @Override
     protected boolean canTriggerWalking()
-    {
-        return false;
-    }
-
-    @Override
-    public boolean canBePushed()
     {
         return false;
     }
@@ -160,7 +153,7 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
         } else
         {
             Entity e = var1.getTrueSource();
-            if (this.isEntityInvulnerable(var1) || this.posY > 300 || (e instanceof EntityLivingBase && !(e instanceof EntityPlayer)))
+            if (this.isEntityInvulnerable(var1) || this.posY > 300 || e instanceof EntityLivingBase && !(e instanceof EntityPlayer))
             {
                 return false;
             } else
@@ -223,9 +216,9 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
 
     /**
      * Can be called in the superclass init method before the subclass fields
-     * have been initialised! Therefore include null checks!!!
+     * have been initialized! Therefore, include null checks!!!
      */
-    public abstract ArrayList<Object> getNetworkedData();
+    public abstract List<Object> getNetworkedData();
 
     /**
      * @return ticks between packets being sent to client
@@ -264,9 +257,7 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
     {
         if (!this.getPassengers().isEmpty())
         {
-            if (this.getPassengers().contains(FMLClientHandler.instance().getClient().player))
-            {
-            } else
+            if (!this.getPassengers().contains(FMLClientHandler.instance().getClient().player))
             {
                 this.posRotIncrements = posRotationIncrements + 5;
                 this.advancedPositionX = x;
@@ -363,7 +354,7 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
             this.onGroundHit();
         }
 
-        if (shouldSendAdvancedMotionPacket())
+        if (this.shouldSendAdvancedMotionPacket())
         {
             if (this.world.isRemote)
             {
@@ -383,7 +374,7 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         sendData.addAll(this.getNetworkedData());
     }

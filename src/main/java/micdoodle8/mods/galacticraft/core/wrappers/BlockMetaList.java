@@ -11,11 +11,14 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.Block;
 
+import lombok.Getter;
+
+@Getter
 public class BlockMetaList
 {
 
-    private Block block;
-    private List<Integer> metaList;
+    private final Block block;
+    private final List<Integer> metaList;
 
     public BlockMetaList(Block blockID, Integer... metadata)
     {
@@ -26,16 +29,6 @@ public class BlockMetaList
     {
         this.block = blockID;
         this.metaList = metadata;
-    }
-
-    public Block getBlock()
-    {
-        return this.block;
-    }
-
-    public List<Integer> getMetaList()
-    {
-        return this.metaList;
     }
 
     public void addMetadata(int meta)
@@ -59,7 +52,7 @@ public class BlockMetaList
     {
         if (obj instanceof BlockMetaList)
         {
-            return (BlockMetaList) obj == this;
+            return obj == this;
         }
 
         return false;

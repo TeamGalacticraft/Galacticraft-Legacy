@@ -30,12 +30,12 @@ public class ContainerCrafting extends Container
     public TileEntityCrafting tileEntity;
     public PersistantInventoryCrafting craftMatrix;
     public IInventory craftResult = new InventoryCraftResult();
-    private NonNullList<ItemStack> memory = NonNullList.withSize(9, ItemStack.EMPTY);
+    private final NonNullList<ItemStack> memory = NonNullList.withSize(9, ItemStack.EMPTY);
 
     public ContainerCrafting(InventoryPlayer playerInventory, IInventory tile)
     {
         this.tileEntity = (TileEntityCrafting) tile;
-        this.craftMatrix = tileEntity.craftMatrix;
+        this.craftMatrix = this.tileEntity.craftMatrix;
         this.craftMatrix.eventHandler = this;
         this.addSlotToContainer(new SlotCraftingMemory(playerInventory.player, this.craftMatrix, this.craftResult, 0, 124, 33, this.tileEntity));
 
@@ -68,9 +68,9 @@ public class ContainerCrafting extends Container
     {
         NonNullList<ItemStack> list = NonNullList.create();
 
-        for (int i = 0; i < this.inventorySlots.size(); ++i)
+        for (Slot inventorySlot : this.inventorySlots)
         {
-            list.add(this.inventorySlots.get(i).getStack());
+            list.add(inventorySlot.getStack());
         }
 
         // Override this method to trick vanilla networking into carrying our
@@ -113,7 +113,7 @@ public class ContainerCrafting extends Container
         super.onContainerClosed(playerIn);
         if (!playerIn.world.isRemote)
         {
-            craftMatrix.eventHandler = null;
+            this.craftMatrix.eventHandler = null;
         }
     }
 
@@ -153,17 +153,17 @@ public class ContainerCrafting extends Container
                 }
             } else if (this.matchesCrafting(itemstack1))
             {
-                if (!this.mergeToCrafting(itemstack1, false))
+                if (!this.mergeToCrafting(itemstack1))
                 {
                     return ItemStack.EMPTY;
                 }
-            } else if (index >= 10 && index < 37)
+            } else if (index < 37)
             {
                 if (!this.mergeItemStack(itemstack1, 37, 46, false))
                 {
                     return ItemStack.EMPTY;
                 }
-            } else if (index >= 37 && index < 46)
+            } else if (index < 46)
             {
                 if (!this.mergeItemStack(itemstack1, 10, 37, false))
                 {
@@ -190,7 +190,7 @@ public class ContainerCrafting extends Container
         return itemstack;
     }
 
-    private boolean mergeToCrafting(ItemStack stack, boolean b)
+    private boolean mergeToCrafting(ItemStack stack)
     {
         if (stack.isEmpty())
         {
@@ -214,7 +214,7 @@ public class ContainerCrafting extends Container
                 {
                     target = target2.copy();
                 }
-                if (matchingStacks(stack, target))
+                if (this.matchingStacks(stack, target))
                 {
                     acceptSlots.add(slot);
                     int availSpace = target.getMaxStackSize() - target.getCount();
@@ -346,7 +346,7 @@ public class ContainerCrafting extends Container
 
         for (int i = 0; i < 9; i++)
         {
-            if (matchingStacks(itemstack1, this.tileEntity.getMemory(i))
+            if (this.matchingStacks(itemstack1, this.tileEntity.getMemory(i))
                 && (this.craftMatrix.getStackInSlot(i).isEmpty() || this.craftMatrix.getStackInSlot(i).getCount() < itemstack1.getMaxStackSize()))
             {
                 for (int j = 0; j < 9; j++)
@@ -371,8 +371,8 @@ public class ContainerCrafting extends Container
      * that was double-clicked.
      */
     @Override
-    public boolean canMergeSlot(ItemStack stack, Slot p_94530_2_)
+    public boolean canMergeSlot(ItemStack stack, Slot slot)
     {
-        return p_94530_2_.inventory != this.craftResult && super.canMergeSlot(stack, p_94530_2_);
+        return slot.inventory != this.craftResult && super.canMergeSlot(stack, slot);
     }
 }

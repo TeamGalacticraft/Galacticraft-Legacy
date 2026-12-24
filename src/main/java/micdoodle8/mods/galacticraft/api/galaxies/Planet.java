@@ -9,18 +9,16 @@ package micdoodle8.mods.galacticraft.api.galaxies;
 
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 
+import lombok.Getter;
+
+@Getter
 public class Planet extends CelestialBody
 {
-    protected SolarSystem parentSolarSystem = null;
+    protected SolarSystem parentSolarSystem;
 
     public Planet(String planetName)
     {
         super(CelestialType.PLANET, planetName);
-    }
-
-    public SolarSystem getParentSolarSystem()
-    {
-        return this.parentSolarSystem;
     }
 
     public Planet setParentSolarSystem(SolarSystem galaxy)

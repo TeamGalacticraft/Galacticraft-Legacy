@@ -8,6 +8,9 @@
 package micdoodle8.mods.galacticraft.planets.venus.world.gen.dungeon;
 
 import java.util.Random;
+
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityDungeonSpawner;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -25,6 +28,8 @@ public class RoomBossVenus extends SizedPieceVenus
 {
 
     private EnumFacing exitDirection;
+    @Setter
+    @Getter
     private BlockPos chestPos;
 
     public RoomBossVenus()
@@ -33,10 +38,10 @@ public class RoomBossVenus extends SizedPieceVenus
 
     public RoomBossVenus(DungeonConfigurationVenus configuration, Random rand, int blockPosX, int blockPosZ, EnumFacing entranceDir)
     {
-        this(configuration, rand, blockPosX, blockPosZ, rand.nextInt(6) + 20, rand.nextInt(2) + 10, rand.nextInt(6) + 20, entranceDir);
+        this(configuration, blockPosX, blockPosZ, rand.nextInt(6) + 20, rand.nextInt(2) + 10, rand.nextInt(6) + 20, entranceDir);
     }
 
-    public RoomBossVenus(DungeonConfigurationVenus configuration, Random rand, int blockPosX, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing entranceDir)
+    public RoomBossVenus(DungeonConfigurationVenus configuration, int blockPosX, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing entranceDir)
     {
         super(configuration, sizeX, sizeY, sizeZ, entranceDir.getOpposite());
         this.setCoordBaseMode(EnumFacing.SOUTH);
@@ -98,11 +103,11 @@ public class RoomBossVenus extends SizedPieceVenus
             {
                 for (int k = 0; k <= this.sizeZ; k++)
                 {
-                    double dX = (i - this.sizeX / 2);
-                    double dZ = (k - this.sizeZ / 2);
+                    double dX = i - this.sizeX / 2d;
+                    double dZ = k - this.sizeZ / 2d;
                     double dXZ = Math.sqrt(dX * dX + dZ * dZ);
 
-                    double f = -Math.pow((dXZ * 1.5) / (this.sizeX / 2 - 1), 6) + this.sizeY - 1;
+                    double f = -Math.pow(dXZ * 1.5 / (this.sizeX / 2d - 1), 6) + this.sizeY - 1;
 
                     if (j == 0)
                     {
@@ -111,7 +116,7 @@ public class RoomBossVenus extends SizedPieceVenus
                     {
                         this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i, j, k, chunkBox);
 
-                        if (j + 1 >= f && (dXZ > 5) && random.nextInt(12) == 0)
+                        if (j + 1 >= f && dXZ > 5 && random.nextInt(12) == 0)
                         {
                             int distFromFloor = random.nextInt(5) + 2;
                             for (int j0 = j; j0 >= distFromFloor + 1; --j0)
@@ -160,11 +165,11 @@ public class RoomBossVenus extends SizedPieceVenus
                         int end = (this.boundingBox.maxX - this.boundingBox.minX) / 2 + 1;
                         if (i > start && i <= end && j < 5 && j > 2)
                         {
-                            if ((getDirection() == EnumFacing.SOUTH || (this.exitDirection != null && this.exitDirection == EnumFacing.SOUTH)) && k < 7)
+                            if ((this.getDirection() == EnumFacing.SOUTH || this.exitDirection != null && this.exitDirection == EnumFacing.SOUTH) && k < 7)
                             {
                                 placeBlock = false;
                             }
-                            if ((getDirection() == EnumFacing.NORTH || (this.exitDirection != null && this.exitDirection == EnumFacing.NORTH)) && k > this.sizeZ - 7)
+                            if ((this.getDirection() == EnumFacing.NORTH || this.exitDirection != null && this.exitDirection == EnumFacing.NORTH) && k > this.sizeZ - 7)
                             {
                                 placeBlock = false;
                             }
@@ -174,11 +179,11 @@ public class RoomBossVenus extends SizedPieceVenus
                         end = (this.boundingBox.maxZ - this.boundingBox.minZ) / 2 + 1;
                         if (k > start && k <= end && j < 5 && j > 2)
                         {
-                            if ((getDirection() == EnumFacing.EAST || (this.exitDirection != null && this.exitDirection == EnumFacing.EAST)) && i < 7)
+                            if ((this.getDirection() == EnumFacing.EAST || this.exitDirection != null && this.exitDirection == EnumFacing.EAST) && i < 7)
                             {
                                 placeBlock = false;
                             }
-                            if ((getDirection() == EnumFacing.WEST || (this.exitDirection != null && this.exitDirection == EnumFacing.WEST)) && i > this.sizeX - 7)
+                            if ((this.getDirection() == EnumFacing.WEST || this.exitDirection != null && this.exitDirection == EnumFacing.WEST) && i > this.sizeX - 7)
                             {
                                 placeBlock = false;
                             }
@@ -222,20 +227,10 @@ public class RoomBossVenus extends SizedPieceVenus
         return true;
     }
 
-    public BlockPos getChestPos()
-    {
-        return chestPos;
-    }
-
-    public void setChestPos(BlockPos chestPos)
-    {
-        this.chestPos = chestPos;
-    }
-
     @Override
     public PieceVenus getNextPiece(DungeonStartVenus startPiece, Random rand)
     {
-        DirectionalPieceVenus corridor = (DirectionalPieceVenus) getCorridor(rand, startPiece, 10, true);
+        DirectionalPieceVenus corridor = (DirectionalPieceVenus) this.getCorridor(rand, startPiece, 10, true);
         this.exitDirection = corridor == null ? null : corridor.getDirection().getOpposite();
         return corridor;
     }

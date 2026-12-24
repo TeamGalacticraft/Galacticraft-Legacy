@@ -12,7 +12,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -73,26 +72,23 @@ import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledBlockChange;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledDimensionChange;
 
-import com.google.common.collect.Lists;
-
 public class TickHandlerServer
 {
-
-    private static Map<Integer, CopyOnWriteArrayList<ScheduledBlockChange>> scheduledBlockChanges = new ConcurrentHashMap<Integer, CopyOnWriteArrayList<ScheduledBlockChange>>();
-    private static Map<Integer, CopyOnWriteArrayList<BlockVec3>> scheduledTorchUpdates = new ConcurrentHashMap<Integer, CopyOnWriteArrayList<BlockVec3>>();
-    private static Map<Integer, Set<BlockPos>> edgeChecks = new TreeMap<Integer, Set<BlockPos>>();
-    private static LinkedList<EnergyNetwork> networkTicks = new LinkedList<EnergyNetwork>();
-    public static Map<Integer, Map<Long, List<Footprint>>> serverFootprintMap = new TreeMap<Integer, Map<Long, List<Footprint>>>();
-    public static List<BlockVec3Dim> footprintBlockChanges = Lists.newArrayList();
-    public static WorldDataSpaceRaces spaceRaceData = null;
-    public static ArrayList<EntityPlayerMP> playersRequestingMapData = Lists.newArrayList();
+    private static final Map<Integer, List<ScheduledBlockChange>> scheduledBlockChanges = new ConcurrentHashMap<>();
+    private static final Map<Integer, List<BlockVec3>> scheduledTorchUpdates = new ConcurrentHashMap<>();
+    private static final Map<Integer, Set<BlockPos>> edgeChecks = new TreeMap<>();
+    private static final LinkedList<EnergyNetwork> networkTicks = new LinkedList<>();
+    public static Map<Integer, Map<Long, List<Footprint>>> serverFootprintMap = new TreeMap<>();
+    public static List<BlockVec3Dim> footprintBlockChanges = new ArrayList<>();
+    public static WorldDataSpaceRaces spaceRaceData;
+    public static List<EntityPlayerMP> playersRequestingMapData = new ArrayList<>();
     private static long tickCount;
-    public static LinkedList<TileEntityFluidTransmitter> oxygenTransmitterUpdates = new LinkedList<TileEntityFluidTransmitter>();
-    public static LinkedList<TileBaseConductor> energyTransmitterUpdates = new LinkedList<TileBaseConductor>();
-    private static CopyOnWriteArrayList<ScheduledDimensionChange> scheduledDimensionChanges = new CopyOnWriteArrayList<ScheduledDimensionChange>();
-    private final int MAX_BLOCKS_PER_TICK = 50000;
-    private static List<GalacticraftPacketHandler> packetHandlers = Lists.newCopyOnWriteArrayList();
-    private static List<FluidNetwork> fluidNetworks = Lists.newArrayList();
+    public static List<TileEntityFluidTransmitter> oxygenTransmitterUpdates = new LinkedList<>();
+    public static List<TileBaseConductor> energyTransmitterUpdates = new LinkedList<>();
+    private static final List<ScheduledDimensionChange> scheduledDimensionChanges = new CopyOnWriteArrayList<>();
+    private static final int MAX_BLOCKS_PER_TICK = 50000;
+    private static final List<GalacticraftPacketHandler> packetHandlers = new CopyOnWriteArrayList<>();
+    private static final List<FluidNetwork> fluidNetworks = new ArrayList<>();
     public static int timerHoustonCommand;
 
     public static void addFluidNetwork(FluidNetwork network)
@@ -151,19 +147,13 @@ public class TickHandlerServer
 
         if (footprintMap == null)
         {
-            footprintMap = new HashMap<Long, List<Footprint>>();
+            footprintMap = new HashMap<>();
             TickHandlerServer.serverFootprintMap.put(dimID, footprintMap);
-            footprints = new ArrayList<Footprint>();
+            footprints = new ArrayList<>();
             footprintMap.put(chunkKey, footprints);
         } else
         {
-            footprints = footprintMap.get(chunkKey);
-
-            if (footprints == null)
-            {
-                footprints = new ArrayList<Footprint>();
-                footprintMap.put(chunkKey, footprints);
-            }
+            footprints = footprintMap.computeIfAbsent(chunkKey, k -> new ArrayList<>());
         }
 
         footprints.add(print);
@@ -171,11 +161,11 @@ public class TickHandlerServer
 
     public static void scheduleNewBlockChange(int dimID, ScheduledBlockChange change)
     {
-        CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
+        List<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
 
         if (changeList == null)
         {
-            changeList = new CopyOnWriteArrayList<ScheduledBlockChange>();
+            changeList = new CopyOnWriteArrayList<>();
         }
 
         changeList.add(change);
@@ -190,11 +180,11 @@ public class TickHandlerServer
      */
     public static void scheduleNewBlockChange(int dimID, List<ScheduledBlockChange> changeAdd)
     {
-        CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
+        List<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
 
         if (changeList == null)
         {
-            changeList = new CopyOnWriteArrayList<ScheduledBlockChange>();
+            changeList = new CopyOnWriteArrayList<>();
         }
 
         changeList.addAll(changeAdd);
@@ -208,11 +198,11 @@ public class TickHandlerServer
 
     public static void scheduleNewTorchUpdate(int dimID, List<BlockVec3> torches)
     {
-        CopyOnWriteArrayList<BlockVec3> updateList = TickHandlerServer.scheduledTorchUpdates.get(dimID);
+        List<BlockVec3> updateList = TickHandlerServer.scheduledTorchUpdates.get(dimID);
 
         if (updateList == null)
         {
-            updateList = new CopyOnWriteArrayList<BlockVec3>();
+            updateList = new CopyOnWriteArrayList<>();
         }
 
         updateList.addAll(torches);
@@ -225,7 +215,7 @@ public class TickHandlerServer
 
         if (updateList == null)
         {
-            updateList = new HashSet<BlockPos>();
+            updateList = new HashSet<>();
         }
 
         updateList.add(edgeBlock);
@@ -234,7 +224,7 @@ public class TickHandlerServer
 
     public static boolean scheduledForChange(int dimID, BlockPos test)
     {
-        CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
+        List<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(dimID);
 
         if (changeList != null)
         {
@@ -351,9 +341,8 @@ public class TickHandlerServer
             {
                 WorldServer[] worlds = server.worlds;
 
-                for (int i = 0; i < worlds.length; i++)
+                for (WorldServer world : worlds)
                 {
-                    WorldServer world = worlds[i];
                     ChunkProviderServer chunkProviderServer = world.getChunkProvider();
 
                     Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(GCCoreUtil.getDimensionID(world));
@@ -362,42 +351,35 @@ public class TickHandlerServer
                     {
                         boolean mapChanged = false;
 
-                        if (chunkProviderServer != null)
+                        for (Chunk chunk : chunkProviderServer.getLoadedChunks())
                         {
-                            Iterator<Chunk> iterator = chunkProviderServer.getLoadedChunks().iterator();
+                            long chunkKey = ChunkPos.asLong(chunk.x, chunk.z);
 
-                            while (iterator.hasNext())
+                            List<Footprint> footprints = footprintMap.get(chunkKey);
+
+                            if (footprints != null)
                             {
-                                Chunk chunk = (Chunk) iterator.next();
-                                long chunkKey = ChunkPos.asLong(chunk.x, chunk.z);
+                                List<Footprint> toRemove = new ArrayList<>();
 
-                                List<Footprint> footprints = footprintMap.get(chunkKey);
-
-                                if (footprints != null)
+                                for (Footprint footprint : footprints)
                                 {
-                                    List<Footprint> toRemove = new ArrayList<Footprint>();
+                                    footprint.age += 100;
 
-                                    for (int j = 0; j < footprints.size(); j++)
+                                    if (footprint.age >= Footprint.MAX_AGE)
                                     {
-                                        footprints.get(j).age += 100;
-
-                                        if (footprints.get(j).age >= Footprint.MAX_AGE)
-                                        {
-                                            toRemove.add(footprints.get(j));
-                                        }
+                                        toRemove.add(footprint);
                                     }
-
-                                    if (!toRemove.isEmpty())
-                                    {
-                                        footprints.removeAll(toRemove);
-                                    }
-
-                                    footprintMap.put(chunkKey, footprints);
-                                    mapChanged = true;
-
-                                    GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, worlds[i].provider.getDimension(), new Object[]
-                                    {chunkKey, footprints.toArray(new Footprint[footprints.size()])}), worlds[i].provider.getDimension());
                                 }
+
+                                if (!toRemove.isEmpty())
+                                {
+                                    footprints.removeAll(toRemove);
+                                }
+
+                                footprintMap.put(chunkKey, footprints);
+                                mapChanged = true;
+
+                                GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, world.provider.getDimension(), new Object[] { chunkKey, footprints.toArray(new Footprint[0]) }), world.provider.getDimension());
                             }
                         }
 
@@ -415,24 +397,21 @@ public class TickHandlerServer
                 {
                     WorldServer[] worlds = server.worlds;
 
-                    for (int i = 0; i < worlds.length; i++)
+                    for (WorldServer world : worlds)
                     {
-                        WorldServer world = worlds[i];
-
                         if (GCCoreUtil.getDimensionID(world) == targetPoint.dim)
                         {
-                            long chunkKey = ChunkPos.asLong((int) targetPoint.x >> 4, (int) targetPoint.z >> 4);
-                            GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCCoreUtil.getDimensionID(world), new Object[]
-                            {chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)}), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
+                            long chunkKey = ChunkPos.asLong(targetPoint.x >> 4, targetPoint.z >> 4);
+                            GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCCoreUtil.getDimensionID(world), new Object[] { chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
 
-//                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
-//
-//                            if (footprintMap != null && !footprintMap.isEmpty())
-//                            {
-//                                List<Footprint> footprints = footprintMap.get(chunkKey);
-//                                if (footprints != null)
-//                                	GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, new Object[] { chunkKey, footprints.toArray(new Footprint[footprints.size()]) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
-//                            }
+                            //                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
+                            //
+                            //                            if (footprintMap != null && !footprintMap.isEmpty())
+                            //                            {
+                            //                                List<Footprint> footprints = footprintMap.get(chunkKey);
+                            //                                if (footprints != null)
+                            //                                	GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, new Object[] { chunkKey, footprints.toArray(new Footprint[footprints.size()]) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
+                            //                            }
                         }
                     }
                 }
@@ -451,7 +430,7 @@ public class TickHandlerServer
                         GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
                     } else
                     {
-                        ArrayList<EntityPlayerMP> copy = new ArrayList<EntityPlayerMP>(playersRequestingMapData);
+                        List<EntityPlayerMP> copy = new ArrayList<>(playersRequestingMapData);
                         BufferedImage reusable = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
                         for (EntityPlayerMP playerMP : copy)
                         {
@@ -469,7 +448,7 @@ public class TickHandlerServer
             EnergyNetwork.tickCount++;
         } else if (event.phase == Phase.END)
         {
-            for (FluidNetwork network : new ArrayList<>(fluidNetworks))
+            for (FluidNetwork network : fluidNetworks)
             {
                 if (!network.pipes.isEmpty())
                 {
@@ -483,8 +462,7 @@ public class TickHandlerServer
             int maxPasses = 10;
             while (!TickHandlerServer.networkTicks.isEmpty())
             {
-                LinkedList<EnergyNetwork> pass = new LinkedList<>();
-                pass.addAll(TickHandlerServer.networkTicks);
+                List<EnergyNetwork> pass = new LinkedList<>(TickHandlerServer.networkTicks);
                 TickHandlerServer.networkTicks.clear();
                 for (EnergyNetwork grid : pass)
                 {
@@ -500,8 +478,7 @@ public class TickHandlerServer
             maxPasses = 10;
             while (!TickHandlerServer.oxygenTransmitterUpdates.isEmpty())
             {
-                LinkedList<TileEntityFluidTransmitter> pass = new LinkedList<>();
-                pass.addAll(TickHandlerServer.oxygenTransmitterUpdates);
+                List<TileEntityFluidTransmitter> pass = new LinkedList<>(TickHandlerServer.oxygenTransmitterUpdates);
                 TickHandlerServer.oxygenTransmitterUpdates.clear();
                 for (TileEntityFluidTransmitter newTile : pass)
                 {
@@ -520,8 +497,7 @@ public class TickHandlerServer
             maxPasses = 10;
             while (!TickHandlerServer.energyTransmitterUpdates.isEmpty())
             {
-                LinkedList<TileBaseConductor> pass = new LinkedList<>();
-                pass.addAll(TickHandlerServer.energyTransmitterUpdates);
+                List<TileBaseConductor> pass = new LinkedList<>(TickHandlerServer.energyTransmitterUpdates);
                 TickHandlerServer.energyTransmitterUpdates.clear();
                 for (TileBaseConductor newTile : pass)
                 {
@@ -543,7 +519,7 @@ public class TickHandlerServer
         }
     }
 
-    private static Set<Integer> worldsNeedingUpdate = new HashSet<Integer>();
+    private static final Set<Integer> worldsNeedingUpdate = new HashSet<>();
 
     public static void markWorldNeedsUpdate(int dimension)
     {
@@ -557,13 +533,13 @@ public class TickHandlerServer
         {
             final WorldServer world = (WorldServer) event.world;
 
-            CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(GCCoreUtil.getDimensionID(world));
+            List<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(GCCoreUtil.getDimensionID(world));
 
             if (changeList != null && !changeList.isEmpty())
             {
                 int blockCount = 0;
-                int blockCountMax = Math.max(this.MAX_BLOCKS_PER_TICK, changeList.size() / 4);
-                List<ScheduledBlockChange> newList = new ArrayList<ScheduledBlockChange>(Math.max(0, changeList.size() - blockCountMax));
+                int blockCountMax = Math.max(MAX_BLOCKS_PER_TICK, changeList.size() / 4);
+                List<ScheduledBlockChange> newList = new ArrayList<>(Math.max(0, changeList.size() - blockCountMax));
 
                 for (ScheduledBlockChange change : changeList)
                 {
@@ -579,7 +555,7 @@ public class TickHandlerServer
                             // Only replace blocks of type BlockAir or fire -
                             // this is to prevent accidents where other mods
                             // have moved blocks
-                            if (changePosition != null && (block instanceof BlockAir || block == Blocks.FIRE))
+                            if (block instanceof BlockAir || block == Blocks.FIRE)
                             {
                                 world.setBlockState(changePosition, change.getChangeState(), change.getChangeUpdateFlag());
                             }
@@ -589,13 +565,13 @@ public class TickHandlerServer
 
                 changeList.clear();
                 TickHandlerServer.scheduledBlockChanges.remove(GCCoreUtil.getDimensionID(world));
-                if (newList.size() > 0)
+                if (!newList.isEmpty())
                 {
-                    TickHandlerServer.scheduledBlockChanges.put(GCCoreUtil.getDimensionID(world), new CopyOnWriteArrayList<ScheduledBlockChange>(newList));
+                    TickHandlerServer.scheduledBlockChanges.put(GCCoreUtil.getDimensionID(world), new CopyOnWriteArrayList<>(newList));
                 }
             }
 
-            CopyOnWriteArrayList<BlockVec3> torchList = TickHandlerServer.scheduledTorchUpdates.get(GCCoreUtil.getDimensionID(world));
+            List<BlockVec3> torchList = TickHandlerServer.scheduledTorchUpdates.get(GCCoreUtil.getDimensionID(world));
 
             if (torchList != null && !torchList.isEmpty())
             {
@@ -625,7 +601,7 @@ public class TickHandlerServer
                         dim = GCCoreUtil.getDimensionID(WorldUtil.getProviderForNameServer(((IOrbitDimension) world.provider).getPlanetToOrbit()));
                     int minY = ((IOrbitDimension) world.provider).getYCoordToTeleportToPlanet();
 
-                    final Entity[] entityList = world.loadedEntityList.toArray(new Entity[world.loadedEntityList.size()]);
+                    final Entity[] entityList = world.loadedEntityList.toArray(new Entity[0]);
                     for (final Entity e : entityList)
                     {
                         if (e.posY <= minY && e.world == world)
@@ -642,9 +618,8 @@ public class TickHandlerServer
             if (worldsNeedingUpdate.contains(dimensionID))
             {
                 worldsNeedingUpdate.remove(dimensionID);
-                for (Object obj : event.world.loadedTileEntityList)
+                for (TileEntity tile : event.world.loadedTileEntityList)
                 {
-                    TileEntity tile = (TileEntity) obj;
                     if (tile instanceof TileEntityFluidTank)
                     {
                         ((TileEntityFluidTank) tile).updateClient = true;
@@ -662,12 +637,11 @@ public class TickHandlerServer
 
             int dimID = GCCoreUtil.getDimensionID(world);
             Set<BlockPos> edgesList = TickHandlerServer.edgeChecks.get(dimID);
-            final HashSet<BlockPos> checkedThisTick = new HashSet<>();
+            Set<BlockPos> checkedThisTick = new HashSet<>();
 
             if (edgesList != null && !edgesList.isEmpty())
             {
-                List<BlockPos> edgesListCopy = new ArrayList<>();
-                edgesListCopy.addAll(edgesList);
+                List<BlockPos> edgesListCopy = new ArrayList<>(edgesList);
                 for (BlockPos edgeBlock : edgesListCopy)
                 {
                     if (edgeBlock != null && !checkedThisTick.contains(edgeBlock))
@@ -677,7 +651,7 @@ public class TickHandlerServer
                             continue;
                         }
 
-                        ThreadFindSeal done = new ThreadFindSeal(world, edgeBlock, 0, new ArrayList<TileEntityOxygenSealer>());
+                        ThreadFindSeal done = new ThreadFindSeal(world, edgeBlock, 0, new ArrayList<>());
                         checkedThisTick.addAll(done.checkedAll());
                     }
                 }

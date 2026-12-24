@@ -44,11 +44,11 @@ import net.minecraftforge.fml.common.eventhandler.Event;
     @Interface(iface = "mekanism.api.energy.IStrictEnergyAcceptor", modid = CompatibilityManager.modidMekanism),
     @Interface(iface = "buildcraft.api.mj.IMjReceiver", modid = CompatibilityManager.modBCraftEnergy)
 })
-public abstract class TileBaseUniversalConductor extends TileBaseConductor implements IEnergyStorage, ITickable, IMjReceiver, IEnergyAcceptor, IEnergyEmitter, IEnergySink, IStrictEnergyAcceptor
+public abstract class TileBaseUniversalConductor extends TileBaseConductor implements IEnergyStorage, ITickable, IMjReceiver, IEnergyEmitter, IEnergySink, IStrictEnergyAcceptor
 {
 
     protected boolean isAddedToEnergyNet;
-    private float IC2surplusJoules = 0F;
+    private float IC2surplusJoules;
 
     @Override
     public void onNetworkChanged()
@@ -99,7 +99,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
             {
                 Object o = CompatibilityManager.classIC2tileEventLoad.getConstructor(IEnergyTile.class).newInstance(this);
 
-                if (o != null && o instanceof Event)
+                if (o instanceof Event)
                 {
                     MinecraftForge.EVENT_BUS.post((Event) o);
                 }
@@ -120,7 +120,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
                 {
                     Object o = CompatibilityManager.classIC2tileEventUnload.getConstructor(IEnergyTile.class).newInstance(this);
 
-                    if (o != null && o instanceof Event)
+                    if (o instanceof Event)
                     {
                         MinecraftForge.EVENT_BUS.post((Event) o);
                     }
@@ -163,7 +163,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
     public double injectEnergy(EnumFacing directionFrom, double amount, double voltage)
     {
         TileEntity tile = new BlockVec3(this).getTileEntityOnSide(this.world, directionFrom);
-        int tier = ((int) voltage > 120) ? 2 : 1;
+        int tier = (int) voltage > 120 ? 2 : 1;
         if (tile instanceof IEnergySource && ((IEnergySource) tile).getOfferedEnergy() >= 128)
         {
             tier = 2;
@@ -466,7 +466,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
         if (EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR))
         {
             TileEntity tile = new BlockVec3(this).getTileEntityOnSide(this.world, facing);
-            return !(CompatibilityManager.classBCTransportPipeTile.isInstance(tile));
+            return !CompatibilityManager.classBCTransportPipeTile.isInstance(tile);
         }
         return super.hasCapability(capability, facing);
     }
@@ -484,7 +484,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
         if (EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR))
         {
             TileEntity tile = new BlockVec3(this).getTileEntityOnSide(this.world, facing);
-            if (!(CompatibilityManager.classBCTransportPipeTile.isInstance(tile)))
+            if (!CompatibilityManager.classBCTransportPipeTile.isInstance(tile))
             {
                 return (T) this;
             }

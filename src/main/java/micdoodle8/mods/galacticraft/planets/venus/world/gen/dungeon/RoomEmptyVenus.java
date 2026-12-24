@@ -44,16 +44,13 @@ public class RoomEmptyVenus extends SizedPieceVenus
                     if (i == 0 || i == this.sizeX || j == 0 || j == this.sizeY || k == 0 || k == this.sizeZ)
                     {
                         boolean placeBlock = true;
-                        if (getDirection().getAxis() == EnumFacing.Axis.Z)
+                        if (this.getDirection().getAxis() == EnumFacing.Axis.Z)
                         {
                             int start = (this.boundingBox.maxX - this.boundingBox.minX) / 2 - 1;
                             int end = (this.boundingBox.maxX - this.boundingBox.minX) / 2 + 1;
                             if (i > start && i <= end && j < this.configuration.getHallwayHeight() && j > 0)
                             {
-                                if (getDirection() == EnumFacing.SOUTH && k == 0)
-                                {
-                                    placeBlock = false;
-                                } else if (getDirection() == EnumFacing.NORTH && k == this.sizeZ)
+                                if (this.getDirection() == EnumFacing.SOUTH && k == 0 || this.getDirection() == EnumFacing.NORTH && k == this.sizeZ)
                                 {
                                     placeBlock = false;
                                 }
@@ -64,10 +61,7 @@ public class RoomEmptyVenus extends SizedPieceVenus
                             int end = (this.boundingBox.maxZ - this.boundingBox.minZ) / 2 + 1;
                             if (k > start && k <= end && j < this.configuration.getHallwayHeight() && j > 0)
                             {
-                                if (getDirection() == EnumFacing.EAST && i == 0)
-                                {
-                                    placeBlock = false;
-                                } else if (getDirection() == EnumFacing.WEST && i == this.sizeX)
+                                if (this.getDirection() == EnumFacing.EAST && i == 0 || this.getDirection() == EnumFacing.WEST && i == this.sizeX)
                                 {
                                     placeBlock = false;
                                 }
@@ -75,7 +69,7 @@ public class RoomEmptyVenus extends SizedPieceVenus
                         }
                         if (placeBlock)
                         {
-                            DungeonConfigurationVenus venusConfig = (DungeonConfigurationVenus) this.configuration;
+                            DungeonConfigurationVenus venusConfig = this.configuration;
                             this.setBlockState(worldIn, j == 0 || j == this.sizeY ? venusConfig.getBrickBlockFloor() : this.configuration.getBrickBlock(), i, j, k, boundingBox);
                         } else
                         {
@@ -95,16 +89,16 @@ public class RoomEmptyVenus extends SizedPieceVenus
     @Override
     public PieceVenus getNextPiece(DungeonStartVenus startPiece, Random rand)
     {
-        if (Math.abs(startPiece.getBoundingBox().maxZ - boundingBox.minZ) > 200)
+        if (Math.abs(startPiece.getBoundingBox().maxZ - this.boundingBox.minZ) > 200)
         {
             return null;
         }
 
-        if (Math.abs(startPiece.getBoundingBox().maxX - boundingBox.minX) > 200)
+        if (Math.abs(startPiece.getBoundingBox().maxX - this.boundingBox.minX) > 200)
         {
             return null;
         }
 
-        return getCorridor(rand, startPiece, 10, false);
+        return this.getCorridor(rand, startPiece, 10, false);
     }
 }

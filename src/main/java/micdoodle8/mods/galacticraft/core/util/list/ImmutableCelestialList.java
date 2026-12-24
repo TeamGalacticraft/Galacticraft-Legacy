@@ -52,19 +52,19 @@ public class ImmutableCelestialList<E extends CelestialObject> extends Immutable
     @Override
     public Immutable.Iterator<E> iterator()
     {
-        return listIterator();
+        return this.listIterator();
     }
 
     @Override
     public Immutable.Iterator<E> listIterator()
     {
-        return listIterator(0);
+        return this.listIterator(0);
     }
 
     @Override
     public Immutable.Iterator<E> listIterator(int index)
     {
-        return new Immutable.Iterator<E>(size(), index)
+        return new Immutable.Iterator<E>(this.size(), index)
         {
 
             @Override

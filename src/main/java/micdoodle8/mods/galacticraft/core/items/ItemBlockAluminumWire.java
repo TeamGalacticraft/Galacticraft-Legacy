@@ -10,12 +10,10 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.blocks.BlockAluminumWire;
 
-public class ItemBlockAluminumWire extends ItemBlockDesc implements GCRarity
+public class ItemBlockAluminumWire extends ItemBlockDesc
 {
-
     public ItemBlockAluminumWire(Block block)
     {
         super(block);

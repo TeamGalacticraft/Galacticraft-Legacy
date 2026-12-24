@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.mars.tile;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Items;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -32,7 +31,6 @@ import micdoodle8.mods.miccore.Annotations.NetworkedField;
 
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenReceiver;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenStorage;
@@ -59,21 +57,21 @@ import mekanism.api.gas.IGasHandler;
 import mekanism.common.capabilities.Capabilities;
 
 @Interface(iface = "mekanism.api.gas.IGasHandler", modid = "mekanism")
-public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory implements ISidedInventory, IDisableableMachine, IFluidHandlerWrapper, IOxygenStorage, IOxygenReceiver, IGasHandler
+public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory implements IFluidHandlerWrapper, IOxygenStorage, IOxygenReceiver, IGasHandler
 {
 
-    private final int tankCapacity        = 4000;
+    private static final int TANK_CAPACITY = 4000;
 
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  waterTank           = new FluidTank(this.tankCapacity);
+    public FluidTank  waterTank           = new FluidTank(TANK_CAPACITY);
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  liquidTank          = new FluidTank(this.tankCapacity);
+    public FluidTank  liquidTank          = new FluidTank(TANK_CAPACITY);
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  liquidTank2         = new FluidTank(this.tankCapacity);
+    public FluidTank  liquidTank2         = new FluidTank(TANK_CAPACITY);
 
     public int        processTimeRequired = 3;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int        processTicks        = 0;
+    public int        processTicks;
 
     public TileEntityElectrolyzer()
     {
@@ -125,8 +123,8 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
             }
 
             // Only drain with atmospheric valve
-            checkFluidTankTransfer(2, this.liquidTank);
-            checkFluidTankTransfer(3, this.liquidTank2);
+            this.checkFluidTankTransfer(2, this.liquidTank);
+            this.checkFluidTankTransfer(3, this.liquidTank2);
 
             if (this.hasEnoughEnergyToRun && this.canProcess())
             {
@@ -272,12 +270,6 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
         }
 
         return nbt;
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
     }
 
     // ISidedInventory Implementation:
@@ -438,7 +430,7 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        FluidTankInfo[] tankInfo = new FluidTankInfo[] {};
+        FluidTankInfo[] tankInfo = {};
 
         if (from == this.byIndex().rotateY())
         {
@@ -459,7 +451,7 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
     @Override
     public int getBlockMetadata()
     {
-        return getBlockType().getMetaFromState(this.world.getBlockState(getPos()));
+        return this.getBlockType().getMetaFromState(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -529,11 +521,8 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
         {
             return true;
         }
-        else if (from == this.getOxygenOutputDirection())
-        {
-            return true;
-        }
-        return false;
+        else
+            return from == this.getOxygenOutputDirection();
     }
 
     @Override
@@ -744,7 +733,7 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockMachineMarsT2)
         {
             return state.getValue(BlockMachineMarsT2.FACING);

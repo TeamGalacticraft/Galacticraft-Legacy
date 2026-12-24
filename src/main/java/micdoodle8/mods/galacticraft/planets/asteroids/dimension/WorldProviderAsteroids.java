@@ -7,10 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.dimension;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.TreeMap;
+import java.util.*;
+
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -35,18 +33,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class WorldProviderAsteroids extends WorldProviderSpace implements ISolarLevel
 {
-
-    // Used to list asteroid centres to external code that needs to know them
-    private HashSet<AsteroidData> asteroids = new HashSet<>();
+    // Used to list asteroid centers to external code that needs to know them
+    private final Set<AsteroidData> asteroids = new HashSet<>();
     private boolean dataNotLoaded = true;
     private AsteroidSaveData datafile;
     private double solarMultiplier = -1D;
-
-    // @Override
-//	public void registerWorldChunkManager()
-//	{
-//		this.worldChunkMgr = new WorldChunkManagerAsteroids(this.world, 0F);
-//	}
 
     @Override
     public CelestialBody getCelestialBody()
@@ -102,12 +93,6 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
     {
         return 1.0F;
     }
-
-//	@Override
-//	public IChunkProvider createChunkGenerator()
-//	{
-//		return new ChunkProviderAsteroids(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
-//	}
 
     @Override
     public double getHorizon()
@@ -207,7 +192,7 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
         if (this.datafile == null)
         {
-            this.datafile = new AsteroidSaveData("");
+            this.datafile = new AsteroidSaveData();
             this.world.setData(AsteroidSaveData.saveDataID, this.datafile);
             this.writeToNBT(this.datafile.datacompound);
         } else
@@ -226,11 +211,7 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
             for (int j = 0; j < coordList.tagCount(); j++)
             {
                 NBTTagCompound tag1 = coordList.getCompoundTagAt(j);
-
-                if (tag1 != null)
-                {
-                    this.asteroids.add(AsteroidData.readFromNBT(tag1));
-                }
+                this.asteroids.add(AsteroidData.readFromNBT(tag1));
             }
         }
     }
@@ -265,15 +246,10 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
             this.loadAsteroidSavedData();
         }
 
-        if (this.asteroids.size() == 0)
-        {
-            return false;
-        }
-
-        return true;
+        return !this.asteroids.isEmpty();
     }
 
-    public BlockVec3 getClosestAsteroidXZ(int x, int y, int z, boolean mark)
+    public BlockVec3 getClosestAsteroidXZ(int x, int z, boolean mark)
     {
         if (!this.checkHasAsteroids())
         {
@@ -317,14 +293,14 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
         return result;
     }
 
-    public ArrayList<BlockVec3> getClosestAsteroidsXZ(int x, int y, int z, int facing, int count)
+    public List<BlockVec3> getClosestAsteroidsXZ(int x, int z, int facing, int count)
     {
         if (!this.checkHasAsteroids())
         {
             return null;
         }
 
-        TreeMap<Integer, BlockVec3> targets = new TreeMap<>();
+        Map<Integer, BlockVec3> targets = new TreeMap<>();
 
         for (AsteroidData roid : this.asteroids)
         {
@@ -366,18 +342,18 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
         }
 
         int max = Math.max(count, targets.size());
-        if (max <= 0)
+        if (max == 0)
         {
             return null;
         }
 
-        ArrayList<BlockVec3> returnValues = new ArrayList<>();
+        List<BlockVec3> returnValues = new ArrayList<>();
         int i = 0;
         int offset = EntityAstroMiner.MINE_LENGTH_AST / 2;
         for (BlockVec3 target : targets.values())
         {
             BlockVec3 coords = target.clone();
-            GalacticraftPlanets.logger.debug("Found nearby asteroid at " + target.toString());
+            GalacticraftPlanets.logger.debug("Found nearby asteroid at " + target);
             switch (facing)
             {
                 case 2:

@@ -50,6 +50,7 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
@@ -117,8 +118,6 @@ import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledDimensionChange;
 
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
 import io.netty.buffer.ByteBuf;
 
@@ -265,18 +264,14 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
         C_SPAWN_HANGING_SCHEMATIC(Side.CLIENT, BlockPos.class, Integer.class, Integer.class, Integer.class),
         C_LEAK_DATA(Side.CLIENT, BlockPos.class, Integer[].class);
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+        @Getter
+        private final Side targetSide;
+        private final Class<?>[] decodeAs;
 
         EnumSimplePacket(Side targetSide, Class<?>... decodeAs)
         {
             this.targetSide = targetSide;
             this.decodeAs = decodeAs;
-        }
-
-        public Side getTargetSide()
-        {
-            return this.targetSide;
         }
 
         public Class<?>[] getDecodeClasses()
@@ -287,8 +282,8 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
     private EnumSimplePacket type;
     private List<Object> data;
-    static private String spamCheckString;
-    static private Map<EntityPlayerMP, GameType> savedSettings = new HashMap<>();
+    private static String spamCheckString;
+    private static final Map<EntityPlayerMP, GameType> savedSettings = new HashMap<>();
 
     public PacketSimple()
     {
@@ -310,8 +305,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
         super(dimID);
         if (packetType.getDecodeClasses().length != data.size())
         {
-            GalacticraftCore.logger.info("Simple Packet Core found data length different than packet type");
-            new RuntimeException().printStackTrace();
+            GalacticraftCore.logger.error("Simple Packet Core found data length different from packet type: {}", packetType);
         }
 
         this.type = packetType;
@@ -329,7 +323,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             NetworkUtil.encodeData(buffer, this.data);
         } catch (IOException e)
         {
-            e.printStackTrace();
+            GalacticraftCore.logger.error("Error encoding simple packet type: {}", this.type.toString(), e);
         }
     }
 
@@ -351,7 +345,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             }
         } catch (Exception e)
         {
-            System.err.println("[Galacticraft] Error handling simple packet type: " + this.type.toString() + " " + buffer.toString());
+            System.err.println("[Galacticraft] Error handling simple packet type: " + this.type.toString() + " " + buffer);
             e.printStackTrace();
             throw e;
         }
@@ -370,7 +364,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             stats = GCPlayerStatsClient.get(playerBaseClient);
         } else
         {
-            if (type != EnumSimplePacket.C_UPDATE_SPACESTATION_LIST && type != EnumSimplePacket.C_UPDATE_PLANETS_LIST && type != EnumSimplePacket.C_UPDATE_CONFIGS)
+            if (this.type != EnumSimplePacket.C_UPDATE_SPACESTATION_LIST && this.type != EnumSimplePacket.C_UPDATE_PLANETS_LIST && this.type != EnumSimplePacket.C_UPDATE_CONFIGS)
             {
                 return;
             }
@@ -398,11 +392,11 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                         }
                     }
                     final String[] destinations = dimensionList.split("\\?");
-                    List<CelestialBody> possibleCelestialBodies = Lists.newArrayList();
-                    Map<Integer, Map<String, GuiCelestialSelection.StationDataGUI>> spaceStationData = Maps.newHashMap();
-//                Map<String, String> spaceStationNames = Maps.newHashMap();
-//                Map<String, Integer> spaceStationIDs = Maps.newHashMap();
-//                Map<String, Integer> spaceStationHomes = Maps.newHashMap();
+                    List<CelestialBody> possibleCelestialBodies = new ArrayList<>();
+                    Map<Integer, Map<String, GuiCelestialSelection.StationDataGUI>> spaceStationData = new HashMap<>();
+//                Map<String, String> spaceStationNames = new HashMap<>();
+//                Map<String, Integer> spaceStationIDs = new HashMap<>();
+//                Map<String, Integer> spaceStationHomes = new HashMap<>();
 
                     for (String str : destinations)
                     {
@@ -425,7 +419,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                             if (!spaceStationData.containsKey(homePlanetID))
                             {
-                                spaceStationData.put(homePlanetID, new HashMap<String, GuiCelestialSelection.StationDataGUI>());
+                                spaceStationData.put(homePlanetID, new HashMap<>());
                             }
 
                             spaceStationData.get(homePlanetID).put(values[1], new GuiCelestialSelection.StationDataGUI(values[2], Integer.parseInt(values[3])));
@@ -491,7 +485,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                         gearData = new PlayerGearData(player);
                         if (!ClientProxyCore.gearDataRequests.contains(gearDataPlayerID))
                         {
-                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA1, getDimensionID(), new Object[]
+                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA1, this.getDimensionID(), new Object[]
                             {gearDataPlayerID}));
                             ClientProxyCore.gearDataRequests.add(gearDataPlayerID);
                         }
@@ -524,7 +518,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                                 if (subtype != -1)
                                 {
-                                    name = ItemParaChute.names[subtype];
+                                    name = ItemParaChute.NAMES[subtype];
                                     gearData.setParachute(new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/parachute/" + name + ".png"));
                                 }
                             } else
@@ -565,7 +559,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 FMLClientHandler.instance().getClient().gameSettings.thirdPersonView = stats.getThirdPersonView();
                 break;
             case C_UPDATE_SPACESTATION_LIST:
-                WorldUtil.decodeSpaceStationListClient(data);
+                WorldUtil.decodeSpaceStationListClient(this.data);
                 break;
             case C_UPDATE_SPACESTATION_DATA:
                 SpaceStationWorldData var4 = SpaceStationWorldData.getMPSpaceStationData(player.world, (Integer) this.data.get(0), player);
@@ -575,11 +569,11 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 ClientProxyCore.clientSpaceStationID = WorldUtil.stringToSpaceStationData((String) this.data.get(0));
                 break;
             case C_UPDATE_PLANETS_LIST:
-                WorldUtil.decodePlanetsListClient(data);
+                WorldUtil.decodePlanetsListClient(this.data);
                 break;
             case C_UPDATE_CONFIGS:
                 ConfigManagerCore.saveClientConfigOverrideable();
-                ConfigManagerCore.setConfigOverride(data);
+                ConfigManagerCore.setConfigOverride(this.data);
                 break;
             case C_ADD_NEW_SCHEMATIC:
                 final ISchematicPage page = SchematicRegistry.getMatchingRecipeForID((Integer) this.data.get(0));
@@ -595,7 +589,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                     if (schematicID != -2)
                     {
-                        Collections.sort(stats.getUnlockedSchematics());
+                        stats.getUnlockedSchematics().sort(null);
 
                         if (!stats.getUnlockedSchematics().contains(SchematicRegistry.getMatchingRecipeForID(schematicID)))
                         {
@@ -759,7 +753,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 break;
             case C_GET_CELESTIAL_BODY_LIST:
                 String[] objKeys = GalaxyRegistry.getAllTransltionKeys();
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_COMPLETE_CBODY_HANDSHAKE, getDimensionID(), new Object[] {objKeys}));
+                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_COMPLETE_CBODY_HANDSHAKE, this.getDimensionID(), new Object[] {objKeys}));
                 break;
             case C_UPDATE_ENERGYUNITS:
                 CommandGCEnergyUnits.handleParamClientside((Integer) this.data.get(0));
@@ -784,7 +778,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 tile = player.world.getTileEntity((BlockPos) this.data.get(0));
                 if (tile instanceof TileEntityTelemetry)
                 {
-                    ((TileEntityTelemetry) tile).receiveUpdate(data, this.getDimensionID());
+                    ((TileEntityTelemetry) tile).receiveUpdate(this.data, this.getDimensionID());
                 }
                 break;
             case C_SEND_PLAYERSKIN:
@@ -866,7 +860,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                     .sendPacket(new SPacketRespawn(player.dimension, player.world.getDifficulty(), player.world.getWorldInfo().getTerrainType(), playerBase.interactionManager.getGameType()));
                 break;
             case S_TELEPORT_ENTITY:
-                TickHandlerServer.scheduleNewDimensionChange(new ScheduledDimensionChange(playerBase, (int) PacketSimple.this.data.get(0)));
+                TickHandlerServer.scheduleNewDimensionChange(new ScheduledDimensionChange(playerBase, (int) this.data.get(0)));
                 break;
             case S_IGNITE_ROCKET:
                 if (!player.world.isRemote && !player.isDead && player.getRidingEntity() != null && !player.getRidingEntity().isDead && player.getRidingEntity() instanceof EntityTieredRocket)
@@ -879,7 +873,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                         {
                             ItemStack stack2 = stats.getExtendedInventory().getStackInSlot(4);
 
-                            if (stack2 != null && stack2.getItem() instanceof ItemParaChute || stats.getLaunchAttempts() > 0)
+                            if (stack2.getItem() instanceof ItemParaChute || stats.getLaunchAttempts() > 0)
                             {
                                 ship.igniteCheckingCooldown();
                                 stats.setLaunchAttempts(0);
@@ -898,12 +892,11 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 }
                 break;
             case S_OPEN_SCHEMATIC_PAGE:
-                if (player != null)
-                {
-                    final ISchematicPage page = SchematicRegistry.getMatchingRecipeForID((Integer) this.data.get(0));
+            {
+                final ISchematicPage page = SchematicRegistry.getMatchingRecipeForID((Integer) this.data.get(0));
 
-                    player.openGui(GalacticraftCore.instance, page.getGuiID(), player.world, (Integer) this.data.get(1), (Integer) this.data.get(2), (Integer) this.data.get(3));
-                }
+                player.openGui(GalacticraftCore.instance, page.getGuiID(), player.world, (Integer) this.data.get(1), (Integer) this.data.get(2), (Integer) this.data.get(3));
+            }
                 break;
             case S_OPEN_FUEL_GUI:
                 if (player.getRidingEntity() instanceof EntityBuggy)
@@ -953,7 +946,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                 if (entity instanceof EntityLivingBase)
                 {
-                    ((EntityLivingBase) entity).setFire(3);
+                    entity.setFire(3);
                 }
                 break;
             case S_BIND_SPACE_STATION_ID:
@@ -989,7 +982,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                             schematicContainer.craftMatrix.setInventorySlotContents(0, stack);
                             schematicContainer.craftMatrix.markDirty();
 
-                            GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_ADD_NEW_SCHEMATIC, getDimensionID(), new Object[]
+                            GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_ADD_NEW_SCHEMATIC, this.getDimensionID(), new Object[]
                             {page.getPageID()}), playerBase);
                         }
                     }
@@ -1195,7 +1188,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                     if (!spaceRaceToAddPlayer.getPlayerNames().contains(playerToAdd))
                     {
-                        SpaceRace oldRace = null;
+                        SpaceRace oldRace;
                         while ((oldRace = SpaceRaceManager.getSpaceRaceFromPlayer(playerToAdd)) != null)
                         {
                             SpaceRaceManager.removeSpaceRace(oldRace);
@@ -1223,9 +1216,9 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 break;
             case S_COMPLETE_CBODY_HANDSHAKE:
                 List<CelestialObject> clientObjects = new ArrayList<>();
-                for (int i = 0; i < this.data.size(); i++)
+                for (Object translationkey : this.data)
                 {
-                    clientObjects.add(GalaxyRegistry.getCelestialObjectFromTranslationKey((String) this.data.get(i)));
+                    clientObjects.add(GalaxyRegistry.getCelestialObjectFromTranslationKey((String) translationkey));
                 }
                 List<CelestialObject> serverObjects = GalaxyRegistry.getAllRegisteredObjects();
                 String missingObjects = "";
@@ -1238,7 +1231,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                     }
                 }
 
-                if (missingObjects.length() > 0)
+                if (!missingObjects.isEmpty())
                 {
                     playerBase.connection.disconnect(new TextComponentString("Missing Galacticraft Celestial Objects:\n\n " + missingObjects));
                 }
@@ -1279,21 +1272,16 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 }
 
                 GameProfile gp = playerRequested.getGameProfile();
-                if (gp == null)
-                {
-                    return;
-                }
-
                 Property property = (Property) Iterables.getFirst(gp.getProperties().get("textures"), (Object) null);
                 if (property == null)
                 {
                     return;
                 }
-                GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_PLAYERSKIN, getDimensionID(), new Object[]
+                GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_PLAYERSKIN, this.getDimensionID(), new Object[]
                 {strName, property.getValue(), property.getSignature(), playerRequested.getUniqueID().toString()}), playerBase);
                 break;
             case S_CONTROL_ENTITY:
-                if (player.getRidingEntity() != null && player.getRidingEntity() instanceof IControllableEntity)
+                if (player.getRidingEntity() instanceof IControllableEntity)
                 {
                     ((IControllableEntity) player.getRidingEntity()).pressKey((Integer) this.data.get(0));
                 }
@@ -1303,17 +1291,17 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 if (player instanceof GCEntityPlayerMP)
                 {
                     GalacticraftCore.proxy.player.setNoClip((EntityPlayerMP) player, noClip);
-                    if (noClip == false)
+                    if (!noClip)
                     {
                         player.fallDistance = 0.0F;
                         ((EntityPlayerMP) player).connection.floatingTickCount = 0;
                     }
                 } else if (player instanceof EntityPlayerMP)
                 {
-                    EntityPlayerMP emp = ((EntityPlayerMP) player);
+                    EntityPlayerMP emp = (EntityPlayerMP) player;
                     try
                     {
-                        if (noClip == false)
+                        if (!noClip)
                         {
                             emp.fallDistance = 0.0F;
                             emp.connection.floatingTickCount = 0;
@@ -1336,16 +1324,13 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 break;
             case S_REQUEST_DATA:
                 WorldServer worldServer = server.getWorld((Integer) this.data.get(0));
-                if (worldServer != null)
+                TileEntity requestedTile = worldServer.getTileEntity((BlockPos) this.data.get(1));
+                if (requestedTile instanceof INetworkProvider)
                 {
-                    TileEntity requestedTile = worldServer.getTileEntity((BlockPos) this.data.get(1));
-                    if (requestedTile instanceof INetworkProvider)
+                    if (((INetworkProvider) requestedTile).getNetwork() instanceof FluidNetwork)
                     {
-                        if (((INetworkProvider) requestedTile).getNetwork() instanceof FluidNetwork)
-                        {
-                            FluidNetwork network = (FluidNetwork) ((INetworkProvider) requestedTile).getNetwork();
-                            network.addUpdate(playerBase);
-                        }
+                        FluidNetwork network = (FluidNetwork) ((INetworkProvider) requestedTile).getNetwork();
+                        network.addUpdate(playerBase);
                     }
                 }
                 break;
@@ -1353,7 +1338,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 for (EnumHand enumhand : EnumHand.values())
                 {
                     ItemStack stack = player.getHeldItem(enumhand);
-                    if (stack != null && stack.getItem() == GCItems.prelaunchChecklist)
+                    if (stack.getItem() == GCItems.prelaunchChecklist)
                     {
                         NBTTagCompound tagCompound = stack.getTagCompound();
                         if (tagCompound == null)
@@ -1383,10 +1368,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 // server -> client
                 if (player.openContainer.windowId == (Integer) this.data.get(0))
                 {
-                    for (int i = 0; i < player.openContainer.inventoryItemStacks.size(); ++i)
-                    {
-                        player.openContainer.inventoryItemStacks.set(i, ItemStack.EMPTY);
-                    }
+                    Collections.fill(player.openContainer.inventoryItemStacks, ItemStack.EMPTY);
                 }
                 break;
             default:

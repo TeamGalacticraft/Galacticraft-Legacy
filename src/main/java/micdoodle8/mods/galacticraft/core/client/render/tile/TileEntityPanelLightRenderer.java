@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.tile;
 
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPanelLighting;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPanelLight;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
@@ -18,7 +17,6 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
@@ -26,15 +24,12 @@ import org.lwjgl.opengl.GL11;
 @SideOnly(Side.CLIENT)
 public class TileEntityPanelLightRenderer extends TileEntitySpecialRenderer<TileEntityPanelLight>
 {
-
-    public static final ResourceLocation lightTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/light.png");
-
     @Override
     public void render(TileEntityPanelLight tileEntity, double d, double d1, double d2, float f, int par9, float alpha)
     {
         int side = tileEntity.meta;
         int rot = side >> 3;
-        side = (side & 7) ^ 1;
+        side = side & 7 ^ 1;
         BlockPanelLighting.PanelType type = tileEntity.getType();
 
         GlStateManager.pushMatrix();

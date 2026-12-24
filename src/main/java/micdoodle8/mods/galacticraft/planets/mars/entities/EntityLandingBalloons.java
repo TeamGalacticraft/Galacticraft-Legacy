@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars.entities;
 
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
@@ -45,7 +46,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     public EntityLandingBalloons(EntityPlayerMP player)
     {
-        super(player, 0F);
+        super(player);
         this.setSize(2.0F, 2.0F);
     }
 
@@ -187,7 +188,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
             return false;
         }
 
-        return ((!this.getPassengers().isEmpty() && this.groundHitCount < 14) || !this.onGround);
+        return !this.getPassengers().isEmpty() && this.groundHitCount < 14 || !this.onGround;
     }
 
     @Override
@@ -249,7 +250,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
             if (this.groundHitCount < 14)
             {
                 this.groundHitCount++;
-                double mag = (1.0D / this.groundHitCount) * 4.0D;
+                double mag = 1.0D / this.groundHitCount * 4.0D;
                 double mX = this.rand.nextDouble() - 0.5;
                 double mY = 1.0D;
                 double mZ = this.rand.nextDouble() - 0.5;
@@ -274,11 +275,10 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
     }
 
     @Override
-    public ArrayList<Object> getNetworkedData()
+    public List<Object> getNetworkedData()
     {
-        ArrayList<Object> objList = new ArrayList<Object>();
-        objList.addAll(super.getNetworkedData());
-        if ((this.world.isRemote && this.hasReceivedPacket && this.groundHitCount <= 14) || (!this.world.isRemote && this.groundHitCount == 14))
+        List<Object> objList = new ArrayList<>(super.getNetworkedData());
+        if (this.world.isRemote && this.hasReceivedPacket && this.groundHitCount <= 14 || !this.world.isRemote && this.groundHitCount == 14)
         {
             objList.add(this.groundHitCount);
         }

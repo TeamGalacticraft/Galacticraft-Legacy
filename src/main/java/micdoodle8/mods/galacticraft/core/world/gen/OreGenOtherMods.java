@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.world.gen;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -38,7 +39,7 @@ public class OreGenOtherMods
     private Random                      randomGenerator;
     private BlockPos                    pos;
     private WorldGenerator              oreGen;
-    public static ArrayList<OreGenData> data = new ArrayList<>();
+    public static final List<OreGenData> data = new ArrayList<>();
     static
     {
         for (final String str : ConfigManagerCore.oregenIDs)
@@ -98,10 +99,6 @@ public class OreGenOtherMods
                     s = str;
                 }
                 BlockTuple bt = BlockUtil.getBlockTupleFromString(s);
-                if (bt == null)
-                {
-                    continue;
-                }
                 int meta = bt.meta;
                 if (meta == -1)
                 {
@@ -182,7 +179,7 @@ public class OreGenOtherMods
         if (clumpSize == 0)
         {
             size = 1;
-            clusters = (3 * clusters) / 2;
+            clusters = 3 * clusters / 2;
         }
         else if (clumpSize == 2)
         {
@@ -211,8 +208,8 @@ public class OreGenOtherMods
         this.randomGenerator = event.rand;
         this.pos = event.pos;
         int dimDetected = 0;
-        WorldProvider prov = world.provider;
-        if (!(prov instanceof IGalacticraftWorldProvider) || (prov instanceof WorldProviderSpaceStation))
+        WorldProvider prov = this.world.provider;
+        if (!(prov instanceof IGalacticraftWorldProvider) || prov instanceof WorldProviderSpaceStation)
         {
             return;
         }
@@ -256,13 +253,13 @@ public class OreGenOtherMods
     public static class OreGenData
     {
 
-        public Block oreBlock    = GCBlocks.blockMoon;
-        public int   oreMeta     = 0;
-        public int   sizeCluster = 4;
-        public int   numClusters = 8;
-        public int   minHeight   = 0;
-        public int   maxHeight   = 128;
-        public int   dimRestrict = 0;
+        public Block oreBlock;
+        public int   oreMeta;
+        public int   sizeCluster;
+        public int   numClusters;
+        public int   minHeight;
+        public int   maxHeight;
+        public int   dimRestrict;
 
         public OreGenData(Block block, int meta, int num, int cluster, int min, int max, int dim)
         {

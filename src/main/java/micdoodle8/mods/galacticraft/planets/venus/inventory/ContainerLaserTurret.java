@@ -20,7 +20,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerLaserTurret extends Container
 {
 
-    private TileEntityLaserTurret tileEntity;
+    private final TileEntityLaserTurret tileEntity;
 
     public ContainerLaserTurret(InventoryPlayer par1InventoryPlayer, TileEntityLaserTurret laserTurret)
     {

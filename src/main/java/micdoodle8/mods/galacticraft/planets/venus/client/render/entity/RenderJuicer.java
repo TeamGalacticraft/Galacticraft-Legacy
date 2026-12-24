@@ -36,7 +36,7 @@ public class RenderJuicer extends RenderLiving<EntityJuicer>
         GlStateManager.rotate(entity.isHanging() ? 180.0F : 0.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.translate(0.0F, entity.isHanging() ? 1.8F : 1.3F, 0.0F);
         super.preRenderCallback(entity, partialTickTime);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }
@@ -48,9 +48,9 @@ public class RenderJuicer extends RenderLiving<EntityJuicer>
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }
@@ -58,6 +58,6 @@ public class RenderJuicer extends RenderLiving<EntityJuicer>
     @Override
     protected ResourceLocation getEntityTexture(EntityJuicer juicer)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : juicerTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : juicerTexture;
     }
 }

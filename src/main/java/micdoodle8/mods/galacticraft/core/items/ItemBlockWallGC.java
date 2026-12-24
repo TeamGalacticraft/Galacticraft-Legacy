@@ -16,8 +16,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 public class ItemBlockWallGC extends ItemBlock implements GCRarity
 {
 
-    private static final String[] types = new String[]
-    {"tin", "tin", "moon", "moon_bricks", "mars", "mars_bricks"};
+    private static final String[] TYPES = {"tin", "tin", "moon", "moon_bricks", "mars", "mars_bricks"};
 
     public ItemBlockWallGC(Block block)
     {
@@ -37,10 +36,10 @@ public class ItemBlockWallGC extends ItemBlock implements GCRarity
     {
         int meta = itemstack.getItemDamage();
 
-        if (meta < 0 || meta >= types.length)
+        if (meta < 0 || meta >= TYPES.length)
         {
             meta = 0;
         }
-        return super.getTranslationKey() + "." + types[meta];
+        return super.getTranslationKey() + "." + TYPES[meta];
     }
 }

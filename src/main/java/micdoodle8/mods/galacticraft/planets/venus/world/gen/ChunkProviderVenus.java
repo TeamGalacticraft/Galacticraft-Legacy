@@ -44,7 +44,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
 
     public static final IBlockState BLOCK_FILL = VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_HARD);
 
-    private Random rand;
+    private final Random rand;
     private NoiseGeneratorOctaves noiseGen1;
     private NoiseGeneratorOctaves noiseGen2;
     private NoiseGeneratorOctaves noiseGen3;
@@ -53,13 +53,13 @@ public class ChunkProviderVenus extends ChunkProviderBase
     private NoiseGeneratorOctaves noiseGen6;
     private NoiseGeneratorOctaves mobSpawnerNoise;
     private final GradientNoise noiseGenSmooth1;
-    private World world;
-    private WorldType worldType;
+    private final World world;
+    private final WorldType worldType;
     private final double[] terrainCalcs;
     private final float[] parabolicField;
     private double[] stoneNoise = new double[256];
-    private MapGenBaseMeta caveGenerator = new MapGenCaveVenus();
-    private MapGenBaseMeta lavaCaveGenerator = new MapGenLavaVenus();
+    private final MapGenBaseMeta caveGenerator = new MapGenCaveVenus();
+    private final MapGenBaseMeta lavaCaveGenerator = new MapGenLavaVenus();
     private Biome[] biomesForGeneration;
     private double[] octaves1;
     private double[] octaves2;
@@ -70,7 +70,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
             VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.DUNGEON_BRICK_2), 30, 8, 16, 7, 7, RoomBossVenus.class,
             RoomTreasureVenus.class));
 
-    public ChunkProviderVenus(World worldIn, long seed, boolean mapFeaturesEnabled)
+    public ChunkProviderVenus(World worldIn, long seed)
     {
         this.world = worldIn;
         this.worldType = worldIn.getWorldInfo().getTerrainType();
@@ -96,7 +96,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
         }
 
         NoiseGenerator[] noiseGens =
-        {noiseGen1, noiseGen2, noiseGen3, noiseGen4, noiseGen5, noiseGen6, mobSpawnerNoise};
+        { this.noiseGen1, this.noiseGen2, this.noiseGen3, this.noiseGen4, this.noiseGen5, this.noiseGen6, this.mobSpawnerNoise };
         this.noiseGen1 = (NoiseGeneratorOctaves) noiseGens[0];
         this.noiseGen2 = (NoiseGeneratorOctaves) noiseGens[1];
         this.noiseGen3 = (NoiseGeneratorOctaves) noiseGens[2];
@@ -152,7 +152,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
 
                             for (int l2 = 0; l2 < 4; ++l2)
                             {
-                                if ((lvt_45_1_ += d16) > this.noiseGenSmooth1.evalNoise(chunkX * 16 + (i * 4 + k2), chunkZ * 16 + (l * 4 + l2)) * 20.0)
+                                if ((lvt_45_1_ += d16) > this.noiseGenSmooth1.evalNoise(chunkX * 16 + i * 4 + k2, chunkZ * 16 + l * 4 + l2) * 20.0)
                                 {
                                     primer.setBlockState(i * 4 + k2, i2 * 8 + j2, l * 4 + l2, BLOCK_FILL);
                                 }
@@ -346,7 +346,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
             int l2 = this.rand.nextInt(this.rand.nextInt(248) + 8);
             int k3 = this.rand.nextInt(16) + 8;
 
-            (new WorldGenLakesVenus()).generate(this.world, this.rand, blockpos.add(i2, l2, k3));
+            new WorldGenLakesVenus().generate(this.world, this.rand, blockpos.add(i2, l2, k3));
         }
 
         if (isValley)
@@ -357,14 +357,14 @@ public class ChunkProviderVenus extends ChunkProviderBase
                 int k3 = this.rand.nextInt(16) + 8;
                 int l2 = this.world.getTopSolidOrLiquidBlock(blockpos.add(i2, 0, k3)).getY() - 10 - this.rand.nextInt(5);
 
-                (new WorldGenVaporPool()).generate(this.world, this.rand, blockpos.add(i2, l2, k3));
+                new WorldGenVaporPool().generate(this.world, this.rand, blockpos.add(i2, l2, k3));
             } else if (this.rand.nextInt(190) == 0)
             {
                 int i2 = this.rand.nextInt(16) + 8;
                 int k3 = this.rand.nextInt(16) + 8;
                 int l2 = this.world.getTopSolidOrLiquidBlock(blockpos.add(i2, 0, k3)).getY();
 
-                (new WorldGenCrashedProbe()).generate(this.world, this.rand, blockpos.add(i2, l2, k3));
+                new WorldGenCrashedProbe().generate(this.world, this.rand, blockpos.add(i2, l2, k3));
             }
         }
 

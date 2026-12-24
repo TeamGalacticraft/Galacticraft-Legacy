@@ -20,35 +20,32 @@ import net.minecraft.world.gen.structure.StructureBoundingBox;
 
 public class EntranceCrater extends SizedPiece
 {
-
-    private final int range = 16;
+    private static final int RANGE = 16;
 
     public EntranceCrater()
     {
     }
 
-    public EntranceCrater(World world, DungeonConfiguration configuration, Random rand, int blockPosX, int blockPosZ)
+    public EntranceCrater(DungeonConfiguration configuration, Random rand, int blockPosX, int blockPosZ)
     {
         super(configuration, rand.nextInt(4) + 6, 12, rand.nextInt(4) + 6, EnumFacing.Plane.HORIZONTAL.random(rand));
         this.setCoordBaseMode(EnumFacing.SOUTH);
 
-        this.boundingBox = new StructureBoundingBox(blockPosX - range, configuration.getYPosition() + 11, blockPosZ - range, blockPosX + range, 150, blockPosZ + range);
+        this.boundingBox = new StructureBoundingBox(blockPosX - RANGE, configuration.getYPosition() + 11, blockPosZ - RANGE, blockPosX + RANGE, 150, blockPosZ + RANGE);
     }
 
     @Override
     public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox structureBoundingBoxIn)
     {
-        IBlockState block1;
-
         int maxLevel = 0;
 
-        for (int i = -range; i <= range; i++)
+        for (int i = -RANGE; i <= RANGE; i++)
         {
-            for (int k = -range; k <= range; k++)
+            for (int k = -RANGE; k <= RANGE; k++)
             {
                 int j = 150;
-                int x = this.getXWithOffset(i + range, k + range);
-                int z = this.getZWithOffset(i + range, k + range);
+                int x = this.getXWithOffset(i + RANGE, k + RANGE);
+                int z = this.getZWithOffset(i + RANGE, k + RANGE);
 
                 while (j >= 0)
                 {
@@ -89,9 +86,9 @@ public class EntranceCrater extends SizedPiece
             }
         }
 
-        for (int i = -range; i < range; i++)
+        for (int i = -RANGE; i < RANGE; i++)
         {
-            for (int k = -range; k < range; k++)
+            for (int k = -RANGE; k < RANGE; k++)
             {
                 final double xDev = i / 20D;
                 final double zDev = k / 20D;
@@ -100,26 +97,21 @@ public class EntranceCrater extends SizedPiece
                 int helper = 0;
                 for (int j = maxLevel; j > 1 && helper <= depth; j--)
                 {
-                    block1 = this.getBlockStateFromPos(worldIn, i + range, j, k + range, boundingBox);
-//                    if (block1 == this.configuration.getBrickBlock() || j != this.sizeY)
+                    BlockPos blockpos = new BlockPos(this.getXWithOffset(i + RANGE, k + RANGE), this.getYWithOffset(j), this.getZWithOffset(i + RANGE, k + RANGE));
+                    IBlockState state = Blocks.AIR.getDefaultState();
+
+                    if (mirror != Mirror.NONE)
                     {
-                        BlockPos blockpos = new BlockPos(this.getXWithOffset(i + range, k + range), this.getYWithOffset(j), this.getZWithOffset(i + range, k + range));
-                        IBlockState state = Blocks.AIR.getDefaultState();
-
-                        if (mirror != Mirror.NONE)
-                        {
-                            state = state.withMirror(mirror);
-                        }
-
-                        if (rotation != Rotation.NONE)
-                        {
-                            state = state.withRotation(rotation);
-                        }
-
-                        worldIn.setBlockState(blockpos, state, 2);
-//                        this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i + range, j, k + range, boundingBox);
-                        helper++;
+                        state = state.withMirror(mirror);
                     }
+
+                    if (rotation != Rotation.NONE)
+                    {
+                        state = state.withRotation(rotation);
+                    }
+
+                    worldIn.setBlockState(blockpos, state, 2);
+                    helper++;
                 }
             }
         }

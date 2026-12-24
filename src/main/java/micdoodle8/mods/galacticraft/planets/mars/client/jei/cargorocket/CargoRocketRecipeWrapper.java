@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.jei.cargorocket;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
+
 import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IIngredientType;
@@ -29,7 +30,7 @@ public class CargoRocketRecipeWrapper implements IRecipeWrapper
     @Override
     public void getIngredients(IIngredients ingredients)
     {
-        ingredients.setInputs(this.stackIngredient, Lists.newArrayList(this.recipe.getRecipeInput().values()));
+        ingredients.setInputs(this.stackIngredient, new ArrayList<>(this.recipe.getRecipeInput().values()));
         ingredients.setOutput(this.stackIngredient, this.recipe.getRecipeOutput());
     }
 }

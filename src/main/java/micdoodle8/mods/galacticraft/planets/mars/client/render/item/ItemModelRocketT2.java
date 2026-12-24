@@ -91,7 +91,7 @@ public class ItemModelRocketT2 extends ModelTransformWrapper
             mul.setTranslation(trans);
             ret.mul(mul);
             mul.setIdentity();
-            mul.rotX((float) (Math.PI));
+            mul.rotX((float) Math.PI);
             ret.mul(mul);
             return ret;
         }

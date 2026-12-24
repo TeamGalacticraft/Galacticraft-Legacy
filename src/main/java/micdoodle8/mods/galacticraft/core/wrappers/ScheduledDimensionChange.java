@@ -9,9 +9,14 @@ package micdoodle8.mods.galacticraft.core.wrappers;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
 public class ScheduledDimensionChange
 {
 
+    @Getter
     private EntityPlayerMP player;
     private int dimensionName;
 
@@ -21,23 +26,9 @@ public class ScheduledDimensionChange
         this.dimensionName = dimensionName;
     }
 
-    public EntityPlayerMP getPlayer()
-    {
-        return player;
-    }
-
     public int getDimensionId()
     {
-        return dimensionName;
+        return this.dimensionName;
     }
 
-    public void setPlayer(EntityPlayerMP player)
-    {
-        this.player = player;
-    }
-
-    public void setDimensionName(int dimensionName)
-    {
-        this.dimensionName = dimensionName;
-    }
 }

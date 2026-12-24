@@ -20,8 +20,7 @@ import net.minecraft.world.gen.structure.StructureBoundingBox;
 
 public class EntranceCraterVenus extends SizedPieceVenus
 {
-
-    private final int range = 16;
+    private static final int RANGE = 16;
 
     public EntranceCraterVenus()
     {
@@ -32,7 +31,7 @@ public class EntranceCraterVenus extends SizedPieceVenus
         super(configuration, rand.nextInt(4) + 6, 12, rand.nextInt(4) + 6, EnumFacing.Plane.HORIZONTAL.random(rand));
         this.setCoordBaseMode(EnumFacing.SOUTH);
 
-        this.boundingBox = new StructureBoundingBox(blockPosX - range, configuration.getYPosition() + 11, blockPosZ - range, blockPosX + range, 150, blockPosZ + range);
+        this.boundingBox = new StructureBoundingBox(blockPosX - RANGE, configuration.getYPosition() + 11, blockPosZ - RANGE, blockPosX + RANGE, 150, blockPosZ + RANGE);
     }
 
     @Override
@@ -40,13 +39,13 @@ public class EntranceCraterVenus extends SizedPieceVenus
     {
         int maxLevel = 0;
 
-        for (int i = -range; i <= range; i++)
+        for (int i = -RANGE; i <= RANGE; i++)
         {
-            for (int k = -range; k <= range; k++)
+            for (int k = -RANGE; k <= RANGE; k++)
             {
                 int j = 150;
-                int x = this.getXWithOffset(i + range, k + range);
-                int z = this.getZWithOffset(i + range, k + range);
+                int x = this.getXWithOffset(i + RANGE, k + RANGE);
+                int z = this.getZWithOffset(i + RANGE, k + RANGE);
 
                 while (j >= 0)
                 {
@@ -87,9 +86,9 @@ public class EntranceCraterVenus extends SizedPieceVenus
             }
         }
 
-        for (int i = -range; i < range; i++)
+        for (int i = -RANGE; i < RANGE; i++)
         {
-            for (int k = -range; k < range; k++)
+            for (int k = -RANGE; k < RANGE; k++)
             {
                 final double xDev = i / 20D;
                 final double zDev = k / 20D;
@@ -99,7 +98,7 @@ public class EntranceCraterVenus extends SizedPieceVenus
                 for (int j = maxLevel; j > 1 && helper <= depth; j--)
                 //TODO verify this
                 {
-                    BlockPos blockpos = new BlockPos(this.getXWithOffset(i + range, k + range), this.getYWithOffset(j), this.getZWithOffset(i + range, k + range));
+                    BlockPos blockpos = new BlockPos(this.getXWithOffset(i + RANGE, k + RANGE), this.getYWithOffset(j), this.getZWithOffset(i + RANGE, k + RANGE));
                     IBlockState state = Blocks.AIR.getDefaultState();
 
                     if (mirror != Mirror.NONE)

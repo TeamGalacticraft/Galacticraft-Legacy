@@ -7,10 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -31,7 +28,7 @@ import com.mojang.authlib.GameProfile;
 public class PlayerUtil
 {
 
-    public static HashMap<String, GameProfile> knownSkins = new HashMap<>();
+    public static Map<String, GameProfile> knownSkins = new HashMap<>();
 
     public static EntityPlayerMP getPlayerForUsernameVanilla(MinecraftServer server, String username)
     {
@@ -53,7 +50,7 @@ public class PlayerUtil
                 return getPlayerForUsernameVanilla(server, username);
             } else
             {
-                Iterator iterator = server.getPlayerList().getPlayers().iterator();
+                Iterator<EntityPlayerMP> iterator = server.getPlayerList().getPlayers().iterator();
                 EntityPlayerMP entityplayermp;
 
                 do
@@ -63,7 +60,7 @@ public class PlayerUtil
                         return null;
                     }
 
-                    entityplayermp = (EntityPlayerMP) iterator.next();
+                    entityplayermp = iterator.next();
                 } while (!entityplayermp.getName().equalsIgnoreCase(username));
 
                 return entityplayermp;
@@ -161,7 +158,7 @@ public class PlayerUtil
         EntityPlayerMP entityplayermp;
         for (int i = players.size() - 1; i >= 0; --i)
         {
-            entityplayermp = (EntityPlayerMP) players.get(i);
+            entityplayermp = players.get(i);
 
             if (entityplayermp.getUniqueID().equals(theUUID))
             {
@@ -184,9 +181,6 @@ public class PlayerUtil
     public static String getName(EntityPlayer player)
     {
         if (player == null)
-            return null;
-
-        if (player.getGameProfile() == null)
             return null;
 
         return player.getGameProfile().getName();

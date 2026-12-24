@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 
 /**
@@ -15,6 +16,11 @@ import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 public class SpaceStationType
 {
 
+    /**
+     * -- GETTER --
+     *  Dimension ID of the space station
+     */
+    @Getter
     private final int spaceStationID;
     private final int planetID;
     private SpaceStationRecipe recipe;
@@ -32,14 +38,6 @@ public class SpaceStationType
         this.spaceStationID = spaceStationID;
         this.planetID = planetID;
         this.recipe = recipe;
-    }
-
-    /**
-     * Dimension ID of the space station
-     */
-    public int getSpaceStationID()
-    {
-        return this.spaceStationID;
     }
 
     /**

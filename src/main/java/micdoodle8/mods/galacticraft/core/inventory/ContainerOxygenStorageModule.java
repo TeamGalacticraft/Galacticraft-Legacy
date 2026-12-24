@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenStorageModule;
 public class ContainerOxygenStorageModule extends Container
 {
 
-    private TileEntityOxygenStorageModule tileEntity;
+    private final TileEntityOxygenStorageModule tileEntity;
 
     public ContainerOxygenStorageModule(InventoryPlayer par1InventoryPlayer, TileEntityOxygenStorageModule storageModule)
     {
@@ -58,7 +58,7 @@ public class ContainerOxygenStorageModule extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override

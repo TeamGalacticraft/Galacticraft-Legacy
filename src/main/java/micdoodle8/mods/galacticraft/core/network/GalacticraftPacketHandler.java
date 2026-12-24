@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,13 +19,14 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 
 import io.netty.channel.ChannelHandler.Sharable;
@@ -36,18 +38,17 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
 {
 
     private final Map<Side, Map<Integer, Queue<PacketPlayerPair>>> packetMap;
-    private static volatile int livePacketCount = 0;
 
     public GalacticraftPacketHandler()
     {
-        Map<Side, Map<Integer, Queue<PacketPlayerPair>>> map = Maps.newHashMap();
+        Map<Side, Map<Integer, Queue<PacketPlayerPair>>> map = new HashMap<>();
         for (Side side : Side.values())
         {
-            Map<Integer, Queue<PacketPlayerPair>> sideMap = new ConcurrentHashMap<Integer, Queue<PacketPlayerPair>>();
+            Map<Integer, Queue<PacketPlayerPair>> sideMap = new ConcurrentHashMap<>();
             map.put(side, sideMap);
         }
 
-        packetMap = ImmutableMap.copyOf(map);
+        this.packetMap = ImmutableMap.copyOf(map);
         if (GCCoreUtil.getEffectiveSide() == Side.CLIENT)
         {
             TickHandlerClient.addPacketHandler(this);
@@ -59,7 +60,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
     {
         Side side = world.isRemote ? Side.CLIENT : Side.SERVER;
         int dimId = GCCoreUtil.getDimensionID(world);
-        Queue<PacketPlayerPair> queue = getQueue(side, dimId);
+        Queue<PacketPlayerPair> queue = this.getQueue(side, dimId);
         queue.clear();
     }
 
@@ -68,7 +69,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
         PacketPlayerPair pair;
         Side side = world.isRemote ? Side.CLIENT : Side.SERVER;
         int dimID = GCCoreUtil.getDimensionID(world);
-        Queue<PacketPlayerPair> queue = getQueue(side, dimID);
+        Queue<PacketPlayerPair> queue = this.getQueue(side, dimID);
         while ((pair = queue.poll()) != null)
         {
             switch (side)
@@ -84,7 +85,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
     }
 
     @Override
-    protected void channelRead0(ChannelHandlerContext ctx, IPacket msg) throws Exception
+    protected void channelRead0(ChannelHandlerContext ctx, IPacket msg)
     {
         INetHandler netHandler = ctx.channel().attr(NetworkRegistry.NET_HANDLER).get();
         Side side = ctx.channel().attr(NetworkRegistry.CHANNEL_SOURCE).get();
@@ -97,22 +98,23 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
 
         if (side != null)
         {
-            getQueue(side, msg.getDimensionID()).add(new PacketPlayerPair(msg, player));
-            livePacketCount++;
+            this.getQueue(side, msg.getDimensionID()).add(new PacketPlayerPair(msg, player));
         }
     }
 
     private Queue<PacketPlayerPair> getQueue(Side side, int dimID)
     {
-        Map<Integer, Queue<PacketPlayerPair>> map = packetMap.get(side);
+        Map<Integer, Queue<PacketPlayerPair>> map = this.packetMap.get(side);
         if (!map.containsKey(dimID))
         {
-            map.put(dimID, Queues.<PacketPlayerPair>newConcurrentLinkedQueue());
+            map.put(dimID, Queues.newConcurrentLinkedQueue());
         }
         return map.get(dimID);
     }
 
-    private final class PacketPlayerPair
+    @Setter
+    @Getter
+    private static final class PacketPlayerPair
     {
 
         private IPacket packet;
@@ -124,24 +126,5 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
             this.player = player;
         }
 
-        public IPacket getPacket()
-        {
-            return packet;
-        }
-
-        public void setPacket(IPacket packet)
-        {
-            this.packet = packet;
-        }
-
-        public EntityPlayer getPlayer()
-        {
-            return player;
-        }
-
-        public void setPlayer(EntityPlayer player)
-        {
-            this.player = player;
-        }
     }
 }

@@ -28,7 +28,7 @@ public class BlockMachine2 extends BlockMachineBase
 
     public static final PropertyEnum<EnumMachineExtendedType> TYPE = PropertyEnum.create("type", EnumMachineExtendedType.class);
     public static IMachineSidesProperties MACHINESIDES_RENDERTYPE = IMachineSidesProperties.TWOFACES_HORIZ;
-    public static final PropertyEnum SIDES = MACHINESIDES_RENDERTYPE.asProperty;
+    public static final PropertyEnum<IMachineSidesProperties.MachineSidesModel> SIDES = MACHINESIDES_RENDERTYPE.asProperty;
 
     public enum EnumMachineExtendedType implements EnumMachineBase, IStringSerializable
     {
@@ -59,12 +59,12 @@ public class BlockMachine2 extends BlockMachineBase
             return this.meta;
         }
 
-        private final static EnumMachineExtendedType[] values = values();
+        private static final EnumMachineExtendedType[] values = values();
 
         @Override
         public EnumMachineExtendedType fromMetadata(int meta)
         {
-            return values[(meta / 4) % values.length];
+            return values[meta / 4 % values.length];
         }
 
         @Override
@@ -80,7 +80,7 @@ public class BlockMachine2 extends BlockMachineBase
         }
 
         @FunctionalInterface
-        private static interface TileConstructor
+        private interface TileConstructor
         {
 
             TileEntity create();
@@ -115,14 +115,14 @@ public class BlockMachine2 extends BlockMachineBase
     public IBlockState getStateFromMeta(int meta)
     {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineExtendedType type = (EnumMachineExtendedType) typeBase.fromMetadata(meta);
+        EnumMachineExtendedType type = (EnumMachineExtendedType) this.typeBase.fromMetadata(meta);
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getHorizontalIndex() + ((EnumMachineExtendedType) state.getValue(TYPE)).getMetadata();
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
     }
 
     @Override

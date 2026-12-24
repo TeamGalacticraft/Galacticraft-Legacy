@@ -17,7 +17,7 @@ public interface IDisableableMachine
      * Sets the machine to disabled or enabled.
      *
      * @param index the index
-     * @param disabled whether or not the machine should be set to the enabled
+     * @param disabled whether the machine should be set to the enabled
      *        or disabled state
      */
     void setDisabled(int index, boolean disabled);

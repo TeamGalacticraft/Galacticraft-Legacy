@@ -46,7 +46,7 @@ public class ColorUtil
 
         for (int i = 2; i < colorwheelAngles.length - 2; i++)
         {
-            Double angle = colorwheelAngles[i];
+            double angle = colorwheelAngles[i];
             if (deg <= angle)
             {
                 return interpolateInArray(colorwheelColors, i, (angle - deg) / (angle - previous_angle));
@@ -117,7 +117,7 @@ public class ColorUtil
         a1 = y2 - y0;
         a0 = y1;
 
-        return (a3 * mu * mu2 + a2 * mu2 + a1 * mu + a0);
+        return a3 * mu * mu2 + a2 * mu2 + a1 * mu + a0;
     }
 
     private static Vector3 interpolateInArray(Vector3[] array, int i, double mu)
@@ -222,7 +222,7 @@ public class ColorUtil
         int rr = (r & 255) << 16;
         int gg = (g & 255) << 8;
 
-        return rr | gg | (b & 255);
+        return rr | gg | b & 255;
     }
 
     public static int lighten(int col, float factor)
@@ -231,9 +231,9 @@ public class ColorUtil
         int rr = gg >> 8;
         gg &= 255;
         int bb = col & 255;
-        rr *= (1F + factor);
-        gg *= (1F + factor);
-        bb *= (1F + factor);
+        rr = (int) (rr * (1F + factor));
+        gg = (int) (gg * (1F + factor));
+        bb = (int) (bb * (1F + factor));
         if (rr > 255)
         {
             rr = 255;
@@ -278,9 +278,9 @@ public class ColorUtil
                   // no science here!
         gg -= 24;
         bb -= 24;
-        rr *= factor;
-        gg *= factor;
-        bb *= factor;
+        rr = (int) (rr * factor);
+        gg = (int) (gg * factor);
+        bb = (int) (bb * factor);
         if (rr > 255)
         {
             rr = 255;
@@ -318,14 +318,14 @@ public class ColorUtil
         grey += gg & 255;
         grey += col & 255;
         grey /= 3;
-        return grey << 16 | grey << 8 | (grey & 255);
+        return grey << 16 | grey << 8 | grey & 255;
     }
 
     public static void sendUpdatedColorsToPlayer(GCPlayerStats stats)
     {
         int dimID = stats.getPlayer().get().dimension;
         GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RECOLOR_ALL_GLASS, dimID, new Object[]
-        {Integer.valueOf(stats.getGlassColor1()), Integer.valueOf(stats.getGlassColor2()), Integer.valueOf(stats.getGlassColor3())}), stats.getPlayer().get());
+        { stats.getGlassColor1(), stats.getGlassColor2(), stats.getGlassColor3() }), stats.getPlayer().get());
     }
 
     public static void updateColorsForArea(int dimID, BlockPos pos, int range, int color1, int color2, int color3)

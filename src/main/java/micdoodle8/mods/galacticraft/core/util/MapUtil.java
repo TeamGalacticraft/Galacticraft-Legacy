@@ -12,12 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.Random;
-import java.util.TreeMap;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
@@ -71,18 +66,18 @@ public class MapUtil
     // Mapgen management
     public static AtomicBoolean        calculatingMap            = new AtomicBoolean();
     public static AtomicBoolean        resetClientFlag           = new AtomicBoolean();
-    private static MapGen              currentMap                = null;
-    private static MapGen              slowMap                   = null;
-    private static Thread              threadCurrentMap          = null;
-    private static Thread              threadSlowMap             = null;
-    public static boolean              doneOverworldTexture      = false;
-    private static LinkedList<MapGen>  queuedMaps                = new LinkedList<>();
-    public static LinkedList<String>   clientRequests            = new LinkedList<>();
+    private static MapGen              currentMap;
+    private static MapGen              slowMap;
+    private static Thread              threadCurrentMap;
+    private static Thread              threadSlowMap;
+    public static boolean              doneOverworldTexture;
+    private static final LinkedList<MapGen>  queuedMaps                = new LinkedList<>();
+    public static final List<String> clientRequests            = new LinkedList<>();
 
-    public static ArrayList<BlockVec3> biomeColours              = new ArrayList<BlockVec3>(40);
-    private static Random              rand                      = new Random();
+    public static final List<BlockVec3> biomeColours              = new ArrayList<>(40);
+    private static final Random              rand                      = new Random();
     private static byte[]              overworldImageBytesPart;                                 // Used client side only
-    private static byte[]              overworldImageCompressed  = null;
+    private static byte[]              overworldImageCompressed;
 
     // Map size definitions
     private static final int           SIZE_STD                  = 176;
@@ -163,27 +158,25 @@ public class MapUtil
                 Chunk chunk = world.getChunk(chunkXPos + x0, chunkZPos + z0);
                 BlockPos pos = null;
 
-                if (chunk != null)
+                for (int z = 0; z < 16; z++)
                 {
-                    for (int z = 0; z < 16; z++)
+                    for (int x = 0; x < 16; x++)
                     {
-                        for (int x = 0; x < 16; x++)
+                        int l4 = chunk.getHeight(new BlockPos(x, 0, z)) + 1;
+                        IBlockState state = Blocks.AIR.getDefaultState();
+
+                        if (l4 > 1)
                         {
-                            int l4 = chunk.getHeight(new BlockPos(x, 0, z)) + 1;
-                            IBlockState state = Blocks.AIR.getDefaultState();
-
-                            if (l4 > 1)
+                            do
                             {
-                                do
-                                {
-                                    --l4;
-                                    state = chunk.getBlockState(x, l4, z);
-                                } while (state.getMapColor(world, pos) == MapColor.AIR && l4 > 0);
+                                --l4;
+                                state = chunk.getBlockState(x, l4, z);
                             }
-
-                            int col = pos != null ? state.getMapColor(world, pos).colorValue : 0;
-                            image.setRGB(x + (x0 + 12) * 16, z + (z0 + 12) * 16, col);
+                            while (state.getMapColor(world, pos) == MapColor.AIR && l4 > 0);
                         }
+
+                        int col = pos != null ? state.getMapColor(world, pos).colorValue : 0;
+                        image.setRGB(x + (x0 + 12) * 16, z + (z0 + 12) * 16, col);
                     }
                 }
             }
@@ -209,7 +202,6 @@ public class MapUtil
         }
 
         File baseFolder = MapUtil.getBaseFolder();
-        ;
         if (!baseFolder.exists() && !baseFolder.mkdirs())
         {
             GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
@@ -237,7 +229,6 @@ public class MapUtil
             try
             {
                 File baseFolder = MapUtil.getBaseFolder();
-                ;
                 if (!baseFolder.exists())
                 {
                     GalacticraftCore.logger.error("Base folder missing: " + baseFolder.getAbsolutePath());
@@ -274,7 +265,6 @@ public class MapUtil
         try
         {
             File baseFolder = MapUtil.getBaseFolder();
-            ;
             if (!baseFolder.exists())
             {
                 GalacticraftCore.logger.error("Base folder missing: " + baseFolder.getAbsolutePath());
@@ -295,7 +285,7 @@ public class MapUtil
         }
     }
 
-    public static void sendMapPacket(int cx, int cz, EntityPlayerMP client, byte[] largeMap) throws IOException
+    public static void sendMapPacket(int cx, int cz, EntityPlayerMP client, byte[] largeMap)
     {
         byte[] compressed;
         if (cx == LARGEMAP_MARKER)
@@ -331,7 +321,7 @@ public class MapUtil
         sendMapPacketAllCompressed(cx, cz, compressed);
     }
 
-    private static void sendMapPacketCompressed(int cx, int cz, EntityPlayerMP client, byte[] map) throws IOException
+    private static void sendMapPacketCompressed(int cx, int cz, EntityPlayerMP client, byte[] map)
     {
         if (cx == LARGEMAP_MARKER && map.length < 2080000)
         {
@@ -385,7 +375,6 @@ public class MapUtil
         }
 
         File baseFolder = MapUtil.getBaseFolder();
-        ;
         if (!baseFolder.exists() && !baseFolder.mkdirs())
         {
             GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
@@ -477,8 +466,8 @@ public class MapUtil
 
     /**
      * Poll any map threads to see if they need starting or if they're finished
-     * 
-     * Multi-threaded version - runs each MapGen in its own thread, polls
+     * <p>
+     * Multithreaded version - runs each MapGen in its own thread, polls
      * MapGen.finishedCalculatingMap to know when finished
      */
     public static void BiomeMapNextTick_MultiThreaded()
@@ -504,7 +493,7 @@ public class MapUtil
                 threadCurrentMap = null;
                 currentMap.writeOutputFile(true);
 
-                if (queuedMaps.size() > 0)
+                if (!queuedMaps.isEmpty())
                 {
                     currentMap = queuedMaps.removeFirst();
                 }
@@ -516,10 +505,7 @@ public class MapUtil
                         calculatingMap.set(false);
                     else
                     {
-                        if (slowMap != null)
-                        {
-                            slowMap.resume();
-                        }
+                        slowMap.resume();
                     }
                 }
             }
@@ -557,7 +543,6 @@ public class MapUtil
                 calculatingMap.set(false);
             }
 
-            return;
         }
     }
 
@@ -598,7 +583,7 @@ public class MapUtil
                 else
                 {
                     currentMap = null;
-                    if (queuedMaps.size() > 0)
+                    if (!queuedMaps.isEmpty())
                     {
                         currentMap = queuedMaps.removeFirst();
                     }
@@ -619,7 +604,7 @@ public class MapUtil
 
     /**
      * Converts a 48px high image to a 12px high image with a palette chosen
-     * only from the colours in the paletteImage
+     * only from the colors in the paletteImage
      *
      * @param overworldImage Output image already created as a blank image,
      *                       dimensions biomeMapSizeX x biomeMapSizeY
@@ -645,7 +630,7 @@ public class MapUtil
                     {
                         int col = overworldImage.getRGB(xx + x, zz + z);
                         //r += (col >> 16);
-                        g += (col >> 8) & 255;
+                        g += col >> 8 & 255;
                         b += col & 255;
                     }
                 }
@@ -658,7 +643,7 @@ public class MapUtil
                 {
                     int col = paletteImage.getRGB(x + 1, z + 1);
                     //r = (col >> 16);
-                    g = (col >> 8) & 255;
+                    g = col >> 8 & 255;
                     b = col & 255;
                     while (mapColPosB.containsKey(g - b))
                     {
@@ -712,7 +697,7 @@ public class MapUtil
         ImageTypeSpecifier typeToUse = null;
         for (Iterator<ImageTypeSpecifier> i = reader.getImageTypes(0); i.hasNext();)
         {
-            ImageTypeSpecifier type = (ImageTypeSpecifier) i.next();
+            ImageTypeSpecifier type = i.next();
             if (type.getColorModel().getColorSpace().isCS_sRGB())
             {
                 typeToUse = type;
@@ -793,8 +778,8 @@ public class MapUtil
             {
                 byte[] overWorldImageComplete = Arrays.copyOf(raw, cz);
                 int offsetPartB = cz / 2;
-                for (int i = offsetPartB; i < cz; i++)
-                    overWorldImageComplete[i] = overworldImageBytesPart[i - offsetPartB];
+                if (cz - offsetPartB >= 0)
+                    System.arraycopy(overworldImageBytesPart, 0, overWorldImageComplete, offsetPartB, cz - offsetPartB);
                 overworldImageBytesPart = null;
                 raw = overWorldImageComplete;
             }
@@ -811,8 +796,8 @@ public class MapUtil
             {
                 byte[] overWorldImageComplete = Arrays.copyOf(overworldImageBytesPart, cz);
                 int offsetPartB = cz / 2;
-                for (int i = offsetPartB; i < cz; i++)
-                    overWorldImageComplete[i] = raw[i - offsetPartB];
+                if (cz - offsetPartB >= 0)
+                    System.arraycopy(raw, 0, overWorldImageComplete, offsetPartB, cz - offsetPartB);
                 overworldImageBytesPart = null;
                 raw = overWorldImageComplete;
             }
@@ -840,7 +825,7 @@ public class MapUtil
             {
                 File file0 = new File(folder, "overworldRaw.bin");
 
-                if (!file0.exists() || (file0.canRead() && file0.canWrite()))
+                if (!file0.exists() || file0.canRead() && file0.canWrite())
                 {
                     FileUtils.writeByteArrayToFile(file0, raw);
                 }
@@ -866,8 +851,8 @@ public class MapUtil
                 for (int z = 0; z < OVERWORLD_LARGEMAP_HEIGHT; z++)
                 {
                     int arrayIndex = (x * OVERWORLD_LARGEMAP_HEIGHT + z) * 2;
-                    int biome = ((int) raw[arrayIndex]) & 255;
-                    int height = ((int) raw[arrayIndex + 1]) & 255;
+                    int biome = raw[arrayIndex] & 255;
+                    int height = raw[arrayIndex + 1] & 255;
 
                     if (height < OCEAN_HEIGHT && biome != 2 && biome != 10)
                     {
@@ -907,8 +892,8 @@ public class MapUtil
                 for (int z = 0; z < OVERWORLD_TEXTURE_HEIGHT; z++)
                 {
                     int arrayIndex = (x * OVERWORLD_TEXTURE_HEIGHT + z) * 2;
-                    int biome = ((int) raw[arrayIndex]) & 255;
-                    int height = ((int) raw[arrayIndex + 1]) & 255;
+                    int biome = raw[arrayIndex] & 255;
+                    int height = raw[arrayIndex + 1] & 255;
 
                     if (height < OCEAN_HEIGHT && biome != 2 && biome != 10)
                     {
@@ -925,7 +910,7 @@ public class MapUtil
             }
 
             IResourceManager rm = Minecraft.getMinecraft().getResourceManager();
-            BufferedImage paletteImage = null;
+            BufferedImage paletteImage;
             try
             {
                 InputStream in = rm.getResource(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png")).getInputStream();
@@ -941,26 +926,23 @@ public class MapUtil
 
             BufferedImage result = convertTo12pxTexture(worldImage, paletteImage);
 
-            if (result != null)
+            if (ClientProxyCore.overworldTextureWide == null)
             {
-                if (ClientProxyCore.overworldTextureWide == null)
-                {
-                    ClientProxyCore.overworldTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
-                }
-                if (ClientProxyCore.overworldTextureClient == null)
-                {
-                    ClientProxyCore.overworldTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
-                }
-                ClientProxyCore.overworldTextureWide.update(result);
-                ClientProxyCore.overworldTextureClient.update(result);
-                ClientProxyCore.overworldTexturesValid = true;
+                ClientProxyCore.overworldTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
             }
+            if (ClientProxyCore.overworldTextureClient == null)
+            {
+                ClientProxyCore.overworldTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
+            }
+            ClientProxyCore.overworldTextureWide.update(result);
+            ClientProxyCore.overworldTextureClient.update(result);
+            ClientProxyCore.overworldTexturesValid = true;
         }
         else if (folder != null)
         {
             File file0 = makeFileName(folder, cx, cz);
 
-            if (!file0.exists() || (file0.canRead() && file0.canWrite()))
+            if (!file0.exists() || file0.canRead() && file0.canWrite())
             {
                 FileUtils.writeByteArrayToFile(file0, raw);
             }
@@ -987,11 +969,7 @@ public class MapUtil
         }
 
         int dim = GCCoreUtil.getDimensionID(world);
-        boolean result = true;
-        if (makeRGBimage(image, baseFolder, cx - SIZE_STD2, cz - SIZE_STD2, 0, 0, xCoord, zCoord, dim, result))
-        {
-            result = false;
-        }
+        boolean result = !makeRGBimage(image, baseFolder, cx - SIZE_STD2, cz - SIZE_STD2, 0, 0, xCoord, zCoord, dim, true);
         if (makeRGBimage(image, baseFolder, cx - SIZE_STD2, cz, 0, SIZE_STD, xCoord, zCoord, dim, result))
         {
             result = false;
@@ -1057,7 +1035,7 @@ public class MapUtil
         int ox = (convertMap(xCoord) - xCoord - SIZE_STD) / 2;
         int oz = (convertMap(zCoord) - zCoord - SIZE_STD) / 2;
 
-        byte[] raw = null;
+        byte[] raw;
         try
         {
             raw = FileUtils.readFileToByteArray(filename);
@@ -1069,7 +1047,7 @@ public class MapUtil
         }
         if (raw == null || raw.length != SIZE_STD * SIZE_STD * 2)
         {
-            GalacticraftCore.logger.debug("Warning: unexpected map size is " + raw.length + " for file " + filename.toString());
+            GalacticraftCore.logger.debug("Warning: unexpected map size is " + raw.length + " for file " + filename);
             return true;
         }
 
@@ -1091,8 +1069,8 @@ public class MapUtil
                 }
 
                 int arrayIndex = (x * SIZE_STD + z) * 2;
-                int biome = ((int) raw[arrayIndex]) & 255;
-                int height = ((int) raw[arrayIndex + 1]) & 255;
+                int biome = raw[arrayIndex] & 255;
+                int height = raw[arrayIndex + 1] & 255;
 
                 if (height < OCEAN_HEIGHT && biome != 2 && biome != 10)
                 {
@@ -1180,87 +1158,87 @@ public class MapUtil
 
     private static void setupColours()
     {
-        // ocean = Ocean(0) colour(112) "Ocean"
+        // ocean = Ocean(0) color(112) "Ocean"
         MapUtil.biomeColours.add(new BlockVec3(Material.WATER.getMaterialMapColor().colorValue, 0, 0));
-        // plains = Plains(1) colour(9286496) "Plains"
+        // plains = Plains(1) color(9286496) "Plains"
         MapUtil.biomeColours.add(new BlockVec3(0x497436, 0, 0));
-        // desert = Desert(2) colour(16421912) "Desert"
+        // desert = Desert(2) color(16421912) "Desert"
         MapUtil.biomeColours.add(new BlockVec3(0xd4cd98, Material.CACTUS.getMaterialMapColor().colorValue, 3));
-        // extremeHills = Hills(3, false) colour(6316128) "Extreme Hills"
+        // extremeHills = Hills(3, false) color(6316128) "Extreme Hills"
         MapUtil.biomeColours.add(new BlockVec3(0x4d654c, Material.ROCK.getMaterialMapColor().colorValue, 15));
-        // forest = Forest(4, 0) colour(353825) "Forest"
+        // forest = Forest(4, 0) color(353825) "Forest"
         MapUtil.biomeColours.add(new BlockVec3(0x3c7521, 0x295416, 45));
-        // taiga = Taiga(5, 0) colour(747097) "Taiga"
+        // taiga = Taiga(5, 0) color(747097) "Taiga"
         MapUtil.biomeColours.add(new BlockVec3(0x627e61, 0x172a17, 18));
-        // swampland = Swamp(6) colour(522674) "Swampland"
+        // swampland = Swamp(6) color(522674) "Swampland"
         MapUtil.biomeColours.add(new BlockVec3(0x43541b, 0x111309, 25));
-        // river = River(7) colour(255) "River"
+        // river = River(7) color(255) "River"
         MapUtil.biomeColours.add(new BlockVec3(0x497436, 0, 0));
         MapUtil.biomeColours.add(new BlockVec3(0, 0, 0));
         MapUtil.biomeColours.add(new BlockVec3(0, 0, 0));
-        // frozenOcean = Ocean(10) colour(9474208) "FrozenOcean"
+        // frozenOcean = Ocean(10) color(9474208) "FrozenOcean"
         MapUtil.biomeColours.add(new BlockVec3(Material.ICE.getMaterialMapColor().colorValue, 0, 0));
-        // frozenRiver = River(11) colour(10526975) "FrozenRiver"
+        // frozenRiver = River(11) color(10526975) "FrozenRiver"
         MapUtil.biomeColours.add(new BlockVec3(Material.ICE.getMaterialMapColor().colorValue, 0, 0));
-        // icePlains = Snow(12, false) colour(16777215) "Ice Plains"
+        // icePlains = Snow(12, false) color(16777215) "Ice Plains"
         MapUtil.biomeColours.add(new BlockVec3(Material.SNOW.getMaterialMapColor().colorValue, 0x497436, 3));
-        // iceMountains = Snow(13, false) colour(10526880) "Ice Mountains"
+        // iceMountains = Snow(13, false) color(10526880) "Ice Mountains"
         MapUtil.biomeColours.add(new BlockVec3(Material.SNOW.getMaterialMapColor().colorValue, Material.ICE.getMaterialMapColor().colorValue, 5));
-        // mushroomIsland = MushroomIsland(14) colour(16711935) "MushroomIsland"
+        // mushroomIsland = MushroomIsland(14) color(16711935) "MushroomIsland"
         MapUtil.biomeColours.add(new BlockVec3(0x63565f, 0x7c1414, 10));
-        // mushroomIslandShore = MushroomIsland(15) colour(10486015)
+        // mushroomIslandShore = MushroomIsland(15) color(10486015)
         // "MushroomIslandShore"
         MapUtil.biomeColours.add(new BlockVec3(0x6a6066, 0, 0));
-        // beach = Beach(16) colour(16440917) "Beach"
+        // beach = Beach(16) color(16440917) "Beach"
         MapUtil.biomeColours.add(new BlockVec3(Material.SAND.getMaterialMapColor().colorValue, 0, 0));
-        // desertHills = Desert(17) colour(13786898) "DesertHills"
+        // desertHills = Desert(17) color(13786898) "DesertHills"
         MapUtil.biomeColours.add(new BlockVec3(0xd4cd98, 0, 0));
-        // forestHills = Forest(18, 0) colour(2250012) "ForestHills"
+        // forestHills = Forest(18, 0) color(2250012) "ForestHills"
         MapUtil.biomeColours.add(new BlockVec3(0x3c7521, 0x295416, 35));
-        // taigaHills = Taiga(19, 0) colour(1456435) "TaigaHills"
+        // taigaHills = Taiga(19, 0) color(1456435) "TaigaHills"
         MapUtil.biomeColours.add(new BlockVec3(0x627e61, 0x172a17, 14));
-        // extremeHillsEdge = Hills(20, true) colour(7501978) "Extreme Hills
+        // extremeHillsEdge = Hills(20, true) color(7501978) "Extreme Hills
         // Edge"
         MapUtil.biomeColours.add(new BlockVec3(0x4d654c, 0x497436, 50));
-        // jungle = Jungle(21, false) colour(5470985) "Jungle"
+        // jungle = Jungle(21, false) color(5470985) "Jungle"
         MapUtil.biomeColours.add(new BlockVec3(0x176c03, 0x0f4502, 25));
-        // jungleHills = Jungle(22, false) colour(2900485) "JungleHills"
+        // jungleHills = Jungle(22, false) color(2900485) "JungleHills"
         MapUtil.biomeColours.add(new BlockVec3(0x176c03, 0x0f4502, 25));
-        // jungleEdge = Jungle(23, true) colour(6458135) "JungleEdge"
+        // jungleEdge = Jungle(23, true) color(6458135) "JungleEdge"
         MapUtil.biomeColours.add(new BlockVec3(0x176c03, 0x0f4502, 25));
-        // deepOcean = Ocean(24) colour(48) "Deep Ocean"
+        // deepOcean = Ocean(24) color(48) "Deep Ocean"
         MapUtil.biomeColours.add(new BlockVec3(0x2f2fd4, 0, 0));
-        // stoneBeach = StoneBeach(25) colour(10658436) "Stone Beach"
+        // stoneBeach = StoneBeach(25) color(10658436) "Stone Beach"
         MapUtil.biomeColours.add(new BlockVec3(Material.ROCK.getMaterialMapColor().colorValue, 0, 0));
-        // coldBeach = Beach(26) colour(16445632) "Cold Beach"
+        // coldBeach = Beach(26) color(16445632) "Cold Beach"
         MapUtil.biomeColours.add(new BlockVec3(Material.SAND.getMaterialMapColor().colorValue, Material.SNOW.getMaterialMapColor().colorValue, 75));
-        // birchForest = Forest(27, 2)) colour(3175492) "Birch Forest"
+        // birchForest = Forest(27, 2)) color(3175492) "Birch Forest"
         MapUtil.biomeColours.add(new BlockVec3(0x516b36, 0x497436, 65));
-        // birchForestHills = Forest(28, 2)) colour(2055986) "Birch Forest
+        // birchForestHills = Forest(28, 2)) color(2055986) "Birch Forest
         // Hills"
         MapUtil.biomeColours.add(new BlockVec3(0x516b36, 0x497436, 55));
-        // roofedForest = Forest(29, 3) colour(4215066) "Roofed Forest"
+        // roofedForest = Forest(29, 3) color(4215066) "Roofed Forest"
         MapUtil.biomeColours.add(new BlockVec3(0x9c2424, 0x1e2e18, 98));
-        // coldTaiga = Taiga(30, 0) colour(3233098) "Cold Taiga"
+        // coldTaiga = Taiga(30, 0) color(3233098) "Cold Taiga"
         MapUtil.biomeColours.add(new BlockVec3(Material.SNOW.getMaterialMapColor().colorValue, 0x172a17, 12));
-        // coldTaigaHills = Taiga(31, 0) colour(2375478) "Cold Taiga Hills"
+        // coldTaigaHills = Taiga(31, 0) color(2375478) "Cold Taiga Hills"
         MapUtil.biomeColours.add(new BlockVec3(Material.SNOW.getMaterialMapColor().colorValue, 0x172a17, 12));
-        // megaTaiga = Taiga(32, 1) colour(5858897) "Mega Taiga"
+        // megaTaiga = Taiga(32, 1) color(5858897) "Mega Taiga"
         MapUtil.biomeColours.add(new BlockVec3(0x172a17, 0x6e4e35, 12));
-        // megaTaigaHills = Taiga(33, 1) colour(4542270) "Mega Taiga Hills"
+        // megaTaigaHills = Taiga(33, 1) color(4542270) "Mega Taiga Hills"
         MapUtil.biomeColours.add(new BlockVec3(0x172a17, 0x6e4e35, 12));
-        // extremeHillsPlus = Hills(34, true) colour(5271632) "Extreme Hills+"
+        // extremeHillsPlus = Hills(34, true) color(5271632) "Extreme Hills+"
         MapUtil.biomeColours.add(new BlockVec3(0x7b7978, 0x497436, 10));
-        // savanna = Savanna(35) colour(12431967) "Savanna"
+        // savanna = Savanna(35) color(12431967) "Savanna"
         MapUtil.biomeColours.add(new BlockVec3(0x565529, 0x262304, 20));
-        // savannaPlateau = Savanna(36) colour(10984804) "Savanna Plateau"
+        // savannaPlateau = Savanna(36) color(10984804) "Savanna Plateau"
         MapUtil.biomeColours.add(new BlockVec3(0x565529, 0x262304, 14));
-        // mesa = Mesa(37, false, false) colour(14238997) "Mesa"
+        // mesa = Mesa(37, false, false) color(14238997) "Mesa"
         MapUtil.biomeColours.add(new BlockVec3(0xa0521f, 0x712f23, 14));
-        // mesaPlateau_F = Mesa(38, false, true) colour(11573093) "Mesa Plateau
+        // mesaPlateau_F = Mesa(38, false, true) color(11573093) "Mesa Plateau
         // F"
         MapUtil.biomeColours.add(new BlockVec3(0xa0521f, 0x712f23, 17));
-        // mesaPlateau = Mesa(39, false, false) colour(13274213) "Mesa Plateau"
+        // mesaPlateau = Mesa(39, false, false) color(13274213) "Mesa Plateau"
         MapUtil.biomeColours.add(new BlockVec3(0xa0521f, 0x712f23, 20));
     }
 
@@ -1273,29 +1251,27 @@ public class MapUtil
             {
                 Chunk chunk = world.getChunk(chunkXPos + x0, chunkZPos + z0);
 
-                if (chunk != null)
+                for (int z = 0; z < 16; z++)
                 {
-                    for (int z = 0; z < 16; z++)
+                    for (int x = 0; x < 16; x++)
                     {
-                        for (int x = 0; x < 16; x++)
+                        int l4 = chunk.getHeightValue(x, z) + 1;
+                        IBlockState state = Blocks.AIR.getDefaultState();
+                        BlockPos pos = null;
+
+                        if (l4 > 1)
                         {
-                            int l4 = chunk.getHeightValue(x, z) + 1;
-                            IBlockState state = Blocks.AIR.getDefaultState();
-                            BlockPos pos = null;
-
-                            if (l4 > 1)
+                            do
                             {
-                                do
-                                {
-                                    --l4;
-                                    pos = new BlockPos(x, l4, z);
-                                    state = chunk.getBlockState(pos);
-                                } while (state.getMapColor(world, pos) == MapColor.AIR && l4 > 0);
+                                --l4;
+                                pos = new BlockPos(x, l4, z);
+                                state = chunk.getBlockState(pos);
                             }
-
-                            int col = pos != null ? state.getMapColor(world, pos).colorValue : 0;
-                            image.setRGB(x + (x0 + 12) * 16, z + (z0 + 12) * 16, col);
+                            while (state.getMapColor(world, pos) == MapColor.AIR && l4 > 0);
                         }
+
+                        int col = pos != null ? state.getMapColor(world, pos).colorValue : 0;
+                        image.setRGB(x + (x0 + 12) * 16, z + (z0 + 12) * 16, col);
                     }
                 }
             }
@@ -1305,7 +1281,7 @@ public class MapUtil
         {
             File outputFile = new File(baseFolder, dim + "_" + chunkXPos + "_" + chunkZPos + ".jpg");
 
-            if (!outputFile.exists() || (outputFile.canWrite() && outputFile.canRead()))
+            if (!outputFile.exists() || outputFile.canWrite() && outputFile.canRead())
             {
                 ImageIO.write(image, "jpg", outputFile);
             }
@@ -1328,12 +1304,12 @@ public class MapUtil
             }
             else
             {
-                System.err.println("Cannot create directory %minecraft%/assets/galacticraftMaps! : " + folder.toString());
+                System.err.println("Cannot create directory %minecraft%/assets/galacticraftMaps! : " + folder);
             }
         }
         catch (Exception e)
         {
-            System.err.println(folder.toString());
+            System.err.println(folder);
             e.printStackTrace();
         }
         return null;

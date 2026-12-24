@@ -49,7 +49,6 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem
         this.setMaxDamage(0);
         this.setMaxStackSize(1);
         this.setTranslationKey(assetName);
-        // this.setTextureName("arrow");
     }
 
     @SideOnly(Side.CLIENT)
@@ -116,7 +115,7 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem
                 GCPlayerStats stats = GCPlayerStats.get(playerIn);
 
                 int astroCount = stats.getAstroMinerCount();
-                if (astroCount >= ConfigManagerAsteroids.astroMinerMax && (!playerIn.capabilities.isCreativeMode))
+                if (astroCount >= ConfigManagerAsteroids.astroMinerMax && !playerIn.capabilities.isCreativeMode)
                 {
                     playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner2.fail")));
                     return EnumActionResult.FAIL;

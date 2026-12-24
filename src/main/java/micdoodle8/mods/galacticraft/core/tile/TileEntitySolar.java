@@ -14,7 +14,6 @@ import java.util.List;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -32,7 +31,6 @@ import micdoodle8.mods.miccore.Annotations.NetworkedField;
 
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
@@ -47,23 +45,23 @@ import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectrical
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 
-public class TileEntitySolar extends TileBaseUniversalElectricalSource implements IMultiBlock, IDisableableMachine, IInventoryDefaults, ISidedInventory, IConnector
+public class TileEntitySolar extends TileBaseUniversalElectricalSource implements IMultiBlock, IDisableableMachine, IInventoryDefaults
 {
 
     @NetworkedField(targetSide = Side.CLIENT)
-    public int              solarStrength      = 0;
+    public int              solarStrength;
     public float            targetAngle;
     public float            currentAngle;
     @NetworkedField(targetSide = Side.CLIENT)
-    public boolean          disabled           = false;
+    public boolean          disabled;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int              disableCooldown    = 0;
+    public int              disableCooldown;
     public static final int MAX_GENERATE_WATTS = 200;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int              generateWatts      = 0;
+    public int              generateWatts;
 
     private boolean         initialised;
-    private boolean         initialisedMulti   = false;
+    private boolean         initialisedMulti;
     private AxisAlignedBB   renderAABB;
 
     @SuppressWarnings("unused")
@@ -325,7 +323,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     @Override
     public BlockMulti.EnumBlockMultiType getMultiType()
     {
-        return (this.getTierGC() == 1) ? EnumBlockMultiType.SOLAR_PANEL_1 : EnumBlockMultiType.SOLAR_PANEL_0;
+        return this.getTierGC() == 1 ? EnumBlockMultiType.SOLAR_PANEL_1 : EnumBlockMultiType.SOLAR_PANEL_0;
     }
 
     @Override
@@ -367,7 +365,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
             if (stateAt.getBlock() == GCBlocks.fakeBlock)
             {
                 EnumBlockMultiType type = stateAt.getValue(BlockMulti.MULTI_TYPE);
-                if ((type == EnumBlockMultiType.SOLAR_PANEL_0 || type == EnumBlockMultiType.SOLAR_PANEL_1))
+                if (type == EnumBlockMultiType.SOLAR_PANEL_0 || type == EnumBlockMultiType.SOLAR_PANEL_1)
                 {
                     this.world.setBlockToAir(pos);
                 }
@@ -446,12 +444,6 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     public double getMaxRenderDistanceSquared()
     {
         return Constants.RENDERDISTANCE_LONG;
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
     }
 
     @Override

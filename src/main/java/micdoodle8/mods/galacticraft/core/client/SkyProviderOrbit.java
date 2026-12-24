@@ -36,7 +36,7 @@ public class SkyProviderOrbit extends IRenderHandler
     private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/orbitalsun.png");
 
     
-    public static boolean displayListsInitialized = false;
+    public static boolean displayListsInitialized;
     public static int starGLCallList;
     public static int glSkyList;
     public static int glSkyList2;
@@ -44,9 +44,9 @@ public class SkyProviderOrbit extends IRenderHandler
     private final ResourceLocation planetToRender;
     private final boolean renderMoon;
     private final boolean renderSun;
-    public float spinAngle = 0;
-    public float spinDeltaPerTick = 0;
-    private float prevPartialTicks = 0;
+    public float spinAngle;
+    public float spinDeltaPerTick;
+    private float prevPartialTicks;
     private long prevTick;
 
     public SkyProviderOrbit(ResourceLocation planet, boolean renderMoon, boolean renderSun)
@@ -57,7 +57,7 @@ public class SkyProviderOrbit extends IRenderHandler
 
         if (!displayListsInitialized)
         {
-            initializeDisplayLists();
+            this.initializeDisplayLists();
         }
     }
 
@@ -83,10 +83,10 @@ public class SkyProviderOrbit extends IRenderHandler
             for (int l = -byte2 * i; l <= byte2 * i; l += byte2)
             {
                 worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-                worldRenderer.pos(j + 0, f, l + 0).endVertex();
-                worldRenderer.pos(j + byte2, f, l + 0).endVertex();
+                worldRenderer.pos(j, f, l).endVertex();
+                worldRenderer.pos(j + byte2, f, l).endVertex();
                 worldRenderer.pos(j + byte2, f, l + byte2).endVertex();
-                worldRenderer.pos(j + 0, f, l + byte2).endVertex();
+                worldRenderer.pos(j, f, l + byte2).endVertex();
                 tessellator.draw();
             }
         }
@@ -101,9 +101,9 @@ public class SkyProviderOrbit extends IRenderHandler
         {
             for (int i1 = -byte2 * i; i1 <= byte2 * i; i1 += byte2)
             {
-                worldRenderer.pos(k + byte2, f, i1 + 0).endVertex();
-                worldRenderer.pos(k + 0, f, i1 + 0).endVertex();
-                worldRenderer.pos(k + 0, f, i1 + byte2).endVertex();
+                worldRenderer.pos(k + byte2, f, i1).endVertex();
+                worldRenderer.pos(k, f, i1).endVertex();
+                worldRenderer.pos(k, f, i1 + byte2).endVertex();
                 worldRenderer.pos(k + byte2, f, i1 + byte2).endVertex();
             }
         }
@@ -288,8 +288,8 @@ public class SkyProviderOrbit extends IRenderHandler
             float var28 = this.minecraft.world.getMoonPhase();
             final int var30 = (int) (var28 % 4);
             final int var29 = (int) (var28 / 4 % 2);
-            final float var16 = (var30 + 0) / 4.0F;
-            final float var17 = (var29 + 0) / 2.0F;
+            final float var16 = var30 / 4.0F;
+            final float var17 = var29 / 2.0F;
             final float var18 = (var30 + 1) / 4.0F;
             final float var19 = (var29 + 1) / 2.0F;
             worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);

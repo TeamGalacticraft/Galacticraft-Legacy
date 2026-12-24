@@ -43,15 +43,14 @@ import io.netty.buffer.ByteBuf;
 
 public abstract class EntityLanderBase extends EntityAdvancedMotion implements IInventorySettable, IScaleableFuelLevel
 {
-
-    private final int FUEL_TANK_CAPACITY = 5000;
-    public FluidTank fuelTank = new FluidTank(this.FUEL_TANK_CAPACITY);
+    private static final int FUEL_TANK_CAPACITY = 5000;
+    public FluidTank fuelTank = new FluidTank(FUEL_TANK_CAPACITY);
     protected boolean hasReceivedPacket;
     private boolean lastShouldMove;
     private UUID persistantRiderUUID;
     private Boolean shouldMoveClient;
     private Boolean shouldMoveServer;
-    private ArrayList prevData;
+    private List<Object> prevData;
     private boolean networkDataChanged;
     private boolean syncAdjustFlag = true;
 
@@ -133,18 +132,18 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     {
         final double fuelLevel = this.fuelTank.getFluid() == null ? 0 : this.fuelTank.getFluid().amount;
 
-        return (int) (fuelLevel * i / this.FUEL_TANK_CAPACITY);
+        return (int) (fuelLevel * i / FUEL_TANK_CAPACITY);
     }
 
-    public EntityLanderBase(World var1, double var2, double var4, double var6, float yOffset)
+    public EntityLanderBase(World var1, double var2, double var4, double var6)
     {
         this(var1);
         this.setPosition(var2, var4, var6);
     }
 
-    public EntityLanderBase(EntityPlayerMP player, float yOffset)
+    public EntityLanderBase(EntityPlayerMP player)
     {
-        this(player.world, player.posX, player.posY, player.posZ, yOffset);
+        this(player.world, player.posX, player.posY, player.posZ);
 
         GCPlayerStats stats = GCPlayerStats.get(player);
         this.stacks = NonNullList.withSize(stats.getRocketStacks().size() + 1, ItemStack.EMPTY);
@@ -190,17 +189,13 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
         }
 
         AxisAlignedBB box = this.getEntityBoundingBox().grow(0.2D, 0.4D, 0.2D);
+        List<Entity> entityList = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
 
-        final List<Entity> var15 = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
-
-        if (var15 != null && !var15.isEmpty())
+        for (Entity entity : entityList)
         {
-            for (Entity entity : var15)
+            if (!this.getPassengers().contains(entity))
             {
-                if (!this.getPassengers().contains(entity))
-                {
-                    this.pushEntityAway(entity);
-                }
+                this.pushEntityAway(entity);
             }
         }
     }
@@ -266,7 +261,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt)
     {
-        if (world.isRemote)
+        if (this.world.isRemote)
             return;
         nbt.setInteger("rocketStacksLength", this.stacks.size());
 
@@ -324,9 +319,9 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     }
 
     @Override
-    public ArrayList<Object> getNetworkedData()
+    public List<Object> getNetworkedData()
     {
-        final ArrayList<Object> objList = new ArrayList<Object>();
+        List<Object> objList = new ArrayList<>();
 
         if (!this.world.isRemote)
         {

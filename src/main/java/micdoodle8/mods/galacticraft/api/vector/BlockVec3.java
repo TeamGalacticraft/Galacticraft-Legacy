@@ -38,7 +38,7 @@ public class BlockVec3 implements Cloneable
     public int x;
     public int y;
     public int z;
-    public int sideDoneBits = 0;
+    public int sideDoneBits;
     private static Chunk chunkCached;
     public static int chunkCacheDim = Integer.MAX_VALUE;
     private static int chunkCacheX = 1876000; // outside the world edge
@@ -47,8 +47,6 @@ public class BlockVec3 implements Cloneable
     public static int chunkCacheDim_Client = Integer.MAX_VALUE;
     private static int chunkCacheX_Client = 1876000; // outside the world edge
     private static int chunkCacheZ_Client = 1876000; // outside the world edge
-    // INVALID_VECTOR is used in cases where a null vector cannot be used
-    public static final BlockVec3 INVALID_VECTOR = new BlockVec3(-1, -1, -1);
 
     public BlockVec3()
     {
@@ -573,7 +571,7 @@ public class BlockVec3 implements Cloneable
 
     public int getBlockMetadata(IBlockAccess world)
     {
-        final IBlockState state = world.getBlockState(new BlockPos(x, y, z));
+        final IBlockState state = world.getBlockState(new BlockPos(this.x, this.y, this.z));
         return state.getBlock().getMetaFromState(state);
     }
 
@@ -591,7 +589,7 @@ public class BlockVec3 implements Cloneable
         int var2 = vector.x - this.x;
         int var4 = vector.y - this.y;
         int var6 = vector.z - this.z;
-        return MathHelper.floor(Math.sqrt(var2 * var2 + var4 * var4 + var6 * var6));
+        return MathHelper.floor(Math.sqrt((double) var2 * var2 + var4 * var4 + var6 * var6));
     }
 
     public int distanceSquared(BlockVec3 vector)
@@ -627,13 +625,13 @@ public class BlockVec3 implements Cloneable
 
     public static BlockVec3 readFromNBT(NBTTagCompound tag, String prefix)
     {
-        Integer readX = tag.getInteger(prefix + "_x");
+        int readX = tag.getInteger(prefix + "_x");
         if (readX == 0)
             return null;
-        Integer readY = tag.getInteger(prefix + "_y");
+        int readY = tag.getInteger(prefix + "_y");
         if (readY == 0)
             return null;
-        Integer readZ = tag.getInteger(prefix + "_z");
+        int readZ = tag.getInteger(prefix + "_z");
         if (readZ == 0)
             return null;
         return new BlockVec3(readX, readY, readZ);
@@ -651,7 +649,7 @@ public class BlockVec3 implements Cloneable
 
     public void setBlock(World worldObj, IBlockState block)
     {
-        worldObj.setBlockState(new BlockPos(x, y, z), block, 3);
+        worldObj.setBlockState(new BlockPos(this.x, this.y, this.z), block, 3);
     }
 
     public boolean blockExists(World world)

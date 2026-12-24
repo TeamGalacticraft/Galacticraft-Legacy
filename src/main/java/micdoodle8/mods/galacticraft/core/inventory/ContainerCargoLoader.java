@@ -23,15 +23,15 @@ import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 public class ContainerCargoLoader extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
     private boolean locked;
 
     public ContainerCargoLoader(InventoryPlayer par1InventoryPlayer, IInventory cargoLoader)
     {
         this.tileEntity = (TileBaseElectricBlock) cargoLoader;
-        if (tileEntity instanceof ILockable)
+        if (this.tileEntity instanceof ILockable)
         {
-            this.locked = ((ILockable) tileEntity).getLocked();
+            this.locked = ((ILockable) this.tileEntity).getLocked();
         }
 
         this.addSlotToContainer(new SlotSpecific(cargoLoader, 0, 10, 27, IItemElectric.class));
@@ -92,7 +92,7 @@ public class ContainerCargoLoader extends Container
 
             if (par2 < 15)
             {
-                if ((this.locked && par2 > 0) || !this.mergeItemStack(var5, 15, 51, true))
+                if (this.locked && par2 > 0 || !this.mergeItemStack(var5, 15, 51, true))
                 {
                     return ItemStack.EMPTY;
                 }

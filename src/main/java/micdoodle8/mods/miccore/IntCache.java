@@ -7,22 +7,22 @@
 
 package micdoodle8.mods.miccore;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
 
 public class IntCache
 {
     private static int intCacheSize = 256;
-    private static List<int[]> freeSmallArrays = Lists.<int[]>newArrayList();
-    private static List<int[]> inUseSmallArrays = Lists.<int[]>newArrayList();
-    private static List<int[]> freeLargeArrays = Lists.<int[]>newArrayList();
-    private static List<int[]> inUseLargeArrays = Lists.<int[]>newArrayList();
+    private static final List<int[]> freeSmallArrays = new ArrayList<>();
+    private static final List<int[]> inUseSmallArrays = new ArrayList<>();
+    private static final List<int[]> freeLargeArrays = new ArrayList<>();
+    private static final List<int[]> inUseLargeArrays = new ArrayList<>();
     private static int intCacheSize2 = 256;
-    private static List<int[]> freeSmallArrays2 = Lists.<int[]>newArrayList();
-    private static List<int[]> inUseSmallArrays2 = Lists.<int[]>newArrayList();
-    private static List<int[]> freeLargeArrays2 = Lists.<int[]>newArrayList();
-    private static List<int[]> inUseLargeArrays2 = Lists.<int[]>newArrayList();
+    private static final List<int[]> freeSmallArrays2 = new ArrayList<>();
+    private static final List<int[]> inUseSmallArrays2 = new ArrayList<>();
+    private static final List<int[]> freeLargeArrays2 = new ArrayList<>();
+    private static final List<int[]> inUseLargeArrays2 = new ArrayList<>();
 
     public static int[] getIntCache(int p_76445_0_)
     {
@@ -54,7 +54,7 @@ public class IntCache
     }
 
     // Vanilla method needs to be synchronized
-    public synchronized static int[] getIntCacheVanilla(int p_76445_0_)
+    public static synchronized int[] getIntCacheVanilla(int p_76445_0_)
     {
         if (p_76445_0_ <= 256)
         {
@@ -163,7 +163,7 @@ public class IntCache
     }
 
     // Vanilla method needs to be synchronized
-    public synchronized static void resetIntCacheVanilla()
+    public static synchronized void resetIntCacheVanilla()
     {
         if (!freeLargeArrays.isEmpty())
         {
@@ -222,7 +222,7 @@ public class IntCache
 
     // No GC version of this, because we don't call it - note that vanilla
     // CrashReport calls this
-    public synchronized static String getCacheSizesVanilla()
+    public static synchronized String getCacheSizesVanilla()
     {
         return "cache: " + freeLargeArrays.size() + ", tcache: " + freeSmallArrays.size() + ", allocated: " + inUseLargeArrays.size() + ", tallocated: " + inUseSmallArrays.size();
     }

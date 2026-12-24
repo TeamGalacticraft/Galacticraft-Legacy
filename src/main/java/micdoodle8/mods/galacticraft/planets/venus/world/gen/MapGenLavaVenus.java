@@ -23,8 +23,8 @@ public class MapGenLavaVenus extends MapGenBaseMeta
 
     protected void generateCaveNode(long par1, int par3, int par4, ChunkPrimer primer, double par6, double par8, double par10, float par12, float par13, float par14, int par15, int par16, double par17)
     {
-        final double d4 = par3 * 16 + 8;
-        final double d5 = par4 * 16 + 8;
+        final double d4 = par3 * 16 + 8d;
+        final double d5 = par4 * 16 + 8d;
         float f3 = 0.0F;
         float f4 = 0.0F;
         final Random random = new Random(par1);
@@ -146,48 +146,43 @@ public class MapGenLavaVenus extends MapGenBaseMeta
                         }
                     }
 
-                    if (true)
+                    for (int localY = j2; localY < k2; localY++)
                     {
+                        final double yfactor = (localY + 0.5D - par8) / d7;
+                        final double yfactorSq = yfactor * yfactor;
 
-                        for (int localY = j2; localY < k2; localY++)
+                        for (int localX = l1; localX < i2; localX++)
                         {
-                            final double yfactor = (localY + 0.5D - par8) / d7;
-                            final double yfactorSq = yfactor * yfactor;
+                            final double zfactor = (localX + par3 * 16 + 0.5D - par6) / d6;
+                            final double zfactorSq = zfactor * zfactor;
 
-                            for (int localX = l1; localX < i2; localX++)
+                            for (int localZ = l2; localZ < i3; localZ++)
                             {
-                                final double zfactor = (localX + par3 * 16 + 0.5D - par6) / d6;
-                                final double zfactorSq = zfactor * zfactor;
+                                final double xfactor = (localZ + par4 * 16 + 0.5D - par10) / d6;
+                                final double xfactorSq = xfactor * xfactor;
 
-                                for (int localZ = l2; localZ < i3; localZ++)
+                                if (xfactorSq + zfactorSq < 1.0D)
                                 {
-                                    final double xfactor = (localZ + par4 * 16 + 0.5D - par10) / d6;
-                                    final double xfactorSq = xfactor * xfactor;
-
-                                    if (xfactorSq + zfactorSq < 1.0D)
+                                    if (yfactor > -0.7D && xfactorSq + yfactorSq + zfactorSq < 1.0D)
                                     {
-                                        if (yfactor > -0.7D && xfactorSq + yfactorSq + zfactorSq < 1.0D)
+                                        IBlockState toReplace = primer.getBlockState(localX, localY, localZ);
+                                        if (toReplace.getBlock() == VenusBlocks.venusBlock)
                                         {
-                                            IBlockState toReplace = primer.getBlockState(localX, localY, localZ);
-                                            if (toReplace.getBlock() == VenusBlocks.venusBlock)
+                                            BlockBasicVenus.EnumBlockBasicVenus type = toReplace.getValue(BlockBasicVenus.BASIC_TYPE_VENUS);
+                                            if (type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_HARD || type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT)
                                             {
-                                                BlockBasicVenus.EnumBlockBasicVenus type = (BlockBasicVenus.EnumBlockBasicVenus) toReplace.getValue(BlockBasicVenus.BASIC_TYPE_VENUS);
-                                                if (type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_HARD || type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT)
+                                                IBlockState north = localZ == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ - 1);
+                                                IBlockState south = localZ == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ + 1);
+                                                IBlockState east = localX == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX + 1, localY, localZ);
+                                                IBlockState west = localX == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX - 1, localY, localZ);
+                                                IBlockState below = localY == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY - 1, localZ);
+                                                if (north.getBlock() == Blocks.AIR || south.getBlock() == Blocks.AIR || east.getBlock() == Blocks.AIR || west.getBlock() == Blocks.AIR || below.getBlock() == Blocks.AIR)
                                                 {
-                                                    IBlockState north = localZ == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ - 1);
-                                                    IBlockState south = localZ == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ + 1);
-                                                    IBlockState east = localX == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX + 1, localY, localZ);
-                                                    IBlockState west = localX == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX - 1, localY, localZ);
-                                                    IBlockState below = localY == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY - 1, localZ);
-                                                    if (north.getBlock() == Blocks.AIR || south.getBlock() == Blocks.AIR || east.getBlock() == Blocks.AIR || west.getBlock() == Blocks.AIR
-                                                        || below.getBlock() == Blocks.AIR)
-                                                    {
-                                                        primer.setBlockState(localX, localY, localZ,
-                                                            VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_MAGMA));
-                                                    } else
-                                                    {
-                                                        primer.setBlockState(localX, localY, localZ, Blocks.LAVA.getDefaultState());
-                                                    }
+                                                    primer.setBlockState(localX, localY, localZ, VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_MAGMA));
+                                                }
+                                                else
+                                                {
+                                                    primer.setBlockState(localX, localY, localZ, Blocks.LAVA.getDefaultState());
                                                 }
                                             }
                                         }
@@ -195,11 +190,11 @@ public class MapGenLavaVenus extends MapGenBaseMeta
                                 }
                             }
                         }
+                    }
 
-                        if (flag)
-                        {
-                            break;
-                        }
+                    if (flag)
+                    {
+                        break;
                     }
                 }
             }

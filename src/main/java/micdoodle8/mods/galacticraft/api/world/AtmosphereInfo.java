@@ -8,23 +8,27 @@
 package micdoodle8.mods.galacticraft.api.world;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import lombok.Getter;
 
 public class AtmosphereInfo
 {
 
     private final Boolean isBreathable;
     private final boolean hasPrecipitation;
+    @Getter
     private final boolean isCorrosive;
     private final float thermalLevel;
     private final float windLevel;
     private final float density;
-    public ArrayList<EnumAtmosphericGas> composition = new ArrayList<>();
+    public List<EnumAtmosphericGas> composition = new ArrayList<>();
 
     /**
      * @param breathable - supply null here to have the AtmosphereInfo object
      *        test the atmospheric composition for oxygen and CO2, or true or
      *        false to override
-     * @param precipitation - true for rain etc, false for none
+     * @param precipitation - true for rain etc., false for none
      * @param corrosive - true for atmosphere which can corrode armor
      * @param relativeTemperature - the thermal level relative to Overworld:
      *        0.0F is default
@@ -54,11 +58,6 @@ public class AtmosphereInfo
     public boolean hasPrecipitation()
     {
         return this.hasPrecipitation;
-    }
-
-    public boolean isCorrosive()
-    {
-        return this.isCorrosive;
     }
 
     public float thermalLevel()

@@ -10,10 +10,9 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSolar;
 
-public class ItemBlockSolar extends ItemBlockDesc implements GCRarity
+public class ItemBlockSolar extends ItemBlockDesc
 {
 
     public ItemBlockSolar(Block block)

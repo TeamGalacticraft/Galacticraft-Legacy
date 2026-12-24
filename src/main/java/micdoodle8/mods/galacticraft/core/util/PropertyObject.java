@@ -9,24 +9,22 @@ package micdoodle8.mods.galacticraft.core.util;
 
 import java.util.Objects;
 
+import com.google.common.base.Function;
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
+
 import net.minecraftforge.common.property.IUnlistedProperty;
 
 /**
  * This class was originally created by <williewillus> as
  * part of the Botania mod API. Original source:
- * https://raw.githubusercontent.com/williewillus/Botania/MC18/src/main/java/vazkii/botania/api/state/PropertyObject.java
+ * <a href="https://raw.githubusercontent.com/williewillus/Botania/MC18/src/main/java/vazkii/botania/api/state/PropertyObject.java">...</a>
  * <p>
  * Use in Galacticraft is permitted under the Botania License:
- * http://botaniamod.net/license.php
+ * <a href="http://botaniamod.net/license.php">...</a>
  */
-
-import com.google.common.base.Function;
-import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
-
 public class PropertyObject<T> implements IUnlistedProperty<T>
 {
-
     private final String name;
     private final Class<T> clazz;
     private final Predicate<T> validator;
@@ -42,38 +40,30 @@ public class PropertyObject<T> implements IUnlistedProperty<T>
 
     public PropertyObject(String name, Class<T> clazz)
     {
-        this(name, clazz, Predicates.<T>alwaysTrue(), new Function<T, String>()
-        {
-
-            @Override
-            public String apply(T input)
-            {
-                return Objects.toString(input);
-            }
-        });
+        this(name, clazz, Predicates.alwaysTrue(), Objects::toString);
     }
 
     @Override
     public String getName()
     {
-        return name;
+        return this.name;
     }
 
     @Override
     public boolean isValid(T value)
     {
-        return validator.apply(value);
+        return this.validator.apply(value);
     }
 
     @Override
     public Class<T> getType()
     {
-        return clazz;
+        return this.clazz;
     }
 
     @Override
     public String valueToString(T value)
     {
-        return stringFunction.apply(value);
+        return this.stringFunction.apply(value);
     }
 }

@@ -41,7 +41,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 
@@ -86,19 +85,20 @@ import static micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore.PLAYER_Y_O
 import static micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore.submergedTextures;
 
 /**
- * These methods are called from vanilla minecraft through bytecode injection done in MicdoodleCore See https://github.com/micdoodle8/MicdoodleCore
+ * These methods are called from vanilla minecraft through bytecode injection done in MicdoodleCore See <a href="https://github.com/micdoodle8/MicdoodleCore">...</a>
  */
+@SuppressWarnings("unused")
 public class TransformerHooks
 {
 
-    private static List<IWorldGenerator>     otherModGeneratorsWhitelist = new LinkedList<>();
-    private static IWorldGenerator           generatorTCAuraNodes        = null;
-    private static Method                    generateTCAuraNodes         = null;
-    private static boolean                   generatorsInitialised       = false;
+    private static final List<IWorldGenerator>     otherModGeneratorsWhitelist = new LinkedList<>();
+    private static IWorldGenerator           generatorTCAuraNodes;
+    private static Method                    generateTCAuraNodes;
+    private static boolean                   generatorsInitialised;
     public static List<Block>                spawnListAE2_GC             = new LinkedList<>();
     public static ThreadLocal<BufferBuilder> renderBuilder               = new ThreadLocal<>();
-    private static int                       rainSoundCounter            = 0;
-    private static Random                    random                      = new Random();
+    private static int                       rainSoundCounter;
+    private static final Random                    random                      = new Random();
 
     public static double getGravityForEntity(Entity entity)
     {
@@ -143,9 +143,9 @@ public class TransformerHooks
                     }
                     if (customProvider.getGravity() > 0)
                     {
-                        return 0.08D - (customProvider.getGravity() * armorModLowGrav) / 100;
+                        return 0.08D - customProvider.getGravity() * armorModLowGrav / 100;
                     }
-                    return 0.08D - (customProvider.getGravity() * armorModHighGrav) / 100;
+                    return 0.08D - customProvider.getGravity() * armorModHighGrav / 100;
                 }
             }
             return 0.08D - customProvider.getGravity();
@@ -229,7 +229,7 @@ public class TransformerHooks
 
             try
             {
-                Class genThaumCraft = Class.forName("thaumcraft.common.lib.world.ThaumcraftWorldGenerator");
+                Class<?> genThaumCraft = Class.forName("thaumcraft.common.lib.world.ThaumcraftWorldGenerator");
                 if (genThaumCraft != null && ConfigManagerCore.enableThaumCraftNodes)
                 {
                     final Field regField = GameRegistry.class.getDeclaredField("worldGenerators");
@@ -255,7 +255,7 @@ public class TransformerHooks
             }
         }
 
-        if (otherModGeneratorsWhitelist.size() > 0 || generateTCAuraNodes != null)
+        if (!otherModGeneratorsWhitelist.isEmpty() || generateTCAuraNodes != null)
         {
             try
             {
@@ -263,7 +263,7 @@ public class TransformerHooks
                 Random fmlRandom = new Random(worldSeed);
                 long xSeed = fmlRandom.nextLong() >> 2 + 1L;
                 long zSeed = fmlRandom.nextLong() >> 2 + 1L;
-                long chunkSeed = (xSeed * chunkX + zSeed * chunkZ) ^ worldSeed;
+                long chunkSeed = xSeed * chunkX + zSeed * chunkZ ^ worldSeed;
                 fmlRandom.setSeed(chunkSeed);
 
                 for (IWorldGenerator gen : otherModGeneratorsWhitelist)
@@ -286,20 +286,17 @@ public class TransformerHooks
     {
         try
         {
-            Class target = Class.forName(name);
-            if (target != null)
+            Class<?> target = Class.forName(name);
+            final Field regField = GameRegistry.class.getDeclaredField("worldGenerators");
+            regField.setAccessible(true);
+            Set<IWorldGenerator> registeredGenerators = (Set<IWorldGenerator>) regField.get(null);
+            for (IWorldGenerator gen : registeredGenerators)
             {
-                final Field regField = GameRegistry.class.getDeclaredField("worldGenerators");
-                regField.setAccessible(true);
-                Set<IWorldGenerator> registeredGenerators = (Set<IWorldGenerator>) regField.get(null);
-                for (IWorldGenerator gen : registeredGenerators)
+                if (target.isInstance(gen))
                 {
-                    if (target.isInstance(gen))
-                    {
-                        otherModGeneratorsWhitelist.add(gen);
-                        GalacticraftCore.logger.info("Whitelisting " + logString + " on planets.");
-                        return;
-                    }
+                    otherModGeneratorsWhitelist.add(gen);
+                    GalacticraftCore.logger.info("Whitelisting " + logString + " on planets.");
+                    return;
                 }
             }
         } catch (Exception e)
@@ -370,9 +367,8 @@ public class TransformerHooks
         EntityPlayerSP player = FMLClientHandler.instance().getClient().player;
         if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld)
         {
-            float var20 = ((float) (player.posY) - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
+            float var20 = ((float) player.posY - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
             var20 = MathHelper.sqrt(var20);
-            final float var21 = Math.max(1.0F - var20 * 40.0F, 0.0F);
 
             Vec3d vec = world.getFogColor(1.0F);
 
@@ -386,7 +382,7 @@ public class TransformerHooks
     public static Vec3d getSkyColorHook(World world)
     {
         EntityPlayerSP player = FMLClientHandler.instance().getClient().player;
-        if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld || (player != null && player.posY > Constants.OVERWORLD_CLOUD_HEIGHT && player.getRidingEntity() instanceof EntitySpaceshipBase))
+        if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld || player != null && player.posY > Constants.OVERWORLD_CLOUD_HEIGHT && player.getRidingEntity() instanceof EntitySpaceshipBase)
         {
             float f1 = world.getCelestialAngle(1.0F);
             float f2 = MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.5F;
@@ -586,7 +582,7 @@ public class TransformerHooks
         }
 
         EntityPlayer player = Minecraft.getMinecraft().player;
-        if (player.getRidingEntity() != null && player.getRidingEntity() instanceof ICameraZoomEntity)
+        if (player.getRidingEntity() instanceof ICameraZoomEntity)
         {
             return ((ICameraZoomEntity) player.getRidingEntity()).getCameraZoom();
         }
@@ -618,7 +614,7 @@ public class TransformerHooks
 
     public static boolean isGrating(boolean orig, Block b)
     {
-        return orig || (b instanceof BlockGrating && b != GCBlocks.grating && MinecraftForgeClient.getRenderLayer() == BlockRenderLayer.TRANSLUCENT);
+        return orig || b instanceof BlockGrating && b != GCBlocks.grating && MinecraftForgeClient.getRenderLayer() == BlockRenderLayer.TRANSLUCENT;
     }
 
     public static float armorDamageHookF(EntityLivingBase entity)
@@ -636,15 +632,15 @@ public class TransformerHooks
             // Either no rain or it's a vanilla dimension
             return result;
         }
-        IWeatherProvider moddedProvider = ((IWeatherProvider) world.provider);
+        IWeatherProvider moddedProvider = (IWeatherProvider) world.provider;
 
         random.setSeed(rendererUpdateCount * 312987231L);
         Entity entity = mc.getRenderViewEntity();
         BlockPos blockpos = new BlockPos(entity);
         int i = 10;
-        double x = 0.0D;
-        double y = 0.0D;
-        double z = 0.0D;
+        double x;
+        double y;
+        double z;
         double xx = 0.0D;
         double yy = 0.0D;
         double zz = 0.0D;
@@ -662,7 +658,6 @@ public class TransformerHooks
         for (int l = 0; l < k; ++l)
         {
             BlockPos blockpos1 = world.getPrecipitationHeight(blockpos.add(random.nextInt(i) - random.nextInt(i), 0, random.nextInt(i) - random.nextInt(i)));
-            Biome biome = world.getBiome(blockpos1);
 
             if (blockpos1.getY() <= blockpos.getY() + i && blockpos1.getY() >= blockpos.getY() - i)
             {
@@ -692,7 +687,7 @@ public class TransformerHooks
                     }
                 } else
                 {
-                    mc.world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, blockpos1.getX() + xd, blockpos1.getY() + 0.1D - axisalignedbb.minY, blockpos1.getZ() + zd, 0.0D, 0.0D, 0.0D, new int[0]);
+                    mc.world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, blockpos1.getX() + xd, blockpos1.getY() + 0.1D - axisalignedbb.minY, blockpos1.getZ() + zd, 0.0D, 0.0D, 0.0D);
                 }
             }
         }

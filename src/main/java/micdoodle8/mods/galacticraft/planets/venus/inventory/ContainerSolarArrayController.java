@@ -20,7 +20,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerSolarArrayController extends Container
 {
 
-    private TileEntitySolarArrayController tileEntity;
+    private final TileEntitySolarArrayController tileEntity;
 
     public ContainerSolarArrayController(InventoryPlayer par1InventoryPlayer, TileEntitySolarArrayController solarGen)
     {

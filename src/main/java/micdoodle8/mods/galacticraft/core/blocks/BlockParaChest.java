@@ -12,7 +12,6 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -44,7 +43,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityParaChest;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class BlockParaChest extends BlockContainer implements ITileEntityProvider, IShiftDescription, ISortableBlock
+public class BlockParaChest extends BlockContainer implements IShiftDescription, ISortableBlock
 {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
@@ -56,7 +55,6 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
         super(Material.WOOD);
         this.setHardness(3.0F);
         this.setSoundType(SoundType.WOOD);
-//        this.setBlockBounds(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
         this.setTranslationKey(assetName);
         this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
     }
@@ -112,10 +110,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
     {
-        if (worldIn.isRemote)
-        {
-            return true;
-        } else
+        if (!worldIn.isRemote)
         {
             IInventory iinventory = this.getInventory(worldIn, pos);
 
@@ -124,8 +119,8 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
                 playerIn.openGui(GalacticraftCore.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
             }
 
-            return true;
         }
+        return true;
     }
 
     @Override
@@ -157,21 +152,17 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
             {
                 ItemStack itemstack = tileentitychest.getStackInSlot(j1);
 
-                if (itemstack != null)
+                float f = syncRandom.nextFloat() * 0.8F + 0.1F;
+                float f1 = syncRandom.nextFloat() * 0.8F + 0.1F;
+                EntityItem entityitem;
+
+                for (float f2 = syncRandom.nextFloat() * 0.8F + 0.1F; !itemstack.isEmpty(); worldIn.spawnEntity(entityitem))
                 {
-
-                    float f = syncRandom.nextFloat() * 0.8F + 0.1F;
-                    float f1 = syncRandom.nextFloat() * 0.8F + 0.1F;
-                    EntityItem entityitem;
-
-                    for (float f2 = syncRandom.nextFloat() * 0.8F + 0.1F; !itemstack.isEmpty(); worldIn.spawnEntity(entityitem))
-                    {
-                        entityitem = new EntityItem(worldIn, pos.getX() + f, pos.getY() + f1, pos.getZ() + f2, itemstack.splitStack(syncRandom.nextInt(21) + 10));
-                        float f3 = 0.05F;
-                        entityitem.motionX = (float) syncRandom.nextGaussian() * f3;
-                        entityitem.motionY = (float) syncRandom.nextGaussian() * f3 + 0.2F;
-                        entityitem.motionZ = (float) syncRandom.nextGaussian() * f3;
-                    }
+                    entityitem = new EntityItem(worldIn, pos.getX() + f, pos.getY() + f1, pos.getZ() + f2, itemstack.splitStack(syncRandom.nextInt(21) + 10));
+                    float f3 = 0.05F;
+                    entityitem.motionX = (float) syncRandom.nextGaussian() * f3;
+                    entityitem.motionY = (float) syncRandom.nextGaussian() * f3 + 0.2F;
+                    entityitem.motionZ = (float) syncRandom.nextGaussian() * f3;
                 }
             }
 
@@ -253,7 +244,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getIndex();
+        return state.getValue(FACING).getIndex();
     }
 
     @Override

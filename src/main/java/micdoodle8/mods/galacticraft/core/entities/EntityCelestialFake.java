@@ -19,7 +19,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.MathHelper;
@@ -34,13 +33,10 @@ import io.netty.buffer.ByteBuf;
 
 public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnoreShift
 {
-
-    private boolean lastShouldMove;
     private UUID persistantRiderUUID;
     private Boolean shouldMoveClient;
     private Boolean shouldMoveServer;
-    private boolean hasReceivedPacket;
-    private ArrayList prevData;
+    private List<Object> prevData;
     private boolean networkDataChanged;
 
     public EntityCelestialFake(World var1)
@@ -103,7 +99,7 @@ public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnore
 
         final List<Entity> var15 = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
 
-        if (var15 != null && !var15.isEmpty())
+        if (!var15.isEmpty())
         {
             for (Entity entity : var15)
             {
@@ -158,8 +154,6 @@ public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnore
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt)
     {
-        final NBTTagList nbttaglist = new NBTTagList();
-
         UUID id = this.getOwnerUUID();
 
         if (id != null)
@@ -181,15 +175,13 @@ public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnore
         if (this.world.isRemote)
         {
             this.motionY = this.motionX = this.motionZ = 0.0F;
-
-            this.lastShouldMove = false;
         }
     }
 
     @Override
-    public ArrayList<Object> getNetworkedData()
+    public List<Object> getNetworkedData()
     {
-        final ArrayList<Object> objList = new ArrayList<Object>();
+        List<Object> objList = new ArrayList<>();
 
         if (this.world.isRemote)
         {
@@ -239,7 +231,6 @@ public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnore
         {
             if (this.world.isRemote)
             {
-                this.hasReceivedPacket = true;
                 this.shouldMoveServer = buffer.readBoolean();
 
                 // Check has correct rider on client
@@ -341,12 +332,6 @@ public class EntityCelestialFake extends EntityAdvancedMotion implements IIgnore
     public String getName()
     {
         return "";
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return false;
     }
 
     @Override

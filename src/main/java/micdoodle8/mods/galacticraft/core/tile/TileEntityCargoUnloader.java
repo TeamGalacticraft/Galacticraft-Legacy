@@ -98,7 +98,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
         {
             final TileEntity pad = thisVec.getTileEntityOnSide(this.world, dir);
 
-            if (pad != null && pad instanceof TileEntityMulti)
+            if (pad instanceof TileEntityMulti)
             {
                 final TileEntity mainTile = ((TileEntityMulti) pad).getMainBlockTile();
 
@@ -108,7 +108,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
                     foundFuelable = true;
                     break;
                 }
-            } else if (pad != null && pad instanceof ICargoEntity)
+            } else if (pad instanceof ICargoEntity)
             {
                 this.attachedFuelable = (ICargoEntity) pad;
                 foundFuelable = true;
@@ -133,9 +133,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
     @Override
     public int[] getSlotsForFace(EnumFacing side)
     {
-        return side != this.getElectricInputDirection() ? new int[]
-        {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14} : new int[]
-        {};
+        return side == this.getElectricInputDirection() ? new int[] {} : new int[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
     }
 
     @Override
@@ -181,7 +179,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
 
     public EnumCargoLoadingState addCargo(ItemStack stack, boolean doAdd)
     {
-        int count = 1;
+        int count;
 
         for (count = 1; count < this.getInventory().size(); count++)
         {
@@ -252,10 +250,10 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockCargoLoader)
         {
-            return (state.getValue(BlockCargoLoader.FACING));
+            return state.getValue(BlockCargoLoader.FACING);
         }
         return EnumFacing.NORTH;
     }
@@ -263,7 +261,7 @@ public class TileEntityCargoUnloader extends TileBaseElectricBlockWithInventory 
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
     
     @Override

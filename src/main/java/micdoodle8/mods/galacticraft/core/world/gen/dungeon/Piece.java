@@ -45,7 +45,10 @@ public abstract class Piece extends StructureComponent
 
     protected StructureBoundingBox getExtension(EnumFacing direction, int length, int width)
     {
-        int blockX, blockZ, sizeX, sizeZ;
+        int blockX;
+        int blockZ;
+        int sizeX;
+        int sizeZ;
         switch (direction)
         {
         case NORTH:

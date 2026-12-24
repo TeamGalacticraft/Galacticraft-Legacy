@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.energy.tile;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.power.IEnergyStorageGC;
 import net.minecraft.nbt.NBTTagCompound;
 
@@ -15,7 +17,14 @@ public class EnergyStorage implements IEnergyStorageGC
 
     protected float energy;
     protected float capacity;
+    /*
+     * Sets the maximum energy transfer rate on input Call this AFTER
+     * setMaxExtract().
+     */
+    @Getter
+    @Setter
     protected float maxReceive;
+    @Getter
     protected float maxExtract;
     protected float maxExtractRemaining;
 
@@ -65,15 +74,6 @@ public class EnergyStorage implements IEnergyStorageGC
     }
 
     /*
-     * Sets the maximum energy transfer rate on input Call this AFTER
-     * setMaxExtract().
-     */
-    public void setMaxReceive(float maxReceive)
-    {
-        this.maxReceive = maxReceive;
-    }
-
-    /*
      * Sets the energy consumption rate in gJ/t (For machines, this is the
      * energy used per tick.) (For energy sources, this is the maximum output.)
      * Also sets the receive rate at a default value of 2 * the energy
@@ -91,16 +91,6 @@ public class EnergyStorage implements IEnergyStorageGC
     public void setEnergyStored(float energy)
     {
         this.energy = Math.max(0, Math.min(energy, this.capacity));
-    }
-
-    public float getMaxReceive()
-    {
-        return this.maxReceive;
-    }
-
-    public float getMaxExtract()
-    {
-        return this.maxExtract;
     }
 
     @Override
@@ -170,7 +160,7 @@ public class EnergyStorage implements IEnergyStorageGC
         if (obj instanceof EnergyStorage)
         {
             EnergyStorage storage = (EnergyStorage) obj;
-            return (storage.getEnergyStoredGC() == energy && storage.getCapacityGC() == capacity && storage.getMaxReceive() == maxReceive && storage.getMaxExtract() == maxExtract);
+            return storage.getEnergyStoredGC() == this.energy && storage.getCapacityGC() == this.capacity && storage.getMaxReceive() == this.maxReceive && storage.getMaxExtract() == this.maxExtract;
         }
         return false;
     }

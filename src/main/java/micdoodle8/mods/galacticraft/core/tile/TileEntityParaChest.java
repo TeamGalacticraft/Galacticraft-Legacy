@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.Iterator;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -39,20 +38,20 @@ import io.netty.buffer.ByteBuf;
 public class TileEntityParaChest extends TileEntityAdvanced implements IInventorySettable, IScaleableFuelLevel
 {
 
-    private final int tankCapacity = 5000;
-    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(this.tankCapacity);
+    private static final int TANK_CAPACITY = 5000;
+    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(TANK_CAPACITY);
 
-    public boolean adjacentChestChecked = false;
+    public boolean adjacentChestChecked;
     public float lidAngle;
     public float prevLidAngle;
     public int numUsingPlayers;
-    @NetworkedField(targetSide = Side.CLIENT) public EnumDyeColor color = EnumDyeColor.RED;
+    @NetworkedField(targetSide = Side.CLIENT) public EnumDyeColor color;
 
     public TileEntityParaChest()
     {
         super("container.parachest.name");
         this.color = EnumDyeColor.RED;
-        inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
 
     @Override
@@ -70,7 +69,7 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
     {
         final double fuelLevel = this.fuelTank.getFluid() == null ? 0 : this.fuelTank.getFluid().amount;
 
-        return (int) (fuelLevel * i / this.tankCapacity);
+        return (int) (fuelLevel * i / TANK_CAPACITY);
     }
 
     @Override
@@ -100,7 +99,7 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
         int size = nbt.getInteger("chestContentLength");
         if ((size - 3) % 18 != 0)
         {
-            size += 18 - ((size - 3) % 18);
+            size += 18 - (size - 3) % 18;
         }
         this.inventory = NonNullList.withSize(size, ItemStack.EMPTY);
 
@@ -157,14 +156,11 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
         {
             this.numUsingPlayers = 0;
             f = 5.0F;
-            List<?> list = this.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB(this.getPos().getX() - f, this.getPos().getY() - f, this.getPos().getZ() - f,
+            List<EntityPlayer> list = this.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB(this.getPos().getX() - f, this.getPos().getY() - f, this.getPos().getZ() - f,
                 this.getPos().getX() + 1 + f, this.getPos().getY() + 1 + f, this.getPos().getZ() + 1 + f));
-            Iterator<?> iterator = list.iterator();
 
-            while (iterator.hasNext())
+            for (EntityPlayer entityplayer : list)
             {
-                EntityPlayer entityplayer = (EntityPlayer) iterator.next();
-
                 if (entityplayer.openContainer instanceof ContainerParaChest)
                 {
                     ++this.numUsingPlayers;
@@ -258,7 +254,7 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
     @Override
     public void closeInventory(EntityPlayer player)
     {
-        if (this.getBlockType() != null && this.getBlockType() instanceof BlockParaChest)
+        if (this.getBlockType() instanceof BlockParaChest)
         {
             --this.numUsingPlayers;
             this.world.addBlockEvent(this.getPos(), this.getBlockType(), 1, this.numUsingPlayers);
@@ -307,7 +303,7 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
 
         if (this.world.isRemote && color != this.color)
         {
-            this.world.markBlockRangeForRenderUpdate(getPos(), getPos());
+            this.world.markBlockRangeForRenderUpdate(this.getPos(), this.getPos());
         }
     }
 }

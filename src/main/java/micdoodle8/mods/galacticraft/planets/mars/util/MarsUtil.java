@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.util;
 
-import java.util.HashMap;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerParaChest;
@@ -29,13 +30,12 @@ import net.minecraft.item.ItemStack;
 
 public class MarsUtil
 {
-
-    public static void addRocketBenchT2Recipe(ItemStack result, HashMap<Integer, ItemStack> input)
+    public static void addRocketBenchT2Recipe(ItemStack result, Map<Integer, ItemStack> input)
     {
         GalacticraftRegistry.addT2RocketRecipe(new NasaWorkbenchRecipe(result, input));
     }
 
-    public static void adCargoRocketRecipe(ItemStack result, HashMap<Integer, ItemStack> input)
+    public static void addCargoRocketRecipe(ItemStack result, Map<Integer, ItemStack> input)
     {
         GalacticraftRegistry.addCargoRocketRecipe(new NasaWorkbenchRecipe(result, input));
     }

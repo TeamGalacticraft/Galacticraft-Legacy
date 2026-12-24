@@ -11,7 +11,6 @@ import net.minecraft.block.SoundType;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
@@ -35,9 +34,6 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 
 public class ItemFlag extends Item implements IHoldableItemCustom, ISortableItem, GCRarity
 {
-
-    public int placeProgress;
-
     public ItemFlag(String assetName)
     {
         super();
@@ -76,7 +72,7 @@ public class ItemFlag extends Item implements IHoldableItemCustom, ISortableItem
             var7 = 1.0F;
         }
 
-        if (var7 == 1.0F && var12 != null && var12.typeOfHit == RayTraceResult.Type.BLOCK)
+        if (var7 == 1.0F && var12.typeOfHit == RayTraceResult.Type.BLOCK)
         {
             final BlockPos pos = var12.getBlockPos();
 
@@ -126,12 +122,6 @@ public class ItemFlag extends Item implements IHoldableItemCustom, ISortableItem
     public int getMaxItemUseDuration(ItemStack par1ItemStack)
     {
         return 72000;
-    }
-
-    @Override
-    public EnumAction getItemUseAction(ItemStack par1ItemStack)
-    {
-        return EnumAction.NONE;
     }
 
     @Override

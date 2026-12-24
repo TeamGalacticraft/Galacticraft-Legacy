@@ -28,10 +28,10 @@ public class BiomeDecoratorMoon extends BiomeDecorator
     private World world;
     private Random randomGenerator;
 
-    private WorldGenerator dirtGen;
-    private WorldGenerator cheeseGen;
-    private WorldGenerator copperGen;
-    private WorldGenerator tinGen;
+    private final WorldGenerator dirtGen;
+    private final WorldGenerator cheeseGen;
+    private final WorldGenerator copperGen;
+    private final WorldGenerator tinGen;
 
     public BiomeDecoratorMoon()
     {
@@ -42,7 +42,7 @@ public class BiomeDecoratorMoon extends BiomeDecorator
     }
 
     @Override
-    public void decorate(World worldIn, Random random, Biome p_180292_3_, BlockPos pos)
+    public void decorate(World worldIn, Random random, Biome biome, BlockPos pos)
     {
         if (this.world != null)
         {
@@ -69,7 +69,7 @@ public class BiomeDecoratorMoon extends BiomeDecorator
 
     private void generateMoon()
     {
-        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, this.randomGenerator, chunkPos));
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, this.randomGenerator, this.chunkPos));
         this.genStandardOre(20, this.dirtGen, 0, 200);
         if (!ConfigManagerCore.disableCopperMoon)
         {
@@ -99,6 +99,6 @@ public class BiomeDecoratorMoon extends BiomeDecorator
                 }
             }
         }
-        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, this.randomGenerator, chunkPos));
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, this.randomGenerator, this.chunkPos));
     }
 }

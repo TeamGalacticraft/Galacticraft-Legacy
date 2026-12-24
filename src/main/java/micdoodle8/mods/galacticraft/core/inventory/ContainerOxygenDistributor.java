@@ -22,7 +22,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDistributor;
 public class ContainerOxygenDistributor extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerOxygenDistributor(InventoryPlayer par1InventoryPlayer, TileEntityOxygenDistributor distributor)
     {
@@ -59,7 +59,7 @@ public class ContainerOxygenDistributor extends Container
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1)
     {
         ItemStack var2 = ItemStack.EMPTY;
-        final Slot slot = (Slot) this.inventorySlots.get(par1);
+        final Slot slot = this.inventorySlots.get(par1);
         final int b = this.inventorySlots.size();
 
         if (slot != null && slot.getHasStack())

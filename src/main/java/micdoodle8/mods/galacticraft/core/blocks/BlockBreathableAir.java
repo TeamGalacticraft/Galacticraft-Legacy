@@ -112,7 +112,7 @@ public class BlockBreathableAir extends BlockAir
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(THERMAL) ? 1 : 0);
+        return state.getValue(THERMAL) ? 1 : 0;
     }
 
     @Override

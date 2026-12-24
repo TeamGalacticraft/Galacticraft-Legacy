@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -198,9 +199,9 @@ public class TileEntityBuggyFueler extends TileEntityMulti implements IMultiBloc
     }
 
     @Override
-    public HashSet<ILandingPadAttachable> getConnectedTiles()
+    public Set<ILandingPadAttachable> getConnectedTiles()
     {
-        HashSet<ILandingPadAttachable> connectedTiles = new HashSet<>();
+        Set<ILandingPadAttachable> connectedTiles = new HashSet<>();
 
         for (int x = -2; x < 3; x++)
         {

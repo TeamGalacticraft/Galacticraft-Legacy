@@ -29,6 +29,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCargoLoader;
@@ -40,11 +41,12 @@ import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescription, ISortableBlock
 {
 
-    private enum EnumLoaderType implements IStringSerializable
+    public enum EnumLoaderType implements IStringSerializable
     {
 
         CARGO_LOADER(METADATA_CARGO_LOADER, "cargo_loader"), CARGO_UNLOADER(METADATA_CARGO_UNLOADER, "cargo_unloader");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -52,11 +54,6 @@ public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescrip
         {
             this.meta = meta;
             this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return this.meta;
         }
 
         @Override

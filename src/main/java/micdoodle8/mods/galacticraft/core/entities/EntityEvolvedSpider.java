@@ -75,7 +75,7 @@ public class EntityEvolvedSpider extends EntitySpider implements IEntityBreathab
 
         // onInitialSpawn is called for EntitySpider, which has a chance of
         // adding a vanilla skeleton, remove these
-        for (Entity entity : getPassengers())
+        for (Entity entity : this.getPassengers())
         {
             entity.dismountRidingEntity();
             if (!(entity instanceof EntitySkeleton))
@@ -91,7 +91,7 @@ public class EntityEvolvedSpider extends EntitySpider implements IEntityBreathab
         {
             EntityEvolvedSkeleton entityskeleton = new EntityEvolvedSkeleton(this.world);
             entityskeleton.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, 0.0F);
-            entityskeleton.onInitialSpawn(difficulty, (IEntityLivingData) null);
+            entityskeleton.onInitialSpawn(difficulty, null);
             this.world.spawnEntity(entityskeleton);
             entityskeleton.startRiding(this);
         }

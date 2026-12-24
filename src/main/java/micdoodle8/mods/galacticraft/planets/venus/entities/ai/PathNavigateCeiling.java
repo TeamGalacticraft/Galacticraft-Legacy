@@ -46,7 +46,7 @@ public class PathNavigateCeiling extends PathNavigate
     @Override
     protected Vec3d getEntityPosition()
     {
-        return new Vec3d(this.entity.posX, (double) this.getPathablePosY(), this.entity.posZ);
+        return new Vec3d(this.entity.posX, this.getPathablePosY(), this.entity.posZ);
     }
 
     private int getPathablePosY()
@@ -83,8 +83,8 @@ public class PathNavigateCeiling extends PathNavigate
                 sizeZ = sizeZ - 2;
                 double d4 = 1.0D / Math.abs(d0);
                 double d5 = 1.0D / Math.abs(d1);
-                double d6 = (double) (i) - current.x;
-                double d7 = (double) (j) - current.z;
+                double d6 = (double) i - current.x;
+                double d7 = (double) j - current.z;
 
                 if (d0 >= 0.0D)
                 {
@@ -144,8 +144,8 @@ public class PathNavigateCeiling extends PathNavigate
             {
                 for (int l = j; l < j + sizeZ; ++l)
                 {
-                    double d0 = (double) k + 0.5D - currentPos.x;
-                    double d1 = (double) l + 0.5D - currentPos.z;
+                    double d0 = k + 0.5D - currentPos.x;
+                    double d1 = l + 0.5D - currentPos.z;
 
                     if (d0 * distanceX + d1 * distanceZ >= 0.0D)
                     {

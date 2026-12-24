@@ -33,7 +33,6 @@ import micdoodle8.mods.galacticraft.core.world.gen.EnumCraterSize;
  */
 public abstract class ChunkProviderSpace extends ChunkProviderBase
 {
-
     protected final Random rand;
 
     private final GradientNoise noiseGen1;
@@ -48,14 +47,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
 
     private Biome[] biomesForGeneration = this.getBiomesForGeneration();
 
-    private final double TERRAIN_HEIGHT_MOD = this.getHeightModifier();
-    private final double SMALL_FEATURE_HEIGHT_MOD = this.getSmallFeatureHeightModifier();
-    private final double MOUNTAIN_HEIGHT_MOD = this.getMountainHeightModifier();
-    private final double VALLEY_HEIGHT_MOD = this.getValleyHeightModifier();
-    private final int CRATER_PROB = this.getCraterProbability();
-
     // DO NOT CHANGE
-    private final int MID_HEIGHT = this.getSeaLevel();
     private static final int CHUNK_SIZE = 16;
     private static final double MAIN_FEATURE_FILTER_MOD = 4;
     private static final double LARGE_FEATURE_FILTER_MOD = 8;
@@ -63,9 +55,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
 
     private List<MapGenBaseMeta> worldGenerators;
 
-    
-    
-    public ChunkProviderSpace(World world, long seed, boolean mapFeaturesEnabled)
+    public ChunkProviderSpace(World world, long seed)
     {
         this.world = world;
         this.rand = new Random(seed);
@@ -92,15 +82,15 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
         {
             for (int z = 0; z < CHUNK_SIZE; z++)
             {
-                final double baseHeight = this.noiseGen1.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * this.TERRAIN_HEIGHT_MOD;
-                final double smallHillHeight = this.noiseGen2.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * this.SMALL_FEATURE_HEIGHT_MOD;
+                final double baseHeight = this.noiseGen1.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * this.getHeightModifier();
+                final double smallHillHeight = this.noiseGen2.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * this.getSmallFeatureHeightModifier();
                 double mountainHeight = Math.abs(this.noiseGen3.evalNoise(chunkX * 16 + x, chunkZ * 16 + z));
                 double valleyHeight = Math.abs(this.noiseGen4.evalNoise(chunkX * 16 + x, chunkZ * 16 + z));
                 final double featureFilter = this.noiseGen5.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * MAIN_FEATURE_FILTER_MOD;
                 final double largeFilter = this.noiseGen6.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * LARGE_FEATURE_FILTER_MOD;
                 final double smallFilter = this.noiseGen7.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * SMALL_FEATURE_FILTER_MOD - 0.5;
-                mountainHeight = this.lerp(smallHillHeight, mountainHeight * this.MOUNTAIN_HEIGHT_MOD, this.fade(this.clamp(mountainHeight * 2, 0, 1)));
-                valleyHeight = this.lerp(smallHillHeight, valleyHeight * this.VALLEY_HEIGHT_MOD - this.VALLEY_HEIGHT_MOD + 9, this.fade(this.clamp((valleyHeight + 2) * 4, 0, 1)));
+                mountainHeight = this.lerp(smallHillHeight, mountainHeight * this.getMountainHeightModifier(), this.fade(this.clamp(mountainHeight * 2, 0, 1)));
+                valleyHeight = this.lerp(smallHillHeight, valleyHeight * this.getValleyHeightModifier() - this.getValleyHeightModifier() + 9, this.fade(this.clamp((valleyHeight + 2) * 4, 0, 1)));
 
                 double yDev = this.lerp(valleyHeight, mountainHeight, this.fade(largeFilter));
                 yDev = this.lerp(smallHillHeight, yDev, smallFilter);
@@ -108,7 +98,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
 
                 for (int y = 0; y < 255; y++)
                 {
-                    if (y < this.MID_HEIGHT + yDev)
+                    if (y < this.getSeaLevel() + yDev)
                     {
                         primer.setBlockState(x, y, z, this.getStoneBlock().getBlock().getStateFromMeta(this.getStoneBlock().getMetadata()));
                     }
@@ -143,11 +133,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
         {
             return min;
         }
-        if (x > max)
-        {
-            return max;
-        }
-        return x;
+        return Math.min(x, max);
     }
 
     public void replaceBiomeBlocks(int x, int z, ChunkPrimer primer, Biome[] biomesIn)
@@ -167,7 +153,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
 
                 for (int var16 = 255 - 1; var16 >= 0; --var16)
                 {
-                    if (var16 <= 0 + this.rand.nextInt(5))
+                    if (var16 <= this.rand.nextInt(5))
                     {
                         primer.setBlockState(var8, var16, var9, Blocks.BEDROCK.getDefaultState());
                     } else
@@ -188,12 +174,6 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
                                     var14m = 0;
                                     var15 = this.getStoneBlock().getBlock();
                                     var15m = this.getStoneBlock().getMetadata();
-                                } else if (var16 >= var5 - -16 && var16 <= var5 + 1)
-                                {
-                                    var14 = this.getGrassBlock().getBlock();
-                                    var14m = this.getGrassBlock().getMetadata();
-                                    var14 = this.getDirtBlock().getBlock();
-                                    var14m = this.getDirtBlock().getMetadata();
                                 }
 
                                 var13 = var12;
@@ -269,9 +249,9 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
                 {
                     for (int z = 0; z < CHUNK_SIZE; z++)
                     {
-                        if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen5.evalNoise(cx * 16 + x, cz * 16 + z) / this.CRATER_PROB)
+                        if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen5.evalNoise(cx * 16 + x, cz * 16 + z) / this.getCraterProbability())
                         {
-                            final Random random = new Random(cx * 16 + x + (cz * 16 + z) * 5000);
+                            final Random random = new Random(cx * 16L + x + (cz * 16L + z) * 5000);
                             final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
                             final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE + 15;
                             this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
@@ -288,8 +268,8 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
         {
             for (int z = 0; z < CHUNK_SIZE; z++)
             {
-                double xDev = craterX - (chunkX + x);
-                double zDev = craterZ - (chunkZ + z);
+                double xDev = (double) craterX - (chunkX + x);
+                double zDev = (double) craterZ - (chunkZ + z);
                 if (xDev * xDev + zDev * zDev < size * size)
                 {
                     xDev /= size;
@@ -357,7 +337,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
     /**
      * Do not return null
      *
-     * @return The biome generator for this world, handles ore, flower, etc
+     * @return The biome generator for this world, handles ore, flower, etc.
      *         generation. See GCBiomeDecoratorBase.
      */
     protected abstract BiomeDecoratorSpace getBiomeGenerator();

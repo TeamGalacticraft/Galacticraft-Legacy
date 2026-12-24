@@ -13,6 +13,11 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.TemplateManager;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
 public abstract class DirectionalPieceVenus extends PieceVenus
 {
 
@@ -25,16 +30,6 @@ public abstract class DirectionalPieceVenus extends PieceVenus
     public DirectionalPieceVenus(DungeonConfigurationVenus configuration, EnumFacing direction)
     {
         super(configuration);
-        this.direction = direction;
-    }
-
-    public EnumFacing getDirection()
-    {
-        return direction;
-    }
-
-    public void setDirection(EnumFacing direction)
-    {
         this.direction = direction;
     }
 
@@ -72,9 +67,8 @@ public abstract class DirectionalPieceVenus extends PieceVenus
         int randDir = rand.nextInt(3);
         do
         {
-            randomDir = EnumFacing.byHorizontalIndex((getDirection().getOpposite().getHorizontalIndex() + 1 + randDir) % 4);
-            StructureBoundingBox extension =
-                getExtension(randomDir, this.configuration.getHallwayLengthMin() + rand.nextInt(this.configuration.getHallwayLengthMax() - this.configuration.getHallwayLengthMin()), 5);
+            randomDir = EnumFacing.byHorizontalIndex((this.getDirection().getOpposite().getHorizontalIndex() + 1 + randDir) % 4);
+            StructureBoundingBox extension = this.getExtension(randomDir, this.configuration.getHallwayLengthMin() + rand.nextInt(this.configuration.getHallwayLengthMax() - this.configuration.getHallwayLengthMin()), 5);
             blockX = extension.minX;
             blockZ = extension.minZ;
             sizeX = extension.maxX - extension.minX;

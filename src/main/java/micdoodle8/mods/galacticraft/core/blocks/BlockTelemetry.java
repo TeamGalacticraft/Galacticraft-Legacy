@@ -67,13 +67,13 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
                 break;
         }
 
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
     }
 
     @Override
     public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
     {
-        final int metadata = getMetaFromState(world.getBlockState(pos));
+        final int metadata = this.getMetaFromState(world.getBlockState(pos));
         final int facing = metadata & 3;
         int change = 0;
 
@@ -97,8 +97,8 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
             case 5:
                 change = 0;
         }
-        change += (12 & metadata);
-        world.setBlockState(pos, getStateFromMeta(change), 2);
+        change += 12 & metadata;
+        world.setBlockState(pos, this.getStateFromMeta(change), 2);
 
         return true;
     }

@@ -20,7 +20,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 /***
  * Sends basic tile load configuration data e.g. facing (if not obtainable from
  * blockState) to the client.
- * 
+ * <p>
  * IMPORTANT: call this.clientValidate() from the tile's validate() method
  */
 public interface ITileClientUpdates

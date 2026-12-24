@@ -30,14 +30,14 @@ public class CanisterRecipes extends ShapelessRecipes
      * Used to check if a recipe matches current crafting inventory
      */
     @Override
-    public boolean matches(InventoryCrafting p_77569_1_, World p_77569_2_)
+    public boolean matches(InventoryCrafting crafting, World world)
     {
         ItemStack itemCanister = ItemStack.EMPTY;
         ItemStack itemTank = ItemStack.EMPTY;
 
-        for (int i = 0; i < p_77569_1_.getSizeInventory(); ++i)
+        for (int i = 0; i < crafting.getSizeInventory(); ++i)
         {
-            ItemStack itemstack1 = p_77569_1_.getStackInSlot(i);
+            ItemStack itemstack1 = crafting.getStackInSlot(i);
 
             if (!itemstack1.isEmpty())
             {

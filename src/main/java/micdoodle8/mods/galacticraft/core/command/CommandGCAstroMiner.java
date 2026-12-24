@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.command;
 
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.command.CommandBase;
@@ -54,7 +55,7 @@ public class CommandGCAstroMiner extends CommandBase
         {
             return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -68,11 +69,11 @@ public class CommandGCAstroMiner extends CommandBase
     {
         if (args.length > 2)
         {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)), new Object[0]);
+            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
         if (args.length < 1)
         {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)), new Object[0]);
+            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         int type = 0;
@@ -101,7 +102,7 @@ public class CommandGCAstroMiner extends CommandBase
         // Proceed if syntax of show|reset|set<number> was correct
         if (type > 0)
         {
-            EntityPlayerMP playerBase = null;
+            EntityPlayerMP playerBase;
             try
             {
                 if (args.length == 2)
@@ -118,15 +119,15 @@ public class CommandGCAstroMiner extends CommandBase
                     switch (type)
                     {
                         case 1:
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), "" + stats.getAstroMinerCount())));
+                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), String.valueOf(stats.getAstroMinerCount()))));
                             break;
                         case 2:
                             stats.setAstroMinerCount(0);
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), "" + 0)));
+                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), "0")));
                             break;
                         case 3:
                             stats.setAstroMinerCount(newvalue);
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), "" + newvalue)));
+                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("command.gcastrominer.count", PlayerUtil.getName(playerBase), String.valueOf(newvalue))));
                             break;
                     }
                 } else
@@ -135,9 +136,8 @@ public class CommandGCAstroMiner extends CommandBase
                 }
             } catch (final Exception e)
             {
-                throw new CommandException(e.getMessage(), new Object[0]);
+                throw new CommandException(e.getMessage());
             }
-            return;
         }
     }
 }

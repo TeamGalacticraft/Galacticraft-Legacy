@@ -71,8 +71,8 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
         if (keyID == 1)
         {
             GalacticraftCore.packetPipeline
-                .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
-                {laserTurret.getPos()}));
+                .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI, GCCoreUtil.getDimensionID(this.laserTurret.getWorld()), new Object[]
+                { this.laserTurret.getPos()}));
         } else
         {
             super.keyTyped(keyChar, keyID);
@@ -99,12 +99,12 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_low.name"), var5 + 6, var6 + 8, ColorUtil.to32BitColor(255, 75, 75, 75));
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_closest.name"), this.priorityClosest.x + 35, this.priorityClosest.y + 10 - mc.fontRenderer.FONT_HEIGHT / 2,
+        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_closest.name"), this.priorityClosest.x + 35, this.priorityClosest.y + 10 - this.mc.fontRenderer.FONT_HEIGHT / 2,
             ColorUtil.to32BitColor(255, 75, 75, 75));
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_health_low.name"), this.priorityLowestHealth.x + 35, this.priorityLowestHealth.y + 10 - mc.fontRenderer.FONT_HEIGHT / 2,
+        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_health_low.name"), this.priorityLowestHealth.x + 35, this.priorityLowestHealth.y + 10 - this.mc.fontRenderer.FONT_HEIGHT / 2,
             ColorUtil.to32BitColor(255, 75, 75, 75));
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.priority_health_high.name"), this.priorityHighestHealth.x + 35,
-            this.priorityHighestHealth.y + 10 - mc.fontRenderer.FONT_HEIGHT / 2, ColorUtil.to32BitColor(255, 75, 75, 75));
+            this.priorityHighestHealth.y + 10 - this.mc.fontRenderer.FONT_HEIGHT / 2, ColorUtil.to32BitColor(255, 75, 75, 75));
     }
 
     @Override
@@ -134,14 +134,14 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
             spinner.value++;
         }
 
-        this.laserTurret.priorityClosest = spinner == priorityClosest ? newVal : priorityClosest.value;
-        this.laserTurret.priorityLowestHealth = spinner == priorityLowestHealth ? newVal : priorityLowestHealth.value;
-        this.laserTurret.priorityHighestHealth = spinner == priorityHighestHealth ? newVal : priorityHighestHealth.value;
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+        this.laserTurret.priorityClosest = spinner == this.priorityClosest ? newVal : this.priorityClosest.value;
+        this.laserTurret.priorityLowestHealth = spinner == this.priorityLowestHealth ? newVal : this.priorityLowestHealth.value;
+        this.laserTurret.priorityHighestHealth = spinner == this.priorityHighestHealth ? newVal : this.priorityHighestHealth.value;
+        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
         {3, this.laserTurret.getPos(), this.laserTurret.priorityClosest}));
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
         {4, this.laserTurret.getPos(), this.laserTurret.priorityLowestHealth}));
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+        GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
         {5, this.laserTurret.getPos(), this.laserTurret.priorityHighestHealth}));
     }
 
@@ -156,13 +156,13 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
     {
         if (spinner == this.priorityClosest)
         {
-            return laserTurret.priorityClosest;
+            return this.laserTurret.priorityClosest;
         } else if (spinner == this.priorityLowestHealth)
         {
-            return laserTurret.priorityLowestHealth;
+            return this.laserTurret.priorityLowestHealth;
         } else if (spinner == this.priorityHighestHealth)
         {
-            return laserTurret.priorityHighestHealth;
+            return this.laserTurret.priorityHighestHealth;
         }
         return 0;
     }

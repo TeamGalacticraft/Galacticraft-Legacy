@@ -10,6 +10,8 @@ package micdoodle8.mods.galacticraft.planets.venus.blocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -51,6 +53,7 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
 
         WEB_0(0, "web_torch_0"), WEB_1(1, "web_torch_1");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -60,12 +63,7 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumWebType[] values = values();
+        private static final EnumWebType[] values = values();
 
         public static EnumWebType byMetadata(int meta)
         {
@@ -149,14 +147,14 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand)
     {
-        if (world.getBlockState(pos).getBlock().isReplaceable(world, pos) && this.canBlockStay(world, pos, this.getStateFromMeta(meta)))
+        if (world.getBlockState(pos).getBlock().isReplaceable(world, pos) && this.canBlockStay(world, pos))
         {
             return super.getStateForPlacement(world, pos, facing, hitX, hitY, hitZ, meta, placer, hand);
         }
         return world.getBlockState(pos);
     }
 
-    private boolean canBlockStay(World world, BlockPos pos, IBlockState state)
+    private boolean canBlockStay(World world, BlockPos pos)
     {
         IBlockState blockUp = world.getBlockState(pos.up());
         return blockUp.getMaterial().isSolid() || blockUp.getBlock() == this && blockUp.getValue(WEB_TYPE) == EnumWebType.WEB_0;
@@ -176,7 +174,7 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
 
     protected void checkAndDropBlock(World world, BlockPos pos, IBlockState state)
     {
-        if (!this.canBlockStay(world, pos, state))
+        if (!this.canBlockStay(world, pos))
         {
             this.dropBlockAsItem(world, pos, state, 0);
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
@@ -204,7 +202,7 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
     @Override
     public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune)
     {
-        ArrayList<ItemStack> ret = new ArrayList<ItemStack>();
+        List<ItemStack> ret = new ArrayList<>();
         ret.add(new ItemStack(this, 1, this.getMetaFromState(world.getBlockState(pos))));
         return ret;
     }
@@ -237,7 +235,7 @@ public class BlockTorchWeb extends Block implements IShearable, IShiftDescriptio
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumWebType) state.getValue(WEB_TYPE)).getMeta();
+        return state.getValue(WEB_TYPE).getMeta();
     }
 
     @Override

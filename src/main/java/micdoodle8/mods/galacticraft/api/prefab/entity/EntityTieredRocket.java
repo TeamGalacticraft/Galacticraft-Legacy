@@ -8,11 +8,11 @@
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
 import io.netty.buffer.ByteBuf;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
-import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
 import micdoodle8.mods.galacticraft.api.entity.IWorldTransferCallback;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
@@ -27,6 +27,8 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -41,33 +43,19 @@ import net.minecraft.world.WorldServer;
 /**
  * Do not include this prefab class in your released mod download.
  */
-public abstract class EntityTieredRocket extends EntityAutoRocket implements IRocketType, IDockable, IWorldTransferCallback, ICameraZoomEntity
+public abstract class EntityTieredRocket extends EntityAutoRocket implements IRocketType, IWorldTransferCallback, ICameraZoomEntity
 {
-
     public EnumRocketType rocketType;
     public float rumble;
     public int launchCooldown;
-    private final ArrayList<BlockVec3> preGenList = new ArrayList<>();
-    private Iterator<BlockVec3> preGenIterator = null;
-    static boolean preGenInProgress = false;
-    static Field marsConfigAllDimsAllowed;
-
-    static
-    {
-        try
-        {
-            Class<?> marsConfig = Class.forName("micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars");
-            marsConfigAllDimsAllowed = marsConfig.getField("launchControllerAllDims");
-        } catch (Exception ignore)
-        {
-        }
-    }
+    private final List<BlockVec3> preGenList = new ArrayList<>();
+    private Iterator<BlockVec3> preGenIterator;
+    static boolean preGenInProgress;
 
     public EntityTieredRocket(World par1World)
     {
         super(par1World);
         this.setSize(0.98F, 4F);
-//        this.yOffset = this.height / 2.0F;
     }
 
     public EntityTieredRocket(World world, double posX, double posY, double posZ)
@@ -95,17 +83,17 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 
         // This generates with a chunk radius of 12: so for 2 planets that's
         // 1250 chunks to pregen
-        // It starts at the centre and generates in circles radiating out in
+        // It starts at the center and generates in circles radiating out in
         // case it doesn't have time to finish
         // These will be done: 2 chunks per tick during IGNITE phase (so 800
-        // chunks during the 20 second launch countdown)
+        // chunks during the 20 seconds launch countdown)
         // then the ones that are left 1 chunk per tick during flight (normally
         // flight will last more than 450 ticks)
         // If the server is at less than 20tps then maybe some of the outermost
         // chunks won't be pre-generated but that's probably OK
         if (this.destinationFrequency == -1 && !EntityTieredRocket.preGenInProgress)
         {
-            ArrayList<Integer> toPreGen = new ArrayList<>();
+            List<Integer> toPreGen = new ArrayList<>();
             for (Planet planet : GalaxyRegistry.getRegisteredPlanets().values())
             {
                 if (planet.getDimensionID() == this.dimension)
@@ -270,7 +258,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list)
+    public void getNetworkedData(List<Object> list)
     {
         if (this.world.isRemote)
         {
@@ -321,18 +309,9 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
                         } else
                         // No rocket flight to non-Galacticraft dimensions other
                         // than the Overworld allowed unless config
-                        if ((this.targetDimension > 1 || this.targetDimension < -1) && marsConfigAllDimsAllowed != null)
+                        if ((this.targetDimension > 1 || this.targetDimension < -1) && ConfigManagerMars.launchControllerAllDims)
                         {
-                            try
-                            {
-                                if (marsConfigAllDimsAllowed.getBoolean(null))
-                                {
-                                    dimensionAllowed = true;
-                                }
-                            } catch (Exception e)
-                            {
-                                e.printStackTrace();
-                            }
+                            dimensionAllowed = true;
                         }
 
                         if (dimensionAllowed)
@@ -405,12 +384,11 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
         // Not launch controlled
         if (!this.world.isRemote)
         {
-            for (Entity e : this.getPassengers())
+            for (Entity entity : this.getPassengers())
             {
-                if (e instanceof EntityPlayerMP)
+                if (entity instanceof EntityPlayerMP)
                 {
-                    EntityPlayerMP player = (EntityPlayerMP) e;
-
+                    EntityPlayerMP player = (EntityPlayerMP) entity;
                     this.onTeleport(player);
                     GCPlayerStats stats = GCPlayerStats.get(player);
                     WorldUtil.toCelestialSelection(player, stats, this.getRocketTier());

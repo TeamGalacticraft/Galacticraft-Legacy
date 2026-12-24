@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -43,18 +44,16 @@ import io.netty.buffer.ByteBuf;
 
 public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBubbleProviderColored
 {
-
     public boolean active;
     public boolean lastActive;
 
-    public static HashSet<BlockVec3Dim> loadedTiles = new HashSet<>();
+    public static Set<BlockVec3Dim> loadedTiles = new HashSet<>();
     public float bubbleSize;
     @NetworkedField(targetSide = Side.CLIENT) public boolean shouldRenderBubble = true;
 
     public TileEntityOxygenDistributor()
     {
         super("container.oxygendistributor.name", 6000, 8);
-//        this.oxygenBubble = null;
         this.inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     }
 
@@ -78,8 +77,8 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     {
         if (!this.world.isRemote)
         {
-            int bubbleR = MathHelper.ceil(bubbleSize);
-            int bubbleR2 = (int) (bubbleSize * bubbleSize);
+            int bubbleR = MathHelper.ceil(this.bubbleSize);
+            int bubbleR2 = (int) (this.bubbleSize * this.bubbleSize);
             final int xMin = this.getPos().getX() - bubbleR;
             final int xMax = this.getPos().getX() + bubbleR;
             final int yMin = this.getPos().getY() - bubbleR;
@@ -103,7 +102,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
                     }
                 }
             }
-//        	this.oxygenBubble.setDead();
             TileEntityOxygenDistributor.loadedTiles.remove(new BlockVec3Dim(this));
         }
 
@@ -121,11 +119,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     {
         if (!this.world.isRemote && !this.isInvalid())
         {
-//            networkedList.add(this.oxygenBubble != null);
-//            if (this.oxygenBubble != null)
-//            {
-//                networkedList.add(this.oxygenBubble.getEntityId());
-//            }
             if (this.world.getMinecraftServer().isDedicatedServer())
             {
                 networkedList.add(loadedTiles.size());
@@ -175,10 +168,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     {
         if (this.world.isRemote)
         {
-//            if (dataStream.readBoolean())
-//            {
-//                this.oxygenBubble = (EntityBubble) worldObj.getEntityByID(dataStream.readInt());
-//            }
             int size = dataStream.readInt();
             if (size >= 0)
             {
@@ -214,11 +203,11 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
         if (!this.world.isRemote)
         {
             ItemStack oxygenItemStack = this.getStackInSlot(1);
-            if (oxygenItemStack != null && oxygenItemStack.getItem() instanceof IItemOxygenSupply)
+            if (oxygenItemStack.getItem() instanceof IItemOxygenSupply)
             {
                 IItemOxygenSupply oxygenItem = (IItemOxygenSupply) oxygenItemStack.getItem();
                 int oxygenDraw = (int) Math.floor(Math.min(this.oxygenPerTick * 2.5F, this.getMaxOxygenStored() - this.getOxygenStored()));
-                this.setOxygenStored(getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
+                this.setOxygenStored(this.getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
                 if (this.getOxygenStored() > this.getMaxOxygenStored())
                 {
                     this.setOxygenStored(this.getOxygenStored());
@@ -241,24 +230,13 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
             this.bubbleSize = Math.min(Math.max(this.bubbleSize, 0.0F), 10.0F);
         }
 
-//        if (!hasValidBubble && !this.world.isRemote && (this.oxygenBubble == null || this.ticks < 25))
-//        {
-//            //Check it's a world without a breathable atmosphere
-//        	if (this.oxygenBubble == null && this.world.provider instanceof IGalacticraftWorldProvider && !((IGalacticraftWorldProvider)this.world.provider).hasBreathableAtmosphere())
-//            {
-//                this.oxygenBubble = new EntityBubble(this.world, new Vector3(this), this);
-//                this.hasValidBubble = true;
-//                this.world.spawnEntity(this.oxygenBubble);
-//            }
-//        }
-
         if (!this.world.isRemote)
         {
-            this.active = bubbleSize >= 1 && this.hasEnoughEnergyToRun && this.getOxygenStored() > this.oxygenPerTick;
+            this.active = this.bubbleSize >= 1 && this.hasEnoughEnergyToRun && this.getOxygenStored() > this.oxygenPerTick;
 
             if (this.ticks % (this.active ? 20 : 4) == 0)
             {
-                double size = bubbleSize;
+                double size = this.bubbleSize;
                 int bubbleR = MathHelper.floor(size) + 4;
                 int bubbleR2 = (int) (size * size);
                 for (int x = this.getPos().getX() - bubbleR; x <= this.getPos().getX() + bubbleR; x++)
@@ -306,7 +284,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
         {
             this.bubbleSize = nbt.getFloat("bubbleSize");
         }
-//        this.hasValidBubble = nbt.getBoolean("hasValidBubble");
     }
 
     @Override
@@ -316,7 +293,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
 
         nbt.setBoolean("bubbleVisible", this.shouldRenderBubble);
         nbt.setFloat("bubbleSize", this.bubbleSize);
-//        nbt.setBoolean("hasValidBubble", this.hasValidBubble);
         return nbt;
     }
 
@@ -362,12 +338,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     }
 
     @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
-    @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
     {
         if (itemstack.isEmpty())
@@ -394,7 +364,7 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockOxygenDistributor)
         {
             return state.getValue(BlockOxygenDistributor.FACING);
@@ -405,7 +375,7 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override
@@ -426,21 +396,9 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
         return EnumSet.of(this.getElectricInputDirection().getOpposite());
     }
 
-    @Override
-    public EnumSet<EnumFacing> getOxygenOutputDirections()
-    {
-        return EnumSet.noneOf(EnumFacing.class);
-    }
-
-//    @Override
-//    public IBubble getBubble()
-//    {
-//        return this.oxygenBubble;
-//    }
-
     public boolean inBubble(double pX, double pY, double pZ)
     {
-        double r = bubbleSize;
+        double r = this.bubbleSize;
         r *= r;
         double d3 = this.getPos().getX() + 0.5D - pX;
         d3 *= d3;
@@ -462,7 +420,6 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     public void setBubbleVisible(boolean shouldRender)
     {
         this.shouldRenderBubble = shouldRender;
-//        this.oxygenBubble.setShouldRender(shouldRender);
     }
 
     @Override

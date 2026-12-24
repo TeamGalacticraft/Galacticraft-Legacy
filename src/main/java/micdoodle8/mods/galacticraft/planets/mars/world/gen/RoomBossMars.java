@@ -28,12 +28,12 @@ public class RoomBossMars extends RoomBoss
 
     public RoomBossMars(DungeonConfiguration configuration, Random rand, int blockPosX, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing entranceDir)
     {
-        super(configuration, rand, blockPosX, blockPosZ, sizeX, sizeY, sizeZ, entranceDir);
+        super(configuration, blockPosX, blockPosZ, sizeX, sizeY, sizeZ, entranceDir);
     }
 
     public RoomBossMars(DungeonConfiguration configuration, Random rand, int blockPosX, int blockPosZ, EnumFacing entranceDir)
     {
-        super(configuration, rand, blockPosX, blockPosZ, 24, 11, 24, entranceDir);
+        super(configuration, blockPosX, blockPosZ, 24, 11, 24, entranceDir);
     }
 
     @Override
@@ -48,16 +48,13 @@ public class RoomBossMars extends RoomBoss
                     if (i == 0 || i == this.sizeX || j == 0 || k == 0 || k == this.sizeZ)
                     {
                         boolean placeBlock = true;
-                        if (getDirection().getAxis() == EnumFacing.Axis.Z)
+                        if (this.getDirection().getAxis() == EnumFacing.Axis.Z)
                         {
                             int start = (this.boundingBox.maxX - this.boundingBox.minX) / 2 - 1;
                             int end = (this.boundingBox.maxX - this.boundingBox.minX) / 2 + 1;
                             if (i > start && i <= end && j < 3 && j > 0)
                             {
-                                if (getDirection() == EnumFacing.SOUTH && k == 0)
-                                {
-                                    placeBlock = false;
-                                } else if (getDirection() == EnumFacing.NORTH && k == this.sizeZ)
+                                if (this.getDirection() == EnumFacing.SOUTH && k == 0 || this.getDirection() == EnumFacing.NORTH && k == this.sizeZ)
                                 {
                                     placeBlock = false;
                                 }
@@ -68,10 +65,7 @@ public class RoomBossMars extends RoomBoss
                             int end = (this.boundingBox.maxZ - this.boundingBox.minZ) / 2 + 1;
                             if (k > start && k <= end && j < 3 && j > 0)
                             {
-                                if (getDirection() == EnumFacing.EAST && i == 0)
-                                {
-                                    placeBlock = false;
-                                } else if (getDirection() == EnumFacing.WEST && i == this.sizeX)
+                                if (this.getDirection() == EnumFacing.EAST && i == 0 || this.getDirection() == EnumFacing.WEST && i == this.sizeX)
                                 {
                                     placeBlock = false;
                                 }
@@ -112,7 +106,7 @@ public class RoomBossMars extends RoomBoss
         if (chunkBox.isVecInside(blockpos))
         {
             worldIn.setBlockState(blockpos, MarsBlocks.bossSpawner.getDefaultState(), 2);
-            TileEntityDungeonSpawner spawner = (TileEntityDungeonSpawner) worldIn.getTileEntity(blockpos);
+            TileEntityDungeonSpawner<?> spawner = (TileEntityDungeonSpawner<?>) worldIn.getTileEntity(blockpos);
             if (spawner != null)
             {
                 spawner.setRoom(new Vector3(this.boundingBox.minX + 1, this.boundingBox.minY + 1, this.boundingBox.minZ + 1), new Vector3(this.sizeX - 1, this.sizeY - 1, this.sizeZ - 1));

@@ -29,7 +29,7 @@ public class BaseHangar extends SizedPiece
     {
     }
 
-    public BaseHangar(BaseConfiguration configuration, Random rand, int blockPosX, int blockPosZ, EnumFacing direction)
+    public BaseHangar(BaseConfiguration configuration, int blockPosX, int blockPosZ, EnumFacing direction)
     {
         super(configuration, HANGARWIDTH, HANGARHEIGHT, HANGARLENGTH, direction);
         if (direction.getAxis() == EnumFacing.Axis.X)
@@ -67,19 +67,19 @@ public class BaseHangar extends SizedPiece
         int stairmetaB = 2;
         int lampmeta = 3;
         int lampmeta2 = 5;
-        if (direction == EnumFacing.SOUTH)
+        if (this.direction == EnumFacing.SOUTH)
         {
             stairmeta ^= 1;
             stairmetaB ^= 1;
             lampmeta ^= 1;
             lampmeta2 ^= 1;
-        } else if (direction == EnumFacing.EAST)
+        } else if (this.direction == EnumFacing.EAST)
         {
             stairmeta ^= 2;
             stairmetaB ^= 3;
             lampmeta = 4;
             lampmeta2 = 3;
-        } else if (direction == EnumFacing.WEST)
+        } else if (this.direction == EnumFacing.WEST)
         {
             stairmeta ^= 3;
             stairmetaB ^= 2;
@@ -266,7 +266,7 @@ public class BaseHangar extends SizedPiece
                 {
                     this.setBlockState(worldIn, blockStair.getStateFromMeta(stairmeta), 1, 1, zz, structureBoundingBoxIn);
                     this.setBlockState(worldIn, blockStair.getStateFromMeta(stairmeta ^ 1), 25, 1, zz, structureBoundingBoxIn);
-                    floorStrut(worldIn, blockWall, decoWall, zz, structureBoundingBoxIn);
+                    this.floorStrut(worldIn, blockWall, decoWall, zz, structureBoundingBoxIn);
                 }
             } else
             {
@@ -289,7 +289,7 @@ public class BaseHangar extends SizedPiece
                 this.setBlockState(worldIn, blockGrid, 17, maxY, zz, structureBoundingBoxIn);
                 if (zz == HANGARLENGTH - 12)
                 {
-                    IBlockState repeater = GCBlocks.concealedRepeater_Powered.getStateFromMeta(direction.getAxis() == EnumFacing.Axis.Z ? 0 : 2); // Rotation
+                    IBlockState repeater = GCBlocks.concealedRepeater_Powered.getStateFromMeta(this.direction.getAxis() == EnumFacing.Axis.Z ? 0 : 2); // Rotation
                                                                                                                                                   // will
                                                                                                                                                   // be
                                                                                                                                                   // taken
@@ -340,7 +340,7 @@ public class BaseHangar extends SizedPiece
             }
 
             // Floor
-            IBlockState blockBeam = (zz % 2 == 0) ? blockPattern : blockPlain;
+            IBlockState blockBeam = zz % 2 == 0 ? blockPattern : blockPlain;
             this.setBlockState(worldIn, blockBeam, 7, 0, zz, structureBoundingBoxIn);
             this.setBlockState(worldIn, blockBeam, 9, 0, zz, structureBoundingBoxIn);
             this.setBlockState(worldIn, blockBeam, 19, 0, zz, structureBoundingBoxIn);
@@ -353,42 +353,42 @@ public class BaseHangar extends SizedPiece
         int zz = midPoint;
 
         // Top sides
-        extrudeTrioOff(worldIn, randomIn, 2, blockPlain, blockPattern, 4, maxY, zz, structureBoundingBoxIn);
-        extrudeTrioOff(worldIn, randomIn, 2, blockPlain, blockPattern, 22, maxY, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 23, maxY, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 3, maxY, zz, structureBoundingBoxIn);
+        this.extrudeTrioOff(worldIn, randomIn, 2, blockPlain, blockPattern, 4, maxY, zz, structureBoundingBoxIn);
+        this.extrudeTrioOff(worldIn, randomIn, 2, blockPlain, blockPattern, 22, maxY, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 23, maxY, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 3, maxY, zz, structureBoundingBoxIn);
 
         // Walls
         for (int xx = 0; xx <= maxX; xx += maxX)
         {
-            extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, maxY - 2, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, maxY - 4, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, 2, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, 4, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, maxY - 2, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, maxY - 4, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, 2, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 1, blockPlain, blockPattern, xx, 4, zz, structureBoundingBoxIn);
 
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 5, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 6, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 7, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 8, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 9, zz, structureBoundingBoxIn);
-            extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 10, zz, structureBoundingBoxIn);
-            extrude(worldIn, randomIn, 2, blockBars, xx, maxY - 3, zz, structureBoundingBoxIn);
-            extrude(worldIn, randomIn, 2, blockBars, xx, 3, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 5, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 6, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 7, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 8, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 9, zz, structureBoundingBoxIn);
+            this.extrudeTrio(worldIn, randomIn, 0, blockBars, blockAir, xx, 10, zz, structureBoundingBoxIn);
+            this.extrude(worldIn, randomIn, 2, blockBars, xx, maxY - 3, zz, structureBoundingBoxIn);
+            this.extrude(worldIn, randomIn, 2, blockBars, xx, 3, zz, structureBoundingBoxIn);
         }
 
         // Floor
-        extrude(worldIn, randomIn, 2, blockGrid, 1, 1, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 2, 1, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 24, 1, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 25, 1, zz, structureBoundingBoxIn);
-        extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 7, 0, zz, structureBoundingBoxIn);
-        extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 9, 0, zz, structureBoundingBoxIn);
-        extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 19, 0, zz, structureBoundingBoxIn);
-        extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 17, 0, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 3, blockGrid, 8, 0, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 3, blockGrid, 18, 0, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 3, blockGrid, 5, 0, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 3, blockGrid, 21, 0, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 1, 1, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 2, 1, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 24, 1, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 25, 1, zz, structureBoundingBoxIn);
+        this.extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 7, 0, zz, structureBoundingBoxIn);
+        this.extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 9, 0, zz, structureBoundingBoxIn);
+        this.extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 19, 0, zz, structureBoundingBoxIn);
+        this.extrudeDuo(worldIn, randomIn, 3, blockPlain, blockPattern, 17, 0, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 3, blockGrid, 8, 0, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 3, blockGrid, 18, 0, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 3, blockGrid, 5, 0, zz, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 3, blockGrid, 21, 0, zz, structureBoundingBoxIn);
 
         this.setBlockState(worldIn, moonWall, 10, 0, zz, structureBoundingBoxIn);
         this.setBlockState(worldIn, moonWall, 11, 0, zz, structureBoundingBoxIn);
@@ -397,8 +397,8 @@ public class BaseHangar extends SizedPiece
         this.setBlockState(worldIn, moonWall, 14, 0, zz, structureBoundingBoxIn);
         this.setBlockState(worldIn, moonWall, 15, 0, zz, structureBoundingBoxIn);
         this.setBlockState(worldIn, moonWall, 16, 0, zz, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 10, 0, zz - 1, structureBoundingBoxIn);
-        extrude(worldIn, randomIn, 2, blockGrid, 16, 0, zz - 1, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 10, 0, zz - 1, structureBoundingBoxIn);
+        this.extrude(worldIn, randomIn, 2, blockGrid, 16, 0, zz - 1, structureBoundingBoxIn);
 
         // WHERE SECOND AND THIRD SECTION MEET
         // Extend the mid-side walls a little way past the midPoint
@@ -445,18 +445,18 @@ public class BaseHangar extends SizedPiece
     private void extrudeDuo(World worldIn, Random rand, int solid, IBlockState blockA, IBlockState blockB, int x, int y, int z, StructureBoundingBox boundingBoxIn)
     {
         for (int zz = z; zz >= rand.nextInt(4 * (4 - solid)); zz--)
-            this.setBlockState(worldIn, (zz % 2 == 0) ? blockA : blockB, x, y, zz, boundingBoxIn);
+            this.setBlockState(worldIn, zz % 2 == 0 ? blockA : blockB, x, y, zz, boundingBoxIn);
     }
 
     private void extrudeTrio(World worldIn, Random rand, int solid, IBlockState blockA, IBlockState blockB, int x, int y, int z, StructureBoundingBox boundingBoxIn)
     {
         for (int zz = z; zz >= rand.nextInt(4 * (4 - solid)); zz--)
-            this.setBlockState(worldIn, (zz % 3 == 0) ? blockA : blockB, x, y, zz, boundingBoxIn);
+            this.setBlockState(worldIn, zz % 3 == 0 ? blockA : blockB, x, y, zz, boundingBoxIn);
     }
 
     private void extrudeTrioOff(World worldIn, Random rand, int solid, IBlockState blockA, IBlockState blockB, int x, int y, int z, StructureBoundingBox boundingBoxIn)
     {
         for (int zz = z; zz >= rand.nextInt(4 * (4 - solid)); zz--)
-            this.setBlockState(worldIn, (zz % 3 == 1) ? blockA : blockB, x, y, zz, boundingBoxIn);
+            this.setBlockState(worldIn, zz % 3 == 1 ? blockA : blockB, x, y, zz, boundingBoxIn);
     }
 }

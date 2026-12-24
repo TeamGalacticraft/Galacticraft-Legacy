@@ -34,8 +34,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.Optional.Interface;
 import net.minecraftforge.fml.common.Optional.InterfaceList;
 import net.minecraftforge.fml.common.Optional.Method;
-import net.minecraftforge.fml.common.versioning.DefaultArtifactVersion;
-import net.minecraftforge.fml.relauncher.FMLInjectionData;
 
 //@noformat
 @InterfaceList(value = {
@@ -48,7 +46,6 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
 
     private static Object itemManagerIC2;
     public float transferMax;
-    private DefaultArtifactVersion mcVersion = null;
     private static final int DAMAGE_RANGE = 100;
 
     public ItemElectricBase()
@@ -58,8 +55,6 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
         this.setMaxDamage(DAMAGE_RANGE);
         this.setNoRepair();
         this.setMaxTransfer();
-
-        this.mcVersion = new DefaultArtifactVersion((String) FMLInjectionData.data()[4]);
 
         if (EnergyConfigHandler.isIndustrialCraft2Loaded())
         {
@@ -87,18 +82,18 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
     @Override
     public void addInformation(ItemStack itemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
     {
-        String color = "";
+        String color;
         float joules = this.getElectricityStored(itemStack);
 
         if (joules <= this.getMaxElectricityStored(itemStack) / 3)
         {
-            color = "\u00a74";
+            color = "§4";
         } else if (joules > this.getMaxElectricityStored(itemStack) * 2 / 3)
         {
-            color = "\u00a72";
+            color = "§2";
         } else
         {
-            color = "\u00a76";
+            color = "§6";
         }
 
         tooltip.add(color + EnergyDisplayHelper.getEnergyDisplayS(joules) + "/" + EnergyDisplayHelper.getEnergyDisplayS(this.getMaxElectricityStored(itemStack)));
@@ -121,7 +116,6 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
         float energyToReceive = energy - rejectedElectricity;
         if (energyToReceive > this.transferMax)
         {
-            rejectedElectricity += energyToReceive - this.transferMax;
             energyToReceive = this.transferMax;
         }
 
@@ -168,7 +162,7 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
             itemStack.getTagCompound().setFloat("electricity", electricityStored);
         }
 
-        /** Sets the damage as a percentage to render the bar properly. */
+        // Sets the damage as a percentage to render the bar properly.
         itemStack.setItemDamage(DAMAGE_RANGE - (int) (electricityStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
     }
 
@@ -209,7 +203,7 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
             itemStack.getTagCompound().setFloat("electricity", energyStored);
         }
 
-        /** Sets the damage as a percentage to render the bar properly. */
+        // Sets the damage as a percentage to render the bar properly.
         itemStack.setItemDamage(DAMAGE_RANGE - (int) (energyStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
         return energyStored;
     }
@@ -233,10 +227,7 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
 
         if (EnergyConfigHandler.isIndustrialCraft2Loaded())
         {
-            if (item instanceof ic2.api.item.ISpecialElectricItem)
-            {
-                return true;
-            }
+            return item instanceof ISpecialElectricItem;
         }
 
         return false;
@@ -312,36 +303,42 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
 
     // The following seven methods are for Mekanism compatibility
 
+    @Override
     @Method(modid = CompatibilityManager.modidMekanism)
     public double getEnergy(ItemStack itemStack)
     {
         return this.getElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidMekanism)
     public void setEnergy(ItemStack itemStack, double amount)
     {
         this.setElectricity(itemStack, (float) amount * EnergyConfigHandler.MEKANISM_RATIO);
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidMekanism)
     public double getMaxEnergy(ItemStack itemStack)
     {
         return this.getMaxElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidMekanism)
     public double getMaxTransfer(ItemStack itemStack)
     {
         return this.transferMax * EnergyConfigHandler.TO_MEKANISM_RATIO;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidMekanism)
     public boolean canReceive(ItemStack itemStack)
     {
-        return (itemStack != null && !(itemStack.getItem() instanceof ItemBatteryInfinite));
+        return itemStack != null && !(itemStack.getItem() instanceof ItemBatteryInfinite);
     }
 
+    @Override
     public boolean canSend(ItemStack itemStack)
     {
         return true;
@@ -349,30 +346,35 @@ public abstract class ItemElectricBase extends Item implements IItemElectricBase
 
     // All the following methods are for IC2 compatibility
 
+    @Override
     @Method(modid = CompatibilityManager.modidIC2)
     public IElectricItemManager getManager(ItemStack itemstack)
     {
         return (IElectricItemManager) ItemElectricBase.itemManagerIC2;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidIC2)
     public boolean canProvideEnergy(ItemStack itemStack)
     {
         return true;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidIC2)
     public int getTier(ItemStack itemStack)
     {
         return 1;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidIC2)
     public double getMaxCharge(ItemStack itemStack)
     {
         return this.getMaxElectricityStored(itemStack) / EnergyConfigHandler.IC2_RATIO;
     }
 
+    @Override
     @Method(modid = CompatibilityManager.modidIC2)
     public double getTransferLimit(ItemStack itemStack)
     {

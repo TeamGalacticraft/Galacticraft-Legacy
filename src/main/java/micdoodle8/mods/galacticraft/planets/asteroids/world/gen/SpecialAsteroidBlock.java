@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.block.Block;
 
 public class SpecialAsteroidBlock
@@ -18,7 +20,7 @@ public class SpecialAsteroidBlock
     public int probability;
     public double thickness; // Arbitrary scale from 0 to 1;
     public int index;
-    public static ArrayList<SpecialAsteroidBlock> register = new ArrayList<>();
+    public static final List<SpecialAsteroidBlock> register = new ArrayList<>();
 
     public SpecialAsteroidBlock(Block block, byte meta, int probability, double thickness)
     {

@@ -206,7 +206,7 @@ public class BlockFallenMeteor extends Block implements ITileEntityProvider, ISh
             return true;
         } else
         {
-            return state.getMaterial() == Material.WATER ? true : state.getMaterial() == Material.LAVA;
+            return state.getMaterial() == Material.WATER || state.getMaterial() == Material.LAVA;
         }
     }
 
@@ -254,7 +254,7 @@ public class BlockFallenMeteor extends Block implements ITileEntityProvider, ISh
             return 0.0F;
         }
 
-        int power = canHarvestBlock(this, player, state);
+        int power = this.canHarvestBlock(this, player, state);
         if (power > 0)
         {
             return power * player.getDigSpeed(state, pos) / hardness / 30F;

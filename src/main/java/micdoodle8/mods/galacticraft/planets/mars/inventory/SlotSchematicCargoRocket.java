@@ -49,9 +49,6 @@ public class SlotSchematicCargoRocket extends Slot
     @Override
     public boolean isItemValid(ItemStack par1ItemStack)
     {
-        if (par1ItemStack == null)
-            return false;
-
         List<INasaWorkbenchRecipe> recipes = GalacticraftRegistry.getCargoRocketRecipes();
         for (INasaWorkbenchRecipe recipe : recipes)
         {

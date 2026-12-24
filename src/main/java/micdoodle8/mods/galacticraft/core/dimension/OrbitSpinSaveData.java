@@ -20,9 +20,9 @@ public class OrbitSpinSaveData extends WorldSavedData
     public static final String saveDataID = Constants.GCDATAFOLDER + "GCSpinData";
     public NBTTagCompound datacompound;
     private NBTTagCompound alldata;
-    private int dim = 0;
+    private int dim;
 
-    public OrbitSpinSaveData(String s)
+    public OrbitSpinSaveData()
     {
         super(OrbitSpinSaveData.saveDataID);
         this.datacompound = new NBTTagCompound();
@@ -53,7 +53,7 @@ public class OrbitSpinSaveData extends WorldSavedData
 
         if (worldData == null)
         {
-            worldData = new OrbitSpinSaveData("");
+            worldData = new OrbitSpinSaveData();
             world.setData(OrbitSpinSaveData.saveDataID, worldData);
             if (world.provider instanceof WorldProviderSpaceStation)
             {

@@ -119,7 +119,7 @@ public class LayerOxygenGear implements LayerRenderer<AbstractClientPlayer>
                 boolean wearingGear = gearData.getGear() == Constants.GEAR_ID_OXYGEN_GEAR;
                 FMLClientHandler.instance().getClient().renderEngine.bindTexture(ModelPlayerGC.playerTexture);
 
-                if (wearingGear && !playerRenderer.getMainModel().isSneak)
+                if (wearingGear && !this.playerRenderer.getMainModel().isSneak)
                 {
                     for (int i = 0; i < 7; i++)
                     {
@@ -129,9 +129,9 @@ public class LayerOxygenGear implements LayerRenderer<AbstractClientPlayer>
 
                             GlStateManager.enableRescaleNormal();
                             GlStateManager.pushMatrix();
-                            GlStateManager.translate(0.175F * (float) (k * 2 - 1), 0.0F, 0.0F);
-                            GlStateManager.translate(0.0F, -0.0325F * (float) (i * 2 - 1), 0.0F);
-                            GlStateManager.translate(0.0F, 0.0F, -0.0325F * (float) (Math.pow(i * 2 - 1, 2) * 0.05));
+                            GlStateManager.translate(0.175F * (k * 2 - 1), 0.0F, 0.0F);
+                            GlStateManager.translate(0.0F, -0.0325F * (i * 2 - 1), 0.0F);
+                            GlStateManager.translate(0.0F, 0.0F, -0.0325F * (float) (Math.pow(i * 2 - 1d, 2) * 0.05));
                             GlStateManager.translate(0.0F, 0.2F, 0.0F);
                             GlStateManager.translate(0.0F, 0.0F, 0.2F);
 

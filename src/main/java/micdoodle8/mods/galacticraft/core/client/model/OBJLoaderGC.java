@@ -43,51 +43,42 @@ public class OBJLoaderGC implements ICustomModelLoader
 
     public void addDomain(String domain)
     {
-        enabledDomains.add(domain.toLowerCase());
+        this.enabledDomains.add(domain.toLowerCase());
     }
 
     @Override
     public void onResourceManagerReload(IResourceManager resourceManager)
     {
         this.manager = resourceManager;
-        cache.clear();
+        this.cache.clear();
     }
 
     @Override
     public boolean accepts(ResourceLocation modelLocation)
     {
-        return enabledDomains.contains(modelLocation.getNamespace()) && modelLocation.getPath().endsWith(".obj");
+        return this.enabledDomains.contains(modelLocation.getNamespace()) && modelLocation.getPath().endsWith(".obj");
     }
 
     @Override
     public IModel loadModel(ResourceLocation modelLocation) throws IOException
     {
         IModel model = null;
-        if (cache.containsKey(modelLocation))
+        if (this.cache.containsKey(modelLocation))
         {
-            model = cache.get(modelLocation);
+            model = this.cache.get(modelLocation);
         } else
         {
+            String prefix = modelLocation.getPath().contains("models/") ? "" : "models/";
+            ResourceLocation file = new ResourceLocation(modelLocation.getNamespace(), prefix + modelLocation.getPath());
+            IResource resource = this.manager.getResource(file);
+            OBJModel.Parser parser = new OBJModel.Parser(resource, this.manager);
             try
             {
-                String prefix = modelLocation.getPath().contains("models/") ? "" : "models/";
-                ResourceLocation file = new ResourceLocation(modelLocation.getNamespace(), prefix + modelLocation.getPath());
-                IResource resource = manager.getResource(file);
-                if (resource != null)
-                {
-                    OBJModel.Parser parser = new OBJModel.Parser(resource, manager);
-                    try
-                    {
-                        model = parser.parse().process(ImmutableMap.of("flip-v", "true"));
-                    } finally
-                    {
-                        resource.getInputStream().close();
-                        cache.put(modelLocation, model);
-                    }
-                }
-            } catch (IOException e)
+                model = parser.parse().process(ImmutableMap.of("flip-v", "true"));
+            } finally
             {
-                throw e;
+                resource.getInputStream().close();
+                this.cache.put(modelLocation, model);
             }
         }
         if (model == null)

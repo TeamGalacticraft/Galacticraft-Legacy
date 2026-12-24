@@ -29,7 +29,7 @@ public class TileEntityMulti extends TileEntity
     // NOTE: No need for networking in 1.8+: see comment in
     // initialiseMultiTiles()
 
-    // The the position of the main block
+    // The position of the main block
     public BlockPos mainBlockPosition;
 
     public TileEntityMulti()
@@ -88,7 +88,7 @@ public class TileEntityMulti extends TileEntity
 
             if (state.getBlock() instanceof BlockAdvanced)
             {
-                return ((BlockAdvanced) state.getBlock()).onBlockActivated(world, this.mainBlockPosition, state, entityPlayer, hand, side, hitX, hitY, hitZ);
+                return state.getBlock().onBlockActivated(world, this.mainBlockPosition, state, entityPlayer, hand, side, hitX, hitY, hitZ);
             }
         }
 
@@ -169,7 +169,7 @@ public class TileEntityMulti extends TileEntity
                 result = false;
             }
         }
-        if (result == false && !world.isRemote)
+        if (!result && !world.isRemote)
         {
 //            //Try again to create all the multiblocks - currently disabled because making new tiles here interferes with server->client tileEntity sync during worldgen (Abandoned Base)
 //            thisTile.onCreate(world, pos);

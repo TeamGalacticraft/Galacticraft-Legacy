@@ -12,7 +12,6 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
@@ -83,23 +82,12 @@ public class BlockGlowstoneTorch extends BlockTorchBase implements IShiftDescrip
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
-        if (!this.checkForDrop(worldIn, pos, state))
-        {
-            return;
-        } else
+        if (this.checkForDrop(worldIn, pos, state))
         {
             EnumFacing enumfacing = state.getValue(FACING);
-            EnumFacing.Axis enumfacing$axis = enumfacing.getAxis();
+            EnumFacing.Axis axis = enumfacing.getAxis();
             EnumFacing enumfacing1 = enumfacing.getOpposite();
-            boolean flag = false;
-
-            if (enumfacing$axis.isHorizontal() && !worldIn.isSideSolid(pos.offset(enumfacing1), enumfacing, true))
-            {
-                flag = true;
-            } else if (enumfacing$axis.isVertical() && !this.canPlaceOn(worldIn, pos.offset(enumfacing1)))
-            {
-                flag = true;
-            }
+            boolean flag = axis.isHorizontal() && !worldIn.isSideSolid(pos.offset(enumfacing1), enumfacing, true) || axis.isVertical() && !this.canPlaceOn(worldIn, pos.offset(enumfacing1));
 
             if (flag)
             {
@@ -114,7 +102,7 @@ public class BlockGlowstoneTorch extends BlockTorchBase implements IShiftDescrip
     {
         super.updateTick(worldIn, pos, state, rand);
 
-        if (getMetaFromState(state) == 0)
+        if (this.getMetaFromState(state) == 0)
         {
             this.onBlockAdded(worldIn, pos, state);
         }
@@ -130,8 +118,7 @@ public class BlockGlowstoneTorch extends BlockTorchBase implements IShiftDescrip
     @Override
     protected BlockStateContainer createBlockState()
     {
-        return new BlockStateContainer(this, new IProperty[]
-        {FACING});
+        return new BlockStateContainer(this, FACING);
     }
 
     @Override

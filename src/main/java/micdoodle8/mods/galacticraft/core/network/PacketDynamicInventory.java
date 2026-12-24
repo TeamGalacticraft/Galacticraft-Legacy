@@ -41,7 +41,7 @@ public class PacketDynamicInventory extends PacketBase
         super(GCCoreUtil.getDimensionID(entity.world));
         assert entity instanceof IInventory : "Entity does not implement " + IInventory.class.getSimpleName();
         this.type = 0;
-        this.identifier = new Integer(entity.getEntityId());
+        this.identifier = entity.getEntityId();
         this.stacks = new ItemStack[((IInventory) entity).getSizeInventory()];
 
         for (int i = 0; i < this.stacks.length; i++)
@@ -54,7 +54,7 @@ public class PacketDynamicInventory extends PacketBase
     {
         super(GCCoreUtil.getDimensionID(tile.getWorld()));
         assert tile instanceof IInventory : "Tile does not implement " + IInventory.class.getSimpleName();
-        IInventory chest = ((IInventory) tile);
+        IInventory chest = (IInventory) tile;
         this.type = 1;
         this.identifier = tile.getPos();
         int size = chest.getSizeInventory();
@@ -92,12 +92,13 @@ public class PacketDynamicInventory extends PacketBase
 
         buffer.writeInt(this.stacks.length);
 
-        for (int i = 0; i < this.stacks.length; i++)
+        for (ItemStack stack : this.stacks)
         {
             try
             {
-                NetworkUtil.writeItemStack(this.stacks[i], buffer);
-            } catch (IOException e)
+                NetworkUtil.writeItemStack(stack, buffer);
+            }
+            catch (IOException e)
             {
                 e.printStackTrace();
             }
@@ -113,7 +114,7 @@ public class PacketDynamicInventory extends PacketBase
         switch (this.type)
         {
             case 0:
-                this.identifier = new Integer(buffer.readInt());
+                this.identifier = buffer.readInt();
                 break;
             case 1:
                 this.identifier = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());

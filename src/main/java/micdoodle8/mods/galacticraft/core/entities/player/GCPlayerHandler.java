@@ -7,13 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.UUID;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -102,11 +97,11 @@ public class GCPlayerHandler
     private static final int              OXYGENHEIGHTLIMIT = 450;
     public static final int               GEAR_NOT_PRESENT  = -1;
 
-    private List<Item>                    torchItemsSpace   = new ArrayList<>(2);
-    private List<Item>                    torchItemsRegular = new ArrayList<>(2);
-    private List<ItemStack>               itemChangesPre    = new ArrayList<>(6);
-    private List<ItemStack>               itemChangesPost   = new ArrayList<>(6);
-    private static HashMap<UUID, Integer> deathTimes        = new HashMap<>();
+    private final List<Item>                    torchItemsSpace   = new ArrayList<>(2);
+    private final List<Item>                    torchItemsRegular = new ArrayList<>(2);
+    private final List<ItemStack>               itemChangesPre    = new ArrayList<>(6);
+    private final List<ItemStack>               itemChangesPost   = new ArrayList<>(6);
+    private static final Map<UUID, Integer> deathTimes        = new HashMap<>();
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerLoggedInEvent event)
@@ -134,7 +129,7 @@ public class GCPlayerHandler
             {
                 Integer timeA = deathTimes.get(uu);
                 int bb = ((EntityPlayerMP) event.getOriginal()).server.getTickCounter();
-                if (timeA != null && (bb - timeA) < 1500)
+                if (timeA != null && bb - timeA < 1500)
                 {
                     String msg = EnumColor.YELLOW + GCCoreUtil.translate("commands.gchouston.help.1") + " " + EnumColor.WHITE + GCCoreUtil.translate("commands.gchouston.help.2");
                     event.getOriginal().sendMessage(new TextComponentString(msg));
@@ -155,7 +150,7 @@ public class GCPlayerHandler
         {
             event.addCapability(GCCapabilities.GC_PLAYER_PROP, new CapabilityProviderStats((EntityPlayerMP) event.getObject()));
         }
-        else if (event.getObject() instanceof EntityPlayer && ((EntityPlayer) event.getObject()).world.isRemote)
+        else if (event.getObject() instanceof EntityPlayer && event.getObject().world.isRemote)
         {
             this.onAttachCapabilityClient(event);
         }
@@ -166,7 +161,7 @@ public class GCPlayerHandler
     {
         if (event.getObject() instanceof EntityPlayerSP)
         {
-            event.addCapability(GCCapabilities.GC_PLAYER_CLIENT_PROP, new CapabilityProviderStatsClient((EntityPlayerSP) event.getObject()));
+            event.addCapability(GCCapabilities.GC_PLAYER_CLIENT_PROP, new CapabilityProviderStatsClient());
         }
     }
 
@@ -530,7 +525,7 @@ public class GCPlayerHandler
             stats.setLastThermalBootsInSlot(stats.getThermalBootsInSlot());
         }
 
-        if ((stats.getShieldControllerInSlot() != stats.getLastShieldControllerInSlot() || forceSend))
+        if (stats.getShieldControllerInSlot() != stats.getLastShieldControllerInSlot() || forceSend)
         {
             if (stats.getShieldControllerInSlot().isEmpty())
             {
@@ -675,7 +670,7 @@ public class GCPlayerHandler
                     }
                 }
 
-                // If the normalisation is outpacing the freeze/overheat
+                // If the normalization is outpacing the freeze/overheat
                 playerStats.setThermalLevelNormalising(thermalLevelTickCooldownSingle > normaliseCooldown && !thermalPaddingHelm.isEmpty() && !thermalPaddingChestplate.isEmpty() && !thermalPaddingLeggings.isEmpty() && !thermalPaddingBoots.isEmpty());
 
                 if (!playerStats.isThermalLevelNormalising())
@@ -700,7 +695,7 @@ public class GCPlayerHandler
                 }
             }
             else
-            // Normalise thermal level if on Space Station or non-modifier
+            // Normalize thermal level if on Space Station or non-modifier
             // planet
             {
                 playerStats.setThermalLevelNormalising(true);
@@ -708,7 +703,7 @@ public class GCPlayerHandler
             }
         }
         else
-        // Normalise thermal level if on Overworld or any non-GC dimension
+        // Normalize thermal level if on Overworld or any non-GC dimension
         {
             playerStats.setThermalLevelNormalising(true);
             this.normaliseThermalLevel(player, playerStats, 3);
@@ -769,7 +764,7 @@ public class GCPlayerHandler
 
     protected void checkOxygen(EntityPlayerMP player, GCPlayerStats stats)
     {
-        if ((player.dimension == 0 || player.world.provider instanceof IGalacticraftWorldProvider) && (((player.dimension != 0) && !((IGalacticraftWorldProvider) player.world.provider).hasBreathableAtmosphere()) || player.posY > GCPlayerHandler.OXYGENHEIGHTLIMIT) && !player.capabilities.isCreativeMode && !(player.getRidingEntity() instanceof EntityLanderBase) && !(player.getRidingEntity() instanceof EntityAutoRocket) && !(player.getRidingEntity() instanceof EntityCelestialFake) && !CompatibilityManager.isAndroid(player))
+        if ((player.dimension == 0 || player.world.provider instanceof IGalacticraftWorldProvider) && (player.dimension != 0 && !((IGalacticraftWorldProvider) player.world.provider).hasBreathableAtmosphere() || player.posY > GCPlayerHandler.OXYGENHEIGHTLIMIT) && !player.capabilities.isCreativeMode && !(player.getRidingEntity() instanceof EntityLanderBase) && !(player.getRidingEntity() instanceof EntityAutoRocket) && !(player.getRidingEntity() instanceof EntityCelestialFake) && !CompatibilityManager.isAndroid(player))
         {
             final ItemStack tankInSlot = stats.getExtendedInventory().getStackInSlot(2);
             final ItemStack tankInSlot2 = stats.getExtendedInventory().getStackInSlot(3);
@@ -812,7 +807,6 @@ public class GCPlayerHandler
                     {
                         tankInSlot2.damageItem(1, player);
                         stats.setAirRemaining2(stats.getAirRemaining2() - 1);
-                        toTake = 0;
                     }
                 }
             }
@@ -855,7 +849,7 @@ public class GCPlayerHandler
             }
             else
             {
-                stats.setOxygenSetupValid(((OxygenUtil.hasValidOxygenSetup(player) && !airEmpty) || OxygenUtil.isAABBInBreathableAirBlock(player)));
+                stats.setOxygenSetupValid(OxygenUtil.hasValidOxygenSetup(player) && !airEmpty || OxygenUtil.isAABBInBreathableAirBlock(player));
             }
 
             if (!player.world.isRemote && player.isEntityAlive())
@@ -871,7 +865,7 @@ public class GCPlayerHandler
                         {
                             stats.setDamageCounter(ConfigManagerCore.suffocationCooldown);
 
-                            player.attackEntityFrom(DamageSourceGC.oxygenSuffocation, ConfigManagerCore.suffocationDamage * (2 + stats.getIncrementalDamage()) / 2);
+                            player.attackEntityFrom(DamageSourceGC.oxygenSuffocation, ConfigManagerCore.suffocationDamage * (2 + stats.getIncrementalDamage()) / 2f);
                             if (ConfigManagerCore.hardMode)
                                 stats.setIncrementalDamage(stats.getIncrementalDamage() + 1);
 
@@ -932,10 +926,7 @@ public class GCPlayerHandler
 
                         final EntityMeteor meteor = new EntityMeteor(world, player.posX + x, 355D, player.posZ + z, motX, 0, motZ, 1);
 
-                        if (!world.isRemote)
-                        {
-                            world.spawnEntity(meteor);
-                        }
+                        world.spawnEntity(meteor);
                     }
                 }
 
@@ -960,10 +951,7 @@ public class GCPlayerHandler
 
                         final EntityMeteor meteor = new EntityMeteor(world, player.posX + x, 355D, player.posZ + z, motX, 0, motZ, 6);
 
-                        if (!world.isRemote)
-                        {
-                            world.spawnEntity(meteor);
-                        }
+                        world.spawnEntity(meteor);
                     }
                 }
             }
@@ -1002,18 +990,18 @@ public class GCPlayerHandler
         ItemStack offHandItem = player.getHeldItemOffhand();
 
         int postChangeItem = 0;
-        for (ItemStack i : itemChangesPre)
+        for (ItemStack i : this.itemChangesPre)
         {
             if (!theCurrentItem.isEmpty() && i.getItem() == theCurrentItem.getItem() && i.getItemDamage() == theCurrentItem.getItemDamage())
             {
-                ItemStack postChange = itemChangesPost.get(postChangeItem).copy();
+                ItemStack postChange = this.itemChangesPost.get(postChangeItem).copy();
                 postChange.setCount(theCurrentItem.getCount());
                 player.inventory.mainInventory.set(player.inventory.currentItem, postChange);
                 break;
             }
             if (!offHandItem.isEmpty() && i.getItem() == offHandItem.getItem() && i.getItemDamage() == offHandItem.getItemDamage())
             {
-                ItemStack postChange = itemChangesPost.get(postChangeItem).copy();
+                ItemStack postChange = this.itemChangesPost.get(postChangeItem).copy();
                 postChange.setCount(offHandItem.getCount());
                 player.inventory.offHandInventory.set(0, postChange);
                 break;
@@ -1022,13 +1010,13 @@ public class GCPlayerHandler
         }
         if (OxygenUtil.noAtmosphericCombustion(player.world.provider))
         {
-            checkItemAndSwitch(theCurrentItem, player, torchItemsRegular, torchItemsSpace, false);
-            checkItemAndSwitch(offHandItem, player, torchItemsRegular, torchItemsSpace, true);
+            this.checkItemAndSwitch(theCurrentItem, player, this.torchItemsRegular, this.torchItemsSpace, false);
+            this.checkItemAndSwitch(offHandItem, player, this.torchItemsRegular, this.torchItemsSpace, true);
         }
         else
         {
-            checkItemAndSwitch(theCurrentItem, player, torchItemsSpace, torchItemsRegular, false);
-            checkItemAndSwitch(offHandItem, player, torchItemsSpace, torchItemsRegular, true);
+            this.checkItemAndSwitch(theCurrentItem, player, this.torchItemsSpace, this.torchItemsRegular, false);
+            this.checkItemAndSwitch(offHandItem, player, this.torchItemsSpace, this.torchItemsRegular, true);
         }
 
         // If the player is holding a two-handed item in both hands, switch the
@@ -1061,8 +1049,8 @@ public class GCPlayerHandler
         {
             // Space Torch registration must be unique; there may be multiple
             // mappings for vanillaTorch
-            torchItemsSpace.add(Item.getItemFromBlock(type.getKey()));
-            torchItemsRegular.add(Item.getItemFromBlock(type.getValue()));
+            this.torchItemsSpace.add(Item.getItemFromBlock(type.getKey()));
+            this.torchItemsRegular.add(Item.getItemFromBlock(type.getValue()));
         }
     }
 
@@ -1070,13 +1058,13 @@ public class GCPlayerHandler
     {
         for (Entry<Block, Block> type : GCBlocks.itemChanges.entrySet())
         {
-            itemChangesPre.add(new ItemStack(type.getKey()));
-            itemChangesPost.add(new ItemStack(type.getValue()));
+            this.itemChangesPre.add(new ItemStack(type.getKey()));
+            this.itemChangesPost.add(new ItemStack(type.getValue()));
         }
         for (Entry<ItemStack, ItemStack> type : GCItems.itemChanges.entrySet())
         {
-            itemChangesPre.add(type.getKey());
-            itemChangesPost.add(type.getValue());
+            this.itemChangesPre.add(type.getKey());
+            this.itemChangesPost.add(type.getValue());
         }
     }
 
@@ -1164,7 +1152,7 @@ public class GCPlayerHandler
         SchematicRegistry.addUnlockedPage(player, SchematicRegistry.getMatchingRecipeForID(0));
         SchematicRegistry.addUnlockedPage(player, SchematicRegistry.getMatchingRecipeForID(Integer.MAX_VALUE));
 
-        Collections.sort(stats.getUnlockedSchematics());
+        stats.getUnlockedSchematics().sort(null);
 
         if (player.connection != null && (stats.getUnlockedSchematics().size() != stats.getLastUnlockedSchematics().size() || (player.ticksExisted - 1) % 100 == 0))
         {
@@ -1209,7 +1197,7 @@ public class GCPlayerHandler
 
     protected void sendPlanetList(EntityPlayerMP player, GCPlayerStats stats)
     {
-        HashMap<String, Integer> map;
+        Map<String, Integer> map;
         if (player.ticksExisted % 50 == 0)
         // Check for genuine update - e.g. maybe some other player created a
         // space station or changed permissions
@@ -1228,11 +1216,11 @@ public class GCPlayerHandler
 
         for (Entry<String, Integer> entry : map.entrySet())
         {
-            temp = temp.concat(entry.getKey() + (count < map.entrySet().size() - 1 ? "?" : ""));
+            temp = temp.concat(entry.getKey() + (count < map.size() - 1 ? "?" : ""));
             count++;
         }
 
-        if (!temp.equals(stats.getSavedPlanetList()) || (player.ticksExisted % 100 == 0))
+        if (!temp.equals(stats.getSavedPlanetList()) || player.ticksExisted % 100 == 0)
         {
             boolean canCreateStations = PermissionAPI.hasPermission(player, Constants.PERMISSION_CREATE_STATION);
             GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DIMENSION_LIST, GCCoreUtil.getDimensionID(player.world), new Object[] {PlayerUtil.getName(player), temp, canCreateStations}), player);
@@ -1254,7 +1242,7 @@ public class GCPlayerHandler
         GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_THERMAL_LEVEL, GCCoreUtil.getDimensionID(player.world), new Object[] {stats.getThermalLevel(), stats.isThermalLevelNormalising()}), player);
     }
 
-    protected void sendDungeonDirectionPacket(EntityPlayerMP player, GCPlayerStats stats)
+    protected void sendDungeonDirectionPacket(EntityPlayerMP player)
     {
         GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DUNGEON_DIRECTION, GCCoreUtil.getDimensionID(player.world), new Object[] {MapGenDungeon.directionToNearestDungeon(player.world, player.posX + player.motionX, player.posZ + player.motionZ)}), player);
     }
@@ -1285,9 +1273,9 @@ public class GCPlayerHandler
         // This will speed things up a little
         GCPlayerStats stats = GCPlayerStats.get(player);
 
-        if ((ConfigManagerCore.challengeSpawnHandling) && stats.getUnlockedSchematics().size() == 0)
+        if (ConfigManagerCore.challengeSpawnHandling && stats.getUnlockedSchematics().isEmpty())
         {
-            if (stats.getStartDimension().length() > 0)
+            if (!stats.getStartDimension().isEmpty())
             {
                 stats.setStartDimension("");
             }
@@ -1430,9 +1418,9 @@ public class GCPlayerHandler
             {
                 boolean doneDungeon = false;
                 ItemStack current = player.inventory.getCurrentItem();
-                if (current != null && current.getItem() == GCItems.dungeonFinder)
+                if (current.getItem() == GCItems.dungeonFinder)
                 {
-                    this.sendDungeonDirectionPacket(player, stats);
+                    this.sendDungeonDirectionPacket(player);
                     doneDungeon = true;
                 }
                 if (tick % 30 == 0)
@@ -1444,9 +1432,9 @@ public class GCPlayerHandler
                     {
                         for (ItemStack stack : player.inventory.mainInventory)
                         {
-                            if (stack != null && stack.getItem() == GCItems.dungeonFinder)
+                            if (stack.getItem() == GCItems.dungeonFinder)
                             {
-                                this.sendDungeonDirectionPacket(player, stats);
+                                this.sendDungeonDirectionPacket(player);
                                 break;
                             }
                         }
@@ -1558,7 +1546,7 @@ public class GCPlayerHandler
             {
                 sb.append(" ").append(EnumColor.YELLOW).append(aString2);
             }
-            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 19)) + sb.toString()));
+            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 19)) + sb));
             stats.setReceivedSoundWarning(true);
         }
 

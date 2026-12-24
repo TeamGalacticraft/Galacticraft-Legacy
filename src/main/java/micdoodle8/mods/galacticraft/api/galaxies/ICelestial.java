@@ -10,9 +10,9 @@ package micdoodle8.mods.galacticraft.api.galaxies;
 public interface ICelestial
 {
 
-    public String getName();
+    String getName();
 
-    public CelestialType getCelestialType();
+    CelestialType getCelestialType();
 
-    public void setOwnerId(String ownerId);
+    void setOwnerId(String ownerId);
 }

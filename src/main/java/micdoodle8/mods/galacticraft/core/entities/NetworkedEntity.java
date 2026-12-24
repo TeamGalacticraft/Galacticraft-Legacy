@@ -24,7 +24,7 @@ public abstract class NetworkedEntity extends Entity implements IPacketReceiver
     {
         super(par1World);
 
-        if (par1World != null && par1World.isRemote)
+        if (par1World.isRemote)
         {
             GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
         }

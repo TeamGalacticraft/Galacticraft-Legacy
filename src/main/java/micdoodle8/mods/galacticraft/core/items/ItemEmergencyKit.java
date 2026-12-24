@@ -24,7 +24,6 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
@@ -60,8 +59,6 @@ public class ItemEmergencyKit extends ItemDesc implements ISortableItem, GCRarit
         ItemStack itemStack = player.getHeldItem(hand);
         if (player instanceof EntityPlayerMP)
         {
-            GCPlayerStats stats = GCPlayerStats.get(player);
-
             for (int i = 0; i < SIZE; i++)
             {
                 ItemStack newGear = getContents(i);
@@ -90,7 +87,6 @@ public class ItemEmergencyKit extends ItemDesc implements ISortableItem, GCRarit
             case 1:
                 return new ItemStack(GCItems.oxygenGear);
             case 2:
-                return new ItemStack(GCItems.oxTankLight);
             case 3:
                 return new ItemStack(GCItems.oxTankLight);
             case 4:
@@ -110,8 +106,7 @@ public class ItemEmergencyKit extends ItemDesc implements ISortableItem, GCRarit
 
     public static Object[] getRecipe()
     {
-        Object[] result = new Object[]
-        {"EAB", "CID", "FGH", 'A', null, 'B', null, 'C', null, 'D', null, 'E', null, 'F', null, 'G', null, 'H', null, 'I', null};
+        Object[] result = {"EAB", "CID", "FGH", 'A', null, 'B', null, 'C', null, 'D', null, 'E', null, 'F', null, 'G', null, 'H', null, 'I', null};
         for (int i = 0; i < SIZE; i++)
         {
             result[i * 2 + 4] = getContents(i);

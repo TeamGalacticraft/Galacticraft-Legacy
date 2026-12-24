@@ -24,14 +24,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class LayerOxygenParachute implements LayerRenderer<AbstractClientPlayer>
 {
-
-    private final RenderPlayer playerRenderer;
     public ModelRenderer[] parachute = new ModelRenderer[3];
     public ModelRenderer[] parachuteStrings = new ModelRenderer[4];
 
     public LayerOxygenParachute(RenderPlayer playerRendererIn)
     {
-        this.playerRenderer = playerRendererIn;
         float scaleFactor = 0.0F;
         ModelPlayer modelPlayer = playerRendererIn.getMainModel();
 
@@ -74,19 +71,19 @@ public class LayerOxygenParachute implements LayerRenderer<AbstractClientPlayer>
                 {
                     FMLClientHandler.instance().getClient().renderEngine.bindTexture(ModelPlayerGC.playerTexture);
 
-                    this.parachute[0].rotateAngleZ = (float) (30F / Constants.RADIANS_TO_DEGREES);
-                    this.parachute[2].rotateAngleZ = (float) -(30F / Constants.RADIANS_TO_DEGREES);
-                    this.parachuteStrings[0].rotateAngleZ = (float) (155F / Constants.RADIANS_TO_DEGREES);
-                    this.parachuteStrings[0].rotateAngleX = (float) (23F / Constants.RADIANS_TO_DEGREES);
+                    this.parachute[0].rotateAngleZ = 30F / Constants.RADIANS_TO_DEGREES;
+                    this.parachute[2].rotateAngleZ = -(30F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[0].rotateAngleZ = 155F / Constants.RADIANS_TO_DEGREES;
+                    this.parachuteStrings[0].rotateAngleX = 23F / Constants.RADIANS_TO_DEGREES;
                     this.parachuteStrings[0].setRotationPoint(-9.0F, -7.0F, 2.0F);
-                    this.parachuteStrings[1].rotateAngleZ = (float) (155F / Constants.RADIANS_TO_DEGREES);
-                    this.parachuteStrings[1].rotateAngleX = (float) -(23F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[1].rotateAngleZ = 155F / Constants.RADIANS_TO_DEGREES;
+                    this.parachuteStrings[1].rotateAngleX = -(23F / Constants.RADIANS_TO_DEGREES);
                     this.parachuteStrings[1].setRotationPoint(-9.0F, -7.0F, 2.0F);
-                    this.parachuteStrings[2].rotateAngleZ = (float) -(155F / Constants.RADIANS_TO_DEGREES);
-                    this.parachuteStrings[2].rotateAngleX = (float) (23F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[2].rotateAngleZ = -(155F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[2].rotateAngleX = 23F / Constants.RADIANS_TO_DEGREES;
                     this.parachuteStrings[2].setRotationPoint(9.0F, -7.0F, 2.0F);
-                    this.parachuteStrings[3].rotateAngleZ = (float) -(155F / Constants.RADIANS_TO_DEGREES);
-                    this.parachuteStrings[3].rotateAngleX = (float) -(23F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[3].rotateAngleZ = -(155F / Constants.RADIANS_TO_DEGREES);
+                    this.parachuteStrings[3].rotateAngleX = -(23F / Constants.RADIANS_TO_DEGREES);
                     this.parachuteStrings[3].setRotationPoint(9.0F, -7.0F, 2.0F);
 
                     GlStateManager.pushMatrix();

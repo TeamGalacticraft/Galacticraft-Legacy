@@ -11,6 +11,8 @@ import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -26,27 +28,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class PacketSimpleVenus extends PacketBase
 {
 
-    public static enum EnumSimplePacketVenus
+    public enum EnumSimplePacketVenus
     {
-
         // SERVER
         S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
         S_OPEN_LASER_TURRET_GUI(Side.SERVER, BlockPos.class),
         S_MODIFY_LASER_TARGET(Side.SERVER, Integer.class, BlockPos.class, String.class);
         // CLIENT
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+        @Getter
+        private final Side targetSide;
+        private final Class<?>[] decodeAs;
 
-        private EnumSimplePacketVenus(Side targetSide, Class<?>... decodeAs)
+        EnumSimplePacketVenus(Side targetSide, Class<?>... decodeAs)
         {
             this.targetSide = targetSide;
             this.decodeAs = decodeAs;
-        }
-
-        public Side getTargetSide()
-        {
-            return this.targetSide;
         }
 
         public Class<?>[] getDecodeClasses()
@@ -129,42 +126,42 @@ public class PacketSimpleVenus extends PacketBase
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.blacklistMode = ((Integer) this.data.get(2)) != 0;
+                            launchController.blacklistMode = (Integer) this.data.get(2) != 0;
                         }
                         break;
                     case 1:
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.targetMeteors = ((Integer) this.data.get(2)) != 0;
+                            launchController.targetMeteors = (Integer) this.data.get(2) != 0;
                         }
                         break;
                     case 2:
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.alwaysIgnoreSpaceRace = ((Integer) this.data.get(2)) != 0;
+                            launchController.alwaysIgnoreSpaceRace = (Integer) this.data.get(2) != 0;
                         }
                         break;
                     case 3:
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityClosest = ((Integer) this.data.get(2));
+                            launchController.priorityClosest = (Integer) this.data.get(2);
                         }
                         break;
                     case 4:
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityLowestHealth = ((Integer) this.data.get(2));
+                            launchController.priorityLowestHealth = (Integer) this.data.get(2);
                         }
                         break;
                     case 5:
                         if (tile0 instanceof TileEntityLaserTurret)
                         {
                             TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityHighestHealth = ((Integer) this.data.get(2));
+                            launchController.priorityHighestHealth = (Integer) this.data.get(2);
                         }
                         break;
                     default:

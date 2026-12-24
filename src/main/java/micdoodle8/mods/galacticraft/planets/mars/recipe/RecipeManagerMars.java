@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.mars.recipe;
 
 import java.util.HashMap;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.recipe.CompressorRecipes;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
@@ -45,7 +47,7 @@ public class RecipeManagerMars
         FurnaceRecipes.instance().addSmeltingRecipeForBlock(Blocks.PLANKS, new ItemStack(MarsItems.carbonFragments), 0.0F);
 
         // Schematic
-        HashMap<Integer, ItemStack> input = new HashMap<>();
+        Map<Integer, ItemStack> input = new HashMap<>();
         input.put(1, new ItemStack(GCItems.partNoseCone));
         input.put(2, new ItemStack(MarsItems.marsItemBasic, 1, 3));
         input.put(3, new ItemStack(MarsItems.marsItemBasic, 1, 3));
@@ -140,43 +142,43 @@ public class RecipeManagerMars
             input2.put(14, woodChest);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, woodChest);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, woodChest);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, woodChest);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, woodChest);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 13), input2);
+            MarsUtil.addCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 13), input2);
         }
     }
 }

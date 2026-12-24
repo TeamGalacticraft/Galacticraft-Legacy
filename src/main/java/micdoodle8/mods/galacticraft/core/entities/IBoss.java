@@ -7,10 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
+import net.minecraft.entity.Entity;
+
 import micdoodle8.mods.galacticraft.core.tile.TileEntityDungeonSpawner;
 
-public interface IBoss
+public interface IBoss<E extends Entity>
 {
-
-    void onBossSpawned(TileEntityDungeonSpawner spawner);
+    void onBossSpawned(TileEntityDungeonSpawner<E> spawner);
 }

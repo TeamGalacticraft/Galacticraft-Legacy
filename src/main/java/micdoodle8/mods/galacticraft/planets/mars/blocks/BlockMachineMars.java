@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -68,6 +69,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 
         TERRAFORMER(0, "terraformer"), CRYOGENIC_CHAMBER(1, "cryogenic_chamber"), LAUNCH_CONTROLLER(2, "launch_controller");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -75,11 +77,6 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
         {
             this.meta = meta;
             this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return this.meta;
         }
 
         public static EnumMachineType byMetadata(int meta)
@@ -124,16 +121,15 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Override
     public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
     {
-        int metadata = getMetaFromState(state);
+        int metadata = this.getMetaFromState(state);
 
         final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
 
-        worldIn.setBlockState(pos, getStateFromMeta((metadata & 12) + change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta((metadata & 12) + change), 3);
 
         switch (metadata & 12)
         {
-
             case BlockMachineMars.CRYOGENIC_CHAMBER_METADATA:
                 BlockMulti.onPlacement(worldIn, pos, placer, this);
                 break;
@@ -211,7 +207,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Override
     public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest)
     {
-        if (getMetaFromState(state) >= BlockMachineMars.LAUNCH_CONTROLLER_METADATA)
+        if (this.getMetaFromState(state) >= BlockMachineMars.LAUNCH_CONTROLLER_METADATA)
         {
             WorldUtil.markAdjacentPadForUpdate(world, pos);
         }
@@ -326,7 +322,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
     }
 
     @Override

@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.energy;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
 
@@ -99,36 +99,36 @@ public class EnergyConfigHandler
     /**
      * Oxygen gas used when Mekanism is loaded. Always null otherwise.
      */
-    public static Object gasOxygen = null;
-    public static Object gasHydrogen = null;
+    public static Object gasOxygen;
+    public static Object gasHydrogen;
 
-    public static boolean displayEnergyUnitsBC = false;
-    public static boolean displayEnergyUnitsIC2 = false;
-    public static boolean displayEnergyUnitsMek = false;
-    public static boolean displayEnergyUnitsRF = false;
+    public static boolean displayEnergyUnitsBC;
+    public static boolean displayEnergyUnitsIC2;
+    public static boolean displayEnergyUnitsMek;
+    public static boolean displayEnergyUnitsRF;
 
-    private static boolean cachedBCLoaded = false;
-    private static boolean cachedBCLoadedValue = false;
-    private static int cachedBCVersion = -1;
-    private static boolean cachedBCRLoaded = false;
-    private static boolean cachedBCRLoadedValue = false;
-    private static boolean cachedRFLoaded = false;
-    private static boolean cachedRFLoadedValue = false;
-    private static boolean cachedRF1LoadedValue = false;
-    private static boolean cachedRF2LoadedValue = false;
+    private static final boolean cachedBCLoaded = false;
+    private static final boolean cachedBCLoadedValue = false;
+    private static final int cachedBCVersion = -1;
+    private static boolean cachedBCRLoaded;
+    private static boolean cachedBCRLoadedValue;
+    private static boolean cachedRFLoaded;
+    private static boolean cachedRFLoadedValue;
+    private static boolean cachedRF1LoadedValue;
+    private static boolean cachedRF2LoadedValue;
 
-    private static boolean disableMJinterface = false;
+    private static boolean disableMJinterface;
 
-    public static boolean disableBuildCraftInput = false;
-    public static boolean disableBuildCraftOutput = false;
-    public static boolean disableRFInput = false;
-    public static boolean disableRFOutput = false;
-    public static boolean disableFEInput = false;
-    public static boolean disableFEOutput = false;
-    public static boolean disableIC2Input = false;
-    public static boolean disableIC2Output = false;
-    public static boolean disableMekanismInput = false;
-    public static boolean disableMekanismOutput = false;
+    public static boolean disableBuildCraftInput;
+    public static boolean disableBuildCraftOutput;
+    public static boolean disableRFInput;
+    public static boolean disableRFOutput;
+    public static boolean disableFEInput;
+    public static boolean disableFEOutput;
+    public static boolean disableIC2Input;
+    public static boolean disableIC2Output;
+    public static boolean disableMekanismInput;
+    public static boolean disableMekanismOutput;
 
     /**
      * You must call this function to enable the Universal Network module.
@@ -235,7 +235,7 @@ public class EnergyConfigHandler
     }
 
     /**
-     * Checks using the FML loader too see if IC2 is loaded
+     * Checks using the FML loader to see if IC2 is loaded
      */
     public static boolean isIndustrialCraft2Loaded()
     {
@@ -254,7 +254,7 @@ public class EnergyConfigHandler
                 BC8_MICROJOULE_RATIO = MjAPI.MJ;
                 BC8_INTERNAL_RATIO = BC3_RATIO / BC8_MICROJOULE_RATIO;
                 TO_BC_RATIO = conversionLossFactor / 100F / EnergyConfigHandler.BC3_RATIO * BC8_MICROJOULE_RATIO;
-            } catch (Throwable ignore)
+            } catch (Exception ignore)
             {
             }
             cachedBCRLoaded = true;
@@ -333,11 +333,11 @@ public class EnergyConfigHandler
         {
         }
 
-        if ((count + count2 == 3 && count2 != 1) || count + count2 == 5)
+        if (count + count2 == 3 && count2 != 1 || count + count2 == 5)
         {
             cachedRFLoadedValue = true;
-            cachedRF1LoadedValue = (count == 3);
-            cachedRF2LoadedValue = (count2 == 2);
+            cachedRF1LoadedValue = count == 3;
+            cachedRF2LoadedValue = count2 == 2;
         } else if (count > 0 || count2 > 0)
         {
             GalacticraftCore.logger.error("Incomplete Redstone Flux API detected: Galacticraft will not support RF energy connections until this is fixed.");
@@ -400,7 +400,7 @@ public class EnergyConfigHandler
         EnergyConfigHandler.MEKANISM_RATIO *= factor;
     }
 
-    public static void serverConfigOverride(ArrayList<Object> returnList)
+    public static void serverConfigOverride(List<Object> returnList)
     {
         returnList.add(EnergyConfigHandler.BC3_RATIO);
         returnList.add(EnergyConfigHandler.RF_RATIO);

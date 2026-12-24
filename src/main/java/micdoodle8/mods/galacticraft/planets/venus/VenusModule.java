@@ -81,7 +81,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
 public class VenusModule implements IPlanetsModule
 {
-
     public static Planet planetVenus;
     public static Fluid sulphuricAcid;
     public static Fluid sulphuricAcidGC;
@@ -197,14 +196,14 @@ public class VenusModule implements IPlanetsModule
 
     public void registerTileEntities()
     {
-        register(TileEntitySpout.class, "gc_venus_spout");
-        register(TileEntityDungeonSpawnerVenus.class, "gc_venus_dungeon_spawner");
-        register(TileEntityTreasureChestVenus.class, "gc_tier_3_treasure_chest");
-        register(TileEntityGeothermalGenerator.class, "gc_geothermal_generator");
-        register(TileEntityCrashedProbe.class, "gc_crashed_probe");
-        register(TileEntitySolarArrayModule.class, "gc_solar_array_module");
-        register(TileEntitySolarArrayController.class, "gc_solar_array_controller");
-        register(TileEntityLaserTurret.class, "gc_laser_turret");
+        this.register(TileEntitySpout.class, "gc_venus_spout");
+        this.register(TileEntityDungeonSpawnerVenus.class, "gc_venus_dungeon_spawner");
+        this.register(TileEntityTreasureChestVenus.class, "gc_tier_3_treasure_chest");
+        this.register(TileEntityGeothermalGenerator.class, "gc_geothermal_generator");
+        this.register(TileEntityCrashedProbe.class, "gc_crashed_probe");
+        this.register(TileEntitySolarArrayModule.class, "gc_solar_array_module");
+        this.register(TileEntitySolarArrayController.class, "gc_solar_array_controller");
+        this.register(TileEntityLaserTurret.class, "gc_laser_turret");
     }
 
     public void registerCreatures()
@@ -226,12 +225,12 @@ public class VenusModule implements IPlanetsModule
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity tile = world.getTileEntity(pos);
 
-        if (ID == GuiIdsPlanets.MACHINE_VENUS)
+        if (id == GuiIdsPlanets.MACHINE_VENUS)
         {
             if (tile instanceof TileEntityGeothermalGenerator)
             {
@@ -260,7 +259,7 @@ public class VenusModule implements IPlanetsModule
     @Override
     public void syncConfig()
     {
-        ConfigManagerVenus.syncConfig(false, false);
+        ConfigManagerVenus.syncConfig(false);
     }
 
     public void registerGalacticraftCreature(Class<? extends Entity> clazz, String name, int back, int fore)

@@ -34,25 +34,22 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.util.ChatAllowedCharacters;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.input.Keyboard;
 
 public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallback
 {
-
     private static final ResourceLocation launchControllerGui = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/launch_controller.png");
 
-    private TileEntityLaunchController launchController;
+    private final TileEntityLaunchController launchController;
 
     private GuiButton enableControllerButton;
     private GuiButton hideDestinationFrequency;
     private GuiButton openAdvancedConfig;
     private GuiElementTextBox frequency;
     private GuiElementTextBox destinationFrequency;
-    private GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 52, 9, null, 0, 0, this);
-    private GuiElementInfoRegion waterTankInfoRegion = new GuiElementInfoRegion(0, 0, 41, 28, null, 0, 0, this);
+    private final GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 52, 9, null, 0, 0, this);
 
     private int cannotEditTimer;
 
@@ -78,7 +75,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         }
 
         this.enableControllerButton.displayString = this.launchController.getDisabled(0) ? GCCoreUtil.translate("gui.button.enable.name") : GCCoreUtil.translate("gui.button.disable.name");
-        this.hideDestinationFrequency.displayString = !this.launchController.getDisabled(2) ? GCCoreUtil.translate("gui.button.unhide_dest.name") : GCCoreUtil.translate("gui.button.hide_dest.name");
+        this.hideDestinationFrequency.displayString = this.launchController.getDisabled(2) ? GCCoreUtil.translate("gui.button.hide_dest.name") : GCCoreUtil.translate("gui.button.unhide_dest.name");
         // Hacky way of rendering buttons properly, possibly bugs here:
         List<GuiButton> buttonList = new ArrayList<>(this.buttonList);
         List<GuiLabel> labelList = new ArrayList<>(this.labelList);
@@ -97,12 +94,12 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         int k;
         for (k = 0; k < buttonList.size(); ++k)
         {
-            ((GuiButton) buttonList.get(k)).drawButton(this.mc, par1, par2, par3);
+            buttonList.get(k).drawButton(this.mc, par1, par2, par3);
         }
 
         for (k = 0; k < labelList.size(); ++k)
         {
-            ((GuiLabel) labelList.get(k)).drawLabel(this.mc, par1, par2);
+            labelList.get(k).drawLabel(this.mc, par1, par2);
         }
 
         for (k = 0; k < infoRegions.size(); ++k)
@@ -114,12 +111,11 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.labelList = labelList;
         this.infoRegions = infoRegions;
 
-//		GlStateManager.enableTexture2D();
         GlStateManager.enableLighting();
         GlStateManager.enableDepth();
         RenderHelper.enableStandardItemLighting();
 
-        if (Math.random() < 0.025 && !destinationFrequency.isTextFocused)
+        if (Math.random() < 0.025 && !this.destinationFrequency.isTextFocused)
         {
             if (!PlayerUtil.getName(this.mc.player).equals(this.launchController.getOwnerName()) && !this.launchController.getDisabled(2))
             {
@@ -128,15 +124,15 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
                 // scramble the destination number such that other players can't
                 // fly to it directly
                 Random r = new Random();
-                String fakefrequency = "";
+                StringBuilder fakefrequency = new StringBuilder();
                 for (int i = 0; i < this.destinationFrequency.getMaxLength(); i++)
                 {
-                    fakefrequency += (char) (r.nextInt(126 - 33) + 33);
+                    fakefrequency.append((char) (r.nextInt(126 - 33) + 33));
                 }
-                destinationFrequency.text = fakefrequency;
+                this.destinationFrequency.text = fakefrequency.toString();
             } else
             {
-                destinationFrequency.text = String.valueOf(this.launchController.destFrequency);
+                this.destinationFrequency.text = String.valueOf(this.launchController.destFrequency);
             }
         }
     }
@@ -160,24 +156,6 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         super.keyTyped(keyChar, keyID);
     }
 
-    public boolean isValid(String string)
-    {
-        if (string.length() > 0 && ChatAllowedCharacters.isAllowedCharacter(string.charAt(string.length() - 1)))
-        {
-            try
-            {
-                Integer.parseInt(string);
-                return true;
-            } catch (Exception e)
-            {
-                return false;
-            }
-        } else
-        {
-            return false;
-        }
-    }
-
     @Override
     public void initGui()
     {
@@ -195,24 +173,21 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.buttonList.add(this.destinationFrequency);
         this.buttonList.add(this.hideDestinationFrequency);
         this.buttonList.add(this.openAdvancedConfig);
-        this.electricInfoRegion.tooltipStrings = new ArrayList<String>();
+        this.electricInfoRegion.tooltipStrings = new ArrayList<>();
         this.electricInfoRegion.xPosition = xLeft + 98;
         this.electricInfoRegion.yPosition = yTop + 113;
         this.electricInfoRegion.parentWidth = this.width;
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
-        List<String> batterySlotDesc = new ArrayList<String>();
+        List<String> batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 151, yTop + 104, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
-        batterySlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.0"));
+        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.0"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 5, yTop + 20, 109, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
-        batterySlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.1"));
+        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 5, yTop + 42, 87, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
-        batterySlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.4"));
+        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.4"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 95, yTop + 38, 38, 20, batterySlotDesc, this.width, this.height, this));
     }
 
@@ -236,15 +211,15 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
             switch (par1GuiButton.id)
             {
                 case 0:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, mc.world.provider.getDimension(), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, this.mc.world.provider.getDimension(), new Object[]
                     {this.launchController.getPos(), 0}));
                     break;
                 case 6:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, mc.world.provider.getDimension(), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, this.mc.world.provider.getDimension(), new Object[]
                     {this.launchController.getPos(), 2}));
                     break;
                 case 7:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                     {this.launchController.getPos(), 0}));
                     break;
                 default:
@@ -256,7 +231,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2)
     {
-        String displayString = this.launchController.getOwnerName() + "\'s " + this.launchController.getName();
+        String displayString = this.launchController.getOwnerName() + "'s " + this.launchController.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 5, 4210752);
 
         if (this.cannotEditTimer > 0)
@@ -269,16 +244,6 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 115, 4210752);
         displayString = this.getStatus();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 86, 4210752);
-        // displayString =
-        // ElectricityDisplay.getDisplay(this.launchController.ueWattsPerTick *
-        // 20, ElectricUnit.WATT);
-        // this.fontRenderer.drawString(displayString, this.xSize - 26 -
-        // this.fontRenderer.getStringWidth(displayString), 94, 4210752);
-        // displayString =
-        // ElectricityDisplay.getDisplay(this.launchController.getVoltage(),
-        // ElectricUnit.VOLTAGE);
-        // this.fontRenderer.drawString(displayString, this.xSize - 26 -
-        // this.fontRenderer.getStringWidth(displayString), 104, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.frequency.name") + ":", 7, 22, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.dest_frequency.name") + ":", 7, 44, 4210752);
 
@@ -314,7 +279,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         final int var6 = (this.height - this.ySize) / 2;
         this.drawTexturedModalRect(var5, var6, 0, 0, this.xSize, this.ySize);
 
-        List<String> electricityDesc = new ArrayList<String>();
+        List<String> electricityDesc = new ArrayList<>();
         electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.launchController.getEnergyStoredGC(), this.launchController.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
@@ -344,12 +309,12 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
             if (textBox.equals(this.frequency))
             {
                 this.launchController.frequency = textBox.getIntegerValue();
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                 {0, this.launchController.getPos(), this.launchController.frequency}));
             } else if (textBox.equals(this.destinationFrequency))
             {
                 this.launchController.destFrequency = textBox.getIntegerValue();
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                 {2, this.launchController.getPos(), this.launchController.destFrequency}));
             }
         }
@@ -373,12 +338,12 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
                 // scramble the destination number such that other players can't
                 // fly to it directly
                 Random r = new Random();
-                String fakefrequency = "";
+                StringBuilder fakefrequency = new StringBuilder();
                 for (int i = 0; i < this.destinationFrequency.getMaxLength(); i++)
                 {
-                    fakefrequency += (char) (r.nextInt(126 - 33) + 33);
+                    fakefrequency.append((char) (r.nextInt(126 - 33) + 33));
                 }
-                return fakefrequency;
+                return fakefrequency.toString();
             }
         }
 

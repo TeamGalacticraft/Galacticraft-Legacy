@@ -49,7 +49,7 @@ public class ItemModelBeamReceiver extends ModelTransformWrapper
         {
             float xTran = cameraTransformType == TransformType.FIRST_PERSON_LEFT_HAND ? -0.5F : 0.5F;
             float zTran = cameraTransformType == TransformType.FIRST_PERSON_LEFT_HAND ? 0.3F : 0.7F;
-            int yRot = cameraTransformType == TransformType.FIRST_PERSON_LEFT_HAND ? -90 : 90;
+            float yRot = cameraTransformType == TransformType.FIRST_PERSON_LEFT_HAND ? -90f : 90f;
             Matrix4f ret = new Matrix4f();
             ret.setIdentity();
             Matrix4f mul = new Matrix4f();
@@ -58,7 +58,7 @@ public class ItemModelBeamReceiver extends ModelTransformWrapper
             mul.setRotation(rot);
             ret.mul(mul);
             mul.setIdentity();
-            mul.rotY((float) (Math.PI));
+            mul.rotY((float) Math.PI);
             ret.mul(mul);
             mul.setIdentity();
             mul.setScale(0.35F);
@@ -72,8 +72,8 @@ public class ItemModelBeamReceiver extends ModelTransformWrapper
         if (cameraTransformType == TransformType.THIRD_PERSON_RIGHT_HAND || cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND)
         {
             float xTran = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? -0.4F : 0.4F;
-            float zTran = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? 0.5F : 0.5F;
-            int yRot = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? -45 : -225;
+            float zTran = 0.5F;
+            float yRot = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? -45f : -225f;
             Vector3f trans = new Vector3f(xTran, 0.0F, zTran);
             Matrix4f ret = new Matrix4f();
             ret.setIdentity();

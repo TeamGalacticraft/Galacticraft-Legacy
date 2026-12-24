@@ -33,15 +33,15 @@ public class BiomeData
 
     public BiomeProperties toBiomeProperties()
     {
-        BiomeProperties biomeProperties = new BiomeProperties(biomeName)
-            .setBaseHeight(baseHeight).setHeightVariation(heightVariation)
-            .setTemperature(temperature).setRainfall(rainfall)
-            .setWaterColor(waterColor).setBaseBiome(baseBiomeRegName);
-        if (!enableRain)
+        BiomeProperties biomeProperties = new BiomeProperties(this.biomeName)
+            .setBaseHeight(this.baseHeight).setHeightVariation(this.heightVariation)
+            .setTemperature(this.temperature).setRainfall(this.rainfall)
+            .setWaterColor(this.waterColor).setBaseBiome(this.baseBiomeRegName);
+        if (!this.enableRain)
         {
             biomeProperties.setRainDisabled();
         }
-        if (!enableSnow)
+        if (!this.enableSnow)
         {
             biomeProperties.setSnowEnabled();
         }

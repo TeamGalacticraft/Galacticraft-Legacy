@@ -19,7 +19,7 @@ import net.minecraft.world.gen.feature.WorldGenerator;
 public class WorldGenEggs extends WorldGenerator
 {
 
-    private Block eggBlock;
+    private final Block eggBlock;
 
     public WorldGenEggs(Block egg)
     {

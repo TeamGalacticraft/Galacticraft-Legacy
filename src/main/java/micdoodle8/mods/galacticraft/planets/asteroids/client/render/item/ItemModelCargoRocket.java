@@ -94,7 +94,7 @@ public class ItemModelCargoRocket extends ModelTransformWrapper
             mul.rotY((float) (Math.PI / 4.0F));
             ret.mul(mul);
             mul.setIdentity();
-            mul.rotX((float) (Math.PI));
+            mul.rotX((float) Math.PI);
             ret.mul(mul);
             return ret;
         }

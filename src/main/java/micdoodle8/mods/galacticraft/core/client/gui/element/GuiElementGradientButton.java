@@ -23,14 +23,13 @@ public class GuiElementGradientButton extends GuiButton
     }
 
     @Override
-    public void drawButton(Minecraft p_146112_1_, int p_146112_2_, int p_146112_3_, float partial)
+    public void drawButton(Minecraft minecraft, int mouseX, int mouseY, float partialTicks)
     {
         if (this.visible)
         {
-            FontRenderer fontrenderer = p_146112_1_.fontRenderer;
+            FontRenderer fontrenderer = minecraft.fontRenderer;
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.hovered = p_146112_2_ >= this.x && p_146112_3_ >= this.y && p_146112_2_ < this.x + this.width && p_146112_3_ < this.y + this.height;
-            int k = this.getHoverState(this.hovered);
+            this.hovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
             GlStateManager.enableBlend();
             OpenGlHelper.glBlendFunc(770, 771, 1, 0);
             GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -51,7 +50,7 @@ public class GuiElementGradientButton extends GuiButton
             }
 
             this.drawGradientRect(this.x, this.y, this.x + this.width, this.y + this.height, color, color);
-            this.mouseDragged(p_146112_1_, p_146112_2_, p_146112_3_);
+            this.mouseDragged(minecraft, mouseX, mouseY);
             int l = 14737632;
 
             if (this.packedFGColour != 0)

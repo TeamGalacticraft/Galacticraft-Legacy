@@ -41,13 +41,13 @@ public class RenderEvolvedWitch extends RenderLiving<EntityEvolvedWitch>
     @Override
     public void doRender(EntityEvolvedWitch entity, double x, double y, double z, float entityYaw, float partialTicks)
     {
-        ((ModelEvolvedWitch) this.mainModel).holdingItem = entity.getHeldItemMainhand() != null;
+        ((ModelEvolvedWitch) this.mainModel).holdingItem = !entity.getHeldItemMainhand().isEmpty();
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }
@@ -57,7 +57,7 @@ public class RenderEvolvedWitch extends RenderLiving<EntityEvolvedWitch>
     {
         float f1 = 0.9375F;
         GlStateManager.scale(f1, f1, f1);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }
@@ -66,6 +66,6 @@ public class RenderEvolvedWitch extends RenderLiving<EntityEvolvedWitch>
     @Override
     protected ResourceLocation getEntityTexture(EntityEvolvedWitch entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedWitch.witchTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedWitch.witchTexture;
     }
 }

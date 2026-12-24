@@ -60,14 +60,14 @@ public class ContainerBuggy extends Container
     }
 
     /**
-     * Called when a player shift-clicks on a slot. You must override this or
+     * Called when a player shift-clicks on a slot. You must override this, or
      * you will crash when someone does that.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par2)
     {
         ItemStack var3 = ItemStack.EMPTY;
-        final Slot var4 = (Slot) this.inventorySlots.get(par2);
+        final Slot var4 = this.inventorySlots.get(par2);
         final int b = this.inventorySlots.size() - 36;
 
         if (var4 != null && var4.getHasStack())
@@ -108,11 +108,4 @@ public class ContainerBuggy extends Container
         this.lowerChestInventory.closeInventory(entityPlayer);
     }
 
-    /**
-     * Return this chest container's lower chest inventory.
-     */
-    public IInventory getLowerChestInventory()
-    {
-        return this.lowerChestInventory;
-    }
 }

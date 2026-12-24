@@ -70,7 +70,7 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
     {
-        switch (getConnection(source, pos))
+        switch (this.getConnection(source, pos))
         {
             case X:
                 return AABB_X;
@@ -80,12 +80,6 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
             case FLAT:
                 return AABB_FLAT;
         }
-    }
-
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
     }
 
     @Override
@@ -119,12 +113,6 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
         return true;
     }
 
-//    @Override
-//    public Item getItem(World world, BlockPos pos)
-//    {
-//        return null;
-//    }
-
     @Override
     public EnumSortCategoryBlock getCategory(int meta)
     {
@@ -140,7 +128,7 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
     @Override
     public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
     {
-        return state.withProperty(CONNECTION_TYPE, getConnection(worldIn, pos));
+        return state.withProperty(CONNECTION_TYPE, this.getConnection(worldIn, pos));
     }
 
     private EnumAirLockSealConnection getConnection(IBlockAccess worldIn, BlockPos pos)
@@ -186,11 +174,5 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
     public int getMetaFromState(IBlockState state)
     {
         return 0;
-    }
-
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState();
     }
 }

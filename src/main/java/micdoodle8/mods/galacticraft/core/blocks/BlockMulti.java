@@ -29,7 +29,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.IStringSerializable;
@@ -239,12 +238,6 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
     }
 
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
-
-    @Override
     public boolean isFullCube(IBlockState state)
     {
         return false;
@@ -432,7 +425,7 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
             case CRYO_CHAMBER:
                 IBlockState stateAbove = worldIn.getBlockState(pos.up());
                 TileEntityMulti tile = (TileEntityMulti) worldIn.getTileEntity(pos);
-                if (stateAbove.getBlock() == this && (stateAbove.getValue(MULTI_TYPE)) == EnumBlockMultiType.CRYO_CHAMBER)
+                if (stateAbove.getBlock() == this && stateAbove.getValue(MULTI_TYPE) == EnumBlockMultiType.CRYO_CHAMBER)
                 {
                     renderType = 0;
                 }

@@ -20,7 +20,7 @@ public class BaseLinking extends SizedPiece
     {
     }
 
-    public BaseLinking(BaseConfiguration configuration, Random rand, int blockPosX, int blockPosY, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing direction)
+    public BaseLinking(BaseConfiguration configuration, int blockPosX, int blockPosY, int blockPosZ, int sizeX, int sizeY, int sizeZ, EnumFacing direction)
     {
         super(configuration, sizeX, sizeY, sizeZ, direction);
         this.setCoordBaseMode(EnumFacing.SOUTH);
@@ -36,8 +36,8 @@ public class BaseLinking extends SizedPiece
             {
                 for (int k = 0; k < this.boundingBox.getZSize(); k++)
                 {
-                    if ((this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 0 || i == this.boundingBox.getXSize() - 1)) || j == 0 || j == this.boundingBox.getYSize() - 1
-                        || (this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 0 || k == this.boundingBox.getZSize() - 1)))
+                    if (this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 0 || i == this.boundingBox.getXSize() - 1) || j == 0 || j == this.boundingBox.getYSize() - 1
+                        || this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 0 || k == this.boundingBox.getZSize() - 1))
                     {
                         this.setBlockState(worldIn, this.configuration.getWallBlock(), i, j, k, this.boundingBox);
                     } else

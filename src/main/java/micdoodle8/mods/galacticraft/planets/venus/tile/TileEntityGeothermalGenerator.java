@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.venus.tile;
 import java.util.EnumSet;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectricalSource;
@@ -22,25 +21,23 @@ import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockGeothermalGenerator;
 import micdoodle8.mods.miccore.Annotations;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 
-public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSource implements IInventoryDefaults, ISidedInventory, IConnector, IDisableableMachine
+public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSource implements IInventoryDefaults, IDisableableMachine
 {
-
     public static final int MAX_GENERATE_GJ_PER_TICK = 200;
     public static final int MIN_GENERATE_GJ_PER_TICK = 30;
 
     private boolean validSpout;
 
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public boolean disabled = false;
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int disableCooldown = 0;
+    @Annotations.NetworkedField(targetSide = Side.CLIENT) public boolean disabled;
+    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int disableCooldown;
 
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int generateWatts = 0;
+    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int generateWatts;
 
     public TileEntityGeothermalGenerator()
     {
@@ -107,9 +104,9 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
         {
             if (this.generateWatts > 0 && this.ticks % ((int) ((float) MAX_GENERATE_GJ_PER_TICK / (this.generateWatts + 1)) * 5 + 1) == 0)
             {
-                double posX = pos.getX() + 0.5;
-                double posY = pos.getY() + 1.0;
-                double posZ = pos.getZ() + 0.5;
+                double posX = this.pos.getX() + 0.5;
+                double posY = this.pos.getY() + 1.0;
+                double posZ = this.pos.getZ() + 0.5;
                 GalacticraftPlanets.spawnParticle("acidExhaust", new Vector3(posX - 0.25, posY, posZ - 0.25), new Vector3(0.0, 0.025, 0.0));
                 GalacticraftPlanets.spawnParticle("acidExhaust", new Vector3(posX - 0.25, posY, posZ), new Vector3(0.0, 0.025, 0.0));
                 GalacticraftPlanets.spawnParticle("acidExhaust", new Vector3(posX - 0.25, posY, posZ + 0.25), new Vector3(0.0, 0.025, 0.0));
@@ -160,7 +157,7 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
 
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockGeothermalGenerator)
         {
             return state.getValue(BlockGeothermalGenerator.FACING);
@@ -171,19 +168,13 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
     @Override
     public EnumSet<EnumFacing> getElectricalOutputDirections()
     {
-        return EnumSet.of(byIndex().rotateY());
+        return EnumSet.of(this.byIndex().rotateY());
     }
 
     @Override
     public EnumFacing getElectricOutputDirection()
     {
-        return byIndex().rotateY();
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
+        return this.byIndex().rotateY();
     }
 
     @Override
@@ -241,6 +232,6 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
 
     public boolean hasValidSpout()
     {
-        return validSpout;
+        return this.validSpout;
     }
 }

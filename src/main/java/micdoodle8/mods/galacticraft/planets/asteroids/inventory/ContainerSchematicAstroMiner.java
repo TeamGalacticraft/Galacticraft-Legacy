@@ -118,7 +118,6 @@ public class ContainerSchematicAstroMiner extends Container
             final ItemStack var4 = var3.getStack();
             var2 = var4.copy();
 
-            boolean done = false;
             if (par1 <= 14)
             {
                 if (!this.mergeItemStack(var4, 15, 51, false))
@@ -141,19 +140,19 @@ public class ContainerSchematicAstroMiner extends Container
                 }
                 if (valid)
                 {
-                    if (!this.mergeOneItemTestValid(var4, 1, 15, false))
+                    if (!this.mergeOneItemTestValid(var4, 1, 15))
                     {
                         return ItemStack.EMPTY;
                     }
                 } else
                 {
-                    if (par1 >= 15 && par1 < 42)
+                    if (par1 < 42)
                     {
                         if (!this.mergeItemStack(var4, 42, 51, false))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (par1 >= 42 && par1 < 51)
+                    } else if (par1 < 51)
                     {
                         if (!this.mergeItemStack(var4, 15, 42, false))
                         {
@@ -185,7 +184,7 @@ public class ContainerSchematicAstroMiner extends Container
         return var2;
     }
 
-    protected boolean mergeOneItemTestValid(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItemTestValid(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (!par1ItemStack.isEmpty())

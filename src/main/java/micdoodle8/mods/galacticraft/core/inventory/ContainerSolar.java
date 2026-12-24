@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 public class ContainerSolar extends Container
 {
 
-    private TileEntitySolar tileEntity;
+    private final TileEntitySolar tileEntity;
 
     public ContainerSolar(InventoryPlayer par1InventoryPlayer, TileEntitySolar solarGen)
     {

@@ -10,12 +10,10 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBasic;
 
-public class ItemBlockBase extends ItemBlockDesc implements GCRarity
+public class ItemBlockBase extends ItemBlockDesc
 {
-
     public ItemBlockBase(Block block)
     {
         super(block);

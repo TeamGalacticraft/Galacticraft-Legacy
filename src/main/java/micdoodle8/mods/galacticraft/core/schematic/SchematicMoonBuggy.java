@@ -54,6 +54,6 @@ public class SchematicMoonBuggy extends SchematicPage
     @Override
     public Container getResultContainer(EntityPlayer player, BlockPos pos)
     {
-        return new ContainerBuggyBench(player.inventory, pos, player);
+        return new ContainerBuggyBench(player.inventory, pos);
     }
 }

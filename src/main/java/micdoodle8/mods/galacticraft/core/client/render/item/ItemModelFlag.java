@@ -84,7 +84,7 @@ public class ItemModelFlag extends ModelTransformWrapper
                 {
                     interpolate1 = 1.0F;
                 }
-                mul.rotX(((interpolate0 + (interpolate1 - interpolate0) * Minecraft.getMinecraft().getRenderPartialTicks()) * 75.0F) / Constants.RADIANS_TO_DEGREES);
+                mul.rotX((interpolate0 + (interpolate1 - interpolate0) * Minecraft.getMinecraft().getRenderPartialTicks()) * 75.0F / Constants.RADIANS_TO_DEGREES);
             }
             ret.mul(mul);
             mul.setIdentity();

@@ -36,7 +36,7 @@ import micdoodle8.mods.galacticraft.planets.mars.items.ItemArmorMars;
 public class PlayerServer implements IPlayerServer
 {
 
-    private boolean           updatingRidden = false;
+    private boolean           updatingRidden;
     static List<EntityPlayer> noClipList     = new LinkedList<>();
 
     @Override
@@ -54,7 +54,7 @@ public class PlayerServer implements IPlayerServer
     @Override
     public boolean dismountEntity(EntityPlayerMP player, Entity par1Entity)
     {
-        return updatingRidden && player.getRidingEntity() instanceof IIgnoreShift && ((IIgnoreShift) player.getRidingEntity()).shouldIgnoreShiftExit();
+        return this.updatingRidden && player.getRidingEntity() instanceof IIgnoreShift && ((IIgnoreShift) player.getRidingEntity()).shouldIgnoreShiftExit();
 
     }
 
@@ -78,10 +78,7 @@ public class PlayerServer implements IPlayerServer
             EventWakePlayer event = new EventWakePlayer(player, c, immediately, updateWorldFlag, setSpawn, false);
             MinecraftForge.EVENT_BUS.post(event);
 
-            if (event.result == null || event.result == EntityPlayer.SleepResult.OK)
-            {
-                return false;
-            }
+            return event.result != null && event.result != EntityPlayer.SleepResult.OK;
         }
 
         return true;
@@ -128,10 +125,10 @@ public class PlayerServer implements IPlayerServer
                 titaniumCount = 5;
             }
 
-            par2 *= (1 - 0.15D * titaniumCount);
+            par2 *= 1 - 0.15f * titaniumCount;
         }
 
-        return (par2 == -1F) ? -0.9999F : par2;
+        return par2 == -1F ? -0.9999F : par2;
     }
 
     @Override

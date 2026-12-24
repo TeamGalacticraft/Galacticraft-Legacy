@@ -18,8 +18,8 @@ public class GuiElementSpinner extends GuiButton
 {
 
     protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
-    private ISpinnerCallback parentGui;
-    private int textColor;
+    private final ISpinnerCallback parentGui;
+    private final int textColor;
     private boolean hoverUpper;
     private boolean hoverLower;
     public Integer value;
@@ -49,13 +49,12 @@ public class GuiElementSpinner extends GuiButton
             mc.getTextureManager().bindTexture(GuiElementSpinner.texture);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = mX >= this.x && mY >= this.y && mX < this.x + this.width && mY < this.y + this.height;
-            this.hoverUpper = mX >= this.x + 20 && mX < this.x + width && mY > this.y && mY < this.y + this.height / 2;
-            this.hoverLower = mX >= this.x + 20 && mX < this.x + width && mY > this.y + this.height / 2 && mY < this.y + this.height;
+            this.hoverUpper = mX >= this.x + 20 && mX < this.x + this.width && mY > this.y && mY < this.y + this.height / 2;
+            this.hoverLower = mX >= this.x + 20 && mX < this.x + this.width && mY > this.y + this.height / 2 && mY < this.y + this.height;
             this.drawTexturedModalRect(this.x, this.y, 214, 0, 20, this.height);
             this.drawTexturedModalRect(this.x + 20, this.y, this.hoverUpper ? 245 : 234, 0, 11, 10);
             this.drawTexturedModalRect(this.x + 20, this.y + 10, this.hoverLower ? 245 : 234, 10, 11, 10);
-//            this.mouseDragged(mc, mX, mY);
-            mc.fontRenderer.drawString(this.value.toString(), this.x + 11 - (mc.fontRenderer.getStringWidth(this.value.toString()) >> 1), this.y + (this.height - 6) / 2, this.textColor, false);
+            mc.fontRenderer.drawString(this.value.toString(), this.x + 11 - (mc.fontRenderer.getStringWidth(this.value.toString()) >> 1), this.y + (this.height - 6) / 2f, this.textColor, false);
         }
     }
 
@@ -76,20 +75,20 @@ public class GuiElementSpinner extends GuiButton
     {
         if (this.enabled && this.visible)
         {
-            if (mX >= this.x + 20 && mX < this.x + width && mY > this.y && mY < this.y + this.height / 2)
+            if (mX >= this.x + 20 && mX < this.x + this.width && mY > this.y && mY < this.y + this.height / 2)
             {
                 if (this.parentGui.canPlayerEdit(this, mc.player))
                 {
-                    increase();
+                    this.increase();
                     return true;
                 }
             }
 
-            if (mX >= this.x + 20 && mX < this.x + width && mY > this.y + this.height / 2 && mY < this.y + this.height)
+            if (mX >= this.x + 20 && mX < this.x + this.width && mY > this.y + this.height / 2 && mY < this.y + this.height)
             {
                 if (this.parentGui.canPlayerEdit(this, mc.player))
                 {
-                    decrease();
+                    this.decrease();
                     return true;
                 }
             }

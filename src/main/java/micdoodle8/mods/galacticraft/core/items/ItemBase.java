@@ -48,10 +48,10 @@ public class ItemBase extends Item implements ISortableItem, GCRarity
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
     {
-        if (par1ItemStack != null && this == GCItems.heavyPlatingTier1)
+        if (this == GCItems.heavyPlatingTier1)
         {
             tooltip.add(GCCoreUtil.translate("item.tier1.desc"));
-        } else if (par1ItemStack != null && this == GCItems.dungeonFinder)
+        } else if (this == GCItems.dungeonFinder)
         {
             tooltip.add(EnumColor.RED + GCCoreUtil.translate("gui.creative_only.desc"));
         }

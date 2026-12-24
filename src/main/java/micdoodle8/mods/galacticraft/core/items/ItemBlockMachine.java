@@ -13,14 +13,13 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachine;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachine2;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 
-public class ItemBlockMachine extends ItemBlockDesc implements GCRarity
+public class ItemBlockMachine extends ItemBlockDesc
 {
 
     public ItemBlockMachine(Block block)
@@ -39,7 +38,6 @@ public class ItemBlockMachine extends ItemBlockDesc implements GCRarity
     @Override
     public String getTranslationKey(ItemStack itemstack)
     {
-        int index = 0;
         int typenum = itemstack.getItemDamage() & 12;
 
         if (this.getBlock() instanceof BlockMachineBase)

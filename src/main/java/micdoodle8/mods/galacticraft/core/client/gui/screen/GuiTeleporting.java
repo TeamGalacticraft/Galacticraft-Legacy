@@ -14,16 +14,14 @@ import net.minecraft.client.gui.GuiScreen;
 
 public class GuiTeleporting extends GuiScreen
 {
-
+    private static final String[] POSSIBLE_QUOTES = {"Taking one small step", "Taking one giant leap", "Prepare for entry!"};
     private final int targetDimensionID;
     protected String message;
 
     public GuiTeleporting(int targetDimensionID)
     {
         this.targetDimensionID = targetDimensionID;
-        String[] possibleStrings = new String[]
-        {"Taking one small step", "Taking one giant leap", "Prepare for entry!"};
-        this.message = possibleStrings[(int) (Math.random() * possibleStrings.length)];
+        this.message = POSSIBLE_QUOTES[(int) (Math.random() * POSSIBLE_QUOTES.length)];
         TickHandlerClient.teleportingGui = this;
     }
 
@@ -45,15 +43,15 @@ public class GuiTeleporting extends GuiScreen
     public void updateScreen()
     {
         super.updateScreen();
-        if (mc.player != null && mc.player.world != null)
+        if (this.mc.player != null && this.mc.player.world != null)
         {
             // Screen will exit when the player is in the target dimension and
             // has started moving down
-            if (mc.player.world.provider.getDimension() == this.targetDimensionID)
+            if (this.mc.player.world.provider.getDimension() == this.targetDimensionID)
             {
-                if ((mc.player.world.provider instanceof WorldProviderSpaceStation || (mc.player.posY - mc.player.lastTickPosY) < 0.0))
+                if (this.mc.player.world.provider instanceof WorldProviderSpaceStation || this.mc.player.posY - this.mc.player.lastTickPosY < 0.0)
                 {
-                    mc.displayGuiScreen(null);
+                    this.mc.displayGuiScreen(null);
                     TickHandlerClient.teleportingGui = null;
                 }
             }

@@ -21,7 +21,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 public class ContainerPainter extends Container
 {
 
-    private TileEntityPainter tileEntity;
+    private final TileEntityPainter tileEntity;
 
     public ContainerPainter(InventoryPlayer par1InventoryPlayer, TileEntityPainter tileEntity2)
     {
@@ -31,7 +31,7 @@ public class ContainerPainter extends Container
         this.addSlotToContainer(new Slot(tileEntity2, 0, 40, 25));
         // TODO: slots which can only accept one item
 
-        // For dyes and other colour giving items
+        // For dyes and other color giving items
         this.addSlotToContainer(new Slot(tileEntity2, 1, 122, 25));
 
         int i;
@@ -64,14 +64,14 @@ public class ContainerPainter extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int index)
     {
         ItemStack stackOrig = ItemStack.EMPTY;
-        Slot slot = (Slot) this.inventorySlots.get(index);
+        Slot slot = this.inventorySlots.get(index);
         final int b = this.inventorySlots.size();
 
         if (slot != null && slot.getHasStack())
@@ -89,9 +89,9 @@ public class ContainerPainter extends Container
             } else if (index != 1 && index != 0)
             {
                 Item item = stack.getItem();
-                if (item instanceof IPaintable || (item instanceof ItemBlock && ((ItemBlock) item).getBlock() instanceof IPaintable))
+                if (item instanceof IPaintable || item instanceof ItemBlock && ((ItemBlock) item).getBlock() instanceof IPaintable)
                 {
-                    if (!this.mergeOneItem(stack, 1, 2, false))
+                    if (!this.mergeOneItem(stack, 1, 2))
                     {
                         return ItemStack.EMPTY;
                     }
@@ -126,7 +126,7 @@ public class ContainerPainter extends Container
         return stackOrig;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (par1ItemStack.getCount() > 0)
@@ -136,7 +136,7 @@ public class ContainerPainter extends Container
 
             for (int k = par2; k < par3; k++)
             {
-                slot = (Slot) this.inventorySlots.get(k);
+                slot = this.inventorySlots.get(k);
                 slotStack = slot.getStack();
 
                 if (slotStack.isEmpty())

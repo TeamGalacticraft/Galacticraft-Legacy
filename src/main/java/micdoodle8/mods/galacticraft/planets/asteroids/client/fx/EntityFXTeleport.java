@@ -21,12 +21,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class EntityFXTeleport extends Particle
 {
 
-    private float portalParticleScale;
-    private double portalPosX;
-    private double portalPosY;
-    private double portalPosZ;
-    private WeakReference<TileEntityShortRangeTelepad> telepad;
-    private boolean direction;
+    private final float portalParticleScale;
+    private final double portalPosX;
+    private final double portalPosY;
+    private final double portalPosZ;
+    private final WeakReference<TileEntityShortRangeTelepad> telepad;
+    private final boolean direction;
 
     public EntityFXTeleport(World par1World, Vector3 position, Vector3 motion, TileEntityShortRangeTelepad telepad, boolean direction)
     {
@@ -40,9 +40,8 @@ public class EntityFXTeleport extends Particle
         this.portalParticleScale = this.particleScale = this.rand.nextFloat() * 0.2F + 0.5F;
         this.particleMaxAge = (int) (Math.random() * 10.0D) + 40;
         this.canCollide = false;
-        this.canCollide = false;
         this.setParticleTextureIndex((int) (Math.random() * 8.0D));
-        this.telepad = new WeakReference<TileEntityShortRangeTelepad>(telepad);
+        this.telepad = new WeakReference<>(telepad);
         this.direction = direction;
     }
 

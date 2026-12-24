@@ -69,7 +69,7 @@ public class ContainerGasLiquefier extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift clicking.
+     * Called to transfer a stack from one inventory to the other e.g. when shift clicking.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1)
@@ -106,7 +106,7 @@ public class ContainerGasLiquefier extends Container
                 {
                     boolean outputTankSlotsSuccess = false;
 
-                    if (!outputTankSlotsSuccess && FluidUtil.isEmptyContainerFor(var4, this.tileEntity.liquidTank.getFluid()))
+                    if (FluidUtil.isEmptyContainerFor(var4, this.tileEntity.liquidTank.getFluid()))
                     {
                         if (this.mergeItemStack(var4, 2, 3, false))
                         {

@@ -11,11 +11,12 @@ import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityGrapple;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityShortRangeTelepad;
@@ -23,7 +24,6 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
@@ -32,27 +32,22 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class PacketSimpleAsteroids extends PacketBase
 {
 
-    public static enum EnumSimplePacketAsteroids
+    public enum EnumSimplePacketAsteroids
     {
-
         // SERVER
         S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
         // CLIENT
         C_TELEPAD_SEND(Side.CLIENT, BlockVec3.class, Integer.class),
         C_UPDATE_GRAPPLE_POS(Side.CLIENT, Integer.class, Vector3.class);
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+        @Getter
+        private final Side targetSide;
+        private final Class<?>[] decodeAs;
 
-        private EnumSimplePacketAsteroids(Side targetSide, Class<?>... decodeAs)
+        EnumSimplePacketAsteroids(Side targetSide, Class<?>... decodeAs)
         {
             this.targetSide = targetSide;
             this.decodeAs = decodeAs;
-        }
-
-        public Side getTargetSide()
-        {
-            return this.targetSide;
         }
 
         public Class<?>[] getDecodeClasses()
@@ -125,13 +120,12 @@ public class PacketSimpleAsteroids extends PacketBase
             playerBaseClient = (EntityPlayerSP) player;
         }
 
-        TileEntity tile;
         switch (this.type)
         {
             case C_TELEPAD_SEND:
                 Entity entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(1));
 
-                if (entity != null && entity instanceof EntityLivingBase)
+                if (entity instanceof EntityLivingBase)
                 {
                     BlockVec3 pos = (BlockVec3) this.data.get(0);
                     entity.setPosition(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5);
@@ -139,7 +133,7 @@ public class PacketSimpleAsteroids extends PacketBase
                 break;
             case C_UPDATE_GRAPPLE_POS:
                 entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(0));
-                if (entity != null && entity instanceof EntityGrapple)
+                if (entity instanceof EntityGrapple)
                 {
                     Vector3 vec = (Vector3) this.data.get(1);
                     entity.setPosition(vec.x, vec.y, vec.z);
@@ -153,8 +147,6 @@ public class PacketSimpleAsteroids extends PacketBase
     @Override
     public void handleServerSide(EntityPlayer player)
     {
-        EntityPlayerMP playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
-
         switch (this.type)
         {
             case S_UPDATE_ADVANCED_GUI:

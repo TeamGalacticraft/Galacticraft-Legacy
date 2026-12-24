@@ -29,6 +29,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -36,7 +37,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 public class BlockSlabGC extends BlockSlab implements ISortableBlock
 {
 
-    public final static PropertyEnum<BlockType> VARIANT = PropertyEnum.create("variant", BlockType.class);
+    public static final PropertyEnum<BlockType> VARIANT = PropertyEnum.create("variant", BlockType.class);
 
     public BlockSlabGC(String name, Material material)
     {
@@ -114,7 +115,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock
     @Override
     public String getTranslationKey(int meta)
     {
-        BlockType type = (this.getStateFromMeta(meta).getValue(VARIANT));
+        BlockType type = this.getStateFromMeta(meta).getValue(VARIANT);
         return type.getLangName();
     }
 
@@ -178,9 +179,10 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock
 
         TIN_SLAB_1(0, "tin_slab_1"), TIN_SLAB_2(1, "tin_slab_2"), MOON_STONE_SLAB(2, "moon_slab"), MOON_DUNGEON_BRICK_SLAB(3, "moon_bricks_slab"), MARS_COBBLESTONE_SLAB(4, "mars_slab"), MARS_DUNGEON_SLAB(5, "mars_bricks_slab"), ASTEROIDS_DECO(6, "asteroids_slab");
 
-        private int                meta;
-        private String             langName;
-        private static BlockType[] META_LOOKUP = new BlockType[values().length];
+        private final int                meta;
+        @Getter
+        private final String             langName;
+        private static final BlockType[] META_LOOKUP = new BlockType[values().length];
 
         BlockType(int meta, String langName)
         {
@@ -212,11 +214,6 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock
                 meta = 0;
             }
             return META_LOOKUP[meta];
-        }
-
-        public String getLangName()
-        {
-            return langName;
         }
 
         static

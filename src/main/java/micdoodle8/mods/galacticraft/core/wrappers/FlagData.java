@@ -9,6 +9,9 @@ package micdoodle8.mods.galacticraft.core.wrappers;
 
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import net.minecraft.nbt.NBTTagCompound;
@@ -16,10 +19,14 @@ import net.minecraft.nbt.NBTTagCompound;
 public class FlagData
 {
 
-    public static FlagData DEFAULT = new FlagData(48, 32);
+    public static final FlagData DEFAULT = new FlagData(48, 32);
+    @Setter
+    @Getter
     private int height;
+    @Setter
+    @Getter
     private int width;
-    private byte[][][] color;
+    private final byte[][][] color;
 
     public FlagData(int width, int height)
     {
@@ -36,26 +43,6 @@ public class FlagData
                 this.color[i][j][2] = 127;
             }
         }
-    }
-
-    public int getHeight()
-    {
-        return this.height;
-    }
-
-    public void setHeight(int height)
-    {
-        this.height = height;
-    }
-
-    public int getWidth()
-    {
-        return this.width;
-    }
-
-    public void setWidth(int width)
-    {
-        this.width = width;
     }
 
     /**
@@ -125,7 +112,7 @@ public class FlagData
             {
                 int color = colorRow[j];
                 flagData.color[j][i][0] = (byte) (color >> 16);
-                flagData.color[j][i][1] = (byte) ((color >> 8) & 255);
+                flagData.color[j][i][1] = (byte) (color >> 8 & 255);
                 flagData.color[j][i][2] = (byte) (color & 255);
             }
         }
@@ -156,7 +143,7 @@ public class FlagData
         {
             for (int j = 0; j < this.height; j++)
             {
-                int col = ((this.color[i][j][0] + 128) << 16) | ((this.color[i][j][1] + 128) << 8) | (this.color[i][j][2] + 128);
+                int col = this.color[i][j][0] + 128 << 16 | this.color[i][j][1] + 128 << 8 | this.color[i][j][2] + 128;
                 image.setRGB(i, j, col);
             }
         }
@@ -170,22 +157,22 @@ public class FlagData
         {
             return true;
         }
-        if (o == null || getClass() != o.getClass())
+        if (o == null || this.getClass() != o.getClass())
         {
             return false;
         }
 
         FlagData flagData = (FlagData) o;
 
-        if (height != flagData.height)
+        if (this.height != flagData.height)
         {
             return false;
         }
-        if (width != flagData.width)
+        if (this.width != flagData.width)
         {
             return false;
         }
-        return Arrays.deepEquals(color, flagData.color);
+        return Arrays.deepEquals(this.color, flagData.color);
     }
 
 }

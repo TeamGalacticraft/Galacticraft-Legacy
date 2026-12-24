@@ -30,6 +30,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -54,6 +55,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
                                                                             // backwards
                                                                             // compatibility
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -63,12 +65,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumSolarType[] values = values();
+        private static final EnumSolarType[] values = values();
 
         public static EnumSolarType byMetadata(int meta)
         {
@@ -161,7 +158,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
             change += BASIC_METADATA;
         }
 
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
 
         BlockMulti.onPlacement(worldIn, pos, placer, this);
     }
@@ -189,7 +186,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
     @Override
     public int damageDropped(IBlockState state)
     {
-        if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
+        if (this.getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
         {
             return BlockSolar.ADVANCED_METADATA;
         } else
@@ -201,7 +198,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
     @Override
     public TileEntity createTileEntity(World world, IBlockState state)
     {
-        if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
+        if (this.getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
         {
             return new TileEntitySolar(2);
         } else

@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
-import java.util.LinkedList;
+import java.util.List;
+
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 
 /**
@@ -17,5 +18,5 @@ import net.minecraft.world.biome.Biome.SpawnListEntry;
 public interface IMobSpawnBiome
 {
 
-    public void initialiseMobLists(LinkedList<SpawnListEntry> mobInfo);
+    void initialiseMobLists(List<SpawnListEntry> mobInfo);
 }

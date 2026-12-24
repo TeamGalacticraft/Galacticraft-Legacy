@@ -28,13 +28,13 @@ public class ConfigManagerAsteroids
             if (file.exists())
             {
                 ConfigManagerAsteroids.config = new Configuration(file);
-                ConfigManagerAsteroids.syncConfig(true, true);
+                ConfigManagerAsteroids.syncConfig(true);
                 file.delete();
                 config = ConfigManagerMars.config;
             } else
             {
                 config = ConfigManagerMars.config;
-                ConfigManagerAsteroids.syncConfig(true, false);
+                ConfigManagerAsteroids.syncConfig(false);
             }
         }
     }
@@ -56,7 +56,7 @@ public class ConfigManagerAsteroids
     public static boolean disableIronGen;
     public static boolean disableAluminumGen;
 
-    public static void syncConfig(boolean load, boolean update)
+    public static void syncConfig(boolean update)
     {
         try
         {

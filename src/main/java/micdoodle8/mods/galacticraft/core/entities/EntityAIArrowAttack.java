@@ -22,12 +22,12 @@ public class EntityAIArrowAttack extends EntityAIBase
     private EntityLivingBase attackTarget;
 
     private int rangedAttackTime;
-    private double entityMoveSpeed;
-    private int field_96561_g;
+    private final double entityMoveSpeed;
+    private final int field_96561_g;
 
-    private int maxRangedAttackTime;
-    private float field_96562_i;
-    private float field_82642_h;
+    private final int maxRangedAttackTime;
+    private final float field_96562_i;
+    private final float field_82642_h;
 
     public EntityAIArrowAttack(IRangedAttackMob par1IRangedAttackMob, double par2, int par4, float par5)
     {
@@ -113,12 +113,8 @@ public class EntityAIArrowAttack extends EntityAIBase
             }
 
             f = MathHelper.sqrt(d0) / this.field_96562_i;
-            float f1 = f;
 
-            if (f < 0.1F)
-            {
-                f1 = 0.1F;
-            }
+            float f1 = Math.max(f, 0.1F);
 
             if (f1 > 1.0F)
             {

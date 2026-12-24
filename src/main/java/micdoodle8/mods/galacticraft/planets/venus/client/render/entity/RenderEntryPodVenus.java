@@ -44,15 +44,15 @@ public class RenderEntryPodVenus extends Render<EntityEntryPodVenus>
 
     private void updateModels()
     {
-        if (modelEntryPod == null)
+        if (this.modelEntryPod == null)
         {
             try
             {
                 IModel model = OBJLoaderGC.instance.loadModel(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "pod_flame.obj"));
                 Function<ResourceLocation, TextureAtlasSprite> spriteFunction = location -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(location.toString());
 
-                modelEntryPod = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("PodBody"), false), DefaultVertexFormats.ITEM, spriteFunction);
-                modelFlame = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Flame_Sphere"), false), DefaultVertexFormats.ITEM, spriteFunction);
+                this.modelEntryPod = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("PodBody"), false), DefaultVertexFormats.ITEM, spriteFunction);
+                this.modelFlame = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Flame_Sphere"), false), DefaultVertexFormats.ITEM, spriteFunction);
             } catch (Exception e)
             {
                 throw new RuntimeException(e);
@@ -78,7 +78,7 @@ public class RenderEntryPodVenus extends Render<EntityEntryPodVenus>
 
         GlStateManager.scale(-1.0F, -1.0F, 1.0F);
         GlStateManager.scale(0.65F, 0.6F, 0.65F);
-        ClientUtil.drawBakedModel(modelEntryPod);
+        ClientUtil.drawBakedModel(this.modelEntryPod);
 
         if (entityEntryPod.posY > 382.0F)
         {
@@ -95,12 +95,12 @@ public class RenderEntryPodVenus extends Render<EntityEntryPodVenus>
             float val = (float) (Math.sin(entityEntryPod.ticksExisted) / 20.0F + 0.5F);
             GlStateManager.scale(1.0F, 1.0F + val, 1.0F);
             GlStateManager.rotate(entityEntryPod.ticksExisted * 20.0F, 0.0F, 1.0F, 0.0F);
-            ClientUtil.drawBakedModelColored(modelFlame, color);
+            ClientUtil.drawBakedModelColored(this.modelFlame, color);
             GlStateManager.popMatrix();
 
             GlStateManager.scale(1.0F, 1.0F + val / 6.0F, 1.0F);
             GlStateManager.rotate(entityEntryPod.ticksExisted * 5.0F, 0.0F, 1.0F, 0.0F);
-            ClientUtil.drawBakedModelColored(modelFlame, color);
+            ClientUtil.drawBakedModelColored(this.modelFlame, color);
 
             GlStateManager.cullFace(GlStateManager.CullFace.BACK);
             GlStateManager.enableCull();

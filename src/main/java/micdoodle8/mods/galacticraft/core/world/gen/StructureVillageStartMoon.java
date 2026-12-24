@@ -7,8 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
-import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.StructureComponent;
@@ -25,12 +24,12 @@ public class StructureVillageStartMoon extends StructureStart
     {
         super(par3, par4);
 
-        final ArrayList<StructureVillagePieceWeightMoon> var6 = StructureVillagePiecesMoon.getStructureVillageWeightedPieceList(par2Random, par5);
-        final StructureComponentVillageStartPiece var7 = new StructureComponentVillageStartPiece(par1World.getBiomeProvider(), 0, par2Random, (par3 << 4) + 2, (par4 << 4) + 2, var6, par5);
+        List<StructureVillagePieceWeightMoon> var6 = StructureVillagePiecesMoon.getStructureVillageWeightedPieceList(par2Random, par5);
+        final StructureComponentVillageStartPiece var7 = new StructureComponentVillageStartPiece(par1World.getBiomeProvider(), par2Random, (par3 << 4) + 2, (par4 << 4) + 2, var6, par5);
         this.components.add(var7);
         var7.buildComponent(var7, this.components, par2Random);
-        final ArrayList<Object> var8 = var7.pendingRoads;
-        final ArrayList<Object> var9 = var7.pendingHouses;
+        List<Object> var8 = var7.pendingRoads;
+        List<Object> var9 = var7.pendingHouses;
         int var10;
 
         while (!var8.isEmpty() || !var9.isEmpty())
@@ -52,12 +51,9 @@ public class StructureVillageStartMoon extends StructureStart
 
         this.updateBoundingBox();
         var10 = 0;
-        final Iterator<StructureComponent> var13 = this.components.iterator();
 
-        while (var13.hasNext())
+        for (StructureComponent var12 : this.components)
         {
-            final StructureComponent var12 = var13.next();
-
             if (!(var12 instanceof StructureComponentVillageRoadPiece))
             {
                 ++var10;

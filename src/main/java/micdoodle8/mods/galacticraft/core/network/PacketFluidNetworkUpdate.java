@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.network;
 
 import java.util.Collection;
+import java.util.HashSet;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
@@ -20,8 +21,6 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 
 import micdoodle8.mods.galacticraft.api.transmission.tile.IBufferTransmitter;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
-
-import com.google.common.collect.Sets;
 
 import io.netty.buffer.ByteBuf;
 
@@ -86,7 +85,7 @@ public class PacketFluidNetworkUpdate extends PacketBase
                 buffer.writeBoolean(this.newNetwork);
                 buffer.writeInt(this.transmittersAdded.size());
 
-                for (IBufferTransmitter transmitter : this.transmittersAdded)
+                for (IBufferTransmitter<?> transmitter : this.transmittersAdded)
                 {
                     TileEntity tile = (TileEntity) transmitter;
                     buffer.writeInt(tile.getPos().getX());
@@ -121,7 +120,7 @@ public class PacketFluidNetworkUpdate extends PacketBase
         {
             case ADD_TRANSMITTER:
                 this.newNetwork = buffer.readBoolean();
-                this.transmittersCoords = Sets.newHashSet();
+                this.transmittersCoords = new HashSet<>();
                 int transmitterCount = buffer.readInt();
 
                 for (int i = 0; i < transmitterCount; ++i)
@@ -171,7 +170,7 @@ public class PacketFluidNetworkUpdate extends PacketBase
 
                         if (transmitterTile instanceof IBufferTransmitter)
                         {
-                            ((IBufferTransmitter) transmitterTile).setNetwork(network);
+                            ((IBufferTransmitter<?>) transmitterTile).setNetwork(network);
                         }
                     }
 

@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.venus.blocks;
 
 import com.google.common.base.Predicate;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
@@ -47,6 +49,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class BlockBasicVenus extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock
@@ -72,6 +75,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
         LEAD_BLOCK(12, "lead_block"),
         ORE_SOLAR_DUST(13, "venus_ore_solar");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -81,12 +85,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumBlockBasicVenus[] values = values();
+        private static final EnumBlockBasicVenus[] values = values();
 
         public static EnumBlockBasicVenus byMetadata(int meta)
         {
@@ -129,7 +128,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 
         if (this.canSilkHarvest(worldIn, pos, state, player) && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0)
         {
-            ArrayList<ItemStack> items = new ArrayList<ItemStack>();
+            List<ItemStack> items = new ArrayList<>();
             items.add(this.getSilkTouchDrop(state));
 
             net.minecraftforge.event.ForgeEventFactory.fireBlockHarvesting(items, worldIn, pos, state, 0, 1.0f, true, player);
@@ -141,10 +140,10 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
         } else
         {
             int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
-            harvesters.set(player);
+            this.harvesters.set(player);
             this.dropBlockAsItem(worldIn, pos, state, i);
-            harvesters.set(null);
-            if ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS) == EnumBlockBasicVenus.ROCK_MAGMA)
+            this.harvesters.remove();
+            if (state.getValue(BASIC_TYPE_VENUS) == EnumBlockBasicVenus.ROCK_MAGMA)
             {
                 worldIn.setBlockState(pos, Blocks.FLOWING_LAVA.getDefaultState());
             }
@@ -203,7 +202,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
         switch (type)
         {
             case ORE_SILICON:
@@ -220,7 +219,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public int damageDropped(IBlockState state)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
         switch (type)
         {
             case ORE_SILICON:
@@ -230,14 +229,14 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
             case ORE_SOLAR_DUST:
                 return 4;
             default:
-                return getMetaFromState(state);
+                return this.getMetaFromState(state);
         }
     }
 
     @Override
     public int quantityDropped(IBlockState state, int fortune, Random random)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
         switch (type)
         {
             case ORE_SILICON:
@@ -260,7 +259,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public int getExpDrop(IBlockState state, IBlockAccess world, BlockPos pos, int fortune)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
         Random rand = world instanceof World ? ((World) world).rand : new Random();
         if (this.getItemDropped(state, rand, fortune) != Item.getItemFromBlock(this))
         {
@@ -301,7 +300,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public boolean isValueable(IBlockState state)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
         switch (type)
         {
             case ORE_ALUMINUM:
@@ -366,7 +365,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumBlockBasicVenus) state.getValue(BASIC_TYPE_VENUS)).getMeta();
+        return state.getValue(BASIC_TYPE_VENUS).getMeta();
     }
 
     @Override
@@ -378,7 +377,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
     @Override
     public EnumSortCategoryBlock getCategory(int meta)
     {
-        EnumBlockBasicVenus type = ((EnumBlockBasicVenus) getStateFromMeta(meta).getValue(BASIC_TYPE_VENUS));
+        EnumBlockBasicVenus type = this.getStateFromMeta(meta).getValue(BASIC_TYPE_VENUS);
         switch (type)
         {
             case ORE_ALUMINUM:

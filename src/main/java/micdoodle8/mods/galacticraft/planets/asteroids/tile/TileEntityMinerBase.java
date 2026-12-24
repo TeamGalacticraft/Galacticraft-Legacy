@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
-import com.google.common.collect.Lists;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
+
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -42,7 +43,6 @@ import micdoodle8.mods.miccore.Annotations.NetworkedField;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -54,24 +54,23 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory implements ISidedInventory, IMultiBlock, IMachineSides
+public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory implements IMultiBlock, IMachineSides
 {
-
     public static final int HOLDSIZE = 72;
-    private int[] slotArray;
-    public boolean isMaster = false;
+    private final int[] slotArray;
+    public boolean isMaster;
     public EnumFacing facing = EnumFacing.NORTH;
+    @Setter
     private BlockPos mainBlockPosition;
-    private LinkedList<BlockVec3> targetPoints = new LinkedList<>();
-    private WeakReference<TileEntityMinerBase> masterTile = null;
+    private final LinkedList<BlockVec3> targetPoints = new LinkedList<>();
+    private WeakReference<TileEntityMinerBase> masterTile;
     public boolean updateClientFlag;
     public boolean findTargetPointsFlag;
-    public int linkCountDown = 0;
-    public static Map<Integer, List<BlockPos>> newMinerBases = new HashMap<Integer, List<BlockPos>>();
+    public int linkCountDown;
+    public static final Map<Integer, List<BlockPos>> newMinerBases = new HashMap<>();
     private AxisAlignedBB renderAABB;
     @NetworkedField(targetSide = Side.CLIENT) public int linkedMinerDataAIState;
     @NetworkedField(targetSide = Side.CLIENT) public int linkedMinerDataDX;
@@ -79,25 +78,8 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     @NetworkedField(targetSide = Side.CLIENT) public int linkedMinerDataDZ;
     @NetworkedField(targetSide = Side.CLIENT) public int linkedMinerDataCount;
 
-    public void setMainBlockPosition(BlockPos mainBlockPosition)
-    {
-        this.mainBlockPosition = mainBlockPosition;
-    }
-
-    /**
-     * The number of players currently using this chest
-     */
-    public int numUsingPlayers;
-
-    /**
-     * Server sync counter (once per 20 ticks)
-     */
-    private int ticksSinceSync;
-
-    private boolean spawnedMiner = false;
-
-    public EntityAstroMiner linkedMiner = null;
-    public UUID linkedMinerID = null;
+    public EntityAstroMiner linkedMiner;
+    public UUID linkedMinerID;
     private boolean initialised;
 
     public TileEntityMinerBase()
@@ -163,7 +145,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             newMinerBases.get(dimID).add(blockPos);
         } else
         {
-            List<BlockPos> blockPositions = Lists.newArrayList();
+            List<BlockPos> blockPositions = new ArrayList<>();
             newMinerBases.put(dimID, blockPositions);
             blockPositions.add(blockPos);
         }
@@ -188,7 +170,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
         if (this.updateClientFlag)
         {
-            assert (!this.world.isRemote); // Just checking: updateClientFlag
+            assert !this.world.isRemote; // Just checking: updateClientFlag
                                            // should not be capable of being set
                                            // on clients
             this.updateAllInDimension();
@@ -262,9 +244,9 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         }
 
         this.linkedMinerDataAIState = miner.AIstate;
-        this.linkedMinerDataDX = (MathHelper.floor(this.linkedMiner.posX) - this.getPos().getX() - 1);
-        this.linkedMinerDataDY = (MathHelper.floor(this.linkedMiner.posY) - this.getPos().getY() - 1);
-        this.linkedMinerDataDZ = (MathHelper.floor(this.linkedMiner.posZ) - this.getPos().getZ() - 1);
+        this.linkedMinerDataDX = MathHelper.floor(this.linkedMiner.posX) - this.getPos().getX() - 1;
+        this.linkedMinerDataDY = MathHelper.floor(this.linkedMiner.posY) - this.getPos().getY() - 1;
+        this.linkedMinerDataDZ = MathHelper.floor(this.linkedMiner.posZ) - this.getPos().getZ() - 1;
         this.linkedMinerDataCount = miner.mineCount;
     }
 
@@ -320,16 +302,16 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             return null;
         }
 
-        if (masterTile == null)
+        if (this.masterTile == null)
         {
             TileEntity tileEntity = this.world.getTileEntity(this.mainBlockPosition);
 
             if (tileEntity instanceof TileEntityMinerBase)
             {
-                masterTile = new WeakReference<TileEntityMinerBase>(((TileEntityMinerBase) tileEntity));
+                this.masterTile = new WeakReference<>((TileEntityMinerBase) tileEntity);
             }
 
-            if (masterTile == null)
+            if (this.masterTile == null)
             {
                 return null;
             }
@@ -410,30 +392,18 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             nbt.setLong("LinkedUUIDLeast", this.linkedMinerID.getLeastSignificantBits());
         }
         NBTTagList mpList = new NBTTagList();
-        for (int j = 0; j < this.targetPoints.size(); j++)
+        for (BlockVec3 targetPoint : this.targetPoints)
         {
-            mpList.appendTag(this.targetPoints.get(j).writeToNBT(new NBTTagCompound()));
+            mpList.appendTag(targetPoint.writeToNBT(new NBTTagCompound()));
         }
         nbt.setTag("TargetPoints", mpList);
         return nbt;
     }
 
     @Override
-    public int getInventoryStackLimit()
-    {
-        return 64;
-    }
-
-    @Override
     public boolean isUsableByPlayer(EntityPlayer entityPlayer)
     {
         return this.world.getTileEntity(this.getPos()) == this && entityPlayer.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
     }
 
     public boolean addToInventory(ItemStack itemstack)
@@ -521,18 +491,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     }
 
     @Override
-    public int getPacketCooldown()
-    {
-        return 3;
-    }
-
-    @Override
-    public boolean isNetworkedTile()
-    {
-        return true;
-    }
-
-    @Override
     public NonNullList<ItemStack> getInventory()
     {
         if (this.isMaster)
@@ -591,7 +549,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         if (this.isMaster)
         {
             ItemStack holding = entityPlayer.getActiveItemStack();
-            if (holding != null && holding.getItem() == AsteroidsItems.astroMiner)
+            if (holding.getItem() == AsteroidsItems.astroMiner)
             {
                 return false;
             }
@@ -664,7 +622,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(2, 2, 2));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(2, 2, 2));
         }
         return this.renderAABB;
     }
@@ -721,7 +679,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             {
                 IBlockState state = this.world.getBlockState(offset);
                 state.getBlock().neighborChanged(state, this.world, offset, this.world.getBlockState(this.getPos()).getBlock(), this.getPos());
-                world.markBlockRangeForRenderUpdate(offset, offset);
+                this.world.markBlockRangeForRenderUpdate(offset, offset);
             }
         }
 
@@ -731,7 +689,9 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     @Override
     public void buildDataPacket(int[] data)
     {
-        int x, y, z;
+        int x;
+        int y;
+        int z;
         if (this.mainBlockPosition != null)
         {
             x = this.mainBlockPosition.getX();
@@ -743,7 +703,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             y = this.getPos().getY();
             z = this.getPos().getZ();
         }
-        int link = (this.linkedMinerID != null) ? 8 : 0;
+        int link = this.linkedMinerID != null ? 8 : 0;
         data[0] = link + this.facing.ordinal();
         data[1] = x;
         data[2] = y;
@@ -800,8 +760,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     {
         if (this.isMaster)
         {
-            return side != this.facing ? slotArray : new int[]
-            {};
+            return side == this.facing ? new int[] {} : this.slotArray;
         }
 
         TileEntityMinerBase master = this.getMaster();
@@ -919,7 +878,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             master.setInventorySlotContents(par1, par2ItemStack);
         }
 
-        return;
     }
 
     @Override
@@ -967,8 +925,8 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
         if (this.world.provider instanceof WorldProviderAsteroids)
         {
-            ArrayList<BlockVec3> roids = ((WorldProviderAsteroids) this.world.provider).getClosestAsteroidsXZ(posnTarget.x, posnTarget.y, posnTarget.z, this.facing.getIndex(), 100);
-            if (roids != null && roids.size() > 0)
+            List<BlockVec3> roids = ((WorldProviderAsteroids) this.world.provider).getClosestAsteroidsXZ(posnTarget.x, posnTarget.z, this.facing.getIndex(), 100);
+            if (roids != null && !roids.isEmpty())
             {
                 this.targetPoints.addAll(roids);
                 return;
@@ -1019,7 +977,6 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         }
 
         this.markDirty();
-        return;
     }
 
     @Override

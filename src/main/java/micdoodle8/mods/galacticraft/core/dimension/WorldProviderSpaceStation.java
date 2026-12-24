@@ -12,6 +12,7 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderOrbit;
 
@@ -25,15 +26,11 @@ import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderOrbit;
  * person view
  *
  */
+@Getter
 public abstract class WorldProviderSpaceStation extends WorldProviderSpace
 {
 
-    private SpinManager spinManager = new SpinManager(this);
-
-    public SpinManager getSpinManager()
-    {
-        return spinManager;
-    }
+    private final SpinManager spinManager = new SpinManager(this);
 
     @Override
     public void setDimension(int var1)
@@ -43,7 +40,7 @@ public abstract class WorldProviderSpaceStation extends WorldProviderSpace
 
     /**
      * Called only once from WorldProvider.registerWorld() so this provides a
-     * handy initialisation method
+     * handy initialization method
      */
     @Override
     protected void init()
@@ -62,7 +59,7 @@ public abstract class WorldProviderSpaceStation extends WorldProviderSpace
     public void updateWeather()
     {
         super.updateWeather();
-        spinManager.updateSpin();
+        this.spinManager.updateSpin();
     }
 
     @SideOnly(Side.CLIENT)

@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.items;
 
 import java.util.HashMap;
+import java.util.Map;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -40,7 +41,7 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
 {
 
     public Fluid accepts;
-    private static HashMap<String, ItemBucketGC> allFluids = new HashMap<>();
+    private static final Map<String, ItemBucketGC> allFluids = new HashMap<>();
 
     public ItemBucketGC(Block block, Fluid fluid)
     {
@@ -117,12 +118,11 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
 
     public static class FluidHandlerBucketGC implements IFluidHandlerItem, ICapabilityProvider
     {
-
         public static final String FLUID_NBT_KEY = "Fluid";
 
         @Nonnull protected ItemStack container;
         protected int capacity;
-        private ItemBucketGC item;
+        private final ItemBucketGC item;
 
         public FluidHandlerBucketGC(@Nonnull ItemStack container)
         {
@@ -136,13 +136,13 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
         @Override
         public ItemStack getContainer()
         {
-            return container;
+            return this.container;
         }
 
         @Nullable
         public FluidStack getFluid()
         {
-            return new FluidStack(item.accepts, this.capacity);
+            return new FluidStack(this.item.accepts, this.capacity);
         }
 
         protected void setFluid(FluidStack fluid)
@@ -153,7 +153,7 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
         public IFluidTankProperties[] getTankProperties()
         {
             return new IFluidTankProperties[]
-            {new FluidTankProperties(getFluid(), capacity)};
+            {new FluidTankProperties(this.getFluid(), this.capacity)};
         }
 
         @Override
@@ -170,7 +170,7 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
             {
                 return null;
             }
-            return drain(resource.amount, doDrain);
+            return this.drain(resource.amount, doDrain);
         }
 
         @Override
@@ -182,7 +182,7 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
             }
             if (doDrain)
             {
-                container = new ItemStack(Items.BUCKET);
+                this.container = new ItemStack(Items.BUCKET);
             }
             return this.getFluid();
         }
@@ -194,12 +194,12 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
 
         public boolean canDrainFluidType(FluidStack fluid)
         {
-            return FluidUtil.fluidsSame(item.accepts, fluid.getFluid(), true);
+            return FluidUtil.fluidsSame(this.item.accepts, fluid.getFluid(), true);
         }
 
         protected void setContainerToEmpty()
         {
-            container = new ItemStack(Items.BUCKET);
+            this.container = new ItemStack(Items.BUCKET);
         }
 
         @Override

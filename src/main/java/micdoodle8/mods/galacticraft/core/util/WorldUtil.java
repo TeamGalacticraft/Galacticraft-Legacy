@@ -89,9 +89,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.MapMaker;
-import com.google.common.collect.Maps;
 
 import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import org.apache.commons.lang3.ArrayUtils;
@@ -113,13 +111,13 @@ public class WorldUtil
     /**
      * Dimension IDs and providers (providers are -26 or -27 by default)
      */
-    public static HashMap<Integer, Integer> registeredSpaceStations;
+    public static Map<Integer, Integer> registeredSpaceStations;
 
     /**
      * Dimension IDs and provider names
      */
-    public static Map<Integer, String> dimNames = new TreeMap<>();
-    public static Map<EntityPlayerMP, HashMap<String, Integer>> celestialMapCache = new MapMaker().weakKeys().makeMap();
+    public static final Map<Integer, String> dimNames = new TreeMap<>();
+    public static final Map<EntityPlayerMP, Map<String, Integer>> celestialMapCache = new MapMaker().weakKeys().makeMap();
     public static List<Integer> registeredPlanets;
 
     public static float getGravityFactor(Entity entity)
@@ -259,25 +257,22 @@ public class WorldUtil
             {
                 // Satellites always reachable from their own homeworld or from
                 // its other satellites
-                if (playerBase != null)
+                int currentWorld = playerBase.dimension;
+                // Player is on homeworld
+                if (currentWorld == data.getHomePlanet())
                 {
-                    int currentWorld = playerBase.dimension;
-                    // Player is on homeworld
-                    if (currentWorld == data.getHomePlanet())
+                    temp.add(element);
+                    continue;
+                }
+                if (playerBase.world.provider instanceof IOrbitDimension)
+                {
+                    // Player is currently on another space station around
+                    // the same planet
+                    final SpaceStationWorldData dataCurrent = SpaceStationWorldData.getStationData(playerBase.world, playerBase.dimension, null);
+                    if (dataCurrent.getHomePlanet() == data.getHomePlanet())
                     {
                         temp.add(element);
                         continue;
-                    }
-                    if (playerBase.world.provider instanceof IOrbitDimension)
-                    {
-                        // Player is currently on another space station around
-                        // the same planet
-                        final SpaceStationWorldData dataCurrent = SpaceStationWorldData.getStationData(playerBase.world, playerBase.dimension, null);
-                        if (dataCurrent.getHomePlanet() == data.getHomePlanet())
-                        {
-                            temp.add(element);
-                            continue;
-                        }
                     }
                 }
 
@@ -306,7 +301,7 @@ public class WorldUtil
 
     public static CelestialBody getReachableCelestialBodiesForDimensionID(int id)
     {
-        List<CelestialBody> celestialBodyList = Lists.newArrayList();
+        List<CelestialBody> celestialBodyList = new ArrayList<>();
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredMoons().values());
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredPlanets().values());
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredSatellites().values());
@@ -327,7 +322,7 @@ public class WorldUtil
 
     public static CelestialBody getReachableCelestialBodiesForName(String name)
     {
-        List<CelestialBody> celestialBodyList = Lists.newArrayList();
+        List<CelestialBody> celestialBodyList = new ArrayList<>();
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredMoons().values());
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredPlanets().values());
         celestialBodyList.addAll(GalaxyRegistry.getRegisteredSatellites().values());
@@ -406,10 +401,10 @@ public class WorldUtil
      *        checking space station permissions)
      * @return a Map of the names of the dimension vs. the dimension IDs
      */
-    public static HashMap<String, Integer> getArrayOfPossibleDimensions(int tier, EntityPlayerMP playerBase)
+    public static Map<String, Integer> getArrayOfPossibleDimensions(int tier, EntityPlayerMP playerBase)
     {
         List<Integer> ids = WorldUtil.getPossibleDimensionsForSpaceshipTier(tier, playerBase);
-        final HashMap<String, Integer> map = new HashMap<>(ids.size(), 1F);
+        Map<String, Integer> map = new HashMap<>(ids.size(), 1F);
 
         for (Integer id : ids)
         {
@@ -443,7 +438,7 @@ public class WorldUtil
             }
         }
 
-        ArrayList<CelestialBody> cBodyList = new ArrayList<>();
+        List<CelestialBody> cBodyList = new ArrayList<>();
         cBodyList.addAll(GalaxyRegistry.getRegisteredPlanets().values());
         cBodyList.addAll(GalaxyRegistry.getRegisteredMoons().values());
 
@@ -469,9 +464,9 @@ public class WorldUtil
      *        checking space station permissions)
      * @return a Map of the names of the dimension vs. the dimension IDs
      */
-    public static HashMap<String, Integer> getArrayOfPossibleDimensionsAgain(int tier, EntityPlayerMP playerBase)
+    public static Map<String, Integer> getArrayOfPossibleDimensionsAgain(int tier, EntityPlayerMP playerBase)
     {
-        HashMap<String, Integer> map = WorldUtil.celestialMapCache.get(playerBase);
+        Map<String, Integer> map = WorldUtil.celestialMapCache.get(playerBase);
         if (map != null)
         {
             return map;
@@ -495,7 +490,7 @@ public class WorldUtil
     public static void registerSpaceStations(MinecraftServer theServer, File spaceStationList)
     {
         //        WorldUtil.registeredSpaceStations = WorldUtil.getExistingSpaceStationList(spaceStationList);
-        WorldUtil.registeredSpaceStations = Maps.newHashMap();
+        WorldUtil.registeredSpaceStations = new HashMap<>();
         if (theServer == null || !spaceStationList.exists() && !spaceStationList.isDirectory())
         {
             return;
@@ -543,7 +538,7 @@ public class WorldUtil
                             {
                                 try
                                 {
-                                    Class sponge = Class.forName("org.spongepowered.common.world.WorldManager");
+                                    Class<?> sponge = Class.forName("org.spongepowered.common.world.WorldManager");
                                     Field dtDI = sponge.getDeclaredField("dimensionTypeByDimensionId");
                                     dtDI.setAccessible(true);
                                     Int2ReferenceMap<DimensionType> result = (Int2ReferenceMap<DimensionType>) dtDI.get(null);
@@ -608,13 +603,13 @@ public class WorldUtil
      * Call this on FMLServerStartingEvent to register a planet which has a
      * dimension ID. Now returns a boolean to indicate whether registration was
      * successful. <p> NOTE: Planets and Moons dimensions should normally be
-     * initialised at server init If you do not do this, you must find your own
+     * initialized at server init If you do not do this, you must find your own
      * way to register the dimension in DimensionManager and you must find your
      * own way to include the cached provider name in WorldUtil.dimNames <p>
      * IMPORTANT: GalacticraftRegistry.registerDimension() must always be called
      * in parallel with this meaning the CelestialBodies are iterated in the
      * same order when registered there and here.
-     *
+     * <p>
      * The defaultID should be 0, and the id should be both a dimension ID and a
      * DimensionType id.
      */
@@ -652,7 +647,7 @@ public class WorldUtil
             return true;
         }
 
-        // Not to be initialised - still add to the registered planets list (for
+        // Not to be initialized - still add to the registered planets list (for
         // hotloading later?)
         WorldUtil.registeredPlanets.add(id);
         return true;
@@ -818,7 +813,7 @@ public class WorldUtil
         // from that world
         entity.world.updateEntityWithOptionalForce(entity, false);
         EntityPlayerMP player = null;
-        Vector3 spawnPos = null;
+        Vector3 spawnPos;
         int oldDimID = GCCoreUtil.getDimensionID(entity.world);
 
         if (ridingRocket != null)
@@ -901,10 +896,9 @@ public class WorldUtil
                 player.server.getPlayerList().updateTimeAndWeatherForPlayer(player, (WorldServer) worldNew);
                 player.server.getPlayerList().syncPlayerInventory(player);
 
-                for (Object o : player.getActivePotionEffects())
+                for (PotionEffect effect : player.getActivePotionEffects())
                 {
-                    PotionEffect var10 = (PotionEffect) o;
-                    player.connection.sendPacket(new SPacketEntityEffect(player.getEntityId(), var10));
+                    player.connection.sendPacket(new SPacketEntityEffect(player.getEntityId(), effect));
                 }
 
                 player.connection.sendPacket(new SPacketSetExperience(player.experience, player.experienceTotal, player.experienceLevel));
@@ -912,7 +906,7 @@ public class WorldUtil
                 // Non-player entity transfer i.e. it's an EntityCargoRocket or an
                 // empty rocket
             {
-                ArrayList<TileEntityTelemetry> tList = null;
+                List<TileEntityTelemetry> tList = null;
                 if (entity instanceof EntitySpaceshipBase)
                 {
                     tList = ((EntitySpaceshipBase) entity).getTelemetry();
@@ -936,7 +930,7 @@ public class WorldUtil
 
                 forceMoveEntityToPos(entity, (WorldServer) worldNew, new Vector3(entity), true);
 
-                if (tList != null && tList.size() > 0)
+                if (tList != null && !tList.isEmpty())
                 {
                     for (TileEntityTelemetry t : tList)
                     {
@@ -974,14 +968,7 @@ public class WorldUtil
         if (player != null)
         {
             GCPlayerStats stats = GCPlayerStats.get(player);
-            if (ridingRocket == null && type.useParachute() && stats.getExtendedInventory().getStackInSlot(4) != null
-                && stats.getExtendedInventory().getStackInSlot(4).getItem() instanceof ItemParaChute)
-            {
-                GCPlayerHandler.setUsingParachute(player, stats, true);
-            } else
-            {
-                GCPlayerHandler.setUsingParachute(player, stats, false);
-            }
+            GCPlayerHandler.setUsingParachute(player, stats, ridingRocket == null && type.useParachute() && !stats.getExtendedInventory().getStackInSlot(4).isEmpty() && stats.getExtendedInventory().getStackInSlot(4).getItem() instanceof ItemParaChute);
 
             if (stats.getRocketStacks() != null && !stats.getRocketStacks().isEmpty())
             {
@@ -1101,10 +1088,9 @@ public class WorldUtil
             player.server.getPlayerList().updateTimeAndWeatherForPlayer(player, (WorldServer) worldNew);
             player.server.getPlayerList().syncPlayerInventory(player);
 
-            for (Object o : player.getActivePotionEffects())
+            for (PotionEffect effect : player.getActivePotionEffects())
             {
-                PotionEffect var10 = (PotionEffect) o;
-                player.connection.sendPacket(new SPacketEntityEffect(player.getEntityId(), var10));
+                player.connection.sendPacket(new SPacketEntityEffect(player.getEntityId(), effect));
             }
 
             player.connection.sendPacket(new SPacketSetExperience(player.experience, player.experienceTotal, player.experienceLevel));
@@ -1142,7 +1128,6 @@ public class WorldUtil
         GalacticraftCore.logger.debug("Loading first chunk in new dimension at " + pair.x + "," + pair.z);
         worldNew.getChunkProvider().loadChunk(pair.x, pair.z);
         entity.setLocationAndAngles(spawnPos.x, spawnPos.y, spawnPos.z, entity.rotationYaw, entity.rotationPitch);
-        WorldServer fromWorld = ((WorldServer) entity.world);
         if (spawnRequired)
         {
             ((WorldServer) entity.world).getEntityTracker().untrack(entity);
@@ -1163,7 +1148,7 @@ public class WorldUtil
         if (ConfigManagerCore.challengeSpawnHandling)
         {
             WorldProvider wp = WorldUtil.getProviderForNameServer("planet.asteroids");
-            WorldServer worldNew = (wp == null) ? null : (WorldServer) wp.world;
+            WorldServer worldNew = wp == null ? null : (WorldServer) wp.world;
             if (worldNew != null)
             {
                 return worldNew;
@@ -1258,12 +1243,12 @@ public class WorldUtil
      * What's important here is that Galacticraft and the server both register
      * the same reachable Galacticraft planets (and their provider types) in the
      * same order. See WorldUtil.registerPlanet().
-     *
+     * <p>
      * Even if there are dimension conflicts or other problems, the planets must
      * be registered in the same order on both client and server. This should
      * happen automatically if Galacticraft versions match, and if planets
      * modules match (including Galacticraft-Planets and any other sub-mods).
-     *
+     * <p>
      * It is NOT a good idea for sub-mods to make the registration order of
      * planets variable or dependent on configs.
      */
@@ -1287,8 +1272,8 @@ public class WorldUtil
             }
             WorldUtil.registeredPlanets = new ArrayList<>();
 
-            String ids = "";
-            if (data.size() > 0)
+            StringBuilder ids = new StringBuilder();
+            if (!data.isEmpty())
             {
                 // Start the provider index at offset 2 to skip the two
                 // Overworld Orbit dimensions
@@ -1301,15 +1286,15 @@ public class WorldUtil
                     {
                         WorldUtil.registerPlanetClient((Integer) o, providerIndex);
                         providerIndex++;
-                        ids += ((Integer) o).toString() + " ";
+                        ids.append(((Integer) o).toString()).append(" ");
                     }
                 } else if (data.get(0) instanceof Integer[])
                 {
-                    for (Object o : (Integer[]) data.get(0))
+                    for (Integer dimId : (Integer[]) data.get(0))
                     {
-                        WorldUtil.registerPlanetClient((Integer) o, providerIndex);
+                        WorldUtil.registerPlanetClient(dimId, providerIndex);
                         providerIndex++;
-                        ids += ((Integer) o).toString() + " ";
+                        ids.append(dimId.toString()).append(" ");
                     }
                 }
             }
@@ -1376,9 +1361,9 @@ public class WorldUtil
                     DimensionManager.unregisterDimension(registeredID);
                 }
             }
-            WorldUtil.registeredSpaceStations = Maps.newHashMap();
+            WorldUtil.registeredSpaceStations = new HashMap<>();
 
-            if (data.size() > 0)
+            if (!data.isEmpty())
             {
                 if (data.get(0) instanceof Integer)
                 {
@@ -1392,7 +1377,7 @@ public class WorldUtil
                     //                    }
                 } else if (data.get(0) instanceof Integer[])
                 {
-                    Integer[] array = ((Integer[]) data.get(0));
+                    Integer[] array = (Integer[]) data.get(0);
                     for (int i = 0; i < array.length; i += 2)
                     {
                         registerSSdim(array[i], array[i + 1]);
@@ -1429,12 +1414,12 @@ public class WorldUtil
         player.dismountRidingEntity();
         stats.setSpaceshipTier(tier);
 
-        HashMap<String, Integer> map = WorldUtil.getArrayOfPossibleDimensions(tier, player);
+        Map<String, Integer> map = WorldUtil.getArrayOfPossibleDimensions(tier, player);
         String dimensionList = "";
         int count = 0;
         for (Entry<String, Integer> entry : map.entrySet())
         {
-            dimensionList = dimensionList.concat(entry.getKey() + (count < map.entrySet().size() - 1 ? "?" : ""));
+            dimensionList = dimensionList.concat(entry.getKey() + (count < map.size() - 1 ? "?" : ""));
             count++;
         }
 
@@ -1461,13 +1446,13 @@ public class WorldUtil
         // If the footprint is hovering over air...
         if (world.getBlockState(posMain).getBlock().isAir(world.getBlockState(posMain), world, posMain))
         {
-            position.x += (playerCenter.x - mainPosX);
-            position.z += (playerCenter.z - mainPosZ);
+            position.x += playerCenter.x - mainPosX;
+            position.z += playerCenter.z - mainPosZ;
 
             BlockPos pos1 = new BlockPos(position.intX(), position.intY(), position.intZ());
             // If the footprint is still over air....
             Block b2 = world.getBlockState(pos1).getBlock();
-            if (b2 != null && b2.isAir(world.getBlockState(pos1), world, pos1))
+            if (b2.isAir(world.getBlockState(pos1), world, pos1))
             {
                 for (EnumFacing direction : EnumFacing.VALUES)
                 {
@@ -1488,14 +1473,14 @@ public class WorldUtil
         mainPosX = position.intX();
         mainPosZ = position.intZ();
 
-        double x0 = (Math.sin((45 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.x;
-        double x1 = (Math.sin((135 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.x;
-        double x2 = (Math.sin((225 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.x;
-        double x3 = (Math.sin((315 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.x;
-        double z0 = (Math.cos((45 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.z;
-        double z1 = (Math.cos((135 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.z;
-        double z2 = (Math.cos((225 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.z;
-        double z3 = (Math.cos((315 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale) + position.z;
+        double x0 = Math.sin((45 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.x;
+        double x1 = Math.sin((135 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.x;
+        double x2 = Math.sin((225 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.x;
+        double x3 = Math.sin((315 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.x;
+        double z0 = Math.cos((45 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.z;
+        double z1 = Math.cos((135 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.z;
+        double z2 = Math.cos((225 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.z;
+        double z3 = Math.cos((315 - rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale + position.z;
 
         double xMin = Math.min(Math.min(x0, x1), Math.min(x2, x3));
         double xMax = Math.max(Math.max(x0, x1), Math.max(x2, x3));
@@ -1525,7 +1510,7 @@ public class WorldUtil
         return position;
     }
 
-    public static String spaceStationDataToString(HashMap<Integer, Integer> data)
+    public static String spaceStationDataToString(Map<Integer, Integer> data)
     {
         StringBuilder builder = new StringBuilder();
         Iterator<Map.Entry<Integer, Integer>> it = data.entrySet().iterator();
@@ -1543,9 +1528,9 @@ public class WorldUtil
         return builder.toString();
     }
 
-    public static HashMap<Integer, Integer> stringToSpaceStationData(String input)
+    public static Map<Integer, Integer> stringToSpaceStationData(String input)
     {
-        HashMap<Integer, Integer> data = Maps.newHashMap();
+        Map<Integer, Integer> data = new HashMap<>();
         if (!input.isEmpty())
         {
             String[] str0 = input.split("\\?");
@@ -1589,7 +1574,7 @@ public class WorldUtil
                     insertPos++;
                 }
             }
-            List<String> checklist = Lists.newArrayList();
+            List<String> checklist = new ArrayList<>();
             checklist.add(body.getTranslationKey());
             checklist.addAll(body.getChecklistKeys());
             checklistValues.add(insertPos, checklist);
@@ -1599,8 +1584,8 @@ public class WorldUtil
 
     public static List<List<String>> getAllChecklistKeys()
     {
-        List<List<String>> checklistValues = Lists.newArrayList();
-        List<CelestialBody> bodiesDone = Lists.newArrayList();
+        List<List<String>> checklistValues = new ArrayList<>();
+        List<CelestialBody> bodiesDone = new ArrayList<>();
 
         for (Planet planet : GalaxyRegistry.getRegisteredPlanets().values())
         {

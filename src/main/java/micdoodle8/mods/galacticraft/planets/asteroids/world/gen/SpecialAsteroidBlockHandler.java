@@ -8,17 +8,18 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class SpecialAsteroidBlockHandler
 {
 
-    ArrayList<SpecialAsteroidBlock> asteroidBlocks;
+    List<SpecialAsteroidBlock> asteroidBlocks;
 
     public SpecialAsteroidBlockHandler(SpecialAsteroidBlock... asteroidBlocks)
     {
-        this.asteroidBlocks = new ArrayList<SpecialAsteroidBlock>();
-        for (SpecialAsteroidBlock asteroidBlock : this.asteroidBlocks)
+        this.asteroidBlocks = new ArrayList<>();
+        for (SpecialAsteroidBlock asteroidBlock : asteroidBlocks)
         {
             for (int i = 0; i < asteroidBlock.probability; i++)
             {
@@ -29,7 +30,7 @@ public class SpecialAsteroidBlockHandler
 
     public SpecialAsteroidBlockHandler()
     {
-        this.asteroidBlocks = new ArrayList<SpecialAsteroidBlock>();
+        this.asteroidBlocks = new ArrayList<>();
     }
 
     public void addBlock(SpecialAsteroidBlock asteroidBlock)
@@ -48,7 +49,7 @@ public class SpecialAsteroidBlockHandler
             return this.asteroidBlocks.get(rand.nextInt(s));
         }
 
-        Double r = rand.nextDouble();
+        double r = rand.nextDouble();
         int index = (int) (s * Math.pow(r, (size + 5) * 0.05D));
         return this.asteroidBlocks.get(index);
     }

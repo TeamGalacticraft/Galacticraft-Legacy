@@ -31,11 +31,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class BlockSludge extends BlockFluidClassic
 {
-//    @SideOnly(Side.CLIENT)
-//    IIcon stillIcon;
-//    @SideOnly(Side.CLIENT)
-//    IIcon flowingIcon;
-
     @Override
     public void onEntityCollision(World worldIn, BlockPos pos, IBlockState state, Entity entityIn)
     {
@@ -76,20 +71,6 @@ public class BlockSludge extends BlockFluidClassic
         this.needsRandomTick = true;
         this.setTranslationKey(assetName);
     }
-
-    /*
-     * @Override
-     * @SideOnly(Side.CLIENT) public IIcon getIcon(int par1, int par2) { return
-     * par1 != 0 && par1 != 1 ? this.flowingIcon : this.stillIcon; }
-     * @Override
-     * @SideOnly(Side.CLIENT) public void registerBlockIcons(IIconRegister
-     * par1IconRegister) { this.stillIcon =
-     * par1IconRegister.registerIcon(MarsModule.TEXTURE_PREFIX +
-     * "sludge_still"); this.flowingIcon =
-     * par1IconRegister.registerIcon(MarsModule.TEXTURE_PREFIX + "sludge_flow");
-     * MarsModule.SLUDGE.setStillIcon(this.stillIcon);
-     * MarsModule.SLUDGE.setFlowingIcon(this.flowingIcon); }
-     */
 
     @Override
     public boolean canDisplace(IBlockAccess world, BlockPos pos)

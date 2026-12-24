@@ -23,7 +23,7 @@ public class GCPlanetsDataFixers extends AbstractFixer
     @Override
     public void registerAll()
     {
-        registerFixer(new PlanetsTileEntityFixer());
+        this.registerFixer(new PlanetsTileEntityFixer());
     }
 
 }

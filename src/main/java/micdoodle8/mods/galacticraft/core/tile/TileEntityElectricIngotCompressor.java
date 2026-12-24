@@ -15,7 +15,6 @@ import java.util.Random;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.nbt.NBTTagCompound;
@@ -45,21 +44,19 @@ import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock implements IInventoryDefaults, ISidedInventory, IMachineSides
+public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock implements IInventoryDefaults, IMachineSides
 {
 
     private static final int PROCESS_TIME_REQUIRED_BASE = 200;
     private int processTimeRequiredBase;
     @NetworkedField(targetSide = Side.CLIENT) public int processTimeRequired = PROCESS_TIME_REQUIRED_BASE;
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int processTicks;
     private ItemStack producingStack = ItemStack.EMPTY;
-    private long ticks;
-    private static final int[] allSlots = new int[]
-    {0, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    private static final int[] allSlots = {0, 3, 4, 5, 6, 7, 8, 9, 10, 11};
     private boolean advanced;
 
     public PersistantInventoryCrafting compressingCraftMatrix = new PersistantInventoryCrafting();
-    private static Random randnum = new Random();
+    private static final Random randnum = new Random();
 
     public TileEntityElectricIngotCompressor()
     {
@@ -67,18 +64,18 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         this.processTimeRequiredBase = PROCESS_TIME_REQUIRED_BASE;
         this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 75);
         this.setTierGC(2);
-        inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
 
     public TileEntityElectricIngotCompressor(boolean advanced)
     {
         super("tile.machine4.11.name");
         this.processTimeRequiredBase = PROCESS_TIME_REQUIRED_BASE * 3 / 5;
-        this.processTimeRequired = processTimeRequiredBase;
-        this.advanced = true;
+        this.processTimeRequired = this.processTimeRequiredBase;
+        this.advanced = advanced;
         this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 75);
         this.setTierGC(3);
-        inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
 
     @Override
@@ -148,7 +145,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         {
             result += result;
         }
-        result += (contents2 < contents1) ? contents2 : contents1;
+        result += Math.min(contents2, contents1);
         return result <= this.getInventoryStackLimit() && result <= itemstack.getMaxStackSize();
     }
 
@@ -231,7 +228,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         if (this.advanced)
         {
             this.processTimeRequiredBase = PROCESS_TIME_REQUIRED_BASE * 3 / 5;
-            this.processTimeRequired = processTimeRequiredBase;
+            this.processTimeRequired = this.processTimeRequiredBase;
             this.setTierGC(3);
         }
         this.processTicks = nbt.getInteger("smeltingTicks");
@@ -244,7 +241,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
             NBTTagCompound nbttagcompound = nbttaglist.getCompoundTagAt(i);
             int j = nbttagcompound.getByte("Slot") & 255;
 
-            if (j >= 0 && j < this.inventory.size())
+            if (j < this.inventory.size())
             {
                 this.inventory.set(j, new ItemStack(nbttagcompound));
             } else if (j < this.inventory.size() + this.compressingCraftMatrix.getSizeInventory())
@@ -331,8 +328,6 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
             {
                 var3 = this.inventory.get(par1);
                 this.inventory.set(par1, ItemStack.EMPTY);
-                this.markDirty();
-                return var3;
             } else
             {
                 var3 = this.inventory.get(par1).splitStack(par2);
@@ -342,9 +337,9 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
                     this.inventory.set(par1, ItemStack.EMPTY);
                 }
 
-                this.markDirty();
-                return var3;
             }
+            this.markDirty();
+            return var3;
         } else
         {
             return ItemStack.EMPTY;
@@ -403,18 +398,12 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         return this.world.getTileEntity(this.getPos()) == this && entityplayer.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
     }
 
-//    @Override
-//    public boolean hasCustomName()
-//    {
-//        return true;
-//    }
-
     @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemStack)
     {
         if (slotID == 0)
         {
-            return itemStack != null && !itemStack.isEmpty() && ItemElectricBase.isElectricItem(itemStack.getItem());
+            return !itemStack.isEmpty() && ItemElectricBase.isElectricItem(itemStack.getItem());
         } else if (slotID >= 3)
         {
             if (!this.producingStack.isEmpty())
@@ -455,7 +444,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
                 }
             } else if (recipe instanceof ShapelessOreRecipeGC)
             {
-                ArrayList<Object> required = new ArrayList<Object>(((ShapelessOreRecipeGC) recipe).getInput());
+                List<Object> required = new ArrayList<>(((ShapelessOreRecipeGC) recipe).getInput());
 
                 Iterator<Object> req = required.iterator();
 
@@ -471,10 +460,9 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
                             match++;
                     } else if (next instanceof List)
                     {
-                        Iterator<ItemStack> itr = ((List<ItemStack>) next).iterator();
-                        while (itr.hasNext())
+                        for (ItemStack itemStack : (List<ItemStack>) next)
                         {
-                            if (OreDictionary.itemMatches(itr.next(), stack, false))
+                            if (OreDictionary.itemMatches(itemStack, stack, false))
                             {
                                 match++;
                                 break;
@@ -517,8 +505,8 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
             return new int[]
             {1, 2};
         }
-        ArrayList<Integer> removeSlots = new ArrayList<>();
-        ArrayList<Integer> doneSlots = new ArrayList<>();
+        List<Integer> removeSlots = new ArrayList<>();
+        List<Integer> doneSlots = new ArrayList<>();
 
         for (int i = 3; i < 12; i++)
         {
@@ -534,7 +522,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
 
             int lowestCount = stack1.getCount();
             int lowestSlot = i;
-            ArrayList<Integer> slotsWithSameItem = new ArrayList<>();
+            List<Integer> slotsWithSameItem = new ArrayList<>();
             for (int j = i + 1; j < 12; j++)
             {
                 if (doneSlots.contains(j))
@@ -564,13 +552,13 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
                 for (Integer k : slotsWithSameItem)
                 {
                     doneSlots.add(k);
-                    if (k.intValue() != lowestSlot)
+                    if (k != lowestSlot)
                         removeSlots.add(k);
                 }
             }
         }
 
-        if (removeSlots.size() > 0)
+        if (!removeSlots.isEmpty())
         {
             int[] returnSlots = new int[10 - removeSlots.size()];
             returnSlots[0] = 0;
@@ -611,7 +599,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
     @Override
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -620,16 +608,16 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 

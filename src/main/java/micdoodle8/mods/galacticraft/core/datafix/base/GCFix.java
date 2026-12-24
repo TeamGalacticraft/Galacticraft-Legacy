@@ -10,21 +10,19 @@ package micdoodle8.mods.galacticraft.core.datafix.base;
 import net.minecraft.util.datafix.FixTypes;
 import net.minecraft.util.datafix.IFixType;
 
+import lombok.Getter;
+
+@Getter
 public enum GCFix
 {
 
     TILE_ENTITIES(FixTypes.BLOCK_ENTITY);
 
-    private IFixType fixType;
+    private final IFixType fixType;
 
     GCFix(IFixType fixType)
     {
         this.fixType = fixType;
-    }
-
-    public IFixType geFixType()
-    {
-        return fixType;
     }
 
     public int getVersion()

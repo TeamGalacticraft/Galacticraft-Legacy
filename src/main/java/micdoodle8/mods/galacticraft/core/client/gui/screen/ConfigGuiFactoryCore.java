@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.client.IModGuiFactory;
 import net.minecraftforge.fml.client.config.GuiConfig;
 
+@SuppressWarnings("unused")
 public class ConfigGuiFactoryCore implements IModGuiFactory
 {
 
@@ -40,12 +41,13 @@ public class ConfigGuiFactoryCore implements IModGuiFactory
         return null;
     }
 
-    public GuiScreen createConfigGui(GuiScreen arg0)
+    @Override
+    public GuiScreen createConfigGui(GuiScreen parentScreen)
     {
-        // TODO Forge 2282 addition!
-        return new CoreConfigGUI(arg0);
+        return new CoreConfigGUI(parentScreen);
     }
 
+    @Override
     public boolean hasConfigGui()
     {
         return true;

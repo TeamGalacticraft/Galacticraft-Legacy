@@ -10,12 +10,14 @@ package micdoodle8.mods.galacticraft.core.client.gui.container;
 import net.minecraft.inventory.Container;
 import net.minecraft.util.math.BlockPos;
 
+import lombok.Getter;
+
+@Getter
 public abstract class GuiPositionedContainer extends GuiContainerGC
 {
-
-    private int x;
-    private int y;
-    private int z;
+    private final int x;
+    private final int y;
+    private final int z;
 
     public GuiPositionedContainer(Container container, BlockPos pos)
     {
@@ -23,20 +25,5 @@ public abstract class GuiPositionedContainer extends GuiContainerGC
         this.x = pos.getX();
         this.y = pos.getY();
         this.z = pos.getZ();
-    }
-
-    public int getX()
-    {
-        return this.x;
-    }
-
-    public int getY()
-    {
-        return this.y;
-    }
-
-    public int getZ()
-    {
-        return this.z;
     }
 }

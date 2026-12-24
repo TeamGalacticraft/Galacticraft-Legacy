@@ -9,6 +9,8 @@ package micdoodle8.mods.galacticraft.core.tile;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
@@ -17,16 +19,16 @@ import net.minecraft.world.World;
 class AirLockProtocol
 {
 
-    private ArrayList<BlockPos> adjacentAirLocks;
-    private HashSet<BlockPos> checked;
+    private List<BlockPos> adjacentAirLocks;
+    private final Set<BlockPos> checked;
     private final World world;
     private final TileEntity head;
     private final int maxLoops;
 
-    private int airLocksDimension1Min = 0;
-    private int airLocksDimension1Max = 0;
-    private int airLocksDimension2Min = 0;
-    private int airLocksDimension2Max = 0;
+    private int airLocksDimension1Min;
+    private int airLocksDimension1Max;
+    private int airLocksDimension2Min;
+    private int airLocksDimension2Max;
 
     public int minX = 6000000;
     public int maxX = -6000000;
@@ -37,8 +39,8 @@ class AirLockProtocol
 
     public AirLockProtocol(TileEntity head)
     {
-        this.adjacentAirLocks = new ArrayList<BlockPos>();
-        this.checked = new HashSet<BlockPos>();
+        this.adjacentAirLocks = new ArrayList<>();
+        this.checked = new HashSet<>();
         this.world = head.getWorld();
         this.head = head;
         this.maxLoops = 26;
@@ -55,7 +57,7 @@ class AirLockProtocol
             {
                 int zTest = pos.getZ() + z;
 
-                if ((xTest == xAligned || zTest == zAligned))
+                if (xTest == xAligned || zTest == zAligned)
                 {
                     for (int y = -1; y <= 1; y++)
                     {
@@ -123,7 +125,7 @@ class AirLockProtocol
         this.minZ = 6000000;
         this.maxZ = -6000000;
 
-        this.adjacentAirLocks = new ArrayList<BlockPos>();
+        this.adjacentAirLocks = new ArrayList<>();
         this.checked.clear();
         final BlockPos headPos = this.head.getPos();
         this.checked.add(headPos);
@@ -195,8 +197,7 @@ class AirLockProtocol
             this.checkDimensions();
         }
 
-        if (this.airLocksDimension2Max == 0 || this.airLocksDimension2Min == 0 || (this.airLocksDimension1Min == 0 || this.airLocksDimension1Max == 0)
-            || this.airLocksDimension2Max != this.airLocksDimension2Min || this.airLocksDimension1Max != this.airLocksDimension1Min)
+        if (this.airLocksDimension2Max == 0 || this.airLocksDimension2Min == 0 || this.airLocksDimension1Min == 0 || this.airLocksDimension1Max == 0 || this.airLocksDimension2Max != this.airLocksDimension2Min || this.airLocksDimension1Max != this.airLocksDimension1Min)
         {
             return -1;
         }

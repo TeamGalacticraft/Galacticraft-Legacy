@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.tile;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -40,16 +39,16 @@ import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
 
-public class TileEntityRefinery extends TileBaseElectricBlockWithInventory implements ISidedInventory, IFluidHandlerWrapper
+public class TileEntityRefinery extends TileBaseElectricBlockWithInventory implements IFluidHandlerWrapper
 {
 
-    private final int tankCapacity = 24000;
-    @NetworkedField(targetSide = Side.CLIENT) public FluidTank oilTank = new FluidTank(this.tankCapacity);
-    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(this.tankCapacity);
+    private static final int TANK_CAPACITY = 24000;
+    @NetworkedField(targetSide = Side.CLIENT) public FluidTank oilTank = new FluidTank(TANK_CAPACITY);
+    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(TANK_CAPACITY);
 
     public static final int PROCESS_TIME_REQUIRED = 2;
     public static final int OUTPUT_PER_SECOND = 1;
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int processTicks;
 
     public TileEntityRefinery()
     {
@@ -73,7 +72,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
                 FluidUtil.loadFromContainer(this.oilTank, GCFluids.fluidOil, this.getInventory(), 1, liquid.amount);
             }
 
-            checkFluidTankTransfer(2, this.fuelTank);
+            this.checkFluidTankTransfer(2, this.fuelTank);
 
             if (this.canProcess() && this.hasEnoughEnergyToRun)
             {
@@ -97,7 +96,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
 
     private int getProcessTimeRequired()
     {
-        return (this.poweredByTierGC > 1) ? 1 : TileEntityRefinery.PROCESS_TIME_REQUIRED;
+        return this.poweredByTierGC > 1 ? 1 : TileEntityRefinery.PROCESS_TIME_REQUIRED;
     }
 
     private void checkFluidTankTransfer(int slot, FluidTank tank)
@@ -188,12 +187,6 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
         return nbt;
     }
 
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
     // ISidedInventory Implementation:
 
     @Override
@@ -273,7 +266,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockRefinery)
         {
             return state.getValue(BlockRefinery.FACING);
@@ -283,18 +276,18 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
 
     private EnumFacing getOilPipe()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     private EnumFacing getFuelPipe()
     {
-        return byIndex().rotateYCCW();
+        return this.byIndex().rotateYCCW();
     }
 
     @Override
     public boolean canDrain(EnumFacing from, Fluid fluid)
     {
-        if (from == getFuelPipe())
+        if (from == this.getFuelPipe())
         {
             return this.fuelTank.getFluid() != null && this.fuelTank.getFluidAmount() > 0;
         }
@@ -305,7 +298,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     @Override
     public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain)
     {
-        if (from == getFuelPipe() && resource != null)
+        if (from == this.getFuelPipe() && resource != null)
         {
             return this.fuelTank.drain(resource.amount, doDrain);
         }
@@ -316,7 +309,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     @Override
     public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain)
     {
-        if (from == getFuelPipe())
+        if (from == this.getFuelPipe())
         {
             return this.drain(from, new FluidStack(GCFluids.fluidFuel, maxDrain), doDrain);
         }
@@ -327,7 +320,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     @Override
     public boolean canFill(EnumFacing from, Fluid fluid)
     {
-        if (from == getOilPipe())
+        if (from == this.getOilPipe())
         {
             return this.oilTank.getFluid() == null || this.oilTank.getFluidAmount() < this.oilTank.getCapacity();
         }
@@ -340,11 +333,11 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     {
         int used = 0;
 
-        if (from == getOilPipe() && resource != null)
+        if (from == this.getOilPipe() && resource != null)
         {
             final String liquidName = FluidRegistry.getFluidName(resource);
 
-            if (liquidName != null && FluidUtil.testOil(liquidName))
+            if (FluidUtil.testOil(liquidName))
             {
                 if (liquidName.equals(GCFluids.fluidOil.getName()))
                 {
@@ -362,14 +355,13 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        FluidTankInfo[] tankInfo = new FluidTankInfo[]
-        {};
+        FluidTankInfo[] tankInfo = {};
 
-        if (from == getOilPipe())
+        if (from == this.getOilPipe())
         {
             tankInfo = new FluidTankInfo[]
             {new FluidTankInfo(this.oilTank)};
-        } else if (from == getFuelPipe())
+        } else if (from == this.getFuelPipe())
         {
             tankInfo = new FluidTankInfo[]
             {new FluidTankInfo(this.fuelTank)};
@@ -408,7 +400,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
         }
         if (type == NetworkType.FLUID)
         {
-            EnumFacing pipeSide = getFuelPipe();
+            EnumFacing pipeSide = this.getFuelPipe();
             return direction == pipeSide || direction == pipeSide.getOpposite();
         }
         return false;

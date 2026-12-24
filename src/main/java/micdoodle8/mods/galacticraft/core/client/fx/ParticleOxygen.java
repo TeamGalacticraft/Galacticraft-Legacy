@@ -27,7 +27,7 @@ public class ParticleOxygen extends Particle
     private final double portalPosY;
     private final double portalPosZ;
     private static long tick = -1L;
-    private static Map<BlockPos, Integer> cacheLighting = new HashMap<>();
+    private static final Map<BlockPos, Integer> cacheLighting = new HashMap<>();
 
     public ParticleOxygen(World par1World, Vector3 position, Vector3 motion, Vector3 color)
     {

@@ -92,10 +92,7 @@ public class ItemCanisterLiquidNitrogen extends ItemCanisterGeneric implements I
 
         RayTraceResult movingobjectposition = this.rayTrace(worldIn, playerIn, true);
 
-        if (movingobjectposition == null || movingobjectposition.typeOfHit == RayTraceResult.Type.MISS)
-        {
-            return new ActionResult<>(EnumActionResult.PASS, itemStack);
-        } else
+        if (movingobjectposition.typeOfHit != RayTraceResult.Type.MISS)
         {
             if (movingobjectposition.typeOfHit == RayTraceResult.Type.BLOCK)
             {
@@ -124,8 +121,8 @@ public class ItemCanisterLiquidNitrogen extends ItemCanisterGeneric implements I
                 }
             }
 
-            return new ActionResult<>(EnumActionResult.PASS, itemStack);
         }
+        return new ActionResult<>(EnumActionResult.PASS, itemStack);
     }
 
     @Override

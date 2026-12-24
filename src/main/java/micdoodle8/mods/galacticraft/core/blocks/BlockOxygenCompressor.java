@@ -26,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCompressor;
@@ -47,6 +48,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
 
         COMPRESSOR(0, "compressor"), DECOMPRESSOR(1, "decompressor");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -56,12 +58,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumCompressorType[] values = values();
+        private static final EnumCompressorType[] values = values();
 
         public static EnumCompressorType byMetadata(int meta)
         {
@@ -75,7 +72,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
         }
     }
 
-    public BlockOxygenCompressor(boolean isActive, String assetName)
+    public BlockOxygenCompressor(String assetName)
     {
         super(Material.ROCK);
         this.setHardness(1.0F);
@@ -99,7 +96,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
     @Override
     public TileEntity createTileEntity(World world, IBlockState state)
     {
-        int metadata = getMetaFromState(state);
+        int metadata = this.getMetaFromState(state);
         if (metadata >= BlockOxygenCompressor.OXYGEN_DECOMPRESSOR_METADATA)
         {
             return new TileEntityOxygenDecompressor();
@@ -126,7 +123,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
             change += BlockOxygenCompressor.OXYGEN_COMPRESSOR_METADATA;
         }
 
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
     }
 
     @Override
@@ -139,7 +136,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
     @Override
     public int damageDropped(IBlockState state)
     {
-        int metadata = getMetaFromState(state);
+        int metadata = this.getMetaFromState(state);
         if (metadata >= BlockOxygenCompressor.OXYGEN_DECOMPRESSOR_METADATA)
         {
             return BlockOxygenCompressor.OXYGEN_DECOMPRESSOR_METADATA;

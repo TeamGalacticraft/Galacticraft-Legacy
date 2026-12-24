@@ -64,7 +64,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMapperBase;
-import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -92,20 +91,20 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class MarsModuleClient implements IPlanetsModuleClient
 {
 
-    private static ModelResourceLocation sludgeLocation = new ModelResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sludge", "fluid");
+    private static final ModelResourceLocation sludgeLocation = new ModelResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sludge", "fluid");
 
     @Override
     public void preInit(FMLPreInitializationEvent event)
     {
         MinecraftForge.EVENT_BUS.register(this);
 
-        RenderingRegistry.registerEntityRenderingHandler(EntitySludgeling.class, (RenderManager manager) -> new RenderSludgeling(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntitySlimeling.class, (RenderManager manager) -> new RenderSlimeling(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityCreeperBoss.class, (RenderManager manager) -> new RenderCreeperBoss(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityProjectileTNT.class, (RenderManager manager) -> new RenderProjectileTNT(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityCargoRocket.class, (RenderManager manager) -> new RenderCargoRocket(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityLandingBalloons.class, (RenderManager manager) -> new RenderLandingBalloons(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityTier2Rocket.class, (RenderManager manager) -> new RenderTier2Rocket(manager));
+        RenderingRegistry.registerEntityRenderingHandler(EntitySludgeling.class, RenderSludgeling::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntitySlimeling.class, RenderSlimeling::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityCreeperBoss.class, RenderCreeperBoss::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityProjectileTNT.class, RenderProjectileTNT::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityCargoRocket.class, RenderCargoRocket::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityLandingBalloons.class, RenderLandingBalloons::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTier2Rocket.class, RenderTier2Rocket::new);
     }
 
     private void addPlanetVariants(String name, String... variants)
@@ -122,13 +121,13 @@ public class MarsModuleClient implements IPlanetsModuleClient
     @Override
     public void registerVariants()
     {
-        addPlanetVariants("mars", "ore_copper_mars", "ore_tin_mars", "ore_desh_mars", "ore_iron_mars", "cobblestone", "mars_surface", "mars_middle", "dungeon_brick", "desh_block", "mars_stone");
-        addPlanetVariants("cavern_vines", "vine_0", "vine_1", "vine_2");
-        addPlanetVariants("item_basic_mars", "raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "slimeling_cargo", "compressed_desh", "fluid_manip");
-        addPlanetVariants("schematic", "schematic_rocket_t3", "schematic_rocket_cargo", "schematic_astro_miner");
-        addPlanetVariants("slimeling_egg", "slimeling_egg_red", "slimeling_egg_blue", "slimeling_egg_yellow");
-        addPlanetVariants("mars_machine", "terraformer", "cryogenic_chamber", "launch_controller");
-        addPlanetVariants("mars_machine_t2", "gas_liquefier", "methane_synthesizer", "electrolyzer");
+        this.addPlanetVariants("mars", "ore_copper_mars", "ore_tin_mars", "ore_desh_mars", "ore_iron_mars", "cobblestone", "mars_surface", "mars_middle", "dungeon_brick", "desh_block", "mars_stone");
+        this.addPlanetVariants("cavern_vines", "vine_0", "vine_1", "vine_2");
+        this.addPlanetVariants("item_basic_mars", "raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "slimeling_cargo", "compressed_desh", "fluid_manip");
+        this.addPlanetVariants("schematic", "schematic_rocket_t3", "schematic_rocket_cargo", "schematic_astro_miner");
+        this.addPlanetVariants("slimeling_egg", "slimeling_egg_red", "slimeling_egg_blue", "slimeling_egg_yellow");
+        this.addPlanetVariants("mars_machine", "terraformer", "cryogenic_chamber", "launch_controller");
+        this.addPlanetVariants("mars_machine_t2", "gas_liquefier", "methane_synthesizer", "electrolyzer");
 
         Item sludge = Item.getItemFromBlock(MarsBlocks.blockSludge);
         ModelBakery.registerItemVariants(sludge, new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sludge"));
@@ -167,9 +166,9 @@ public class MarsModuleClient implements IPlanetsModuleClient
     @SideOnly(Side.CLIENT)
     public void loadTextures(TextureStitchEvent.Pre event)
     {
-        registerTexture(event, "rocket_t2");
-        registerTexture(event, "cargo_rocket");
-        registerTexture(event, "landing_balloon");
+        this.registerTexture(event, "rocket_t2");
+        this.registerTexture(event, "cargo_rocket");
+        this.registerTexture(event, "landing_balloon");
     }
 
     private void registerTexture(TextureStitchEvent.Pre event, String texture)
@@ -181,8 +180,8 @@ public class MarsModuleClient implements IPlanetsModuleClient
     @SideOnly(Side.CLIENT)
     public void onModelBakeEvent(ModelBakeEvent event)
     {
-        replaceModelDefault(event, "rocket_t2", "rocket_t2.obj", ImmutableList.of("Rocket"), ItemModelRocketT2.class, TRSRTransformation.identity());
-        replaceModelDefault(event, "rocket_cargo", "cargo_rocket.obj", ImmutableList.of("Rocket"), ItemModelCargoRocket.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "rocket_t2", "rocket_t2.obj", ImmutableList.of("Rocket"), ItemModelRocketT2.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "rocket_cargo", "cargo_rocket.obj", ImmutableList.of("Rocket"), ItemModelCargoRocket.class, TRSRTransformation.identity());
     }
 
     private void replaceModelDefault(ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants)
@@ -193,18 +192,12 @@ public class MarsModuleClient implements IPlanetsModuleClient
     @Override
     public void postInit(FMLPostInitializationEvent event)
     {
-//            IModelCustom chamberModel = AdvancedModelLoader.loadModel(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "models/chamber.obj"));
-//            IModelCustom cargoRocketModel = AdvancedModelLoader.loadModel(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "models/cargoRocket.obj"));
-//
-//        // Tile Entity Renderers
+        // Tile Entity Renderers
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityTreasureChestMars.class, new TileEntityTreasureChestRenderer());
-//            ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCryogenicChamber.class, new TileEntityCryogenicChamberRenderer(chamberModel));
-//        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityTerraformer.class, new TileEntityBubbleProviderRenderer<>(0.25F, 1.0F, 0.25F));
-//
-//        // Entities
+
+        // Entities
 
         // Add Armor Renderer Prefix
-//        RenderingRegistry.addNewArmourRendererPrefix("desh");
 
         ItemSchematicTier2.registerTextures();
     }
@@ -249,13 +242,13 @@ public class MarsModuleClient implements IPlanetsModuleClient
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         if (side == Side.CLIENT)
         {
             TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
 
-            if (ID == GuiIdsPlanets.MACHINE_MARS)
+            if (id == GuiIdsPlanets.MACHINE_MARS)
             {
                 if (tile instanceof TileEntityTerraformer)
                 {

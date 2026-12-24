@@ -48,7 +48,7 @@ public class EntityJuicer extends EntityMob implements IEntityBreathable
     private static final DataParameter<Boolean> IS_FALLING = EntityDataManager.createKey(EntityJuicer.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> IS_HANGING = EntityDataManager.createKey(EntityJuicer.class, DataSerializers.BOOLEAN);
     private BlockPos jumpTarget;
-    private int timeSinceLastJump = 0;
+    private int timeSinceLastJump;
 
     public EntityJuicer(World world)
     {
@@ -181,11 +181,11 @@ public class EntityJuicer extends EntityMob implements IEntityBreathable
                                 if (this.isHanging())
                                 {
                                     this.jumpTarget = hit.getBlockPos();
-                                    this.setFalling(this.jumpTarget != null);
+                                    this.setFalling(true);
                                 } else
                                 {
                                     this.jumpTarget = hit.getBlockPos().offset(EnumFacing.DOWN);
-                                    this.setFalling(this.jumpTarget != null);
+                                    this.setFalling(true);
                                 }
                             }
                         }

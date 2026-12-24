@@ -21,15 +21,13 @@ public class InventoryBuggyBench implements IInventory
 {
 
     private final NonNullList<ItemStack> stackList;
-    private final int inventoryWidth;
     private final Container eventHandler;
 
     public InventoryBuggyBench(Container par1Container)
     {
         final int size = 32;
-        this.stackList = NonNullList.<ItemStack>withSize(size, ItemStack.EMPTY);
+        this.stackList = NonNullList.withSize(size, ItemStack.EMPTY);
         this.eventHandler = par1Container;
-        this.inventoryWidth = 5;
     }
 
     @Override
@@ -42,18 +40,6 @@ public class InventoryBuggyBench implements IInventory
     public ItemStack getStackInSlot(int par1)
     {
         return par1 >= this.getSizeInventory() ? ItemStack.EMPTY : this.stackList.get(par1);
-    }
-
-    public ItemStack getStackInRowAndColumn(int par1, int par2)
-    {
-        if (par1 >= 0 && par1 < this.inventoryWidth)
-        {
-            final int var3 = par1 + par2 * this.inventoryWidth;
-            return this.getStackInSlot(var3);
-        } else
-        {
-            return ItemStack.EMPTY;
-        }
     }
 
     @Override
@@ -180,6 +166,6 @@ public class InventoryBuggyBench implements IInventory
     @Override
     public ITextComponent getDisplayName()
     {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

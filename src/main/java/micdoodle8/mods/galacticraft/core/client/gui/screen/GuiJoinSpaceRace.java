@@ -43,17 +43,17 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
     protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
 
     private int ticksPassed;
-    private EntityPlayer thePlayer;
+    private final EntityPlayer thePlayer;
     private boolean initialized;
 
     private int buttonFlag_height;
     private int buttonFlag_xPosition;
     private int buttonFlag_yPosition;
 
-    private EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
-    private ModelFlag dummyModel = new ModelFlag();
+    private final EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
+    private final ModelFlag dummyModel = new ModelFlag();
 
-    private SpaceRace spaceRaceData;
+    private final SpaceRace spaceRaceData;
 
     public GuiJoinSpaceRace(EntityPlayerSP player)
     {
@@ -67,7 +67,7 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
             this.spaceRaceData = race;
         } else
         {
-            List<String> playerList = new ArrayList<String>();
+            List<String> playerList = new ArrayList<>();
             playerList.add(PlayerUtil.getName(player));
             this.spaceRaceData = new SpaceRace(playerList, SpaceRace.DEFAULT_NAME, new FlagData(48, 32), new Vector3(1, 1, 1));
         }
@@ -81,8 +81,7 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
 
         if (this.initialized)
         {
-            final int var5 = (this.width - this.width / 4) / 2;
-            final int var6 = (this.height - this.height / 4) / 2;
+            final int width = (this.width - this.width / 4) / 2;
 
             int buttonFlag_width = 81;
             this.buttonFlag_height = 58;
@@ -91,7 +90,6 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
 
             this.buttonList
                 .add(new GuiElementGradientButton(0, this.width / 2 - this.width / 3 + 15, this.height / 2 - this.height / 4 - 15, 50, 15, GCCoreUtil.translate("gui.space_race.create.close.name")));
-            int width = (int) (var5 / 1.0F);
             this.buttonList.add(new GuiElementGradientButton(1, this.width / 2 - width / 2, this.buttonFlag_yPosition + this.buttonFlag_height + 60, width, 20,
                 GCCoreUtil.translateWithFormat("gui.space_race.join.name", this.spaceRaceData.getTeamName())));
         }
@@ -106,7 +104,7 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
                 this.thePlayer.closeScreen();
                 break;
             case 1:
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ADD_RACE_PLAYER, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ADD_RACE_PLAYER, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                 {PlayerUtil.getName(this.thePlayer), this.spaceRaceData.getSpaceRaceID()}));
                 this.thePlayer.closeScreen();
                 break;
@@ -126,31 +124,25 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
     {
         super.updateScreen();
         ++this.ticksPassed;
-
-        if (!this.initialized)
-        {
-        }
     }
 
     @Override
     public void drawScreen(int par1, int par2, float par3)
     {
         this.drawDefaultBackground();
-        final int var5 = (this.width - this.width / 4) / 2;
-        final int var6 = (this.height - this.height / 4) / 2;
 
         if (this.initialized)
         {
             this.drawCenteredString(this.fontRenderer, GCCoreUtil.translate("gui.space_race.join.title.name"), this.width / 2, this.height / 2 - this.height / 3 - 15, 16777215);
-            this.drawFlagButton(par1, par2);
+            this.drawFlagButton();
             this.drawCenteredString(this.fontRenderer, GCCoreUtil.translate("gui.space_race.join.owner.name") + ": " + this.spaceRaceData.getPlayerNames().get(0), this.width / 2,
                 this.buttonFlag_yPosition + this.buttonFlag_height + 25, ColorUtil.to32BitColor(255, 150, 150, 150));
             this.drawCenteredString(this.fontRenderer, GCCoreUtil.translateWithFormat("gui.space_race.join.member_count.name", this.spaceRaceData.getPlayerNames().size()), this.width / 2,
                 this.buttonFlag_yPosition + this.buttonFlag_height + 40, ColorUtil.to32BitColor(255, 150, 150, 150));
             GlStateManager.pushMatrix();
-            GlStateManager.translate(this.width / 2, this.buttonFlag_yPosition + this.buttonFlag_height + 5 + FMLClientHandler.instance().getClient().fontRenderer.FONT_HEIGHT / 2, 0);
+            GlStateManager.translate(this.width / 2f, this.buttonFlag_yPosition + this.buttonFlag_height + 5 + FMLClientHandler.instance().getClient().fontRenderer.FONT_HEIGHT / 2f, 0);
             GlStateManager.scale(1.5F, 1.5F, 1.0F);
-            GlStateManager.translate(-this.width / 2, (-(this.buttonFlag_yPosition + this.buttonFlag_height + 5)) - FMLClientHandler.instance().getClient().fontRenderer.FONT_HEIGHT / 2, 0);
+            GlStateManager.translate(-this.width / 2f, -(this.buttonFlag_yPosition + this.buttonFlag_height + 5) - FMLClientHandler.instance().getClient().fontRenderer.FONT_HEIGHT / 2f, 0);
             this.drawCenteredString(this.fontRenderer, this.spaceRaceData.getTeamName(), this.width / 2, this.buttonFlag_yPosition + this.buttonFlag_height + 5,
                 ColorUtil.to32BitColor(255, 100, 150, 20));
             GlStateManager.popMatrix();
@@ -159,7 +151,7 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
         super.drawScreen(par1, par2, par3);
     }
 
-    private void drawFlagButton(int mouseX, int mouseY)
+    private void drawFlagButton()
     {
         GlStateManager.pushMatrix();
         GlStateManager.translate(this.buttonFlag_xPosition + 2.9F, this.buttonFlag_yPosition + this.buttonFlag_height + 1 - 4, 0);

@@ -22,6 +22,8 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedCreeper;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedSkeleton;
@@ -31,9 +33,8 @@ import micdoodle8.mods.galacticraft.core.entities.IBoss;
 
 public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanced
 {
-
     public Class<E> bossClass;
-    public IBoss boss;
+    public IBoss<E> boss;
     public boolean spawned;
     public boolean isBossDefeated;
     public boolean playerInRange;
@@ -41,11 +42,13 @@ public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanc
     private Vector3 roomCoords;
     private Vector3 roomSize;
     public long lastKillTime;
+    @Setter
+    @Getter
     private BlockPos chestPos;
-    private AxisAlignedBB range15 = null;
-    private AxisAlignedBB rangeBounds = null;
-    private AxisAlignedBB rangeBoundsPlus3 = null;
-    private AxisAlignedBB rangeBoundsPlus11 = null;
+    private AxisAlignedBB range15;
+    private AxisAlignedBB rangeBounds;
+    private AxisAlignedBB rangeBoundsPlus3;
+    private AxisAlignedBB rangeBoundsPlus11;
 
     public TileEntityDungeonSpawner()
     {
@@ -85,21 +88,21 @@ public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanc
                 this.rangeBoundsPlus3 = this.rangeBounds.grow(3, 3, 3);
             }
 
-            if (this.lastKillTime > 0 && MinecraftServer.getCurrentTimeMillis() - lastKillTime > 900000) // 15
+            if (this.lastKillTime > 0 && MinecraftServer.getCurrentTimeMillis() - this.lastKillTime > 900000) // 15
                                                                                                          // minutes
             {
                 this.lastKillTime = 0;
                 this.isBossDefeated = false;
-                // After 15 minutes a new boss is able to be spawned
+                // After 15 minutes a new boss is able to spawned
             }
 
-            final List<E> l = this.world.getEntitiesWithinAABB(bossClass, this.range15);
+            final List<E> l = this.world.getEntitiesWithinAABB(this.bossClass, this.range15);
 
             for (final Entity e : l)
             {
                 if (!e.isDead)
                 {
-                    this.boss = (IBoss) e;
+                    this.boss = (IBoss<E>) e;
                     this.spawned = true;
                     this.isBossDefeated = false;
                     this.boss.onBossSpawned(this);
@@ -130,7 +133,7 @@ public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanc
                         try
                         {
                             Constructor<?> c = this.bossClass.getConstructor(World.class);
-                            this.boss = (IBoss) c.newInstance(this.world);
+                            this.boss = (IBoss<E>) c.newInstance(this.world);
                             ((Entity) this.boss).setPosition(this.getPos().getX() + 0.5, this.getPos().getY() + 1.0, this.getPos().getZ() + 0.5);
                         } catch (Exception e)
                         {
@@ -164,7 +167,7 @@ public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanc
 
     public List<Class<? extends EntityLiving>> getDisabledCreatures()
     {
-        List<Class<? extends EntityLiving>> list = new ArrayList<Class<? extends EntityLiving>>();
+        List<Class<? extends EntityLiving>> list = new ArrayList<>();
         list.add(EntityEvolvedSkeleton.class);
         list.add(EntityEvolvedCreeper.class);
         list.add(EntityEvolvedZombie.class);
@@ -277,16 +280,6 @@ public class TileEntityDungeonSpawner<E extends Entity> extends TileEntityAdvanc
     public boolean isNetworkedTile()
     {
         return false;
-    }
-
-    public BlockPos getChestPos()
-    {
-        return chestPos;
-    }
-
-    public void setChestPos(BlockPos chestPos)
-    {
-        this.chestPos = chestPos;
     }
 
     public AxisAlignedBB getRangeBounds()

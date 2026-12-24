@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -39,7 +39,7 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver
 
     public int meta;
     private IBlockState superState;
-    private static IBlockState defaultLook = AsteroidBlocks.blockBasic.getStateFromMeta(6);
+    private static final IBlockState defaultLook = AsteroidBlocks.blockBasic.getStateFromMeta(6);
     public int color = 0xf0f0e0;
     @SideOnly(Side.CLIENT) private AxisAlignedBB renderAABB;
 
@@ -90,7 +90,7 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 1, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 1, 1));
         }
         return this.renderAABB;
     }
@@ -200,7 +200,7 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (this.world.isRemote)
         {

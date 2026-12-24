@@ -10,6 +10,8 @@ package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
@@ -55,21 +57,17 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
         DECO(6, "asteroid_deco"),
         TITANIUM_BLOCK(7, "titanium_block");
 
+        @Getter
         private final int meta;
         private final String name;
 
-        private EnumBlockBasic(int meta, String name)
+        EnumBlockBasic(int meta, String name)
         {
             this.meta = meta;
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumBlockBasic[] values = values();
+        private static final EnumBlockBasic[] values = values();
 
         public static EnumBlockBasic byMetadata(int meta)
         {
@@ -102,14 +100,14 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
     {
         if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_ILMENITE && world instanceof World)
         {
-            ArrayList<ItemStack> ret = new ArrayList<ItemStack>();
+            List<ItemStack> ret = new ArrayList<>();
 
-            int count = quantityDropped(state, fortune, ((World) world).rand);
+            int count = this.quantityDropped(state, fortune, ((World) world).rand);
             for (int i = 0; i < count; i++)
             {
                 ret.add(new ItemStack(AsteroidsItems.basicItem, 1, 3));
             }
-            count = quantityDropped(state, fortune, ((World) world).rand);
+            count = this.quantityDropped(state, fortune, ((World) world).rand);
             for (int i = 0; i < count; i++)
             {
                 ret.add(new ItemStack(AsteroidsItems.basicItem, 1, 4));
@@ -123,24 +121,24 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
     @Override
     public int damageDropped(IBlockState state)
     {
-        switch (getMetaFromState(state))
+        switch (this.getMetaFromState(state))
         {
             case 4:
                 return 0;
             default:
-                return getMetaFromState(state);
+                return this.getMetaFromState(state);
         }
     }
 
     @Override
     public int quantityDropped(IBlockState state, int fortune, Random random)
     {
-        switch (getMetaFromState(state))
+        switch (this.getMetaFromState(state))
         {
             case 4:
                 if (fortune >= 1)
                 {
-                    return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
+                    return random.nextFloat() < fortune * 0.29F - 0.25F ? 2 : 1;
                 }
             default:
                 return 1;
@@ -202,7 +200,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
     {
         if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_ILMENITE)
         {
-            return new ItemStack(Item.getItemFromBlock(this), 1, getMetaFromState(state));
+            return new ItemStack(Item.getItemFromBlock(this), 1, this.getMetaFromState(state));
         }
 
         return super.getPickBlock(state, target, world, pos, player);
@@ -217,7 +215,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumBlockBasic) state.getValue(BASIC_TYPE)).getMeta();
+        return state.getValue(BASIC_TYPE).getMeta();
     }
 
     @Override

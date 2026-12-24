@@ -35,12 +35,11 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Sets;
 
 public class SpaceRaceManager
 {
 
-    private static final Set<SpaceRace> spaceRaces = Sets.newHashSet();
+    private static final Set<SpaceRace> spaceRaces = new HashSet<>();
 
     public static SpaceRace addSpaceRace(SpaceRace spaceRace)
     {
@@ -143,12 +142,12 @@ public class SpaceRaceManager
     {
         if (spaceRace != null)
         {
-            List<Object> objList = new ArrayList<Object>();
+            List<Object> objList = new ArrayList<>();
             objList.add(spaceRace.getSpaceRaceID());
             objList.add(spaceRace.getTeamName());
             objList.add(spaceRace.getFlagData());
             objList.add(spaceRace.getTeamColor());
-            objList.add(spaceRace.getPlayerNames().toArray(new String[spaceRace.getPlayerNames().size()]));
+            objList.add(spaceRace.getPlayerNames().toArray(new String[0]));
 
             if (toPlayer != null)
             {
@@ -167,7 +166,7 @@ public class SpaceRaceManager
 
     public static ImmutableSet<SpaceRace> getSpaceRaces()
     {
-        return ImmutableSet.copyOf(new HashSet<SpaceRace>(SpaceRaceManager.spaceRaces));
+        return ImmutableSet.copyOf(new HashSet<>(SpaceRaceManager.spaceRaces));
     }
 
     public static void onPlayerRemoval(MinecraftServer server, String player, SpaceRace race)
@@ -183,7 +182,7 @@ public class SpaceRaceManager
             }
         }
 
-        List<String> playerList = new ArrayList<String>();
+        List<String> playerList = new ArrayList<>();
         playerList.add(player);
         SpaceRace newRace = SpaceRaceManager.addSpaceRace(new SpaceRace(playerList, SpaceRace.DEFAULT_NAME, new FlagData(48, 32), new Vector3(1, 1, 1)));
         EntityPlayerMP playerToRemove = PlayerUtil.getPlayerBaseServerFromPlayerUsername(server, player, true);

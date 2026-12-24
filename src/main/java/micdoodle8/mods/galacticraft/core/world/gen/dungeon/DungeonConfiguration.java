@@ -11,6 +11,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 
+import lombok.Getter;
+
+@Getter
 public class DungeonConfiguration
 {
 
@@ -72,43 +75,4 @@ public class DungeonConfiguration
         }
     }
 
-    public IBlockState getBrickBlock()
-    {
-        return brickBlock;
-    }
-
-    public int getYPosition()
-    {
-        return yPosition;
-    }
-
-    public int getHallwayLengthMin()
-    {
-        return hallwayLengthMin;
-    }
-
-    public int getHallwayLengthMax()
-    {
-        return hallwayLengthMax;
-    }
-
-    public int getHallwayHeight()
-    {
-        return hallwayHeight;
-    }
-
-    public int getRoomHeight()
-    {
-        return roomHeight;
-    }
-
-    public Class<?> getBossRoom()
-    {
-        return bossRoom;
-    }
-
-    public Class<?> getTreasureRoom()
-    {
-        return treasureRoom;
-    }
 }

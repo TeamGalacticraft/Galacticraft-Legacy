@@ -34,14 +34,14 @@ public class RenderEvolvedSpider extends RenderLiving<EntityEvolvedSpider>
     @Override
     protected ResourceLocation getEntityTexture(EntityEvolvedSpider par1Entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedSpider.spiderTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedSpider.spiderTexture;
     }
 
     @Override
     protected void preRenderCallback(EntityEvolvedSpider par1EntityLiving, float par2)
     {
         GlStateManager.scale(1.2F, 1.2F, 1.2F);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             GlStateManager.translate(0.0F, -0.03F, 0.0F);
             OverlaySensorGlasses.preRenderMobs();
@@ -54,9 +54,9 @@ public class RenderEvolvedSpider extends RenderLiving<EntityEvolvedSpider>
         super.doRender(entity, par2, par4, par6, par8, par9);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, par2, par4, par6, par8, par9);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }

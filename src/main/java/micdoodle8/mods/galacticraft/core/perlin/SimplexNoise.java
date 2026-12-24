@@ -14,8 +14,7 @@ public class SimplexNoise
 
     int[] perm = new int[512];
 
-    public int[][] grad2d = new int[][]
-    {
+    public int[][] grad2d = {
             {0, 0},
             {0, 1},
             {1, 1},

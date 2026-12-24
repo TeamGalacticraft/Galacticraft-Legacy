@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.client;
 
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
@@ -29,13 +30,10 @@ import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.planets.venus.ConfigManagerVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 
-import com.google.common.collect.Maps;
-
 @SideOnly(Side.CLIENT)
 public class TickHandlerClientVenus
 {
-
-    private Map<BlockPos, Integer> lightning = Maps.newHashMap();
+    private final Map<BlockPos, Integer> lightning = new HashMap<>();
 
     @SubscribeEvent
     public void renderLightning(ClientProxyCore.EventSpecialRender event)
@@ -44,11 +42,9 @@ public class TickHandlerClientVenus
         final EntityPlayerSP player    = minecraft.player;
         if (player != null && !ConfigManagerVenus.disableAmbientLightning)
         {
-            Iterator<Map.Entry<BlockPos, Integer>> it = lightning.entrySet().iterator();
-            while (it.hasNext())
+            for (Map.Entry<BlockPos, Integer> entry : this.lightning.entrySet())
             {
-                Map.Entry<BlockPos, Integer> entry = it.next();
-                long                         seed  = entry.getValue() / 10 + entry.getKey().getX() + entry.getKey().getZ();
+                long seed = entry.getValue() / 10 + entry.getKey().getX() + entry.getKey().getZ();
                 FakeLightningBoltRenderer.renderBolt(seed, entry.getKey().getX() - ClientProxyCore.playerPosX, entry.getKey().getY() - ClientProxyCore.playerPosY, entry.getKey().getZ() - ClientProxyCore.playerPosZ);
             }
         }
@@ -98,7 +94,7 @@ public class TickHandlerClientVenus
             {
                 if (!ConfigManagerVenus.disableAmbientLightning)
                 {
-                    Iterator<Map.Entry<BlockPos, Integer>> it = lightning.entrySet().iterator();
+                    Iterator<Map.Entry<BlockPos, Integer>> it = this.lightning.entrySet().iterator();
                     while (it.hasNext())
                     {
                         Map.Entry<BlockPos, Integer> entry = it.next();
@@ -121,7 +117,7 @@ public class TickHandlerClientVenus
                         double posY = 70;
                         double posZ = player.posZ + dZ;
                         minecraft.world.playSound(player, posX, posY, posZ, SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.WEATHER, 500.0F + player.getRNG().nextFloat() * 500F, 1.0F + player.getRNG().nextFloat() * 0.2F);
-                        lightning.put(new BlockPos(posX, posY, posZ), 20);
+                        this.lightning.put(new BlockPos(posX, posY, posZ), 20);
                     }
                 }
             }

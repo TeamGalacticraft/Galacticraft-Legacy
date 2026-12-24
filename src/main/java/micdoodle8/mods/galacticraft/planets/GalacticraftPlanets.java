@@ -49,14 +49,12 @@ import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
     name = GalacticraftPlanets.NAME,
     version = Constants.VERSION,
     dependencies = "required-after:galacticraftcore;",
-    useMetadata = false,
     acceptedMinecraftVersions = "[1.12, 1.13)",
     guiFactory = "micdoodle8.mods.galacticraft.planets.ConfigGuiFactoryPlanets")
 public class GalacticraftPlanets
 {
 
     public static final String NAME = "Galacticraft Planets";
-    private File GCPlanetsSource;
 
     @Instance(Constants.MOD_ID_PLANETS)
     public static GalacticraftPlanets instance;
@@ -70,7 +68,7 @@ public class GalacticraftPlanets
     @SidedProxy(clientSide = "micdoodle8.mods.galacticraft.planets.PlanetsProxyClient", serverSide = "micdoodle8.mods.galacticraft.planets.PlanetsProxy")
     public static PlanetsProxy proxy;
 
-    public static Map<String, List<String>> propOrder = new TreeMap<>();
+    public static final Map<String, List<String>> propOrder = new TreeMap<>();
 
     public static GalacticLog logger;
 
@@ -82,11 +80,10 @@ public class GalacticraftPlanets
     @EventHandler
     public void preInit(FMLPreInitializationEvent event)
     {
-        GCPlanetsSource = event.getSourceFile();
         this.initModInfo(event.getModMetadata());
         MinecraftForge.EVENT_BUS.register(this);
 
-        // Initialise configs, converting mars.conf + asteroids.conf to
+        // Initialize configs, converting mars.conf + asteroids.conf to
         // planets.conf if necessary
         File oldMarsConf = new File(event.getModConfigurationDirectory(), "Galacticraft/mars.conf");
         File newPlanetsConf = new File(event.getModConfigurationDirectory(), "Galacticraft/planets.conf");
@@ -108,7 +105,7 @@ public class GalacticraftPlanets
         new ConfigManagerMars(planetsConfig, update);
         new ConfigManagerAsteroids(new File(event.getModConfigurationDirectory(), "Galacticraft/asteroids.conf"));
         new ConfigManagerVenus(new File(event.getModConfigurationDirectory(), "Galacticraft/venus.conf"));
-        this.configSyncEnd(true);
+        this.configSyncEnd();
 
         GalacticraftPlanets.commonModules.add(new MarsModule());
         GalacticraftPlanets.commonModules.add(new AsteroidsModule());
@@ -179,11 +176,11 @@ public class GalacticraftPlanets
             {
                 module.syncConfig();
             }
-            this.configSyncEnd(false);
+            this.configSyncEnd();
         }
     }
 
-    private void configSyncEnd(boolean load)
+    private void configSyncEnd()
     {
         // Cleanup older GC config files
         ConfigManagerCore.cleanConfig(ConfigManagerMars.config, propOrder);
@@ -203,10 +200,7 @@ public class GalacticraftPlanets
 
     public static void finishProp(Property prop, String currentCat)
     {
-        if (propOrder.get(currentCat) == null)
-        {
-            propOrder.put(currentCat, new ArrayList<>());
-        }
+        propOrder.computeIfAbsent(currentCat, k -> new ArrayList<>());
         propOrder.get(currentCat).add(prop.getName());
     }
 

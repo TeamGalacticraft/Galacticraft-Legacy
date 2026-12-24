@@ -21,14 +21,12 @@ public class InventorySchematicCargoRocket implements IInventory
 {
 
     private final NonNullList<ItemStack> stacks;
-    private final int inventoryWidth;
     private final Container eventHandler;
 
     public InventorySchematicCargoRocket(Container par1Container)
     {
         this.stacks = NonNullList.withSize(17, ItemStack.EMPTY);
         this.eventHandler = par1Container;
-        this.inventoryWidth = 5;
     }
 
     @Override
@@ -169,6 +167,6 @@ public class InventorySchematicCargoRocket implements IInventory
     @Override
     public ITextComponent getDisplayName()
     {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

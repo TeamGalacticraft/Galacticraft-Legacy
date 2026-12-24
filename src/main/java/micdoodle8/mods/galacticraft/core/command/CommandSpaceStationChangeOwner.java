@@ -48,9 +48,9 @@ public class CommandSpaceStationChangeOwner extends CommandBase
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
     {
-        String oldOwner = null;
-        String newOwner = "ERROR";
-        int stationID = -1;
+        String oldOwner;
+        String newOwner;
+        int stationID;
         EntityPlayerMP playerAdmin = PlayerUtil.getPlayerBaseServerFromPlayerUsername(sender.getName(), true);
 
         if (args.length > 1)
@@ -62,21 +62,17 @@ public class CommandSpaceStationChangeOwner extends CommandBase
                 stationID = Integer.parseInt(args[0]);
             } catch (final Exception var6)
             {
-                throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssnewowner.wrong_usage", this.getUsage(sender)), new Object[0]);
+                throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssnewowner.wrong_usage", this.getUsage(sender)));
             }
 
             if (stationID < 2)
             {
-                throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssnewowner.wrong_usage", this.getUsage(sender)), new Object[0]);
+                throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssnewowner.wrong_usage", this.getUsage(sender)));
             }
 
             try
             {
                 SpaceStationWorldData stationData = SpaceStationWorldData.getMPSpaceStationData(null, stationID, null);
-                if (stationData == null)
-                {
-                    throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssnewowner.wrong_usage", this.getUsage(sender)), new Object[0]);
-                }
 
                 oldOwner = stationData.getOwner();
                 stationData.getAllowedPlayers().remove(oldOwner);
@@ -92,24 +88,24 @@ public class CommandSpaceStationChangeOwner extends CommandBase
                 if (oldPlayer != null)
                 {
                     GCPlayerStats stats = GCPlayerStats.get(oldPlayer);
-                    SpaceStationWorldData.updateSSOwnership(oldPlayer, oldOwner, stats, stationID, stationData);
+                    SpaceStationWorldData.updateSSOwnership(oldOwner, stats, stationID, stationData);
                     GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCCoreUtil.getDimensionID(oldPlayer.world), new Object[]
                     {WorldUtil.spaceStationDataToString(stats.getSpaceStationDimensionData())}), oldPlayer);
                 }
                 if (newPlayer != null)
                 {
                     GCPlayerStats stats = GCPlayerStats.get(newPlayer);
-                    SpaceStationWorldData.updateSSOwnership(newPlayer, newOwner.replace(".", ""), stats, stationID, stationData);
+                    SpaceStationWorldData.updateSSOwnership(newOwner.replace(".", ""), stats, stationID, stationData);
                     GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCCoreUtil.getDimensionID(oldPlayer.world), new Object[]
                     {WorldUtil.spaceStationDataToString(stats.getSpaceStationDimensionData())}), newPlayer);
                 }
             } catch (final Exception var6)
             {
-                throw new CommandException(var6.getMessage(), new Object[0]);
+                throw new CommandException(var6.getMessage());
             }
         } else
         {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)), new Object[0]);
+            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         if (playerAdmin != null)

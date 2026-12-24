@@ -13,7 +13,6 @@ import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -21,7 +20,6 @@ import net.minecraft.util.NonNullList;
 
 import micdoodle8.mods.galacticraft.api.item.IItemElectricBase;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineTiered;
@@ -29,18 +27,18 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectricalSource;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 
-public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSource implements ISidedInventory, IInventoryDefaults, IConnector, IMachineSides
+public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSource implements IInventoryDefaults, IMachineSides
 {
 
-    private final static float BASE_CAPACITY = 500000;
-    private final static float TIER2_CAPACITY = 2500000;
+    private static final float BASE_CAPACITY = 500000;
+    private static final float TIER2_CAPACITY = 2500000;
 
-    public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
+    public final Set<EntityPlayer> playersUsing = new HashSet<>();
     public int scaledEnergyLevel;
     public int lastScaledEnergyLevel;
-    private float lastEnergy = 0;
+    private float lastEnergy;
 
-    private boolean initialised = false;
+    private boolean initialised;
 
     public TileEntityEnergyStorageModule()
     {
@@ -176,12 +174,6 @@ public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSo
         return ItemElectricBase.isElectricItem(itemstack.getItem());
     }
 
-//    @Override
-//    public int[] getAccessibleSlotsFromSide(int slotID)
-//    {
-//        return new int[] { 0, 1 };
-//    }
-
     @Override
     public boolean canInsertItem(int slotID, ItemStack itemstack, EnumFacing side)
     {
@@ -219,13 +211,13 @@ public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSo
     @Override
     public EnumSet<EnumFacing> getElectricalInputDirections()
     {
-        return EnumSet.of(getElectricInputDirection());
+        return EnumSet.of(this.getElectricInputDirection());
     }
 
     @Override
     public EnumSet<EnumFacing> getElectricalOutputDirections()
     {
-        return EnumSet.of(getElectricOutputDirection());
+        return EnumSet.of(this.getElectricOutputDirection());
     }
 
     @Override
@@ -236,13 +228,13 @@ public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSo
             return false;
         }
 
-        return getElectricalInputDirections().contains(direction) || getElectricalOutputDirections().contains(direction);
+        return this.getElectricalInputDirections().contains(direction) || this.getElectricalOutputDirections().contains(direction);
     }
 
     @Override
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -251,16 +243,16 @@ public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSo
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case LEFT:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case RIGHT:
             default:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
         }
     }
 
@@ -270,16 +262,16 @@ public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSo
         switch (this.getSide(MachineSide.ELECTRIC_OUT))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 

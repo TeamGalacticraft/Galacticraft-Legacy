@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
@@ -41,6 +40,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.item.IPaintable;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -53,7 +53,7 @@ import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 public class BlockSpaceGlass extends Block implements IPartialSealableBlock, IShiftDescription, ISortableBlock, IPaintable
 {
 
-    public static final PropertyEnum MODEL = PropertyEnum.create("modeltype", GlassModel.class);
+    public static final PropertyEnum<GlassModel> MODEL = PropertyEnum.create("modeltype", GlassModel.class);
     public static final PropertyEnum<GlassRotation> ROTATION = PropertyEnum.create("rot", GlassRotation.class);
     // public static final PropertyInteger PLACING =
     // PropertyInteger.create("placing", 0, 2);
@@ -61,12 +61,11 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     // or UD
 
     public final GlassType type;
-    private final GlassFrame frame; // frameValue corresponds to the damage of
-                                    // the placing item
-    public int color = 0xFFFFFF;
+    private final GlassFrame frame; // frameValue corresponds to the damage of the placing item
+    public int color;
     private final Block baseBlock;
-    private boolean isClient;
-    private static Class clazz = Blocks.WATER.getClass().getSuperclass();
+    private final boolean isClient;
+    private static final Class<?> clazz = Blocks.WATER.getClass().getSuperclass();
 
     public BlockSpaceGlass(String assetName, GlassType newType, GlassFrame newFrame, Block base)
     {
@@ -75,7 +74,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         this.type = newType;
         this.frame = newFrame;
         this.baseBlock = base == null ? this : base;
-        this.color = frame.getDefaultColor();
+        this.color = this.frame.getDefaultColor();
         this.setTranslationKey(assetName);
         this.setSoundType(SoundType.GLASS);
         this.hasTileEntity = true;
@@ -85,8 +84,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     @Override
     protected BlockStateContainer createBlockState()
     {
-        return new BlockStateContainer(this, new IProperty[]
-        {MODEL, ROTATION});
+        return new BlockStateContainer(this, MODEL, ROTATION);
     }
 
     @SideOnly(Side.CLIENT)
@@ -163,7 +161,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     @Override
     public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
     {
-        ArrayList<ItemStack> ret = new ArrayList<>(1);
+        List<ItemStack> ret = new ArrayList<>(1);
         ret.add(new ItemStack(this.getItemDropped(state, null, fortune), 1, this.frame.ordinal()));
         return ret;
     }
@@ -229,7 +227,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     }
 
     @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB mask, List<AxisAlignedBB> list, @Nullable Entity entityIn, boolean p_185477_7_)
+    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB mask, List<AxisAlignedBB> list, @Nullable Entity entityIn, boolean isActualState)
     {
         IBlockState above = worldIn.getBlockState(pos.up());
         IBlockState below = worldIn.getBlockState(pos.down());
@@ -238,17 +236,17 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         IBlockState west = worldIn.getBlockState(pos.west());
         IBlockState east = worldIn.getBlockState(pos.east());
 
-        boolean connectN = this.canPaneConnectToBlock(north, state);
-        boolean connectS = this.canPaneConnectToBlock(south, state);
-        boolean connectW = this.canPaneConnectToBlock(west, state);
-        boolean connectE = this.canPaneConnectToBlock(east, state);
+        boolean connectN = this.canPaneConnectToBlock(north);
+        boolean connectS = this.canPaneConnectToBlock(south);
+        boolean connectW = this.canPaneConnectToBlock(west);
+        boolean connectE = this.canPaneConnectToBlock(east);
 
-        boolean plateD = this.buildSolidSide(below, state);
-        boolean plateU = this.buildSolidSide(above, state);
-        boolean plateN = this.buildSolidSide(north, state);
-        boolean plateS = this.buildSolidSide(south, state);
-        boolean plateW = this.buildSolidSide(west, state);
-        boolean plateE = this.buildSolidSide(east, state);
+        boolean plateD = this.buildSolidSide(below);
+        boolean plateU = this.buildSolidSide(above);
+        boolean plateN = this.buildSolidSide(north);
+        boolean plateS = this.buildSolidSide(south);
+        boolean plateW = this.buildSolidSide(west);
+        boolean plateE = this.buildSolidSide(east);
 
         // No plate on the sides which glass is facing
         if (connectN || connectS)
@@ -266,13 +264,13 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             boolean prefEW = false;
             if (below.getBlock() == this)
             {
-                prefEW = (isConnectedEW(below, worldIn, pos.down()) || isPreferenceEW(below, worldIn, pos.down()));
+                prefEW = this.isConnectedEW(worldIn, pos.down()) || this.isPreferenceEW(worldIn, pos.down());
             } else if (above.getBlock() == this)
             {
-                prefEW = (isConnectedEW(above, worldIn, pos.up()) || isPreferenceEW(above, worldIn, pos.up()));
+                prefEW = this.isConnectedEW(worldIn, pos.up()) || this.isPreferenceEW(worldIn, pos.up());
             }
 
-            if (this.isPreferenceEW(state, worldIn, pos))
+            if (this.isPreferenceEW(worldIn, pos))
                 prefEW = true;
 
             if (prefEW)
@@ -305,7 +303,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             zMax = 1D;
 
         // Special for corner diagonals
-        if ((connectW ^ connectE) && (connectN ^ connectS) && !(plateU && plateD))
+        if (connectW ^ connectE && connectN ^ connectS && !(plateU && plateD))
         {
             double diag = 0.25D;
             if (connectW)
@@ -335,7 +333,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         zMin += pos.getZ();
         zMax += pos.getZ();
         AxisAlignedBB axisalignedbb = new AxisAlignedBB(xMin, yMin, zMin, xMax, yMax, zMax);
-        if (axisalignedbb != null && mask.intersects(axisalignedbb))
+        if (mask.intersects(axisalignedbb))
         {
             list.add(axisalignedbb);
         }
@@ -351,7 +349,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState bs, IBlockAccess worldIn, BlockPos pos)
     {
-        IBlockState state = worldIn.getBlockState(pos);
         IBlockState above = worldIn.getBlockState(pos.up());
         IBlockState below = worldIn.getBlockState(pos.down());
         IBlockState north = worldIn.getBlockState(pos.north());
@@ -359,17 +356,17 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         IBlockState west = worldIn.getBlockState(pos.west());
         IBlockState east = worldIn.getBlockState(pos.east());
 
-        boolean connectedN = this.canPaneConnectToBlock(north, state);
-        boolean connectedS = this.canPaneConnectToBlock(south, state);
-        boolean connectedW = this.canPaneConnectToBlock(west, state);
-        boolean connectedE = this.canPaneConnectToBlock(east, state);
+        boolean connectedN = this.canPaneConnectToBlock(north);
+        boolean connectedS = this.canPaneConnectToBlock(south);
+        boolean connectedW = this.canPaneConnectToBlock(west);
+        boolean connectedE = this.canPaneConnectToBlock(east);
 
-        boolean plateD = this.buildSolidSide(below, state);
-        boolean plateU = this.buildSolidSide(above, state);
-        boolean plateN = this.buildSolidSide(north, state);
-        boolean plateS = this.buildSolidSide(south, state);
-        boolean plateW = this.buildSolidSide(west, state);
-        boolean plateE = this.buildSolidSide(east, state);
+        boolean plateD = this.buildSolidSide(below);
+        boolean plateU = this.buildSolidSide(above);
+        boolean plateN = this.buildSolidSide(north);
+        boolean plateS = this.buildSolidSide(south);
+        boolean plateW = this.buildSolidSide(west);
+        boolean plateE = this.buildSolidSide(east);
 
         // No plate on the sides which glass is facing
         if (connectedN || connectedS)
@@ -387,13 +384,13 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             boolean prefEW = false;
             if (below.getBlock() == this)
             {
-                prefEW = (isConnectedEW(below, worldIn, pos.down()) || isPreferenceEW(below, worldIn, pos.down()));
+                prefEW = this.isConnectedEW(worldIn, pos.down()) || this.isPreferenceEW(worldIn, pos.down());
             } else if (above.getBlock() == this)
             {
-                prefEW = (isConnectedEW(above, worldIn, pos.up()) || isPreferenceEW(above, worldIn, pos.up()));
+                prefEW = this.isConnectedEW(worldIn, pos.up()) || this.isPreferenceEW(worldIn, pos.up());
             }
 
-            if (this.isPreferenceEW(state, worldIn, pos))
+            if (this.isPreferenceEW(worldIn, pos))
                 prefEW = true;
 
             if (prefEW)
@@ -408,7 +405,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         int offset = 0;
         int base = 1;
         int solids = (plateD ? 1 : 0) + (plateU ? 1 : 0) + (plateN ? 1 : 0) + (plateS ? 1 : 0) + (plateW ? 1 : 0) + (plateE ? 1 : 0);
-        if (solids > 2 || (plateU && plateD) || (plateW && plateE) || (plateN && plateS))
+        if (solids > 2 || plateU && plateD || plateW && plateE || plateN && plateS)
         {
             base = 0;
         }
@@ -480,30 +477,29 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     };
 
     @Override
-    public boolean isSideSolid(IBlockState base_state, IBlockAccess world, BlockPos pos, EnumFacing dir)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing dir)
     {
-        IBlockState thisBlock = world.getBlockState(pos);
-        if ((dir == EnumFacing.NORTH || dir == EnumFacing.SOUTH) && this.isConnectedEW(thisBlock, world, pos))
+        if ((dir == EnumFacing.NORTH || dir == EnumFacing.SOUTH) && this.isConnectedEW(world, pos))
             return false;
-        if ((dir == EnumFacing.WEST || dir == EnumFacing.EAST) && this.isConnectedNS(thisBlock, world, pos))
+        if ((dir == EnumFacing.WEST || dir == EnumFacing.EAST) && this.isConnectedNS(world, pos))
             return false;
         IBlockState otherBlock = world.getBlockState(pos.offset(dir.getOpposite()));
-        return this.buildSolidSide(otherBlock, thisBlock);
+        return this.buildSolidSide(otherBlock);
     }
 
-    protected boolean isConnectedEW(IBlockState state, IBlockAccess worldIn, BlockPos pos)
+    protected boolean isConnectedEW(IBlockAccess worldIn, BlockPos pos)
     {
         IBlockState west = worldIn.getBlockState(pos.west());
         IBlockState east = worldIn.getBlockState(pos.east());
-        return this.canPaneConnectToBlock(west, state) || this.canPaneConnectToBlock(east, state);
+        return this.canPaneConnectToBlock(west) || this.canPaneConnectToBlock(east);
     }
 
-    protected boolean isConnectedEWRecursive(IBlockState state, IBlockAccess worldIn, BlockPos pos, EnumFacing dir)
+    protected boolean isConnectedEWRecursive(IBlockAccess worldIn, BlockPos pos, EnumFacing dir)
     {
-        boolean connectN = this.canPaneConnectToBlock(worldIn.getBlockState(pos.north()), state);
-        boolean connectS = this.canPaneConnectToBlock(worldIn.getBlockState(pos.south()), state);
-        boolean connectW = this.canPaneConnectToBlock(worldIn.getBlockState(pos.west()), state);
-        boolean connectE = this.canPaneConnectToBlock(worldIn.getBlockState(pos.east()), state);
+        boolean connectN = this.canPaneConnectToBlock(worldIn.getBlockState(pos.north()));
+        boolean connectS = this.canPaneConnectToBlock(worldIn.getBlockState(pos.south()));
+        boolean connectW = this.canPaneConnectToBlock(worldIn.getBlockState(pos.west()));
+        boolean connectE = this.canPaneConnectToBlock(worldIn.getBlockState(pos.east()));
         if (connectN || connectS || connectW || connectE)
         {
             return (connectW || connectE) && !connectN && !connectS;
@@ -512,24 +508,24 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         IBlockState nextState = worldIn.getBlockState(next);
         if (nextState.getBlock() == this)
         {
-            return this.isConnectedEWRecursive(nextState, worldIn, next, dir);
+            return this.isConnectedEWRecursive(worldIn, next, dir);
         }
-        return dir == EnumFacing.DOWN && this.isPreferenceEW(state, worldIn, pos);
+        return dir == EnumFacing.DOWN && this.isPreferenceEW(worldIn, pos);
     }
 
-    protected boolean isConnectedNS(IBlockState state, IBlockAccess worldIn, BlockPos pos)
+    protected boolean isConnectedNS(IBlockAccess worldIn, BlockPos pos)
     {
         IBlockState north = worldIn.getBlockState(pos.north());
         IBlockState south = worldIn.getBlockState(pos.south());
-        return this.canPaneConnectToBlock(north, state) || this.canPaneConnectToBlock(south, state);
+        return this.canPaneConnectToBlock(north) || this.canPaneConnectToBlock(south);
     }
 
-    protected boolean isConnectedNSRecursive(IBlockState state, IBlockAccess worldIn, BlockPos pos, EnumFacing dir)
+    protected boolean isConnectedNSRecursive(IBlockAccess worldIn, BlockPos pos, EnumFacing dir)
     {
-        boolean connectN = this.canPaneConnectToBlock(worldIn.getBlockState(pos.north()), state);
-        boolean connectS = this.canPaneConnectToBlock(worldIn.getBlockState(pos.south()), state);
-        boolean connectW = this.canPaneConnectToBlock(worldIn.getBlockState(pos.west()), state);
-        boolean connectE = this.canPaneConnectToBlock(worldIn.getBlockState(pos.east()), state);
+        boolean connectN = this.canPaneConnectToBlock(worldIn.getBlockState(pos.north()));
+        boolean connectS = this.canPaneConnectToBlock(worldIn.getBlockState(pos.south()));
+        boolean connectW = this.canPaneConnectToBlock(worldIn.getBlockState(pos.west()));
+        boolean connectE = this.canPaneConnectToBlock(worldIn.getBlockState(pos.east()));
         if (connectN || connectS || connectW || connectE)
         {
             return (connectN || connectS) && !connectW && !connectE;
@@ -538,12 +534,12 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         IBlockState nextState = worldIn.getBlockState(next);
         if (nextState.getBlock() == this)
         {
-            return this.isConnectedNSRecursive(nextState, worldIn, next, dir);
+            return this.isConnectedNSRecursive(worldIn, next, dir);
         }
-        return dir == EnumFacing.DOWN && !this.isPreferenceEW(state, worldIn, pos);
+        return dir == EnumFacing.DOWN && !this.isPreferenceEW(worldIn, pos);
     }
 
-    protected boolean isPreferenceEW(IBlockState state, IBlockAccess worldIn, BlockPos pos)
+    protected boolean isPreferenceEW(IBlockAccess worldIn, BlockPos pos)
     {
         IBlockState north = worldIn.getBlockState(pos.north());
         IBlockState south = worldIn.getBlockState(pos.south());
@@ -556,36 +552,36 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         return solidsEW > solidsNS;
     }
 
-    protected boolean canPaneConnectToBlock(IBlockState off, IBlockState blockState)
+    protected boolean canPaneConnectToBlock(IBlockState off)
     {
         return off.getBlock() == this;
     }
 
-    protected boolean buildSolidSide(IBlockState off, IBlockState blockState)
+    protected boolean buildSolidSide(IBlockState off)
     {
-        return !(off.getBlock() == this);
+        return off.getBlock() != this;
     }
 
-    protected boolean buildSolidSideUD(BlockPos pos, EnumFacing testUD, IBlockAccess worldIn, IBlockState blockState)
+    protected boolean buildSolidSideUD(BlockPos pos, EnumFacing testUD, IBlockAccess worldIn)
     {
         BlockPos offPos = pos.offset(testUD, 1);
         IBlockState off = worldIn.getBlockState(offPos);
         if (off.getBlock() != this)
             return true;
-        int connThis = (isConnectedEW(blockState, worldIn, pos) ? 2 : 0) + (isConnectedNS(blockState, worldIn, pos) ? 1 : 0);
-        int connOther = (isConnectedEW(off, worldIn, offPos) ? 2 : 0) + (isConnectedNS(off, worldIn, offPos) ? 1 : 0);
+        int connThis = (this.isConnectedEW(worldIn, pos) ? 2 : 0) + (this.isConnectedNS(worldIn, pos) ? 1 : 0);
+        int connOther = (this.isConnectedEW(worldIn, offPos) ? 2 : 0) + (this.isConnectedNS(worldIn, offPos) ? 1 : 0);
         if (connThis == 0 && connOther == 0)
             return false;
-        int trueThis = identifyHorizConnections(worldIn, pos, blockState);
-        int trueOther = identifyHorizConnections(worldIn, offPos, off);
+        int trueThis = this.identifyHorizConnections(worldIn, pos);
+        int trueOther = this.identifyHorizConnections(worldIn, offPos);
 
         // Singles (no horizontal connections) -> does it match the plane of the
         // one above or below?
-        if (connThis == 0 && (((trueOther & 3) == 0) && trueThis != 3 || ((trueOther & 12) == 0) && trueThis == 3))
+        if (connThis == 0 && ((trueOther & 3) == 0 && trueThis != 3 || (trueOther & 12) == 0 && trueThis == 3))
         {
             return false;
         }
-        if (connOther == 0 && (((trueThis & 3) == 0) && trueOther != 3 || ((trueThis & 12) == 0) && trueOther == 3))
+        if (connOther == 0 && ((trueThis & 3) == 0 && trueOther != 3 || (trueThis & 12) == 0 && trueOther == 3))
         {
             return false;
         }
@@ -606,7 +602,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             return false;
         }
 
-        // Special cases: T junctions above/below 2-way corners, or similar ->
+        // Special cases: T-junctions above/below 2-way corners, or similar ->
         // solid side because the glass can't connect properly
         if ((trueThis & 7) != (trueOther & 7))
         {
@@ -620,50 +616,38 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         {
             return true;
         }
-        if ((trueThis & 14) != (trueOther & 14))
-        {
-            return true;
-        }
+        return (trueThis & 14) != (trueOther & 14);
 
         // Anything still left, it's matching planes of connection and not a
         // special case -> no solid side
-        return false;
     }
 
-    private int identifyHorizConnections(IBlockAccess worldIn, BlockPos pos, IBlockState state)
+    private int identifyHorizConnections(IBlockAccess worldIn, BlockPos pos)
     {
         IBlockState north = worldIn.getBlockState(pos.north());
         IBlockState south = worldIn.getBlockState(pos.south());
         IBlockState west = worldIn.getBlockState(pos.west());
         IBlockState east = worldIn.getBlockState(pos.east());
 
-        boolean connectN = this.canPaneConnectToBlock(north, state);
-        boolean connectS = this.canPaneConnectToBlock(south, state);
-        boolean connectW = this.canPaneConnectToBlock(west, state);
-        boolean connectE = this.canPaneConnectToBlock(east, state);
-
-        int connections = (connectN ? 1 : 0) + (connectS ? 1 : 0) + (connectW ? 1 : 0) + (connectE ? 1 : 0);
+        boolean connectN = this.canPaneConnectToBlock(north);
+        boolean connectS = this.canPaneConnectToBlock(south);
+        boolean connectW = this.canPaneConnectToBlock(west);
+        boolean connectE = this.canPaneConnectToBlock(east);
 
         if (!connectN && !connectS && !connectW && !connectE)
         {
             IBlockState above = worldIn.getBlockState(pos.up());
             IBlockState below = worldIn.getBlockState(pos.down());
 
-            if (below.getBlock() == this && this.isConnectedEWRecursive(below, worldIn, pos.down(), EnumFacing.DOWN))
-            {
-                return 3;
-            } else if (above.getBlock() == this && this.isConnectedEWRecursive(above, worldIn, pos.up(), EnumFacing.UP))
+            if (below.getBlock() == this && this.isConnectedEWRecursive(worldIn, pos.down(), EnumFacing.DOWN) || above.getBlock() == this && this.isConnectedEWRecursive(worldIn, pos.up(), EnumFacing.UP))
             {
                 return 3;
             }
-            if (below.getBlock() == this && this.isConnectedNSRecursive(below, worldIn, pos.down(), EnumFacing.DOWN))
-            {
-                return 12;
-            } else if (above.getBlock() == this && this.isConnectedNSRecursive(above, worldIn, pos.up(), EnumFacing.UP))
+            if (below.getBlock() == this && this.isConnectedNSRecursive(worldIn, pos.down(), EnumFacing.DOWN) || above.getBlock() == this && this.isConnectedNSRecursive(worldIn, pos.up(), EnumFacing.UP))
             {
                 return 12;
             }
-            if (this.isPreferenceEW(state, worldIn, pos))
+            if (this.isPreferenceEW(worldIn, pos))
             {
                 return 3;
             }
@@ -682,24 +666,24 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         IBlockState west = worldIn.getBlockState(pos.west());
         IBlockState east = worldIn.getBlockState(pos.east());
 
-        boolean connectN = this.canPaneConnectToBlock(north, state);
-        boolean connectS = this.canPaneConnectToBlock(south, state);
-        boolean connectW = this.canPaneConnectToBlock(west, state);
-        boolean connectE = this.canPaneConnectToBlock(east, state);
+        boolean connectN = this.canPaneConnectToBlock(north);
+        boolean connectS = this.canPaneConnectToBlock(south);
+        boolean connectW = this.canPaneConnectToBlock(west);
+        boolean connectE = this.canPaneConnectToBlock(east);
 
-        boolean plateD = buildSolidSideUD(pos, EnumFacing.DOWN, worldIn, state);
-        boolean plateU = buildSolidSideUD(pos, EnumFacing.UP, worldIn, state);
-        boolean plateN = this.buildSolidSide(north, state);
-        boolean plateS = this.buildSolidSide(south, state);
-        boolean plateW = this.buildSolidSide(west, state);
-        boolean plateE = this.buildSolidSide(east, state);
+        boolean plateD = this.buildSolidSideUD(pos, EnumFacing.DOWN, worldIn);
+        boolean plateU = this.buildSolidSideUD(pos, EnumFacing.UP, worldIn);
+        boolean plateN = this.buildSolidSide(north);
+        boolean plateS = this.buildSolidSide(south);
+        boolean plateW = this.buildSolidSide(west);
+        boolean plateE = this.buildSolidSide(east);
 
         int connections = (connectN ? 1 : 0) + (connectS ? 1 : 0) + (connectW ? 1 : 0) + (connectE ? 1 : 0);
         GlassRotation rot = GlassRotation.N;
         int cornerPiece = 0;
 
         if (connections == 4)
-            return getModel(state, 4, rot, plateD, false, false, plateU, 0);
+            return this.getModel(state, 4, rot, plateD, false, false, plateU, 0);
 
         if (connections == 3)
         {
@@ -710,28 +694,26 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             else if (!connectS)
                 rot = GlassRotation.W;
 
-            return getModel(state, 3, rot, plateD, false, false, plateU, 0);
+            return this.getModel(state, 3, rot, plateD, false, false, plateU, 0);
         }
 
         if (connections == 0)
         {
-            if (below.getBlock() == this && this.isConnectedEWRecursive(below, worldIn, pos.down(), EnumFacing.DOWN))
-            {
-                rot = GlassRotation.E;
-            } else if (above.getBlock() == this && this.isConnectedEWRecursive(above, worldIn, pos.up(), EnumFacing.UP))
-            {
-                rot = GlassRotation.E;
-            }
-            if (below.getBlock() == this && this.isConnectedNSRecursive(below, worldIn, pos.down(), EnumFacing.DOWN))
-            {
-            } else if (above.getBlock() == this && this.isConnectedNSRecursive(above, worldIn, pos.up(), EnumFacing.UP))
-            {
-            } else if (this.isPreferenceEW(state, worldIn, pos))
+            if (below.getBlock() == this && this.isConnectedEWRecursive(worldIn, pos.down(), EnumFacing.DOWN) || above.getBlock() == this && this.isConnectedEWRecursive(worldIn, pos.up(), EnumFacing.UP))
             {
                 rot = GlassRotation.E;
             }
 
-            return getModel(state, 1, rot, plateD, plateS, plateN, plateU, 0);
+            if (below.getBlock() == this && this.isConnectedNSRecursive(worldIn, pos.down(), EnumFacing.DOWN))
+            {
+            } else if (above.getBlock() == this && this.isConnectedNSRecursive(worldIn, pos.up(), EnumFacing.UP))
+            {
+            } else if (this.isPreferenceEW(worldIn, pos))
+            {
+                rot = GlassRotation.E;
+            }
+
+            return this.getModel(state, 1, rot, plateD, plateS, plateN, plateU, 0);
         }
 
 //        EnumFacing testUD = EnumFacing.UP;
@@ -749,32 +731,32 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         if (connectW && connectE || connections == 1 && (connectW || connectE))
         {
             rot = GlassRotation.E;
-            if (connectW && !plateU && buildSolidSideUD(pos.west(), EnumFacing.UP, worldIn, west))
+            if (connectW && !plateU && this.buildSolidSideUD(pos.west(), EnumFacing.UP, worldIn))
             {
                 cornerPiece++;
             }
-            if (connectW && !plateD && buildSolidSideUD(pos.west(), EnumFacing.DOWN, worldIn, west))
+            if (connectW && !plateD && this.buildSolidSideUD(pos.west(), EnumFacing.DOWN, worldIn))
             {
                 cornerPiece += 5;
             }
-            if (connectE && !plateU && buildSolidSideUD(pos.east(), EnumFacing.UP, worldIn, east))
+            if (connectE && !plateU && this.buildSolidSideUD(pos.east(), EnumFacing.UP, worldIn))
             {
                 cornerPiece++;
                 if (connectW)
                     rot = GlassRotation.W;
             }
-            if (connectE && !plateD && buildSolidSideUD(pos.east(), EnumFacing.DOWN, worldIn, east))
+            if (connectE && !plateD && this.buildSolidSideUD(pos.east(), EnumFacing.DOWN, worldIn))
             {
                 cornerPiece += 5;
                 if (connectW)
                     rot = GlassRotation.W;
             }
-            return getModel(state, 1, rot, plateD, plateW, plateE, plateU, cornerPiece);
+            return this.getModel(state, 1, rot, plateD, plateW, plateE, plateU, cornerPiece);
         }
 
         if (connectN && connectS || connections == 1)
         {
-            if (connectN && !plateU && buildSolidSideUD(pos.north(), EnumFacing.UP, worldIn, north))
+            if (connectN && !plateU && this.buildSolidSideUD(pos.north(), EnumFacing.UP, worldIn))
             {
                 if (!connectS)
                 {
@@ -787,13 +769,13 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
                     rot = GlassRotation.S;
                 }
             }
-            if (connectN && !plateD && buildSolidSideUD(pos.north(), EnumFacing.DOWN, worldIn, north))
+            if (connectN && !plateD && this.buildSolidSideUD(pos.north(), EnumFacing.DOWN, worldIn))
             {
                 cornerPiece++;
                 if (connectS)
                     rot = GlassRotation.S;
             }
-            if (connectS && !plateU && buildSolidSideUD(pos.south(), EnumFacing.UP, worldIn, south))
+            if (connectS && !plateU && this.buildSolidSideUD(pos.south(), EnumFacing.UP, worldIn))
             {
                 if (cornerPiece == 0 && !plateD)
                 {
@@ -804,7 +786,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
                     cornerPiece++;
                 }
             }
-            if (connectS && !plateD && buildSolidSideUD(pos.south(), EnumFacing.DOWN, worldIn, south))
+            if (connectS && !plateD && this.buildSolidSideUD(pos.south(), EnumFacing.DOWN, worldIn))
             {
                 if ((cornerPiece & 3) < 2)
                 {
@@ -815,7 +797,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
                     // rot = GlassRotation.S;
                 }
             }
-            return getModel(state, 1, rot, plateD, plateS, plateN, plateU, cornerPiece);
+            return this.getModel(state, 1, rot, plateD, plateS, plateN, plateU, cornerPiece);
         }
 
         // It must be two glass connections on a corner
@@ -827,7 +809,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         else if (connectN && connectW)
             rot = GlassRotation.W;
 
-        return getModel(state, 2, rot, plateD, false, false, plateU, 0);
+        return this.getModel(state, 2, rot, plateD, false, false, plateU, 0);
     }
 
     private IBlockState getModel(IBlockState state, int model, GlassRotation rot, boolean plateD, boolean plateL, boolean plateR, boolean plateU, int cornerPiece)
@@ -841,85 +823,79 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         {
             case 1:
                 if (solids == 4)
-                    return state.withProperty(MODEL, GlassModel.STANDARD_S4).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.STANDARD_S4).withProperty(ROTATION, GlassRotation.get(y, 0));
 
                 if (solids == 3)
                 {
                     if (!plateD)
-                        x = (y % 2 == 1) ? 3 : 1;
+                        x = y % 2 == 1 ? 3 : 1;
                     else if (!plateR)
                     {
                         x = 2;
                         y = y ^ 2;
                     } else if (!plateU)
-                        x = (y % 2 == 1) ? 1 : 3;
-                    return state.withProperty(MODEL, GlassModel.STANDARD_S3).withProperty(ROTATION, rot.get(y, x));
+                        x = y % 2 == 1 ? 1 : 3;
+                    return state.withProperty(MODEL, GlassModel.STANDARD_S3).withProperty(ROTATION, GlassRotation.get(y, x));
                 }
 
                 if (plateD && plateU)
-                    return state.withProperty(MODEL, GlassModel.STANDARD_S2A).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.STANDARD_S2A).withProperty(ROTATION, GlassRotation.get(y, 0));
 
                 if (plateL && plateR)
-                    return state.withProperty(MODEL, GlassModel.STANDARD_S2A).withProperty(ROTATION, rot.get(y, 1));
+                    return state.withProperty(MODEL, GlassModel.STANDARD_S2A).withProperty(ROTATION, GlassRotation.get(y, 1));
 
                 if (plateD && (plateR || plateL))
                 {
-                    return state.withProperty(MODEL, cornerPiece > 0 ? GlassModel.STANDARD_S2B : GlassModel.STANDARD_S2).withProperty(ROTATION, rot.get(plateL ? (y ^ 2) : y, 0));
+                    return state.withProperty(MODEL, cornerPiece > 0 ? GlassModel.STANDARD_S2B : GlassModel.STANDARD_S2).withProperty(ROTATION, GlassRotation.get(plateL ? y ^ 2 : y, 0));
                 }
 
                 if (plateU && (plateR || plateL))
                 {
-                    return state.withProperty(MODEL, cornerPiece > 0 ? GlassModel.STANDARD_S2B : GlassModel.STANDARD_S2).withProperty(ROTATION, rot.get(plateL ? (y ^ 2) : y, 2));
+                    return state.withProperty(MODEL, cornerPiece > 0 ? GlassModel.STANDARD_S2B : GlassModel.STANDARD_S2).withProperty(ROTATION, GlassRotation.get(plateL ? y ^ 2 : y, 2));
                 }
 
                 if (plateU || plateD)
-                    return state.withProperty(MODEL, getCornerModel(cornerPiece)).withProperty(ROTATION, rot.get(y, (plateU || cornerPiece > 4) ? 2 : 0));
+                    return state.withProperty(MODEL, this.getCornerModel(cornerPiece)).withProperty(ROTATION, GlassRotation.get(y, plateU || cornerPiece > 4 ? 2 : 0));
 
                 if (plateR || plateL)
-                    return state.withProperty(MODEL, getCornerModel(cornerPiece)).withProperty(ROTATION, rot.get(plateL ? (y ^ 2) : y, 1 + (cornerPiece > 4 ? 2 : 0)));
+                    return state.withProperty(MODEL, this.getCornerModel(cornerPiece)).withProperty(ROTATION, GlassRotation.get(plateL ? y ^ 2 : y, 1 + (cornerPiece > 4 ? 2 : 0)));
 
-                return state.withProperty(MODEL, GlassModel.STANDARD_PANE).withProperty(ROTATION, rot.get(y, 0));
+                return state.withProperty(MODEL, GlassModel.STANDARD_PANE).withProperty(ROTATION, GlassRotation.get(y, 0));
             case 2:
                 if (plateU && plateD)
-                    return state.withProperty(MODEL, GlassModel.CORNER_S2).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.CORNER_S2).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateD)
-                    return state.withProperty(MODEL, GlassModel.CORNER_S).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.CORNER_S).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateU)
-                    return state.withProperty(MODEL, GlassModel.CORNER_S).withProperty(ROTATION, rot.get((y + 3) % 4, 2));
+                    return state.withProperty(MODEL, GlassModel.CORNER_S).withProperty(ROTATION, GlassRotation.get((y + 3) % 4, 2));
 
-                return state.withProperty(MODEL, GlassModel.CORNER).withProperty(ROTATION, rot.get(y, 0));
+                return state.withProperty(MODEL, GlassModel.CORNER).withProperty(ROTATION, GlassRotation.get(y, 0));
             case 3:
                 if (plateD && plateU)
-                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S2).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S2).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateD)
-                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateU)
-                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S).withProperty(ROTATION, rot.get(y ^ 2, 2));
+                    return state.withProperty(MODEL, GlassModel.T_JUNCTION_S).withProperty(ROTATION, GlassRotation.get(y ^ 2, 2));
 
-                return state.withProperty(MODEL, GlassModel.T_JUNCTION).withProperty(ROTATION, rot.get(y, x));
+                return state.withProperty(MODEL, GlassModel.T_JUNCTION).withProperty(ROTATION, GlassRotation.get(y, x));
             case 4:
                 if (plateD && plateU)
-                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S2).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S2).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateD)
-                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S).withProperty(ROTATION, rot.get(y, 0));
+                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S).withProperty(ROTATION, GlassRotation.get(y, 0));
                 if (plateU)
-                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S).withProperty(ROTATION, rot.get(y ^ 2, 2));
+                    return state.withProperty(MODEL, GlassModel.CROSSROADS_S).withProperty(ROTATION, GlassRotation.get(y ^ 2, 2));
             default:
-                return state.withProperty(MODEL, GlassModel.CROSSROADS).withProperty(ROTATION, rot.get(y, x));
+                return state.withProperty(MODEL, GlassModel.CROSSROADS).withProperty(ROTATION, GlassRotation.get(y, x));
         }
     }
 
-    private Comparable getCornerModel(int cornerPiece)
+    private GlassModel getCornerModel(int cornerPiece)
     {
         if ((cornerPiece & 2) == 2)
             return GlassModel.STANDARD_S1BB;
         return cornerPiece > 0 ? GlassModel.STANDARD_S1B : GlassModel.STANDARD_S1;
-    }
-
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState();
     }
 
     @Override
@@ -1011,7 +987,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 
         private final String name;
 
-        private GlassModel(String name)
+        GlassModel(String name)
         {
             this.name = name;
         }
@@ -1030,7 +1006,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 
         private final String name;
 
-        private GlassRotation(String name)
+        GlassRotation(String name)
         {
             this.name = name;
         }
@@ -1039,11 +1015,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         public String getName()
         {
             return this.name;
-        }
-
-        private static GlassRotation get(int i)
-        {
-            return GlassRotation.values()[i];
         }
 
         private static GlassRotation get(int y, int x)
@@ -1061,9 +1032,10 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         // Asteroids?
 
         private final String name;
+        @Getter
         private final int defaultColor;
 
-        private GlassFrame(String name, int color)
+        GlassFrame(String name, int color)
         {
             this.name = name;
             this.defaultColor = color;
@@ -1075,10 +1047,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
             return this.name;
         }
 
-        public int getDefaultColor()
-        {
-            return this.defaultColor;
-        }
     }
 
     public enum GlassType implements IStringSerializable
@@ -1088,7 +1056,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 
         private final String name;
 
-        private GlassType(String name)
+        GlassType(String name)
         {
             this.name = name;
         }

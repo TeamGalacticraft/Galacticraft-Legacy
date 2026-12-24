@@ -104,7 +104,7 @@ public class Vector2 implements Cloneable
 
     public Vector2 round()
     {
-        return new Vector2(Math.round(this.x), Math.round(this.y));
+        return new Vector2((double) Math.round(this.x), (double) Math.round(this.y));
     }
 
     public Vector2 ceil()

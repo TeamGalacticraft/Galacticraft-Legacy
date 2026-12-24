@@ -27,7 +27,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) quickMode.getBoolean(null);
+            return quickMode.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -41,7 +41,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) hardMode.getBoolean(null);
+            return hardMode.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -55,7 +55,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) adventureMode.getBoolean(null);
+            return adventureMode.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -69,7 +69,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) adventureRecipes.getBoolean(null);
+            return adventureRecipes.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -83,7 +83,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) adventureMobDropsAndSpawning.getBoolean(null);
+            return adventureMobDropsAndSpawning.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -97,7 +97,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) adventureSpawnHandling.getBoolean(null);
+            return adventureSpawnHandling.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -111,7 +111,7 @@ public class GalacticraftConfigAccess
 
         try
         {
-            return (boolean) adventureAsteroidPopulation.getBoolean(null);
+            return adventureAsteroidPopulation.getBoolean(null);
         } catch (Exception e)
         {
         }
@@ -122,14 +122,14 @@ public class GalacticraftConfigAccess
     {
         try
         {
-            Class<?> GCConfig = Class.forName("micdoodle8.mods.galacticraft.core.util.ConfigManagerCore");
-            quickMode = GCConfig.getField("quickMode");
-            hardMode = GCConfig.getField("hardMode");
-            adventureMode = GCConfig.getField("challengeMode");
-            adventureRecipes = GCConfig.getField("challengeRecipes");
-            adventureMobDropsAndSpawning = GCConfig.getField("challengeMobDropsAndSpawning");
-            adventureSpawnHandling = GCConfig.getField("challengeSpawnHandling");
-            adventureAsteroidPopulation = GCConfig.getField("challengeAsteroidPopulation");
+            Class<?> gcConfig = Class.forName("micdoodle8.mods.galacticraft.core.util.ConfigManagerCore");
+            quickMode = gcConfig.getField("quickMode");
+            hardMode = gcConfig.getField("hardMode");
+            adventureMode = gcConfig.getField("challengeMode");
+            adventureRecipes = gcConfig.getField("challengeRecipes");
+            adventureMobDropsAndSpawning = gcConfig.getField("challengeMobDropsAndSpawning");
+            adventureSpawnHandling = gcConfig.getField("challengeSpawnHandling");
+            adventureAsteroidPopulation = gcConfig.getField("challengeAsteroidPopulation");
         } catch (Exception e)
         {
             e.printStackTrace();

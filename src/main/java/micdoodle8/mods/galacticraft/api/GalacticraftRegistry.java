@@ -24,6 +24,7 @@ import net.minecraft.world.WorldProviderSurface;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
@@ -33,26 +34,25 @@ import micdoodle8.mods.galacticraft.api.world.ITeleportType;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
-import com.google.common.collect.Lists;
-
 public class GalacticraftRegistry
 {
 
-    private static Map<Class<? extends WorldProvider>, ITeleportType> teleportTypeMap = new HashMap<>();
-    private static List<SpaceStationType> spaceStations = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> rocketBenchT1Recipes = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> buggyBenchRecipes = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> rocketBenchT2Recipes = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> cargoRocketRecipes = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> rocketBenchT3Recipes = new ArrayList<>();
-    private static List<INasaWorkbenchRecipe> astroMinerRecipes = new ArrayList<>();
-    private static Map<Class<? extends WorldProvider>, ResourceLocation> rocketGuiMap = new HashMap<>();
-    private static Map<Integer, List<ItemStack>> dungeonLootMap = new HashMap<>();
-    private static List<Integer> dimensionTypeIDs = new ArrayList<>();
-    private static List<IGameScreen> gameScreens = new ArrayList<>();
+    private static final Map<Class<? extends WorldProvider>, ITeleportType> teleportTypeMap = new HashMap<>();
+    private static final List<SpaceStationType> spaceStations = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT1Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> buggyBenchRecipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT2Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> cargoRocketRecipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT3Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> astroMinerRecipes = new ArrayList<>();
+    private static final Map<Class<? extends WorldProvider>, ResourceLocation> rocketGuiMap = new HashMap<>();
+    private static final Map<Integer, List<ItemStack>> dungeonLootMap = new HashMap<>();
+    private static final List<Integer> dimensionTypeIDs = new ArrayList<>();
+    private static final List<IGameScreen> gameScreens = new ArrayList<>();
+    @Getter
     private static int maxScreenTypes;
-    private static Map<Integer, List<Object>> gearMap = new HashMap<>();
-    private static Map<Integer, List<EnumExtendedInventorySlot>> gearSlotMap = new HashMap<>();
+    private static final Map<Integer, List<Object>> gearMap = new HashMap<>();
+    private static final Map<Integer, List<EnumExtendedInventorySlot>> gearSlotMap = new HashMap<>();
 
     /**
      * Register a new Teleport type for the world provider passed
@@ -95,7 +95,7 @@ public class GalacticraftRegistry
      */
     public static void addDungeonLoot(int tier, ItemStack loot)
     {
-        List<ItemStack> dungeonStacks = null;
+        List<ItemStack> dungeonStacks;
 
         if (GalacticraftRegistry.dungeonLootMap.containsKey(tier))
         {
@@ -222,7 +222,7 @@ public class GalacticraftRegistry
         GalacticraftRegistry.spaceStations.add(type);
     }
 
-    public static void replaceSpaceStationRecipe(int spaceStationID, HashMap<Object, Integer> obj)
+    public static void replaceSpaceStationRecipe(int spaceStationID, Map<Object, Integer> obj)
     {
         for (SpaceStationType type1 : GalacticraftRegistry.spaceStations)
         {
@@ -349,11 +349,6 @@ public class GalacticraftRegistry
         maxScreenTypes = maxTypes;
     }
 
-    public static int getMaxScreenTypes()
-    {
-        return maxScreenTypes;
-    }
-
     public static IGameScreen getGameScreen(int type)
     {
         return GalacticraftRegistry.gameScreens.get(type);
@@ -361,9 +356,9 @@ public class GalacticraftRegistry
 
     /**
      * Adds a custom item for 'extended inventory' slots
-     *
+     * <p>
      * Gear IDs must be unique, and should be configurable for user convenience
-     *
+     * <p>
      * Please do not use values less than 100, to avoid conflicts with future
      * Galacticraft core additions
      *
@@ -379,9 +374,9 @@ public class GalacticraftRegistry
 
     /**
      * Adds a custom item for 'extended inventory' slots
-     *
+     * <p>
      * Gear IDs must be unique, and should be configurable for user convenience
-     *
+     * <p>
      * Please do not use values less than 100, to avoid conflicts with future
      * Galacticraft core additions
      *
@@ -405,7 +400,7 @@ public class GalacticraftRegistry
             }
         } else
         {
-            List<Object> gear = Lists.newArrayList();
+            List<Object> gear = new ArrayList<>();
             gear.add(obj);
             GalacticraftRegistry.gearMap.put(gearID, gear);
         }
@@ -418,7 +413,7 @@ public class GalacticraftRegistry
             }
         } else
         {
-            List<EnumExtendedInventorySlot> gearType = Lists.newArrayList();
+            List<EnumExtendedInventorySlot> gearType = new ArrayList<>();
             gearType.add(type);
             GalacticraftRegistry.gearSlotMap.put(gearID, gearType);
         }
@@ -490,7 +485,7 @@ public class GalacticraftRegistry
     /**
      * Grating will now register fluids automatically if they extend
      * BlockFluidBase
-     * 
+     *
      */
     public static void registerGratingFluid(Block fluidBlock)
     {

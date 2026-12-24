@@ -23,7 +23,6 @@ public class AsteroidBlocks
 
     public static Block blockWalkway;
     public static Block blockBasic;
-    // public static Block machineFrame;
     public static Block beamReflector;
     public static Block beamReceiver;
     public static Block shortRangeTelepad;

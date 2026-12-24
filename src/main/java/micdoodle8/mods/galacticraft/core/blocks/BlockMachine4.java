@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityElectricIngotCompressor;
 /**
  * A block for advanced types of POWERED Galacticraft machine with a base
  * building purpose - e.g. Advanced Compressor
- * 
+ * <p>
  * Note: this DOES implement IMachineSides, in comparison with BlockMachine3
  * which does not
  *
@@ -33,7 +33,7 @@ public class BlockMachine4 extends BlockMachineBase
 
     public static final PropertyEnum<EnumMachineAdvancedType> TYPE = PropertyEnum.create("type", EnumMachineAdvancedType.class);
     public static IMachineSidesProperties MACHINESIDES_RENDERTYPE = IMachineSidesProperties.TWOFACES_HORIZ;
-    public static final PropertyEnum SIDES = MACHINESIDES_RENDERTYPE.asProperty;
+    public static final PropertyEnum<IMachineSidesProperties.MachineSidesModel> SIDES = MACHINESIDES_RENDERTYPE.asProperty;
 
     public enum EnumMachineAdvancedType implements EnumMachineBase, IStringSerializable
     {
@@ -61,7 +61,7 @@ public class BlockMachine4 extends BlockMachineBase
             return this.meta;
         }
 
-        private final static EnumMachineAdvancedType[] values = values();
+        private static final EnumMachineAdvancedType[] values = values();
 
         @Override
         public EnumMachineAdvancedType fromMetadata(int meta)
@@ -82,7 +82,7 @@ public class BlockMachine4 extends BlockMachineBase
         }
 
         @FunctionalInterface
-        private static interface TileConstructor
+        private interface TileConstructor
         {
 
             TileEntity create();
@@ -117,14 +117,14 @@ public class BlockMachine4 extends BlockMachineBase
     public IBlockState getStateFromMeta(int meta)
     {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineAdvancedType type = (EnumMachineAdvancedType) typeBase.fromMetadata(meta);
+        EnumMachineAdvancedType type = (EnumMachineAdvancedType) this.typeBase.fromMetadata(meta);
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getHorizontalIndex() + ((EnumMachineAdvancedType) state.getValue(TYPE)).getMetadata();
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
     }
 
     @Override

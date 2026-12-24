@@ -46,16 +46,15 @@ public class FreefallHandler
     public double pPrevMotionY;
     private double pPrevMotionZ;
     private float jetpackBoost;
-    private double pPrevdY;
     public boolean sneakLast;
     public boolean onWall;
 
-    public int pjumpticks = 0;
-    private GCPlayerStatsClient stats;
+    public int pjumpticks;
+    private final GCPlayerStatsClient stats;
 
     public FreefallHandler(GCPlayerStatsClient statsClientCapability)
     {
-        stats = statsClientCapability;
+        this.stats = statsClientCapability;
     }
 
     public boolean testFreefall(EntityPlayer player)
@@ -119,7 +118,7 @@ public class FreefallHandler
         {
             return false;
         }
-        if (this.pjumpticks > 0 || (stats.isSsOnGroundLast() && p.movementInput.jump))
+        if (this.pjumpticks > 0 || this.stats.isSsOnGroundLast() && p.movementInput.jump)
         {
             return false;
         }
@@ -252,21 +251,19 @@ public class FreefallHandler
     @SideOnly(Side.CLIENT)
     public void setupFreefallPre(EntityPlayerSP p)
     {
-        double dY = p.motionY - pPrevMotionY;
-        jetpackBoost = 0F;
-        pPrevdY = dY;
-        pPrevMotionX = p.motionX;
-        pPrevMotionY = p.motionY;
-        pPrevMotionZ = p.motionZ;
+        this.jetpackBoost = 0F;
+        this.pPrevMotionX = p.motionX;
+        this.pPrevMotionY = p.motionY;
+        this.pPrevMotionZ = p.motionZ;
     }
 
     @SideOnly(Side.CLIENT)
     public void freefallMotion(EntityPlayerSP p)
     {
         boolean jetpackUsed = false;
-        double dX = p.motionX - pPrevMotionX;
-        double dY = p.motionY - pPrevMotionY;
-        double dZ = p.motionZ - pPrevMotionZ;
+        double dX = p.motionX - this.pPrevMotionX;
+        double dY = p.motionY - this.pPrevMotionY;
+        double dZ = p.motionZ - this.pPrevMotionZ;
 
         double posOffsetX = -p.motionX;
         double posOffsetY = -p.motionY;
@@ -279,14 +276,14 @@ public class FreefallHandler
         /// Undo whatever vanilla tried to do to our y motion
         if (dY < 0D && p.motionY != 0.0D)
         {
-            p.motionY = pPrevMotionY;
+            p.motionY = this.pPrevMotionY;
         } else if (dY > 0.01D && stats.isInFreefallLast())
         {
             // Impulse upwards - it's probably a jetpack from another mod
             if (dX < 0.01D && dZ < 0.01D)
             {
                 float pitch = p.rotationPitch / Constants.RADIANS_TO_DEGREES;
-                jetpackBoost = (float) dY * MathHelper.cos(pitch) * 0.1F;
+                this.jetpackBoost = (float) dY * MathHelper.cos(pitch) * 0.1F;
                 float factor = 1 + MathHelper.sin(pitch) / 5;
                 p.motionY -= dY * factor;
                 jetpackUsed = true;
@@ -306,23 +303,23 @@ public class FreefallHandler
             p.motionZ += p.movementInput.moveForward * MathHelper.cos(p.rotationYaw / Constants.RADIANS_TO_DEGREES) / (ConfigManagerCore.hardMode ? 600F : 200F);
         }
 
-        if (jetpackBoost != 0)
+        if (this.jetpackBoost != 0)
         {
-            p.motionX -= jetpackBoost * MathHelper.sin(p.rotationYaw / Constants.RADIANS_TO_DEGREES);
-            p.motionZ += jetpackBoost * MathHelper.cos(p.rotationYaw / Constants.RADIANS_TO_DEGREES);
+            p.motionX -= this.jetpackBoost * MathHelper.sin(p.rotationYaw / Constants.RADIANS_TO_DEGREES);
+            p.motionZ += this.jetpackBoost * MathHelper.cos(p.rotationYaw / Constants.RADIANS_TO_DEGREES);
         }
 
         if (p.movementInput.sneak)
         {
-            if (!sneakLast)
+            if (!this.sneakLast)
             {
 //              posOffsetY += 0.0268;
-                sneakLast = true;
+                this.sneakLast = true;
             }
             p.motionY -= ConfigManagerCore.hardMode ? 0.002D : 0.0032D;
-        } else if (sneakLast)
+        } else if (this.sneakLast)
         {
-            sneakLast = false;
+            this.sneakLast = false;
 //          posOffsetY -= 0.0268;
         }
 
@@ -357,9 +354,9 @@ public class FreefallHandler
         {
             p.motionZ = -speedLimit;
         }
-        pPrevMotionX = p.motionX;
-        pPrevMotionY = p.motionY;
-        pPrevMotionZ = p.motionZ;
+        this.pPrevMotionX = p.motionX;
+        this.pPrevMotionY = p.motionY;
+        this.pPrevMotionZ = p.motionZ;
         p.move(MoverType.SELF, p.motionX + posOffsetX, p.motionY + posOffsetY, p.motionZ + posOffsetZ);
     }
 
@@ -374,16 +371,16 @@ public class FreefallHandler
 
     public void updateFreefall(EntityPlayer p)
     {
-        pPrevMotionX = p.motionX;
-        pPrevMotionY = p.motionY;
-        pPrevMotionZ = p.motionZ;
+        this.pPrevMotionX = p.motionX;
+        this.pPrevMotionY = p.motionY;
+        this.pPrevMotionZ = p.motionZ;
     }
 
     @SideOnly(Side.CLIENT)
     public void preVanillaMotion(EntityPlayerSP p)
     {
         this.setupFreefallPre(p);
-        stats.setSsOnGroundLast(p.onGround);
+        this.stats.setSsOnGroundLast(p.onGround);
     }
 
     @SideOnly(Side.CLIENT)
@@ -402,13 +399,13 @@ public class FreefallHandler
             return;
         }
 
-        boolean freefall = stats.isInFreefall();
+        boolean freefall = this.stats.isInFreefall();
         freefall = this.testFreefall(p, freefall);
-        stats.setInFreefall(freefall);
-        stats.setInFreefallFirstCheck(true);
+        this.stats.setInFreefall(freefall);
+        this.stats.setInFreefallFirstCheck(true);
 
         SpinManager spinManager = null;
-        if (worldProvider instanceof WorldProviderSpaceStation && !stats.getPlatformControlled())
+        if (worldProvider instanceof WorldProviderSpaceStation && !this.stats.getPlatformControlled())
         {
             spinManager = ((WorldProviderSpaceStation) worldProvider).getSpinManager();
         }
@@ -483,7 +480,7 @@ public class FreefallHandler
             // if (p.motionY != 0) p.motionY = this.pPrevMotionY;
             if (p.movementInput.jump)
             {
-                if ((p.onGround || stats.isSsOnGroundLast()) && !p.capabilities.isCreativeMode)
+                if ((p.onGround || this.stats.isSsOnGroundLast()) && !p.capabilities.isCreativeMode)
                 {
                     if (this.pjumpticks < 25)
                         this.pjumpticks++;
@@ -566,7 +563,7 @@ public class FreefallHandler
      * Call this on every freefalling non-player entity in a dimension either at
      * the end of the world tick (ideal) or else during the start of the next
      * world tick (e.g. during updateWeather())
-     * 
+     * <p>
      * May require iteration through the world's loadedEntityList See
      * SpinManager.updateSpin() for an example
      * 
@@ -585,9 +582,9 @@ public class FreefallHandler
             MinecraftForge.EVENT_BUS.post(zeroGEvent);
             if (!zeroGEvent.isCanceled())
             {
-                e.motionX /= (double) 0.91F; // 0.91F;
-                e.motionZ /= (double) 0.91F; // 0.91F;
-                e.motionY /= (e instanceof EntityFlying) ? 0.91F : 0.9800000190734863D;
+                e.motionX /= 0.91F; // 0.91F;
+                e.motionZ /= 0.91F; // 0.91F;
+                e.motionY /= e instanceof EntityFlying ? 0.91F : 0.9800000190734863D;
 
                 if (e.motionX > 10D)
                 {

@@ -62,7 +62,8 @@ public class TileEntityMinerBaseRenderer extends TileEntitySpecialRenderer<TileE
             return;
         }
 
-        int j = 0, k = 0;
+        int j = 0;
+        int k = 0;
         int light = tile.getWorld().getCombinedLight(tile.getPos(), 0);
         j += light % 65536;
         k += light / 65536;
@@ -116,7 +117,7 @@ public class TileEntityMinerBaseRenderer extends TileEntitySpecialRenderer<TileE
         Tessellator tessellator = Tessellator.getInstance();
         tessellator.getBuffer().begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
         GlStateManager.translate(-tile.getPos().getX(), -tile.getPos().getY(), -tile.getPos().getZ());
-        Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelRenderer().renderModel(tile.getWorld(), getBakedModel(), tile.getWorld().getBlockState(tile.getPos()), tile.getPos(),
+        Minecraft.getMinecraft().getBlockRendererDispatcher().getBlockModelRenderer().renderModel(tile.getWorld(), this.getBakedModel(), tile.getWorld().getBlockState(tile.getPos()), tile.getPos(),
             tessellator.getBuffer(), false);
         tessellator.draw();
 

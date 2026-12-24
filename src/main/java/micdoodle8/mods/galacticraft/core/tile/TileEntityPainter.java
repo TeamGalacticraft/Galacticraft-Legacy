@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -52,27 +51,23 @@ import io.netty.buffer.ByteBuf;
 import biomesoplenty.api.item.BOPItems;
 import ic2.api.item.IC2Items;
 
-//import net.minecraft.item.EnumDyeColor;
-
 public class TileEntityPainter extends TileEntityInventory implements IDisableableMachine, IPacketReceiver
 {
 
     private static final int RANGE_DEFAULT = 96;
-    public static Map<Integer, Set<BlockVec3>> loadedTilesForDim = new HashMap<Integer, Set<BlockVec3>>();
+    public static Map<Integer, Set<BlockVec3>> loadedTilesForDim = new HashMap<>();
 
     public int range = RANGE_DEFAULT; // currently unused
 
-    public int[] glassColor = new int[]
-    {-1, -1, -1}; // Size of this array must
-                  // match GlassType enum
-    public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
+    public int[] glassColor = {-1, -1, -1}; // Size of this array must match GlassType enum
+    public final Set<EntityPlayer> playersUsing = new HashSet<>();
 
     public int guiColor = 0xffffff;
 
     public TileEntityPainter()
     {
         super("tile.machine3.9.name");
-        inventory = NonNullList.withSize(2, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     }
 
     @Override
@@ -208,15 +203,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     private static Set<BlockVec3> getLoadedTiles(World world)
     {
         int dimID = GCCoreUtil.getDimensionID(world);
-        Set<BlockVec3> loaded = loadedTilesForDim.get(dimID);
-
-        if (loaded == null)
-        {
-            loaded = new HashSet<BlockVec3>();
-            loadedTilesForDim.put(dimID, loaded);
-        }
-
-        return loaded;
+        return loadedTilesForDim.computeIfAbsent(dimID, k -> new HashSet<>());
     }
 
     @Override
@@ -229,14 +216,14 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
             GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
         } else
         {
-            this.getLoadedTiles(this.world).add(new BlockVec3(this.pos));
+            getLoadedTiles(this.world).add(new BlockVec3(this.pos));
         }
     }
 
     @Override
     public void onChunkUnload()
     {
-        this.getLoadedTiles(this.world).remove(new BlockVec3(this.pos));
+        getLoadedTiles(this.world).remove(new BlockVec3(this.pos));
         super.onChunkUnload();
     }
 
@@ -244,7 +231,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     public void invalidate()
     {
         if (!this.world.isRemote)
-            this.getLoadedTiles(this.world).remove(new BlockVec3(this.pos));
+            getLoadedTiles(this.world).remove(new BlockVec3(this.pos));
         super.invalidate();
     }
 
@@ -302,7 +289,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     public void setDisabled(int index, boolean disabled)
     {
         // Used to do the painting!
-        for (EntityPlayer entityPlayer : playersUsing)
+        for (EntityPlayer entityPlayer : this.playersUsing)
         {
             this.buttonPressed(index, entityPlayer, Side.SERVER);
         }
@@ -331,7 +318,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (this.world.isRemote)
         {
@@ -356,7 +343,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
         }
     }
 
-    // Any special cases go here, e.g. coloured dye or paint items added by
+    // Any special cases go here, e.g. colored dye or paint items added by
     // other mods
     private static int tryOtherModDyes(ItemStack itemStack)
     {

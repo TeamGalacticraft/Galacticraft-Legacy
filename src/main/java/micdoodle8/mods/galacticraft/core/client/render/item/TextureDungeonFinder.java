@@ -42,10 +42,10 @@ public class TextureDungeonFinder extends TextureAtlasSprite
 
         if (minecraft.world != null && minecraft.player != null)
         {
-            this.updateCompass(minecraft.world, minecraft.player, (double) minecraft.player.rotationYaw, false, false);
+            this.updateCompass(minecraft.world, minecraft.player, minecraft.player.rotationYaw, false, false);
         } else
         {
-            this.updateCompass((World) null, null, 0.0D, true, false);
+            this.updateCompass(null, null, 0.0D, true, false);
         }
     }
 
@@ -78,14 +78,13 @@ public class TextureDungeonFinder extends TextureAtlasSprite
             {
                 double d3;
 
-                for (d3 = d0 - this.currentAngle; d3 < -Math.PI; d3 += (Math.PI * 2D))
+                for (d3 = d0 - this.currentAngle; d3 < -Math.PI; d3 += Math.PI * 2D)
                 {
-                    ;
                 }
 
                 while (d3 >= Math.PI)
                 {
-                    d3 -= (Math.PI * 2D);
+                    d3 -= Math.PI * 2D;
                 }
 
                 d3 = MathHelper.clamp(d3, -1.0D, 1.0D);
@@ -99,13 +98,12 @@ public class TextureDungeonFinder extends TextureAtlasSprite
             for (i = (int) ((this.currentAngle / (Math.PI * 2D) + 1.0D) * (double) this.framesTextureData.size()) % this.framesTextureData.size(); i < 0; i =
                 (i + this.framesTextureData.size()) % this.framesTextureData.size())
             {
-                ;
             }
 
             if (i != this.frameCounter)
             {
                 this.frameCounter = i;
-                TextureUtil.uploadTextureMipmap((int[][]) this.framesTextureData.get(this.frameCounter), this.width, this.height, this.originX, this.originY, false, false);
+                TextureUtil.uploadTextureMipmap(this.framesTextureData.get(this.frameCounter), this.width, this.height, this.originX, this.originY, false, false);
             }
         }
     }

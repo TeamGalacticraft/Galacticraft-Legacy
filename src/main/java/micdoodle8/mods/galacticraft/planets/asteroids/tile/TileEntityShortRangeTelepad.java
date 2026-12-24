@@ -8,10 +8,12 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
 import io.netty.buffer.ByteBuf;
-import java.util.EnumSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
+
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -38,7 +40,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -52,7 +53,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implements IMultiBlock, IInventoryDefaults, ISidedInventory
+public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implements IMultiBlock, IInventoryDefaults
 {
 
     public enum EnumTelepadSearchResult
@@ -65,10 +66,12 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     public static final int ENERGY_USE_ON_TELEPORT = 2500;
 
     @NetworkedField(targetSide = Side.CLIENT) public int address = -1;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean addressValid = false;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean addressValid;
     @NetworkedField(targetSide = Side.CLIENT) public int targetAddress = -1;
     public EnumTelepadSearchResult targetAddressResult = EnumTelepadSearchResult.NOT_FOUND;
-    @NetworkedField(targetSide = Side.CLIENT) public int teleportTime = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int teleportTime;
+    @Getter
+    @Setter
     @NetworkedField(targetSide = Side.CLIENT) public String owner = "";
     @NetworkedField(targetSide = Side.CLIENT) public boolean teleporting;
     private AxisAlignedBB renderAABB;
@@ -114,22 +117,22 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
 
         if (!this.world.isRemote)
         {
-            if (!this.getDisabled(0) && this.targetAddressResult == EnumTelepadSearchResult.VALID && (this.ticks % 5 == 0 || teleporting))
+            if (!this.getDisabled(0) && this.targetAddressResult == EnumTelepadSearchResult.VALID && (this.ticks % 5 == 0 || this.teleporting))
             {
-                List containedEntities = this.world.getEntitiesWithinAABB(EntityLivingBase.class,
+                List<EntityLivingBase> containedEntities = this.world.getEntitiesWithinAABB(EntityLivingBase.class,
                     new AxisAlignedBB(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPos().getX() + 1, this.getPos().getY() + 2, this.getPos().getZ() + 1));
 
-                if (containedEntities.size() > 0 && this.getEnergyStoredGC() >= ENERGY_USE_ON_TELEPORT)
+                if (!containedEntities.isEmpty() && this.getEnergyStoredGC() >= ENERGY_USE_ON_TELEPORT)
                 {
                     ShortRangeTelepadHandler.TelepadEntry entry = ShortRangeTelepadHandler.getLocationFromAddress(this.targetAddress);
 
                     if (entry != null)
                     {
-                        teleporting = true;
+                        this.teleporting = true;
                     }
                 } else
                 {
-                    teleporting = false;
+                    this.teleporting = false;
                 }
             }
 
@@ -137,11 +140,11 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
             {
                 this.teleportTime++;
 
-                if (teleportTime >= MAX_TELEPORT_TIME)
+                if (this.teleportTime >= MAX_TELEPORT_TIME)
                 {
                     ShortRangeTelepadHandler.TelepadEntry entry = ShortRangeTelepadHandler.getLocationFromAddress(this.targetAddress);
 
-                    BlockVec3 finalPos = (entry == null) ? null : entry.position;
+                    BlockVec3 finalPos = entry == null ? null : entry.position;
 
                     if (finalPos != null)
                     {
@@ -168,7 +171,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
                                         {finalPos, e.getEntityId()}), GCCoreUtil.getDimensionID(this.world));
                                 }
 
-                                if (containedEntities.size() > 0)
+                                if (!containedEntities.isEmpty())
                                 {
                                     this.storage.setEnergyStored(this.storage.getEnergyStoredGC() - ENERGY_USE_ON_TELEPORT);
                                     destTelepad.storage.setEnergyStored(this.storage.getEnergyStoredGC() - ENERGY_USE_ON_TELEPORT);
@@ -269,14 +272,14 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     public void addExtraNetworkedData(List<Object> networkedList)
     {
         super.addExtraNetworkedData(networkedList);
-        networkedList.add(targetAddressResult.ordinal());
+        networkedList.add(this.targetAddressResult.ordinal());
     }
 
     @Override
     public void readExtraNetworkedData(ByteBuf dataStream)
     {
         super.readExtraNetworkedData(dataStream);
-        targetAddressResult = EnumTelepadSearchResult.values()[dataStream.readInt()];
+        this.targetAddressResult = EnumTelepadSearchResult.values()[dataStream.readInt()];
     }
 
     @Override
@@ -356,7 +359,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(getPos().getX() - 1, getPos().getY(), getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 4, getPos().getZ() + 2);
+            this.renderAABB = new AxisAlignedBB(this.getPos().getX() - 1, this.getPos().getY(), this.getPos().getZ() - 1, this.getPos().getX() + 2, this.getPos().getY() + 4, this.getPos().getZ() + 2);
         }
         return this.renderAABB;
     }
@@ -376,12 +379,6 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     }
 
     @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
-    @Override
     public int getInventoryStackLimit()
     {
         return 64;
@@ -390,7 +387,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     @Override
     public boolean isUsableByPlayer(EntityPlayer entityPlayer)
     {
-        return this.world.getTileEntity(getPos()) == this && entityPlayer.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
+        return this.world.getTileEntity(this.getPos()) == this && entityPlayer.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
     }
 
     @Override
@@ -409,12 +406,6 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     public boolean canInsertItem(int index, ItemStack itemStackIn, EnumFacing direction)
     {
         return this.isItemValidForSlot(index, itemStackIn);
-    }
-
-    @Override
-    public EnumSet<EnumFacing> getElectricalOutputDirections()
-    {
-        return EnumSet.noneOf(EnumFacing.class);
     }
 
     @Override
@@ -445,7 +436,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
                 case 0:
                     this.disabled = disabled;
                     this.disableCooldown = 10;
-                    if (world != null && !world.isRemote)
+                    if (this.world != null && !this.world.isRemote)
                     {
                         ShortRangeTelepadHandler.addShortRangeTelepad(this);
                     }
@@ -482,8 +473,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         if (this.address >= 0)
         {
             ShortRangeTelepadHandler.TelepadEntry entry = ShortRangeTelepadHandler.getLocationFromAddress(this.address);
-            this.addressValid = entry == null || (this.world != null && (entry.dimensionID == GCCoreUtil.getDimensionID(this.world) && entry.position.x == this.getPos().getX()
-                && entry.position.y == this.getPos().getY() && entry.position.z == this.getPos().getZ()));
+            this.addressValid = entry == null || this.world != null && entry.dimensionID == GCCoreUtil.getDimensionID(this.world) && entry.position.x == this.getPos().getX() && entry.position.y == this.getPos().getY() && entry.position.z == this.getPos().getZ();
         } else
         {
             this.addressValid = false;
@@ -545,16 +535,6 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     {
         this.targetAddress = address;
         this.updateTarget();
-    }
-
-    public void setOwner(String owner)
-    {
-        this.owner = owner;
-    }
-
-    public String getOwner()
-    {
-        return this.owner;
     }
 
     @SideOnly(Side.CLIENT)
@@ -652,8 +632,8 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         }
 
         float r = f * 0.3F;
-        float g = f * (0.3F + (teleportTimeScaled * 0.7F));
-        float b = f * (1.0F - (teleportTimeScaled * 0.7F));
+        float g = f * (0.3F + teleportTimeScaled * 0.7F);
+        float b = f * (1.0F - teleportTimeScaled * 0.7F);
 
         return new Vector3(r, g, b);
     }

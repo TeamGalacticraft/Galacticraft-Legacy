@@ -18,22 +18,22 @@ import com.google.common.base.Predicates;
 /**
  * Used to create the blockState property corresponding to the machine sides,
  * and to correspondingly constrain the allowable faces.
- *
+ * <p>
  * It's not compulsory to use this, a block could create its blockState model
  * from the machine sides in some different way.
  */
 public class IMachineSidesProperties
 {
 
-    public static IMachineSidesProperties NOT_CONFIGURABLE = new IMachineSidesProperties(MachineSidesModel.noneConfigurable(), Face.Horizontals);
-    public static IMachineSidesProperties ONEFACE_HORIZ = new IMachineSidesProperties(MachineSidesModel.oneFacedHoriz(), Face.Horizontals);
-    public static IMachineSidesProperties ONEFACE = new IMachineSidesProperties(MachineSidesModel.oneFacedAll(), Face.AllAvailable);
-    public static IMachineSidesProperties TWOFACES_HORIZ = new IMachineSidesProperties(MachineSidesModel.twoFacedHoriz(), Face.Horizontals);
-    public static IMachineSidesProperties TWOFACES_ALL = new IMachineSidesProperties(MachineSidesModel.twoFacedAll(), Face.AllAvailable);
+    public static IMachineSidesProperties NOT_CONFIGURABLE = new IMachineSidesProperties(MachineSidesModel.noneConfigurable(), Face.HORIZONTALS);
+    public static IMachineSidesProperties ONEFACE_HORIZ = new IMachineSidesProperties(MachineSidesModel.oneFacedHoriz(), Face.HORIZONTALS);
+    public static IMachineSidesProperties ONEFACE = new IMachineSidesProperties(MachineSidesModel.oneFacedAll(), Face.ALL_AVAILABLE);
+    public static IMachineSidesProperties TWOFACES_HORIZ = new IMachineSidesProperties(MachineSidesModel.twoFacedHoriz(), Face.HORIZONTALS);
+    public static IMachineSidesProperties TWOFACES_ALL = new IMachineSidesProperties(MachineSidesModel.twoFacedAll(), Face.ALL_AVAILABLE);
 
     public PropertyEnum<MachineSidesModel> asProperty;
-    private Predicate<MachineSidesModel> filter;
-    private Face[] toFaces;
+    private final Predicate<MachineSidesModel> filter;
+    private final Face[] toFaces;
 
     public IMachineSidesProperties(Predicate<MachineSidesModel> theFilter, Face[] faces)
     {
@@ -61,7 +61,7 @@ public class IMachineSidesProperties
 
     public boolean isValidFor(MachineSidesModel machineSidesModel)
     {
-        return filter.apply(machineSidesModel);
+        return this.filter.apply(machineSidesModel);
     }
 
     public static MachineSidesModel getModelForTwoFaces(Face faceA, Face faceB)
@@ -99,7 +99,7 @@ public class IMachineSidesProperties
     /**
      * The strings match the blockState model implementation for rendering
      */
-    public static enum MachineSidesModel implements IStringSerializable
+    public enum MachineSidesModel implements IStringSerializable
     {
 
         // Don't change the order, the ordinal is important for the predicate
@@ -149,59 +149,27 @@ public class IMachineSidesProperties
 
         private static Predicate<MachineSidesModel> oneFacedAll()
         {
-            return new Predicate<MachineSidesModel>()
-            {
-
-                @Override
-                public boolean apply(MachineSidesModel msm)
-                {
-                    return (msm.ordinal() % 4) == 0;
-                }
-            };
+            return msm -> msm.ordinal() % 4 == 0;
         }
 
         private static Predicate<MachineSidesModel> twoFacedAll()
         {
-            return Predicates.<MachineSidesModel>alwaysTrue();
+            return Predicates.alwaysTrue();
         }
 
         private static Predicate<MachineSidesModel> oneFacedHoriz()
         {
-            return new Predicate<MachineSidesModel>()
-            {
-
-                @Override
-                public boolean apply(MachineSidesModel msm)
-                {
-                    return msm.ordinal() < 12 && (msm.ordinal() % 4) == 0;
-                }
-            };
+            return msm -> msm.ordinal() < 12 && msm.ordinal() % 4 == 0;
         }
 
         private static Predicate<MachineSidesModel> twoFacedHoriz()
         {
-            return new Predicate<MachineSidesModel>()
-            {
-
-                @Override
-                public boolean apply(MachineSidesModel msm)
-                {
-                    return msm.ordinal() < 12 && (msm.ordinal() % 4) < 2;
-                }
-            };
+            return msm -> msm.ordinal() < 12 && msm.ordinal() % 4 < 2;
         }
 
         private static Predicate<MachineSidesModel> noneConfigurable()
         {
-            return new Predicate<MachineSidesModel>()
-            {
-
-                @Override
-                public boolean apply(MachineSidesModel msm)
-                {
-                    return msm == LEFT1;
-                }
-            };
+            return msm -> msm == LEFT1;
         }
     }
 }

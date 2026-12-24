@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.command;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,8 +33,8 @@ import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 public class CommandGCInv extends CommandBase
 {
 
-    protected static final Map<String, ItemStack[]> savedata = new HashMap<String, ItemStack[]>();
-    private static final Set<String> dontload = new HashSet<String>();
+    protected static final Map<String, ItemStack[]> savedata = new HashMap<>();
+    private static final Set<String> dontload = new HashSet<>();
     private static boolean firstuse = true;
     private static GCInvSaveData savefile;
 
@@ -66,7 +67,7 @@ public class CommandGCInv extends CommandBase
         {
             return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -156,17 +157,16 @@ public class CommandGCInv extends CommandBase
                         System.out.println("GCInv command: player " + args[1] + " not found.");
                     } else
                     {
-                        throw new WrongUsageException("Invalid GCInv command. Usage: " + this.getUsage(sender), new Object[0]);
+                        throw new WrongUsageException("Invalid GCInv command. Usage: " + this.getUsage(sender));
                     }
                 }
             } catch (final Exception e)
             {
-                System.out.println(e.toString());
                 e.printStackTrace();
             }
         } else
         {
-            throw new WrongUsageException("Not enough command arguments! Usage: " + this.getUsage(sender), new Object[0]);
+            throw new WrongUsageException("Not enough command arguments! Usage: " + this.getUsage(sender));
         }
     }
 

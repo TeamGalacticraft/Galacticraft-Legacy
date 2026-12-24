@@ -21,26 +21,24 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 
 import com.google.gson.JsonObject;
 
+@SuppressWarnings("unused")
 public class ConditionEnabled implements IConditionFactory
 {
-
     @Override
     public BooleanSupplier parse(JsonContext context, JsonObject json)
     {
         if (JsonUtils.hasField(json, "data"))
         {
             String data = JsonUtils.getString(json, "data");
-            if (data.equals("can_default"))
+
+            switch (data)
             {
-                return () -> !ConfigManagerCore.alternateCanisterRecipe;
-            }
-            if (data.equals("can_alt"))
-            {
-                return () -> ConfigManagerCore.alternateCanisterRecipe;
-            }
-            if (data.equals("aa_loaded"))
-            {
-                return () -> !CompatibilityManager.modAALoaded;
+                case "can_default":
+                    return () -> !ConfigManagerCore.alternateCanisterRecipe;
+                case "can_alt":
+                    return () -> ConfigManagerCore.alternateCanisterRecipe;
+                case "aa_loaded":
+                    return () -> !CompatibilityManager.modAALoaded;
             }
             GalacticraftCore.logger.error("Unrecognised condition data: " + data);
         }

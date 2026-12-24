@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -66,7 +67,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
     private static final int CHUNK_SIZE_Y = 128;
     private static final int CHUNK_SIZE_Z = 16;
 
-    public ChunkProviderMoon(World worldIn, long seed, boolean mapFeaturesEnabled)
+    public ChunkProviderMoon(World worldIn, long seed)
     {
         this.world = worldIn;
         this.rand = new Random(seed);
@@ -116,7 +117,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         }
     }
 
-    public void replaceBlocksForBiome(int x, int z, ChunkPrimer primer, Biome[] biomes)
+    public void replaceBlocksForBiome(int x, int z, ChunkPrimer primer)
     {
         final int var5 = 20;
         for (int i = 0; i < 16; ++i)
@@ -147,7 +148,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
                                 {
                                     state0 = Blocks.AIR.getDefaultState();
                                     state1 = BLOCK_LOWER;
-                                } else if (var16 >= var5 - -16 && var16 <= var5 + 1)
+                                } else if (var16 >= var5 - 16 && var16 <= var5 + 1)
                                 {
                                     state0 = BLOCK_FILL;
                                 }
@@ -180,7 +181,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         ChunkPrimer chunkprimer = new ChunkPrimer();
         this.setBlocksInChunk(x, z, chunkprimer);
         this.createCraters(x, z, chunkprimer);
-        this.replaceBlocksForBiome(x, z, chunkprimer, null);
+        this.replaceBlocksForBiome(x, z, chunkprimer);
 
         this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
@@ -190,10 +191,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
         byte[] abyte = chunk.getBiomeArray();
         final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
-        for (int i = 0; i < abyte.length; ++i)
-        {
-            abyte[i] = b;
-        }
+        Arrays.fill(abyte, b);
 
         chunk.generateSkylightMap();
         return chunk;
@@ -212,7 +210,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
                         if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z)
                             / ChunkProviderMoon.CRATER_PROB)
                         {
-                            final Random random = new Random(cx * 16 + x + (cz * 16 + z) * 5000);
+                            final Random random = new Random(cx * 16L + x + (cz * 16L + z) * 5000);
                             final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
                             final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE;
                             this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
@@ -229,8 +227,8 @@ public class ChunkProviderMoon extends ChunkProviderBase
         {
             for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++)
             {
-                double xDev = craterX - (chunkX + x);
-                double zDev = craterZ - (chunkZ + z);
+                double xDev = (double) craterX - (chunkX + x);
+                double zDev = (double) craterZ - (chunkZ + z);
                 if (xDev * xDev + zDev * zDev < size * size)
                 {
                     xDev /= size;
@@ -277,7 +275,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         long l = this.rand.nextLong() / 2L * 2L + 1L;
         this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
         boolean flag = false;
-        ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, flag);
+        ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, false);
         if (!ConfigManagerCore.disableMoonVillageGen)
         {
             flag = this.villageGenerator.generateStructure(this.world, this.rand, new ChunkPos(x, z));

@@ -63,6 +63,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -77,7 +79,11 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
 {
 
     private int randomTickDivider;
+    @Setter
+    @Getter
     private boolean isMating;
+    @Getter
+    @Setter
     private boolean isPlaying;
     private Village villageObj;
     private EntityPlayer buyingPlayer;
@@ -87,9 +93,9 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     private int wealth;
     private UUID lastBuyingPlayerUuid;
     private boolean isLookingForHome;
-    private InventoryBasic villagerInventory;
-    private static final EntityAlienVillager.ITradeList[] DEFAULT_TRADE_LIST_MAP = new EntityAlienVillager.ITradeList[]
-    {new EntityAlienVillager.ListItemForEmeralds(new ItemStack(GCItems.oxMask, 1, 0), new EntityAlienVillager.PriceInfo(1, 2)),
+    @Getter
+    private final InventoryBasic villagerInventory;
+    private static final EntityAlienVillager.ITradeList[] DEFAULT_TRADE_LIST_MAP = {new EntityAlienVillager.ListItemForEmeralds(new ItemStack(GCItems.oxMask, 1, 0), new EntityAlienVillager.PriceInfo(1, 2)),
             new EntityAlienVillager.ListItemForEmeralds(new ItemStack(GCItems.oxTankLight, 1, 235), new EntityAlienVillager.PriceInfo(3, 4)),
             new EntityAlienVillager.ListItemForEmeralds(new ItemStack(GCItems.oxygenGear, 1, 0), new EntityAlienVillager.PriceInfo(3, 4)),
             new EntityAlienVillager.ListItemForEmeralds(new ItemStack(GCItems.fuelCanister, 1, 317), new EntityAlienVillager.PriceInfo(3, 4)),
@@ -195,7 +201,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
             } else
             {
                 BlockPos blockpos1 = this.villageObj.getCenter();
-                this.setHomePosAndDistance(blockpos1, (int) ((float) this.villageObj.getVillageRadius() * 1.0F));
+                this.setHomePosAndDistance(blockpos1, (int) (float) this.villageObj.getVillageRadius());
 
                 if (this.isLookingForHome)
                 {
@@ -242,13 +248,13 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     public boolean processInteract(EntityPlayer player, EnumHand hand)
     {
         ItemStack itemstack = player.inventory.getCurrentItem();
-        boolean flag = itemstack != null && itemstack.getItem() == Items.SPAWN_EGG;
+        boolean flag = itemstack.getItem() == Items.SPAWN_EGG;
 
         if (!flag && this.isEntityAlive() && !this.isTrading() && !this.isChild() && !player.isSneaking())
         {
             PlayerGearData gearData = GalacticraftCore.proxy.getGearData(player);
 
-            if (!this.world.isRemote && (this.buyingList == null || this.buyingList.size() > 0))
+            if (!this.world.isRemote && (this.buyingList == null || !this.buyingList.isEmpty()))
             {
                 if (gearData != null && gearData.getFrequencyModule() != GCPlayerHandler.GEAR_NOT_PRESENT)
                 {
@@ -360,28 +366,6 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
         return SoundEvents.ENTITY_VILLAGER_DEATH;
     }
 
-	/*
-    public boolean isMating()
-    {
-        return this.isMating;
-    }
-
-    public void setMating(boolean mating)
-    {
-        this.isMating = mating;
-    }
-
-    public void setPlaying(boolean playing)
-    {
-        this.isPlaying = playing;
-    }
-
-    public boolean isPlaying()
-    {
-        return this.isPlaying;
-    }
-    */
-
     @Override
     public void setRevengeTarget(EntityLivingBase livingBase)
     {
@@ -441,9 +425,9 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     }
 
     @Override
-    public void setCustomer(EntityPlayer p_70932_1_)
+    public void setCustomer(EntityPlayer player)
     {
-        this.buyingPlayer = p_70932_1_;
+        this.buyingPlayer = player;
     }
 
     @Override
@@ -510,7 +494,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     }
 
     @Override
-    public MerchantRecipeList getRecipes(EntityPlayer p_70934_1_)
+    public MerchantRecipeList getRecipes(EntityPlayer player)
     {
         if (this.buyingList == null)
         {
@@ -546,7 +530,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
 
         if (this.isChild())
         {
-            f = (float) ((double) f - 0.81D);
+            f = (float) (f - 0.81D);
         }
 
         return f;
@@ -580,7 +564,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
             double d1 = this.rand.nextGaussian() * 0.02D;
             double d2 = this.rand.nextGaussian() * 0.02D;
             this.world.spawnParticle(particleType, this.posX + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width,
-                this.posY + 1.0D + (double) (this.rand.nextFloat() * this.height), this.posZ + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width, d0, d1, d2, new int[0]);
+                this.posY + 1.0D + (double) (this.rand.nextFloat() * this.height), this.posZ + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width, d0, d1, d2);
         }
     }
 
@@ -595,7 +579,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     public EntityAlienVillager createChild(EntityAgeable ageable)
     {
         EntityAlienVillager entityvillager = new EntityAlienVillager(this.world);
-        entityvillager.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entityvillager)), (IEntityLivingData) null);
+        entityvillager.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entityvillager)), null);
         return entityvillager;
     }
 
@@ -624,7 +608,7 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
         {
             EntityWitch entitywitch = new EntityEvolvedWitch(this.world);
             entitywitch.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
-            entitywitch.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entitywitch)), (IEntityLivingData) null);
+            entitywitch.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entitywitch)), null);
             entitywitch.setNoAI(this.isAIDisabled());
 
             if (this.hasCustomName())
@@ -636,11 +620,6 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
             this.world.spawnEntity(entitywitch);
             this.setDead();
         }
-    }
-
-    public InventoryBasic getVillagerInventory()
-    {
-        return this.villagerInventory;
     }
 
     @Override
@@ -666,45 +645,6 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     private boolean canVillagerPickupItem(Item itemIn)
     {
         return itemIn == Items.BREAD || itemIn == Items.POTATO || itemIn == Items.CARROT || itemIn == Items.WHEAT || itemIn == Items.WHEAT_SEEDS;
-    }
-
-    public boolean func_175553_cp()
-    {
-        return this.hasEnoughItems(1);
-    }
-
-    public boolean canAbondonItems()
-    {
-        return this.hasEnoughItems(2);
-    }
-
-    public boolean func_175557_cr()
-    {
-        return !this.hasEnoughItems(5);
-    }
-
-    private boolean hasEnoughItems(int multiplier)
-    {
-        for (int i = 0; i < this.villagerInventory.getSizeInventory(); ++i)
-        {
-            ItemStack itemstack = this.villagerInventory.getStackInSlot(i);
-
-            if (!itemstack.isEmpty())
-            {
-                if (itemstack.getItem() == Items.BREAD && itemstack.getCount() >= 3 * multiplier || itemstack.getItem() == Items.POTATO && itemstack.getCount() >= 12 * multiplier
-                    || itemstack.getItem() == Items.CARROT && itemstack.getCount() >= 12 * multiplier)
-                {
-                    return true;
-                }
-
-                if (itemstack.getItem() == Items.WHEAT && itemstack.getCount() >= 9 * multiplier)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     @Override
@@ -776,18 +716,18 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
         public EntityAlienVillager.PriceInfo buyingPriceInfo;
         public ItemStack sellingItemstack;
 
-        public ItemAndEmeraldToItem(Item p_i45813_1_, EntityAlienVillager.PriceInfo p_i45813_2_, Item p_i45813_3_)
+        public ItemAndEmeraldToItem(Item buyingItem, EntityAlienVillager.PriceInfo priceInfo, Item sellingItem)
         {
-            this.buyingItemStack = new ItemStack(p_i45813_1_);
-            this.buyingPriceInfo = p_i45813_2_;
-            this.sellingItemstack = new ItemStack(p_i45813_3_);
+            this.buyingItemStack = new ItemStack(buyingItem);
+            this.buyingPriceInfo = priceInfo;
+            this.sellingItemstack = new ItemStack(sellingItem);
         }
 
-        public ItemAndEmeraldToItem(ItemStack p_i45813_1_, EntityAlienVillager.PriceInfo p_i45813_2_, ItemStack p_i45813_3_)
+        public ItemAndEmeraldToItem(ItemStack buyingItem, EntityAlienVillager.PriceInfo priceInfo, ItemStack sellingItem)
         {
-            this.buyingItemStack = p_i45813_1_;
-            this.buyingPriceInfo = p_i45813_2_;
-            this.sellingItemstack = p_i45813_3_;
+            this.buyingItemStack = buyingItem;
+            this.buyingPriceInfo = priceInfo;
+            this.sellingItemstack = sellingItem;
         }
 
         @Override
@@ -846,15 +786,15 @@ public class EntityAlienVillager extends EntityAgeable implements IMerchant, INp
     public static class PriceInfo extends Tuple<Integer, Integer>
     {
 
-        public PriceInfo(int p_i45810_1_, int p_i45810_2_)
+        public PriceInfo(int min, int max)
         {
-            super(Integer.valueOf(p_i45810_1_), Integer.valueOf(p_i45810_2_));
+            super(min, max);
         }
 
         public int getPrice(Random rand)
         {
-            return ((Integer) this.getFirst()).intValue() >= ((Integer) this.getSecond()).intValue() ? ((Integer) this.getFirst()).intValue()
-                : ((Integer) this.getFirst()).intValue() + rand.nextInt(((Integer) this.getSecond()).intValue() - ((Integer) this.getFirst()).intValue() + 1);
+            return this.getFirst() >= this.getSecond() ? this.getFirst()
+                : this.getFirst() + rand.nextInt(this.getSecond() - this.getFirst() + 1);
         }
     }
 }

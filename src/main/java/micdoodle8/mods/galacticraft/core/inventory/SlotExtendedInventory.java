@@ -31,14 +31,9 @@ public class SlotExtendedInventory extends Slot
     @Override
     public boolean isItemValid(ItemStack itemstack)
     {
-        int gearID = GalacticraftRegistry.findMatchingGearID(itemstack, getTypeFromSlot());
+        int gearID = GalacticraftRegistry.findMatchingGearID(itemstack, this.getTypeFromSlot());
 
-        if (gearID >= 0)
-        {
-            return true;
-        }
-
-        return false;
+        return gearID >= 0;
     }
 
     private EnumExtendedInventorySlot getTypeFromSlot()

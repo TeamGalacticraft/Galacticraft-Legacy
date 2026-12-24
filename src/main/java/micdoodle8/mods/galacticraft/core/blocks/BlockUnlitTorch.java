@@ -7,15 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -45,7 +41,7 @@ public class BlockUnlitTorch extends BlockTorchBase implements IOxygenReliantBlo
     public Block litVersion;
     public Block unlitVersion;
     public Block fallback;
-    public static HashMap<Block, Block> registeredTorches = new HashMap<>();
+    public static final Map<Block, Block> registeredTorches = new HashMap<>();
 
     public BlockUnlitTorch(boolean lit, String assetName)
     {
@@ -132,15 +128,7 @@ public class BlockUnlitTorch extends BlockTorchBase implements IOxygenReliantBlo
             EnumFacing enumfacing = state.getValue(FACING);
             EnumFacing.Axis enumfacingAxis = enumfacing.getAxis();
             EnumFacing enumfacing1 = enumfacing.getOpposite();
-            boolean flag = false;
-
-            if (enumfacingAxis.isHorizontal() && !worldIn.isSideSolid(pos.offset(enumfacing1), enumfacing, true))
-            {
-                flag = true;
-            } else if (enumfacingAxis.isVertical() && !this.canPlaceOn(worldIn, pos.offset(enumfacing1)))
-            {
-                flag = true;
-            }
+            boolean flag = enumfacingAxis.isHorizontal() && !worldIn.isSideSolid(pos.offset(enumfacing1), enumfacing, true) || enumfacingAxis.isVertical() && !this.canPlaceOn(worldIn, pos.offset(enumfacing1));
 
             if (flag)
             {
@@ -185,17 +173,17 @@ public class BlockUnlitTorch extends BlockTorchBase implements IOxygenReliantBlo
         if (enumfacing.getAxis().isHorizontal())
         {
             EnumFacing enumfacing1 = enumfacing.getOpposite();
-            worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, d0 + d4 * (double) enumfacing1.getXOffset(), d1 + d3, d2 + d4 * (double) enumfacing1.getZOffset(), 0.0D, 0.0D, 0.0D, new int[0]);
+            worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, d0 + d4 * (double) enumfacing1.getXOffset(), d1 + d3, d2 + d4 * (double) enumfacing1.getZOffset(), 0.0D, 0.0D, 0.0D);
             if (this == GCBlocks.unlitTorchLit)
             {
-                worldIn.spawnParticle(EnumParticleTypes.FLAME, d0 + d4 * (double) enumfacing1.getXOffset(), d1 + d3, d2 + d4 * (double) enumfacing1.getZOffset(), 0.0D, 0.0D, 0.0D, new int[0]);
+                worldIn.spawnParticle(EnumParticleTypes.FLAME, d0 + d4 * (double) enumfacing1.getXOffset(), d1 + d3, d2 + d4 * (double) enumfacing1.getZOffset(), 0.0D, 0.0D, 0.0D);
             }
         } else
         {
-            worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, d0, d1, d2, 0.0D, 0.0D, 0.0D, new int[0]);
+            worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, d0, d1, d2, 0.0D, 0.0D, 0.0D);
             if (this == GCBlocks.unlitTorchLit)
             {
-                worldIn.spawnParticle(EnumParticleTypes.FLAME, d0, d1, d2, 0.0D, 0.0D, 0.0D, new int[0]);
+                worldIn.spawnParticle(EnumParticleTypes.FLAME, d0, d1, d2, 0.0D, 0.0D, 0.0D);
             }
         }
     }
@@ -223,7 +211,7 @@ public class BlockUnlitTorch extends BlockTorchBase implements IOxygenReliantBlo
     @Override
     public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
     {
-        ArrayList<ItemStack> ret = new ArrayList<ItemStack>();
+        List<ItemStack> ret = new ArrayList<>();
         ret.add(new ItemStack(this.litVersion));
         return ret;
     }
@@ -231,8 +219,7 @@ public class BlockUnlitTorch extends BlockTorchBase implements IOxygenReliantBlo
     @Override
     protected BlockStateContainer createBlockState()
     {
-        return new BlockStateContainer(this, new IProperty[]
-        {FACING});
+        return new BlockStateContainer(this, FACING);
     }
 
     @Override

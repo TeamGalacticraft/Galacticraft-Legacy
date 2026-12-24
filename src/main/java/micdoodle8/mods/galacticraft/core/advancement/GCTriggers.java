@@ -32,7 +32,7 @@ public class GCTriggers
         @Override
         public ICriterionInstance deserializeInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext)
         {
-            return new Instance(getId())
+            return new Instance(this.getId())
             {
 
                 @Override
@@ -42,7 +42,7 @@ public class GCTriggers
                     {
                         if (((EntitySpaceshipBase) player.getRidingEntity()).launchPhase >= EntitySpaceshipBase.EnumLaunchPhase.LAUNCHED.ordinal())
                         {
-                            return player.getRidingEntity().getPassengers().size() >= 1 && player.getRidingEntity().getPassengers().get(0) instanceof EntityPlayerMP;
+                            return !player.getRidingEntity().getPassengers().isEmpty() && player.getRidingEntity().getPassengers().get(0) instanceof EntityPlayerMP;
                         }
                     }
                     return false;
@@ -56,9 +56,8 @@ public class GCTriggers
         @Override
         public ICriterionInstance deserializeInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext)
         {
-            return new Instance(getId())
+            return new Instance(this.getId())
             {
-
                 @Override
                 public boolean test(EntityPlayerMP player)
                 {
@@ -77,7 +76,7 @@ public class GCTriggers
         @Override
         public ICriterionInstance deserializeInstance(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext)
         {
-            return new Instance(getId())
+            return new Instance(this.getId())
             {
 
                 @Override
@@ -94,12 +93,12 @@ public class GCTriggers
         Method register = null;
         try
         {
-            Class clazz = CriteriaTriggers.class;
+            Class<?> clazz = CriteriaTriggers.class;
             Method[] mm = clazz.getDeclaredMethods();
             for (Method m : mm)
             {
                 Class<?>[] params = m.getParameterTypes();
-                if (params != null && params.length == 1 && params[0] == ICriterionTrigger.class)
+                if (params.length == 1 && params[0] == ICriterionTrigger.class)
                 {
                     register = m;
                     break;

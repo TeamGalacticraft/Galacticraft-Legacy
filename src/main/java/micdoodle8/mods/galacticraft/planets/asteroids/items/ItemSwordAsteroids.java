@@ -26,7 +26,7 @@ import net.minecraft.world.World;
 public class ItemSwordAsteroids extends ItemSword implements ISortableItem, GCRarity
 {
 
-    private double attackDamageD;
+    private final double attackDamageD;
 
     public ItemSwordAsteroids(String assetName)
     {

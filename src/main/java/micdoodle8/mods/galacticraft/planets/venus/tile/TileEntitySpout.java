@@ -26,18 +26,18 @@ public class TileEntitySpout extends TileEntity implements ITickable
     {
         if (this.world.isRemote)
         {
-            if (rand.nextInt(400) == 0)
+            if (this.rand.nextInt(400) == 0)
             {
                 IBlockState stateAbove = this.world.getBlockState(this.getPos().up());
                 if (stateAbove.getBlock().isAir(this.world.getBlockState(this.getPos().up()), this.world, this.getPos().up()))
                 {
-                    double posX = (double) pos.getX() + 0.45 + rand.nextDouble() * 0.1;
-                    double posY = (double) pos.getY() + 1.0;
-                    double posZ = (double) pos.getZ() + 0.45 + rand.nextDouble() * 0.1;
-                    for (int i = 0; i < 4 + rand.nextInt(4); ++i)
+                    double posX = (double) this.pos.getX() + 0.45 + this.rand.nextDouble() * 0.1;
+                    double posY = (double) this.pos.getY() + 1.0;
+                    double posZ = (double) this.pos.getZ() + 0.45 + this.rand.nextDouble() * 0.1;
+                    for (int i = 0; i < 4 + this.rand.nextInt(4); ++i)
                     {
                         GalacticraftPlanets.spawnParticle("acidVapor", new Vector3(posX, posY, posZ),
-                            new Vector3(rand.nextDouble() * 0.5 - 0.25, rand.nextDouble() * 0.5 + 0.5, rand.nextDouble() * 0.5 - 0.25));
+                            new Vector3(this.rand.nextDouble() * 0.5 - 0.25, this.rand.nextDouble() * 0.5 + 0.5, this.rand.nextDouble() * 0.5 - 0.25));
                     }
                 }
             }

@@ -29,7 +29,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 public class NetworkHelper
 {
 
-    public static EnumSet<EnumFacing> getDirections(TileEntity tileEntity, NetworkType type)
+    public static Set<EnumFacing> getDirections(TileEntity tileEntity, NetworkType type)
     {
         EnumSet<EnumFacing> possibleSides = EnumSet.noneOf(EnumFacing.class);
 
@@ -54,9 +54,9 @@ public class NetworkHelper
      * @return A list of networks from all specified sides. There will be no
      *         repeated ElectricityNetworks and it will never return null.
      */
-    public static Set<IElectricityNetwork> getNetworksFromMultipleSides(TileEntity tileEntity, EnumSet<EnumFacing> approachingDirection)
+    public static Set<IElectricityNetwork> getNetworksFromMultipleSides(TileEntity tileEntity, Set<EnumFacing> approachingDirection)
     {
-        final Set<IElectricityNetwork> connectedNetworks = new HashSet<IElectricityNetwork>();
+        final Set<IElectricityNetwork> connectedNetworks = new HashSet<>();
 
         BlockVec3 tileVec = new BlockVec3(tileEntity);
         for (EnumFacing side : EnumFacing.VALUES)
@@ -88,25 +88,22 @@ public class NetworkHelper
      */
     public static IElectricityNetwork getElectricalNetworkFromTileEntity(TileEntity tileEntity, EnumFacing approachDirection)
     {
-        if (tileEntity != null)
+        if (tileEntity instanceof INetworkProvider)
         {
-            if (tileEntity instanceof INetworkProvider)
+            if (tileEntity instanceof IConnector)
             {
-                if (tileEntity instanceof IConnector)
-                {
-                    if (((IConnector) tileEntity).canConnect(approachDirection.getOpposite(), NetworkType.POWER))
-                    {
-                        if (((INetworkProvider) tileEntity).getNetwork() instanceof IElectricityNetwork)
-                        {
-                            return (IElectricityNetwork) ((INetworkProvider) tileEntity).getNetwork();
-                        }
-                    }
-                } else
+                if (((IConnector) tileEntity).canConnect(approachDirection.getOpposite(), NetworkType.POWER))
                 {
                     if (((INetworkProvider) tileEntity).getNetwork() instanceof IElectricityNetwork)
                     {
                         return (IElectricityNetwork) ((INetworkProvider) tileEntity).getNetwork();
                     }
+                }
+            } else
+            {
+                if (((INetworkProvider) tileEntity).getNetwork() instanceof IElectricityNetwork)
+                {
+                    return (IElectricityNetwork) ((INetworkProvider) tileEntity).getNetwork();
                 }
             }
         }
@@ -116,58 +113,26 @@ public class NetworkHelper
 
     public static FluidNetwork getFluidNetworkFromTile(TileEntity tileEntity, EnumFacing approachDirection)
     {
-        if (tileEntity != null)
+        if (tileEntity instanceof INetworkProvider)
         {
-            if (tileEntity instanceof INetworkProvider)
+            if (tileEntity instanceof IConnector)
             {
-                if (tileEntity instanceof IConnector)
-                {
-                    if (((IConnector) tileEntity).canConnect(approachDirection.getOpposite(), NetworkType.FLUID))
-                    {
-                        if (((INetworkProvider) tileEntity).getNetwork() instanceof FluidNetwork)
-                        {
-                            return (FluidNetwork) ((INetworkProvider) tileEntity).getNetwork();
-                        }
-                    }
-                } else
+                if (((IConnector) tileEntity).canConnect(approachDirection.getOpposite(), NetworkType.FLUID))
                 {
                     if (((INetworkProvider) tileEntity).getNetwork() instanceof FluidNetwork)
                     {
                         return (FluidNetwork) ((INetworkProvider) tileEntity).getNetwork();
                     }
                 }
+            } else
+            {
+                if (((INetworkProvider) tileEntity).getNetwork() instanceof FluidNetwork)
+                {
+                    return (FluidNetwork) ((INetworkProvider) tileEntity).getNetwork();
+                }
             }
         }
 
         return null;
     }
-
-//    public static IHydrogenNetwork getHydrogenNetworkFromTileEntity(TileEntity tileEntity, EnumFacing approachDirection)
-//    {
-//        if (tileEntity != null)
-//        {
-//            if (tileEntity instanceof INetworkProvider)
-//            {
-//                if (tileEntity instanceof IConnector)
-//                {
-//                    if (((IConnector) tileEntity).canConnect(approachDirection.getOpposite(), NetworkType.HYDROGEN))
-//                    {
-//                        if (((INetworkProvider) tileEntity).getNetwork() instanceof IHydrogenNetwork)
-//                        {
-//                            return (IHydrogenNetwork) ((INetworkProvider) tileEntity).getNetwork();
-//                        }
-//                    }
-//                }
-//                else
-//                {
-//                    if (((INetworkProvider) tileEntity).getNetwork() instanceof IHydrogenNetwork)
-//                    {
-//                        return (IHydrogenNetwork) ((INetworkProvider) tileEntity).getNetwork();
-//                    }
-//                }
-//            }
-//        }
-//
-//        return null;
-//    }
 }

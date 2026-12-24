@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity
 {
 
-    public static final String[] names =
+    public static final String[] NAMES =
     {"tier1engine", // 0
             "tier1booster"}; // 1
 
@@ -40,7 +40,7 @@ public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack itemStack)
     {
-        return this.getTranslationKey() + "." + ItemRocketEngineGC.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + ItemRocketEngineGC.NAMES[itemStack.getItemDamage()];
     }
 
     @Override
@@ -48,7 +48,7 @@ public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemRocketEngineGC.names.length; i++)
+            for (int i = 0; i < ItemRocketEngineGC.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }

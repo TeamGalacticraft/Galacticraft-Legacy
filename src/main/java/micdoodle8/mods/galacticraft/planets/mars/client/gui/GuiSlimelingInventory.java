@@ -55,12 +55,6 @@ public class GuiSlimelingInventory extends GuiContainer
     }
 
     @Override
-    public boolean doesGuiPauseGame()
-    {
-        return false;
-    }
-
-    @Override
     protected void actionPerformed(GuiButton par1GuiButton)
     {
         if (par1GuiButton.enabled)
@@ -112,11 +106,11 @@ public class GuiSlimelingInventory extends GuiContainer
         this.drawTexturedModalRect(var5 + this.xSize - 15, var6 + 9, 176, 0, 9, 9);
         this.drawTexturedModalRect(var5 + this.xSize - 15, var6 + 22, 185, 0, 9, 9);
         this.drawTexturedModalRect(var5 + this.xSize - 15, var6 + 35, 194, 0, 9, 9);
-        String str = "" + Math.round(this.slimeling.getColorRed() * 1000) / 10.0F + "% ";
+        String str = Math.round(this.slimeling.getColorRed() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, var5 + this.xSize - 15 - this.fontRenderer.getStringWidth(str), var6 + 10, ColorUtil.to32BitColor(255, 255, 0, 0));
-        str = "" + Math.round(this.slimeling.getColorGreen() * 1000) / 10.0F + "% ";
+        str = Math.round(this.slimeling.getColorGreen() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, var5 + this.xSize - 15 - this.fontRenderer.getStringWidth(str), var6 + 23, ColorUtil.to32BitColor(255, 0, 255, 0));
-        str = "" + Math.round(this.slimeling.getColorBlue() * 1000) / 10.0F + "% ";
+        str = Math.round(this.slimeling.getColorBlue() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, var5 + this.xSize - 15 - this.fontRenderer.getStringWidth(str), var6 + 36, ColorUtil.to32BitColor(255, 0, 0, 255));
 
         this.mc.renderEngine.bindTexture(GuiSlimelingInventory.slimelingPanelGui);
@@ -127,7 +121,7 @@ public class GuiSlimelingInventory extends GuiContainer
 
         ItemStack stack = this.slimeling.slimelingInventory.getStackInSlot(1);
 
-        if (stack != null && stack.getItem() == MarsItems.marsItemBasic && stack.getItemDamage() == 4)
+        if (stack.getItem() == MarsItems.marsItemBasic && stack.getItemDamage() == 4)
         {
             int offsetX = 7;
             int offsetY = 53;

@@ -10,11 +10,8 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity
+public class ItemBlockCargoLoader extends ItemBlockDesc
 {
-
     public ItemBlockCargoLoader(Block block)
     {
         super(block);
@@ -25,7 +22,7 @@ public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        String name = "";
+        String name;
 
         if (par1ItemStack.getItemDamage() < 4)
         {

@@ -76,9 +76,9 @@ public class GCEntityPlayerMP extends EntityPlayerMP
     }
 
     @Override
-    public void knockBack(Entity p_70653_1_, float p_70653_2_, double impulseX, double impulseZ)
+    public void knockBack(Entity entity, float strength, double impulseX, double impulseZ)
     {
-        GalacticraftCore.proxy.player.knockBack(this, p_70653_1_, p_70653_2_, impulseX, impulseZ);
+        GalacticraftCore.proxy.player.knockBack(this, entity, strength, impulseX, impulseZ);
     }
 
     @Override

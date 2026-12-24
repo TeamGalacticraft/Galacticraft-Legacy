@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
 public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
 {
-    public static final String[] names = { "wheel", // 0
+    public static final String[] NAMES = { "wheel", // 0
             "seat", // 1
             "storage" }; // 2
 
@@ -38,7 +38,7 @@ public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack itemStack)
     {
-        return this.getTranslationKey() + "." + ItemBuggyMaterial.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + ItemBuggyMaterial.NAMES[itemStack.getItemDamage()];
     }
 
     @Override
@@ -46,7 +46,7 @@ public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemBuggyMaterial.names.length; i++)
+            for (int i = 0; i < ItemBuggyMaterial.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }

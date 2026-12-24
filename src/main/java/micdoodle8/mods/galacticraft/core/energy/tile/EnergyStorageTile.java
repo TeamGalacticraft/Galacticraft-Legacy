@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.energy.tile;
 
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.power.EnergySource;
 import micdoodle8.mods.galacticraft.api.power.EnergySource.EnergySourceAdjacent;
 import micdoodle8.mods.galacticraft.api.power.IEnergyHandlerGC;
@@ -26,6 +27,7 @@ public abstract class EnergyStorageTile extends TileEntityAdvanced implements IE
 
     @NetworkedField(targetSide = Side.CLIENT) 
     public EnergyStorage storage = new EnergyStorage(STANDARD_CAPACITY, 10);
+    @Setter
     public int tierGC = 1;
     @NetworkedField(targetSide = Side.CLIENT) 
     public int poweredByTierGC = 1;
@@ -114,7 +116,7 @@ public abstract class EnergyStorageTile extends TileEntityAdvanced implements IE
     @Override
     public float receiveElectricity(EnumFacing from, float receive, int tier, boolean doReceive)
     {
-        this.poweredByTierGC = (tier < 6) ? tier : 6;
+        this.poweredByTierGC = Math.min(tier, 6);
         return this.storage.receiveEnergyGC(receive, !doReceive);
     }
 
@@ -142,8 +144,4 @@ public abstract class EnergyStorageTile extends TileEntityAdvanced implements IE
         return this.tierGC;
     }
 
-    public void setTierGC(int newTier)
-    {
-        this.tierGC = newTier;
-    }
 }

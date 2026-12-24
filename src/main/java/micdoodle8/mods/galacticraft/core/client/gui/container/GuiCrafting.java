@@ -28,7 +28,7 @@ public class GuiCrafting extends GuiContainerGC
 
     private static final ResourceLocation craftingTableGuiTextures = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/crafting_table.png");
     TileEntityCrafting tile;
-    List<String> memorySlotDesc = new ArrayList<String>();
+    List<String> memorySlotDesc = new ArrayList<>();
 
     public GuiCrafting(InventoryPlayer playerInv, TileEntityCrafting tile)
     {
@@ -42,15 +42,15 @@ public class GuiCrafting extends GuiContainerGC
         super.initGui();
         ItemStack mem = this.tile.getMemoryHeld();
         boolean memoryStored = !mem.isEmpty();
-        memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
-        this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 123, (this.height - this.ySize) / 2 + 59, 18, 18, memorySlotDesc, this.width, this.height, this));
+        this.memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
+        this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 123, (this.height - this.ySize) / 2 + 59, 18, 18, this.memorySlotDesc, this.width, this.height, this));
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY)
     {
-        this.fontRenderer.drawString(I18n.format("container.crafting", new Object[0]), 28, 6, 4210752);
-        this.fontRenderer.drawString(I18n.format("container.inventory", new Object[0]), 8, this.ySize - 96 + 2, 4210752);
+        this.fontRenderer.drawString(I18n.format("container.crafting"), 28, 6, 4210752);
+        this.fontRenderer.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
     @Override
@@ -64,9 +64,9 @@ public class GuiCrafting extends GuiContainerGC
 
         ItemStack mem = this.tile.getMemoryHeld();
         boolean memoryStored = !mem.isEmpty();
-        memorySlotDesc.clear();
-        memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
-        if (mem != null && !mem.isEmpty())
+        this.memorySlotDesc.clear();
+        this.memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
+        if (!mem.isEmpty())
             this.itemRender.renderItemAndEffectIntoGUI(mem, i + 124, j + 59);
     }
 }

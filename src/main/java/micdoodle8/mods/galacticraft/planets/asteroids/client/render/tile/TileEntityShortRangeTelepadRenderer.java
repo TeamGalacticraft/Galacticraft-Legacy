@@ -67,7 +67,7 @@ public class TileEntityShortRangeTelepadRenderer extends TileEntitySpecialRender
             GlStateManager.shadeModel(GL11.GL_FLAT);
         }
 
-        updateModels();
+        this.updateModels();
 
         GlStateManager.translate((float) x + 0.5F, (float) y, (float) z + 0.5F);
 

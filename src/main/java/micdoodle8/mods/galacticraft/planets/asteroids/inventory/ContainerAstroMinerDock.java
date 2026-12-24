@@ -21,7 +21,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerAstroMinerDock extends Container
 {
 
-    private TileEntityMinerBase tileEntity;
+    private final TileEntityMinerBase tileEntity;
 
     public ContainerAstroMinerDock(InventoryPlayer par1InventoryPlayer, IInventory tile)
     {

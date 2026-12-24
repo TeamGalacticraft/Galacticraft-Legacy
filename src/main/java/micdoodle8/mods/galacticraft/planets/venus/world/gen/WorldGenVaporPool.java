@@ -46,7 +46,7 @@ public class WorldGenVaporPool extends WorldGenerator
                     if (distance <= radiusSq)
                     {
                         BlockPos pos = new BlockPos(poolX + position.getX(), poolY + position.getY(), poolZ + position.getZ());
-                        worldIn.setBlockState(pos, distance >= radiusSq - 16 ? venusSoft : (poolY <= 0 ? VenusBlocks.sulphuricAcid.getDefaultState() : Blocks.AIR.getDefaultState()),
+                        worldIn.setBlockState(pos, distance >= radiusSq - 16 ? venusSoft : poolY <= 0 ? VenusBlocks.sulphuricAcid.getDefaultState() : Blocks.AIR.getDefaultState(),
                             distance == radiusSq ? 3 : 2);
                     }
                 }

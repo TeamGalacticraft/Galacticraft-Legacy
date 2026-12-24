@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import micdoodle8.mods.galacticraft.api.entity.*;
 import micdoodle8.mods.galacticraft.api.tile.ILandingPadAttachable;
@@ -178,9 +179,9 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 	}
 
 	@Override
-	public HashSet<ILandingPadAttachable> getConnectedTiles()
+	public Set<ILandingPadAttachable> getConnectedTiles()
 	{
-		HashSet<ILandingPadAttachable> connectedTiles = new HashSet<>();
+		Set<ILandingPadAttachable> connectedTiles = new HashSet<>();
 
 		for (int x = this.getPos().getX() - 1; x < this.getPos().getX() + 2; x++)
 		{
@@ -197,7 +198,7 @@ public class TileEntityLandingPad extends TileEntityMulti implements IMultiBlock
 		return connectedTiles;
 	}
 
-	private void testConnectedTile(int x, int z, HashSet<ILandingPadAttachable> connectedTiles)
+	private void testConnectedTile(int x, int z, Set<ILandingPadAttachable> connectedTiles)
 	{
 		BlockPos testPos = new BlockPos(x, this.getPos().getY(), z);
 		if (!this.world.isBlockLoaded(testPos, false))

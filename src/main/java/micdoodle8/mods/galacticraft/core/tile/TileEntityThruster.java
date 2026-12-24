@@ -14,12 +14,6 @@ import net.minecraft.world.World;
 
 public class TileEntityThruster extends TileEntity
 {
-//    @Override
-//    public boolean canUpdate()
-//    {
-//        return false;
-//    }
-
     @Override
     public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate)
     {

@@ -34,9 +34,8 @@ public class EntityEvolvedZombie extends EntityZombie implements IEntityBreathab
 {
 
     private static final DataParameter<Float> SPIN_PITCH = EntityDataManager.createKey(EntityEvolvedZombie.class, DataSerializers.FLOAT);
-    private int conversionTime = 0;
-    private float tumbling = 0F;
-    private float tumbleAngle = 0F;
+    private float tumbling;
+    private float tumbleAngle;
 
     public EntityEvolvedZombie(World par1World)
     {
@@ -174,7 +173,7 @@ public class EntityEvolvedZombie extends EntityZombie implements IEntityBreathab
 
         // Drop copper ingot as semi-rare drop if player hit and if dropping
         // rotten flesh (50% chance)
-        if (wasRecentlyHit && (ConfigManagerCore.challengeMobDropsAndSpawning) && j > 0 && this.rand.nextInt(6) <= (lootingModifier + 1) / 2)
+        if (wasRecentlyHit && ConfigManagerCore.challengeMobDropsAndSpawning && j > 0 && this.rand.nextInt(6) <= (lootingModifier + 1) / 2)
             this.entityDropItem(new ItemStack(GCItems.basicItem, 1, 3), 0.0F);
 
         if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.02F)

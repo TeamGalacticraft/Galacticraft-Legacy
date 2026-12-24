@@ -23,11 +23,12 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+@SuppressWarnings("unused")
 public class GCEntityOtherPlayerMP extends EntityOtherPlayerMP
 {
 
-    private boolean checkedCape = false;
-    private ResourceLocation galacticraftCape = null;
+    private boolean checkedCape;
+    private ResourceLocation galacticraftCape;
 
     public GCEntityOtherPlayerMP(World par1World, GameProfile profile)
     {
@@ -52,9 +53,9 @@ public class GCEntityOtherPlayerMP extends EntityOtherPlayerMP
             this.checkedCape = true;
         }
 
-        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && galacticraftCape != null)
+        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && this.galacticraftCape != null)
         {
-            return galacticraftCape;
+            return this.galacticraftCape;
         }
 
         return vanillaCape;
@@ -76,7 +77,7 @@ public class GCEntityOtherPlayerMP extends EntityOtherPlayerMP
     {
         if (EventHandlerClient.sneakRenderOverride && !(this.world.provider instanceof IZeroGDimension))
         {
-            if (this.onGround && this.inventory.getCurrentItem() != null && this.inventory.getCurrentItem().getItem() instanceof IHoldableItem
+            if (this.onGround && !this.inventory.getCurrentItem().isEmpty() && this.inventory.getCurrentItem().getItem() instanceof IHoldableItem
                 && !(this.getRidingEntity() instanceof ICameraZoomEntity))
             {
                 IHoldableItem holdableItem = (IHoldableItem) this.inventory.getCurrentItem().getItem();

@@ -47,8 +47,6 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 
 public class PlayerClient implements IPlayerClient
 {
-
-    private boolean saveSneak;
     private double downMot2;
     public static boolean startup;
 
@@ -146,7 +144,7 @@ public class PlayerClient implements IPlayerClient
         {
             player.limbSwing -= adjust;
         }
-        player.limbSwingAmount *= 0.9;
+        player.limbSwingAmount *= 0.9f;
     }
 
     @Override

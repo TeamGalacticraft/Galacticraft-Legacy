@@ -46,7 +46,7 @@ public class EntityWebShot extends Entity implements IProjectile
         this.setPosition(x, y, z);
     }
 
-    public EntityWebShot(World worldIn, EntityLivingBase shooter, EntityLivingBase target, float p_i1755_4_, float p_i1755_5_)
+    public EntityWebShot(World worldIn, EntityLivingBase shooter, EntityLivingBase target, float velocity, float inaccuracy)
     {
         super(worldIn);
         this.shootingEntity = shooter;
@@ -60,7 +60,7 @@ public class EntityWebShot extends Entity implements IProjectile
         double d0 = target.posX - shooter.posX;
         double d1 = target.getEntityBoundingBox().minY + (double) (target.height / 3.0F) - this.posY;
         double d2 = target.posZ - shooter.posZ;
-        double d3 = (double) MathHelper.sqrt(d0 * d0 + d2 * d2);
+        double d3 = MathHelper.sqrt(d0 * d0 + d2 * d2);
 
         if (d3 >= 1.0E-7D)
         {
@@ -70,7 +70,7 @@ public class EntityWebShot extends Entity implements IProjectile
             double d5 = d2 / d3;
             this.setLocationAndAngles(shooter.posX + d4, this.posY, shooter.posZ + d5, f, f1);
             float f2 = (float) (d3 * 0.20000000298023224D);
-            this.shoot(d0, d1 + (double) f2, d2, p_i1755_4_, p_i1755_5_);
+            this.shoot(d0, d1 + f2, d2, velocity, inaccuracy);
         }
     }
 
@@ -86,13 +86,13 @@ public class EntityWebShot extends Entity implements IProjectile
 
         this.setSize(0.5F, 0.5F);
         this.setLocationAndAngles(shooter.posX, shooter.posY + (double) shooter.getEyeHeight(), shooter.posZ, shooter.rotationYaw, shooter.rotationPitch);
-        this.posX -= (double) (MathHelper.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F);
+        this.posX -= MathHelper.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F;
         this.posY -= 0.10000000149011612D;
-        this.posZ -= (double) (MathHelper.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F);
+        this.posZ -= MathHelper.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F;
         this.setPosition(this.posX, this.posY, this.posZ);
-        this.motionX = (double) (-MathHelper.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * MathHelper.cos(this.rotationPitch / Constants.RADIANS_TO_DEGREES));
-        this.motionZ = (double) (MathHelper.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * MathHelper.cos(this.rotationPitch / Constants.RADIANS_TO_DEGREES));
-        this.motionY = (double) (-MathHelper.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES));
+        this.motionX = -MathHelper.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * MathHelper.cos(this.rotationPitch / Constants.RADIANS_TO_DEGREES);
+        this.motionZ = MathHelper.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * MathHelper.cos(this.rotationPitch / Constants.RADIANS_TO_DEGREES);
+        this.motionY = -MathHelper.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES);
         this.shoot(this.motionX, this.motionY, this.motionZ, velocity * 1.5F, 1.0F);
     }
 
@@ -119,26 +119,26 @@ public class EntityWebShot extends Entity implements IProjectile
     public void shoot(double x, double y, double z, float velocity, float inaccuracy)
     {
         float f = MathHelper.sqrt(x * x + y * y + z * z);
-        x = x / (double) f;
-        y = y / (double) f;
-        z = z / (double) f;
+        x = x / f;
+        y = y / f;
+        z = z / f;
         x = x + this.rand.nextGaussian() * (double) (this.rand.nextBoolean() ? -1 : 1) * 0.007499999832361937D * (double) inaccuracy;
         y = y + this.rand.nextGaussian() * (double) (this.rand.nextBoolean() ? -1 : 1) * 0.007499999832361937D * (double) inaccuracy;
         z = z + this.rand.nextGaussian() * (double) (this.rand.nextBoolean() ? -1 : 1) * 0.007499999832361937D * (double) inaccuracy;
-        x = x * (double) velocity;
-        y = y * (double) velocity;
-        z = z * (double) velocity;
+        x = x * velocity;
+        y = y * velocity;
+        z = z * velocity;
         this.motionX = x;
         this.motionY = y;
         this.motionZ = z;
         float f1 = MathHelper.sqrt(x * x + z * z);
         this.prevRotationYaw = this.rotationYaw = (float) MathHelper.atan2(x, z) * Constants.RADIANS_TO_DEGREES;
-        this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(y, (double) f1) * Constants.RADIANS_TO_DEGREES;
+        this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(y, f1) * Constants.RADIANS_TO_DEGREES;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void setPositionAndRotationDirect(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean p_180426_10_)
+    public void setPositionAndRotationDirect(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean teleport)
     {
         this.setPosition(x, y, z);
         this.setRotation(yaw, pitch);
@@ -156,7 +156,7 @@ public class EntityWebShot extends Entity implements IProjectile
         {
             float f = MathHelper.sqrt(x * x + z * z);
             this.prevRotationYaw = this.rotationYaw = (float) MathHelper.atan2(x, z) * Constants.RADIANS_TO_DEGREES;
-            this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(y, (double) f) * Constants.RADIANS_TO_DEGREES;
+            this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(y, f) * Constants.RADIANS_TO_DEGREES;
             this.prevRotationPitch = this.rotationPitch;
             this.prevRotationYaw = this.rotationYaw;
             this.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
@@ -172,7 +172,7 @@ public class EntityWebShot extends Entity implements IProjectile
         {
             float f = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
             this.prevRotationYaw = this.rotationYaw = (float) MathHelper.atan2(this.motionX, this.motionZ) * Constants.RADIANS_TO_DEGREES;
-            this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(this.motionY, (double) f) * Constants.RADIANS_TO_DEGREES;
+            this.prevRotationPitch = this.rotationPitch = (float) MathHelper.atan2(this.motionY, f) * Constants.RADIANS_TO_DEGREES;
         }
 
         if (this.arrowShake > 0)
@@ -202,10 +202,8 @@ public class EntityWebShot extends Entity implements IProjectile
         double d0 = 0.0D;
         final double border = 0.3D;
 
-        for (int i = 0; i < list.size(); ++i)
+        for (Entity entity1 : list)
         {
-            Entity entity1 = (Entity) list.get(i);
-
             if (entity1.canBeCollidedWith() && (entity1 != this.shootingEntity || this.ticksInAir >= 5))
             {
                 AxisAlignedBB axisalignedbb1 = entity1.getEntityBoundingBox().grow(border, border, border);
@@ -229,7 +227,7 @@ public class EntityWebShot extends Entity implements IProjectile
             movingobjectposition = new RayTraceResult(entity);
         }
 
-        if (movingobjectposition != null && movingobjectposition.entityHit != null && movingobjectposition.entityHit instanceof EntityPlayer)
+        if (movingobjectposition != null && movingobjectposition.entityHit instanceof EntityPlayer)
         {
             EntityPlayer entityplayer = (EntityPlayer) movingobjectposition.entityHit;
 
@@ -261,9 +259,9 @@ public class EntityWebShot extends Entity implements IProjectile
                 }
             } else
             {
-                this.motionX = (double) ((float) (movingobjectposition.hitVec.x - this.posX));
-                this.motionY = (double) ((float) (movingobjectposition.hitVec.y - this.posY));
-                this.motionZ = (double) ((float) (movingobjectposition.hitVec.z - this.posZ));
+                this.motionX = (float) (movingobjectposition.hitVec.x - this.posX);
+                this.motionY = (float) (movingobjectposition.hitVec.y - this.posY);
+                this.motionZ = (float) (movingobjectposition.hitVec.z - this.posZ);
                 float f5 = MathHelper.sqrt(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
                 this.posX -= this.motionX / (double) f5 * 0.05000000074505806D;
                 this.posY -= this.motionY / (double) f5 * 0.05000000074505806D;
@@ -279,7 +277,7 @@ public class EntityWebShot extends Entity implements IProjectile
         float f3 = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
         this.rotationYaw = (float) MathHelper.atan2(this.motionX, this.motionZ) * Constants.RADIANS_TO_DEGREES;
 
-        for (this.rotationPitch = (float) MathHelper.atan2(this.motionY, (double) f3) * Constants.RADIANS_TO_DEGREES; this.rotationPitch - this.prevRotationPitch < -180.0F; this.prevRotationPitch -=
+        for (this.rotationPitch = (float) MathHelper.atan2(this.motionY, f3) * Constants.RADIANS_TO_DEGREES; this.rotationPitch - this.prevRotationPitch < -180.0F; this.prevRotationPitch -=
             360.0F)
         {
         }

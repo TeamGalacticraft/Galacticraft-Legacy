@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.tick;
 
-import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -22,8 +21,8 @@ import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 public class VenusTickHandlerServer
 {
 
-    private static List<SolarModuleNetwork> solarModuleNetworks = Lists.newArrayList();
-    public static LinkedList<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
+    private static final List<SolarModuleNetwork> solarModuleNetworks = new ArrayList<>();
+    public static final List<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
 
     public static void addSolarNetwork(SolarModuleNetwork network)
     {
@@ -47,19 +46,12 @@ public class VenusTickHandlerServer
 
         if (event.phase == Phase.END)
         {
-            for (SolarModuleNetwork network : new ArrayList<>(solarModuleNetworks))
-            {
-                if (network.getTransmitters().isEmpty())
-                {
-                    solarModuleNetworks.remove(network);
-                }
-            }
+            solarModuleNetworks.removeIf(network -> network.getTransmitters().isEmpty());
 
             int maxPasses = 10;
             while (!solarTransmitterUpdates.isEmpty())
             {
-                LinkedList<TileEntitySolarTransmitter> pass = new LinkedList<>();
-                pass.addAll(solarTransmitterUpdates);
+                List<TileEntitySolarTransmitter> pass = new LinkedList<>(solarTransmitterUpdates);
                 solarTransmitterUpdates.clear();
                 for (TileEntitySolarTransmitter newTile : pass)
                 {

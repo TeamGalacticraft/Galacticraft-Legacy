@@ -102,6 +102,7 @@ public class ItemUniversalWrench extends Item implements ISortableItem, GCRarity
         }
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public EnumActionResult onItemUseFirst(EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand)
     {
@@ -127,7 +128,7 @@ public class ItemUniversalWrench extends Item implements ISortableItem, GCRarity
             {
                 PropertyEnum<EnumFacing> property = (PropertyEnum<EnumFacing>) iProperty;
                 Collection<EnumFacing> values = property.getAllowedValues();
-                if (values.size() > 0)
+                if (!values.isEmpty())
                 {
                     boolean done = false;
                     EnumFacing currentFacing = state.getValue(property);

@@ -57,12 +57,6 @@ public class BlockMinerBase extends BlockTileGC implements IShiftDescription, IS
     }
 
     @Override
-    public int damageDropped(IBlockState state)
-    {
-        return 0;
-    }
-
-    @Override
     public int quantityDropped(IBlockState state, int fortune, Random random)
     {
         return 1;
@@ -89,7 +83,7 @@ public class BlockMinerBase extends BlockTileGC implements IShiftDescription, IS
     @Override
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand)
     {
-        return getStateFromMeta(0);
+        return this.getStateFromMeta(0);
     }
 
     @Override

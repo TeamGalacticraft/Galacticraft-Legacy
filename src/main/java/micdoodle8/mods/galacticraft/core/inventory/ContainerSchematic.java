@@ -10,11 +10,8 @@ package micdoodle8.mods.galacticraft.core.inventory;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.InventoryCraftResult;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicItem;
@@ -23,10 +20,9 @@ public class ContainerSchematic extends Container
 {
 
     public InventorySchematic craftMatrix = new InventorySchematic(this);
-    public IInventory craftResult = new InventoryCraftResult();
     private final World world;
 
-    public ContainerSchematic(InventoryPlayer par1InventoryPlayer, BlockPos pos)
+    public ContainerSchematic(InventoryPlayer par1InventoryPlayer)
     {
         this.world = par1InventoryPlayer.player.world;
         this.addSlotToContainer(new SlotSpecific(this.craftMatrix, 0, 80, 1, ISchematicItem.class));
@@ -80,7 +76,7 @@ public class ContainerSchematic extends Container
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par2)
     {
         ItemStack var3 = ItemStack.EMPTY;
-        final Slot var4 = (Slot) this.inventorySlots.get(par2);
+        final Slot var4 = this.inventorySlots.get(par2);
 
         if (var4 != null && var4.getHasStack())
         {

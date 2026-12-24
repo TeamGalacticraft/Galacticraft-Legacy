@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.client;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -34,8 +33,7 @@ import org.lwjgl.opengl.GL11;
 
 public class FootprintRenderer
 {
-
-    public static Map<Long, List<Footprint>> footprints = new ConcurrentHashMap<Long, List<Footprint>>();
+    public static final Map<Long, List<Footprint>> footprints = new ConcurrentHashMap<>();
     private static final ResourceLocation footprintTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/footprint.png");
 
     public static void renderFootprints(EntityPlayer player, float partialTicks)
@@ -143,7 +141,7 @@ public class FootprintRenderer
 
         if (footprintList == null)
         {
-            footprintList = new ArrayList<Footprint>();
+            footprintList = new ArrayList<>();
         }
 
         footprintList.add(new Footprint(footprint.dimension, footprint.position, footprint.rotation, footprint.owner, footprint.lightmapVal));
@@ -161,18 +159,10 @@ public class FootprintRenderer
 
         if (footprintList == null)
         {
-            footprintList = new ArrayList<Footprint>();
+            footprintList = new ArrayList<>();
         }
 
-        Iterator<Footprint> i = footprintList.iterator();
-        while (i.hasNext())
-        {
-            Footprint print = i.next();
-            if (!print.owner.equals(FMLClientHandler.instance().getClient().player.getName()))
-            {
-                i.remove();
-            }
-        }
+        footprintList.removeIf(print -> !print.owner.equals(FMLClientHandler.instance().getClient().player.getName()));
 
         footprintList.addAll(prints);
         footprints.put(chunkKey, footprintList);

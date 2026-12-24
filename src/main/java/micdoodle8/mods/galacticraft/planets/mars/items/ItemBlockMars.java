@@ -31,7 +31,7 @@ public class ItemBlockMars extends ItemBlock implements GCRarity
     @Override
     public String getTranslationKey(ItemStack itemstack)
     {
-        String name = "";
+        String name;
 
         switch (itemstack.getItemDamage())
         {

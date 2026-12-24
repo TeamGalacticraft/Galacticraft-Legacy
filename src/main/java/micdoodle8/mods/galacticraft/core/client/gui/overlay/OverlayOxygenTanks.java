@@ -21,7 +21,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
@@ -35,7 +34,7 @@ public class OverlayOxygenTanks extends Overlay
      */
     public static void renderOxygenTankIndicator(Minecraft mc, int heatLevel, int oxygenInTank1, int oxygenInTank2, boolean right, boolean top, boolean invalidThermal)
     {
-        ScaledResolution scaledresolution = ClientUtil.getScaledRes(mc, mc.displayWidth, mc.displayHeight);
+        ScaledResolution scaledresolution = new ScaledResolution(mc);
         int i = scaledresolution.getScaledWidth();
         int j = scaledresolution.getScaledHeight();
         mc.entityRenderer.setupOverlayRendering();
@@ -76,7 +75,7 @@ public class OverlayOxygenTanks extends Overlay
         }
         else
         {
-            topY = j - 57;
+            topY = j - 57d;
         }
 
         bottomY = topY + 46.5;

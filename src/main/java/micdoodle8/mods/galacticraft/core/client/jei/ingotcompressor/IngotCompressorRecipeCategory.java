@@ -85,7 +85,7 @@ public class IngotCompressorRecipeCategory implements IRecipeCategory<IRecipeWra
     @Override
     public void setRecipe(IRecipeLayout recipeLayout, IRecipeWrapper recipeWrapper, IIngredients ingredients)
     {
-        this.drawNothing = GalacticraftJEI.hidden.contains(recipeWrapper);
+        this.drawNothing = GalacticraftJEI.HIDDEN_WRAPPERS.contains(recipeWrapper);
         if (this.drawNothing)
             return;
 

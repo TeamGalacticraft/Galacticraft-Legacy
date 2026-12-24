@@ -43,8 +43,8 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
 {
 
     private IGridNetwork network;
-    public TileEntity[] adjacentConnections = null;
-    private int pullAmount;
+    public TileEntity[] adjacentConnections;
+    private final int pullAmount;
     private boolean validated = true;
 
     public TileEntityFluidTransmitter(String tileName, int pullAmount)
@@ -191,9 +191,9 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
 
                 if (tileEntity != null)
                 {
-                    if (tileEntity.getClass() == this.getClass() && tileEntity instanceof INetworkProvider && ((INetworkProvider) tileEntity).hasNetwork())
+                    if (tileEntity.getClass() == this.getClass() && ((INetworkProvider) tileEntity).hasNetwork())
                     {
-                        if (!(tileEntity instanceof ITransmitter) || (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType())))
+                        if (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType()))
                         {
                             if (!this.hasNetwork())
                             {

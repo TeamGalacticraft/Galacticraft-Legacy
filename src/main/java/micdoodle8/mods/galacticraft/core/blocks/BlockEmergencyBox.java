@@ -18,7 +18,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
@@ -68,7 +67,7 @@ public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescri
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(KIT) ? 1 : 0);
+        return state.getValue(KIT) ? 1 : 0;
     }
 
     @SideOnly(Side.CLIENT)
@@ -82,7 +81,7 @@ public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescri
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
 
     @Override
@@ -96,12 +95,6 @@ public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescri
     public BlockRenderLayer getRenderLayer()
     {
         return BlockRenderLayer.CUTOUT;
-    }
-
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
     }
 
     @Override
@@ -119,7 +112,7 @@ public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescri
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
     {
-        return (face == EnumFacing.UP || face == EnumFacing.DOWN) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+        return face == EnumFacing.UP || face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
     }
 
     @Override
@@ -174,7 +167,7 @@ public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescri
     }
 
     @Override
-    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing direction)
     {
         return direction.ordinal() < 2;
     }

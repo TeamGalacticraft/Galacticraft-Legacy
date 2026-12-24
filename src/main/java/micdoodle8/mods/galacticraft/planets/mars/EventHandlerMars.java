@@ -192,8 +192,6 @@ public class EventHandlerMars
                         GlStateManager.translate(-0.4F, -0.5F, 4.1F);
                         break;
                     case 1:
-                        GlStateManager.translate(0, -0.5F, 4.1F);
-                        break;
                     case 2:
                         GlStateManager.translate(0, -0.5F, 4.1F);
                         break;
@@ -227,7 +225,6 @@ public class EventHandlerMars
                     if (launchController.getEnergyStoredGC() > 0.0F && launchController.launchPadRemovalDisabled && !launchController.getDisabled(0))
                     {
                         event.allow = false;
-                        return;
                     }
                     break;
                 }

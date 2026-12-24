@@ -113,14 +113,6 @@ public class ModelMeteor extends ModelBase
         }
     }
 
-    public void renderBlock(float f)
-    {
-        for (final ModelRenderer shape : this.shapes)
-        {
-            shape.render(f);
-        }
-    }
-
     private void setRotation(ModelRenderer model, float x, float y, float z)
     {
         model.rotateAngleX = x;

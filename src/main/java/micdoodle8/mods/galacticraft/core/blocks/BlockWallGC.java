@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.blocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFenceGate;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockFaceShape;
@@ -35,8 +34,7 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 public class BlockWallGC extends Block implements ISortableBlock
 {
     //@noformat
-    protected static final AxisAlignedBB[] AABB_BY_INDEX = new AxisAlignedBB[]
-    {
+    protected static final AxisAlignedBB[] AABB_BY_INDEX = {
     	new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D), new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 1.0D), 
     	new AxisAlignedBB(0.0D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D), new AxisAlignedBB(0.0D, 0.0D, 0.25D, 0.75D, 1.0D, 1.0D), 
     	new AxisAlignedBB(0.25D, 0.0D, 0.0D, 0.75D, 1.0D, 0.75D), new AxisAlignedBB(0.3125D, 0.0D, 0.0D, 0.6875D, 0.875D, 1.0D),
@@ -47,8 +45,7 @@ public class BlockWallGC extends Block implements ISortableBlock
         new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.75D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)
     };
     
-    protected static final AxisAlignedBB[] CLIP_AABB_BY_INDEX = new AxisAlignedBB[]
-    {
+    protected static final AxisAlignedBB[] CLIP_AABB_BY_INDEX = {
     	AABB_BY_INDEX[0].setMaxY(1.5D), AABB_BY_INDEX[1].setMaxY(1.5D), AABB_BY_INDEX[2].setMaxY(1.5D), 
     	AABB_BY_INDEX[3].setMaxY(1.5D), AABB_BY_INDEX[4].setMaxY(1.5D), AABB_BY_INDEX[5].setMaxY(1.5D),
         AABB_BY_INDEX[6].setMaxY(1.5D), AABB_BY_INDEX[7].setMaxY(1.5D), AABB_BY_INDEX[8].setMaxY(1.5D), 
@@ -58,12 +55,12 @@ public class BlockWallGC extends Block implements ISortableBlock
     };
     
     //@format
-    public final static PropertyBool            UP      = PropertyBool.create("up");
-    public final static PropertyBool            NORTH   = PropertyBool.create("north");
-    public final static PropertyBool            EAST    = PropertyBool.create("east");
-    public final static PropertyBool            SOUTH   = PropertyBool.create("south");
-    public final static PropertyBool            WEST    = PropertyBool.create("west");
-    public final static PropertyEnum<BlockType> VARIANT = PropertyEnum.create("variant", BlockType.class);
+    public static final PropertyBool            UP      = PropertyBool.create("up");
+    public static final PropertyBool            NORTH   = PropertyBool.create("north");
+    public static final PropertyBool            EAST    = PropertyBool.create("east");
+    public static final PropertyBool            SOUTH   = PropertyBool.create("south");
+    public static final PropertyBool            WEST    = PropertyBool.create("west");
+    public static final PropertyEnum<BlockType> VARIANT = PropertyEnum.create("variant", BlockType.class);
 
     public BlockWallGC(String name)
     {
@@ -149,7 +146,7 @@ public class BlockWallGC extends Block implements ISortableBlock
     {
         IBlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        return block == Blocks.BARRIER ? false : block != this && !(block instanceof BlockFenceGate) ? block.getMaterial(state).isOpaque() && block.isFullCube(state) ? block.getMaterial(state) != Material.GOURD : false : true;
+        return block != Blocks.BARRIER && (block == this || block instanceof BlockFenceGate || block.getMaterial(state).isOpaque() && block.isFullCube(state) && block.getMaterial(state) != Material.GOURD);
     }
 
     @Override
@@ -177,7 +174,7 @@ public class BlockWallGC extends Block implements ISortableBlock
     @Override
     public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
     {
-        return side == EnumFacing.DOWN ? super.shouldSideBeRendered(blockState, blockAccess, pos, side) : true;
+        return side != EnumFacing.DOWN || super.shouldSideBeRendered(blockState, blockAccess, pos, side);
     }
 
     @Override
@@ -206,7 +203,7 @@ public class BlockWallGC extends Block implements ISortableBlock
     @Override
     protected BlockStateContainer createBlockState()
     {
-        return new BlockStateContainer(this, new IProperty[] {UP, NORTH, EAST, WEST, SOUTH, VARIANT});
+        return new BlockStateContainer(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
     }
 
     @Override
@@ -220,7 +217,7 @@ public class BlockWallGC extends Block implements ISortableBlock
 
         TIN_1_WALL("tin_1_wall"), TIN_2_WALL("tin_2_wall"), MOON_STONE_WALL("moon_stone_wall"), MOON_DUNGEON_BRICK_WALL("moon_dungeon_brick_wall"), MARS_COBBLESTONE_WALL("mars_cobblestone_wall"), MARS_DUNGEON_BRICK_WALL("mars_dungeon_brick_wall");
 
-        private String name;
+        private final String name;
 
         BlockType(String name)
         {

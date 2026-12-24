@@ -104,7 +104,7 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
         {
             EntityHangingSchematic entityhanging = this.createEntity(worldIn, blockpos, facing, this.getIndex(stack.getItemDamage()));
 
-            if (entityhanging != null && entityhanging.onValidSurface())
+            if (entityhanging.onValidSurface())
             {
                 if (!worldIn.isRemote)
                 {

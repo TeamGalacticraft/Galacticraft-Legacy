@@ -78,7 +78,7 @@ public class ItemBlockDesc extends ItemBlockGC
             {
                 if (this.getBlock() instanceof BlockTileGC)
                 {
-                    TileEntity te = ((BlockTileGC) this.getBlock()).createTileEntity(null, getBlock().getStateFromMeta(stack.getItemDamage() & 12));
+                    TileEntity te = this.getBlock().createTileEntity(null, this.getBlock().getStateFromMeta(stack.getItemDamage() & 12));
                     if (te instanceof TileBaseElectricBlock)
                     {
                         float powerDrawn = ((TileBaseElectricBlock) te).storage.getMaxExtract();
@@ -89,7 +89,7 @@ public class ItemBlockDesc extends ItemBlockGC
                     }
                 } else if (this.getBlock() instanceof BlockAdvancedTile)
                 {
-                    TileEntity te = ((BlockAdvancedTile) this.getBlock()).createTileEntity(worldIn, getBlock().getStateFromMeta(stack.getItemDamage() & 12));
+                    TileEntity te = this.getBlock().createTileEntity(worldIn, this.getBlock().getStateFromMeta(stack.getItemDamage() & 12));
                     if (te instanceof TileBaseElectricBlock)
                     {
                         float powerDrawn = ((TileBaseElectricBlock) te).storage.getMaxExtract();

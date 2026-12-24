@@ -27,7 +27,7 @@ public class GuiElementDropdown extends GuiButton
     public String[] optionStrings;
     public int selectedOption = -1;
     public FontRenderer font;
-    private IDropboxCallback parentClass;
+    private final IDropboxCallback parentClass;
 
     public GuiElementDropdown(int id, IDropboxCallback parentClass, int x, int y, String... text)
     {
@@ -57,10 +57,6 @@ public class GuiElementDropdown extends GuiButton
 
         if (this.visible)
         {
-//            GlStateManager.disableRescaleNormal();
-//            RenderHelper.disableStandardItemLighting();
-//            GlStateManager.disableLighting();
-//            GlStateManager.disableDepth();
             GlStateManager.pushMatrix();
 
             this.zLevel = 300.0F;
@@ -85,24 +81,20 @@ public class GuiElementDropdown extends GuiButton
             {
                 for (int i = 0; i < this.optionStrings.length; i++)
                 {
-                    this.font.drawStringWithShadow(this.optionStrings[i], this.x + this.width / 2 - 7 - this.font.getStringWidth(this.optionStrings[i]) / 2,
-                        this.y + (this.height - 6) / 2 + this.height * i, ColorUtil.to32BitColor(255, 255, 255, 255));
+                    this.font.drawStringWithShadow(this.optionStrings[i], this.x + this.width / 2f - 7 - this.font.getStringWidth(this.optionStrings[i]) / 2f,
+                        this.y + (this.height - 6) / 2f + this.height * i, ColorUtil.to32BitColor(255, 255, 255, 255));
                 }
             } else
             {
-                this.font.drawStringWithShadow(this.optionStrings[this.selectedOption], this.x + this.width / 2 - 7 - this.font.getStringWidth(this.optionStrings[this.selectedOption]) / 2,
-                    this.y + (this.height - 6) / 2, ColorUtil.to32BitColor(255, 255, 255, 255));
+                this.font.drawStringWithShadow(this.optionStrings[this.selectedOption], this.x + this.width / 2f - 7 - this.font.getStringWidth(this.optionStrings[this.selectedOption]) / 2f,
+                    this.y + (this.height - 6) / 2f, ColorUtil.to32BitColor(255, 255, 255, 255));
             }
 
-            par1Minecraft.renderEngine.bindTexture(this.texture);
+            par1Minecraft.renderEngine.bindTexture(texture);
             this.drawTexturedModalRect(this.x + this.width - 12, this.y + 5, 185, 0, 7, 4);
 
             GlStateManager.popMatrix();
             this.zLevel = 0.0F;
-//            GlStateManager.enableLighting();
-//            GlStateManager.enableDepth();
-//            RenderHelper.enableStandardItemLighting();
-//            GlStateManager.enableRescaleNormal();
         }
     }
 

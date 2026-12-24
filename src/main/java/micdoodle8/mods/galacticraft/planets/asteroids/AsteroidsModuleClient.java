@@ -17,7 +17,6 @@ import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.AsteroidBlocks;
-import micdoodle8.mods.galacticraft.planets.asteroids.client.FluidTexturesGC;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.fx.EntityFXTeleport;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.gui.GuiAstroMinerDock;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.gui.GuiShortRangeTelepad;
@@ -52,7 +51,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.tileentity.TileEntity;
@@ -81,24 +79,24 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient
     @Override
     public void preInit(FMLPreInitializationEvent event)
     {
-        RenderingRegistry.registerEntityRenderingHandler(EntitySmallAsteroid.class, (RenderManager manager) -> new RenderSmallAsteroid(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityGrapple.class, (RenderManager manager) -> new RenderGrapple(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEntryPod.class, (RenderManager manager) -> new RenderEntryPod(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityTier3Rocket.class, (RenderManager manager) -> new RenderTier3Rocket(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityAstroMiner.class, (RenderManager manager) -> new RenderAstroMiner(manager));
+        RenderingRegistry.registerEntityRenderingHandler(EntitySmallAsteroid.class, RenderSmallAsteroid::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityGrapple.class, RenderGrapple::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEntryPod.class, RenderEntryPod::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTier3Rocket.class, RenderTier3Rocket::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityAstroMiner.class, RenderAstroMiner::new);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
     @Override
     public void registerVariants()
     {
-        addPlanetVariants("asteroids_block", "asteroids_block", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "asteroid_deco",
+        this.addPlanetVariants("asteroids_block", "asteroids_block", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "asteroid_deco",
             "titanium_block");
-        addPlanetVariants("thermal_padding", "thermal_padding", "thermal_chestplate", "thermal_leggings", "thermal_boots");
-        addPlanetVariants("item_basic_asteroids", "item_basic_asteroids", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "ingot_titanium", "compressed_titanium", "thermal_cloth",
+        this.addPlanetVariants("thermal_padding", "thermal_padding", "thermal_chestplate", "thermal_leggings", "thermal_boots");
+        this.addPlanetVariants("item_basic_asteroids", "item_basic_asteroids", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "ingot_titanium", "compressed_titanium", "thermal_cloth",
             "beam_core", "dust_titanium");
-        addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");
-        addPlanetVariants("strange_seed", "strange_seed", "strange_seed1");
+        this.addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");
+        this.addPlanetVariants("strange_seed", "strange_seed", "strange_seed1");
 
         Item receiver = Item.getItemFromBlock(AsteroidBlocks.beamReceiver);
         ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraftplanets:beam_receiver", "inventory");
@@ -129,15 +127,15 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient
     @SideOnly(Side.CLIENT)
     public void onModelBakeEvent(ModelBakeEvent event)
     {
-        replaceModelDefault(event, "beam_receiver", "block/receiver.obj", ImmutableList.of("Main", "Receiver", "Ring"), ItemModelBeamReceiver.class, TRSRTransformation.identity(), "inventory",
+        this.replaceModelDefault(event, "beam_receiver", "block/receiver.obj", ImmutableList.of("Main", "Receiver", "Ring"), ItemModelBeamReceiver.class, TRSRTransformation.identity(), "inventory",
             "facing=up", "facing=down", "facing=north", "facing=west", "facing=east", "facing=south");
-        replaceModelDefault(event, "beam_reflector", "block/reflector.obj", ImmutableList.of("Base", "Axle", "EnergyBlaster", "Ring"), ItemModelBeamReflector.class, TRSRTransformation.identity(),
+        this.replaceModelDefault(event, "beam_reflector", "block/reflector.obj", ImmutableList.of("Base", "Axle", "EnergyBlaster", "Ring"), ItemModelBeamReflector.class, TRSRTransformation.identity(),
             "inventory", "normal");
-        replaceModelDefault(event, "telepad_short", "block/telepad_short.obj", ImmutableList.of("Top", "Bottom", "Connector"), ItemModelTelepad.class, TRSRTransformation.identity(), "inventory",
+        this.replaceModelDefault(event, "telepad_short", "block/telepad_short.obj", ImmutableList.of("Top", "Bottom", "Connector"), ItemModelTelepad.class, TRSRTransformation.identity(), "inventory",
             "normal");
-        replaceModelDefault(event, "grapple", "grapple.obj", ImmutableList.of("Grapple"), ItemModelGrapple.class, TRSRTransformation.identity());
-        replaceModelDefault(event, "rocket_t3", "tier3rocket.obj", ImmutableList.of("Boosters", "Cube", "NoseCone", "Rocket"), ItemModelRocketT3.class, TRSRTransformation.identity());
-        replaceModelDefault(event, "astro_miner", "astro_miner_inv.obj", ImmutableList.of("Hull_Center"), ItemModelAstroMiner.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "grapple", "grapple.obj", ImmutableList.of("Grapple"), ItemModelGrapple.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "rocket_t3", "tier3rocket.obj", ImmutableList.of("Boosters", "Cube", "NoseCone", "Rocket"), ItemModelRocketT3.class, TRSRTransformation.identity());
+        this.replaceModelDefault(event, "astro_miner", "astro_miner_inv.obj", ImmutableList.of("Hull_Center"), ItemModelAstroMiner.class, TRSRTransformation.identity());
     }
 
     private void replaceModelDefault(ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants)
@@ -149,27 +147,27 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient
     @SideOnly(Side.CLIENT)
     public void loadTextures(TextureStitchEvent.Pre event)
     {
-        registerTexture(event, "minerbase");
-        registerTexture(event, "beam_reflector");
-        registerTexture(event, "beam_receiver");
-        registerTexture(event, "telepad_short");
-        registerTexture(event, "telepad_short0");
-        registerTexture(event, "grapple");
-        registerTexture(event, "tier3rocket");
-        registerTexture(event, "astro_miner");
-        registerTexture(event, "astro_miner_off");
-        registerTexture(event, "astro_miner_fx");
-        registerTexture(event, "space_pod");
-        registerTexture(event, "fluids/argon");
-        registerTexture(event, "fluids/atmosphericgases");
-        registerTexture(event, "fluids/carbondioxide");
-        registerTexture(event, "fluids/helium");
-        registerTexture(event, "fluids/liquidargon");
-        registerTexture(event, "fluids/liquidmethane");
-        registerTexture(event, "fluids/liquidnitrogen");
-        registerTexture(event, "fluids/liquidoxygen");
-        registerTexture(event, "fluids/methane");
-        registerTexture(event, "fluids/nitrogen");
+        this.registerTexture(event, "minerbase");
+        this.registerTexture(event, "beam_reflector");
+        this.registerTexture(event, "beam_receiver");
+        this.registerTexture(event, "telepad_short");
+        this.registerTexture(event, "telepad_short0");
+        this.registerTexture(event, "grapple");
+        this.registerTexture(event, "tier3rocket");
+        this.registerTexture(event, "astro_miner");
+        this.registerTexture(event, "astro_miner_off");
+        this.registerTexture(event, "astro_miner_fx");
+        this.registerTexture(event, "space_pod");
+        this.registerTexture(event, "fluids/argon");
+        this.registerTexture(event, "fluids/atmosphericgases");
+        this.registerTexture(event, "fluids/carbondioxide");
+        this.registerTexture(event, "fluids/helium");
+        this.registerTexture(event, "fluids/liquidargon");
+        this.registerTexture(event, "fluids/liquidmethane");
+        this.registerTexture(event, "fluids/liquidnitrogen");
+        this.registerTexture(event, "fluids/liquidoxygen");
+        this.registerTexture(event, "fluids/methane");
+        this.registerTexture(event, "fluids/nitrogen");
     }
 
     private void registerTexture(TextureStitchEvent.Pre event, String texture)
@@ -182,23 +180,16 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient
     {
         AsteroidsEventHandlerClient clientEventHandler = new AsteroidsEventHandlerClient();
         MinecraftForge.EVENT_BUS.register(clientEventHandler);
-        FluidTexturesGC.init();
         AsteroidsModuleClient.registerBlockRenderers();
     }
 
     @Override
     public void postInit(FMLPostInitializationEvent event)
     {
-//          RenderingRegistry.registerEntityRenderingHandler(EntityAstroMiner.class, (RenderManager manager) -> new RenderAstroMiner());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBeamReflector.class, new TileEntityBeamReflectorRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBeamReceiver.class, new TileEntityBeamReceiverRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMinerBase.class, new TileEntityMinerBaseRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityShortRangeTelepad.class, new TileEntityShortRangeTelepadRenderer());
-
-//        if (Loader.isModLoaded("craftguide"))
-//        {
-//            CraftGuideIntegration.register();
-//        }
     }
 
     public static void registerBlockRenderers()
@@ -254,17 +245,17 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
 
-        switch (ID)
+        switch (id)
         {
             case GuiIdsPlanets.MACHINE_ASTEROIDS:
 
                 if (tile instanceof TileEntityShortRangeTelepad)
                 {
-                    return new GuiShortRangeTelepad(player.inventory, ((TileEntityShortRangeTelepad) tile));
+                    return new GuiShortRangeTelepad(player.inventory, (TileEntityShortRangeTelepad) tile);
                 }
                 if (tile instanceof TileEntityMinerBase)
                 {

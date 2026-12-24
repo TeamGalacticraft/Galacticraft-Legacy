@@ -21,7 +21,7 @@ public interface IRecipeUpdatable extends IRecipe
      * @param ingredient the current simple ItemStack ingredient
      * @param replacement the List&lt;ItemStack&gt; to replace it with
      */
-    public void replaceInput(ItemStack ingredient, List<ItemStack> replacement);
+    void replaceInput(ItemStack ingredient, List<ItemStack> replacement);
 
     /**
      * Replace all inputs which are lists containing ItemStack ingredient with
@@ -29,5 +29,5 @@ public interface IRecipeUpdatable extends IRecipe
      *
      * @param ingredient
      */
-    public void replaceInput(ItemStack ingredient);
+    void replaceInput(ItemStack ingredient);
 }

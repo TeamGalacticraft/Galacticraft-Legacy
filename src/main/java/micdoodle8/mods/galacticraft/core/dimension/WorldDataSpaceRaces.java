@@ -17,7 +17,6 @@ public class WorldDataSpaceRaces extends WorldSavedData
 {
 
     public static final String saveDataID = Constants.GCDATAFOLDER + "GCSpaceRaceData";
-    private NBTTagCompound dataCompound;
 
     public WorldDataSpaceRaces(String id)
     {
@@ -44,7 +43,6 @@ public class WorldDataSpaceRaces extends WorldSavedData
         {
             worldData = new WorldDataSpaceRaces(WorldDataSpaceRaces.saveDataID);
             world.setData(WorldDataSpaceRaces.saveDataID, worldData);
-            worldData.dataCompound = new NBTTagCompound();
             worldData.markDirty();
         }
 

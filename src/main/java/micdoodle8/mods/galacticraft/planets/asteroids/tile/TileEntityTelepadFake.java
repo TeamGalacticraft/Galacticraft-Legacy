@@ -8,7 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
@@ -24,11 +25,10 @@ import net.minecraftforge.fml.relauncher.Side;
 
 public class TileEntityTelepadFake extends TileBaseElectricBlock
 {
-
-    // The the position of the main block
+    // The position of the main block
     @NetworkedField(targetSide = Side.CLIENT) public BlockPos mainBlockPosition;
-    private WeakReference<TileEntityShortRangeTelepad> mainTelepad = null;
-    @NetworkedField(targetSide = Side.CLIENT) private boolean canConnect = false;
+    private WeakReference<TileEntityShortRangeTelepad> mainTelepad;
+    @NetworkedField(targetSide = Side.CLIENT) private boolean canConnect;
 
     public TileEntityTelepadFake()
     {
@@ -103,7 +103,7 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
             return null;
         }
 
-        if (mainTelepad == null)
+        if (this.mainTelepad == null)
         {
             TileEntity tileEntity = this.world.getTileEntity(this.mainBlockPosition);
 
@@ -111,12 +111,12 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
             {
                 if (tileEntity instanceof TileEntityShortRangeTelepad)
                 {
-                    mainTelepad = new WeakReference<TileEntityShortRangeTelepad>(((TileEntityShortRangeTelepad) tileEntity));
+                    this.mainTelepad = new WeakReference<>((TileEntityShortRangeTelepad) tileEntity);
                 }
             }
         }
 
-        if (mainTelepad == null)
+        if (this.mainTelepad == null)
         {
             this.world.setBlockToAir(this.mainBlockPosition);
         } else
@@ -173,13 +173,7 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
     }
 
     @Override
-    public boolean isNetworkedTile()
-    {
-        return true;
-    }
-
-    @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (this.mainBlockPosition == null)
         {
@@ -244,9 +238,9 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
     {
         if (this.mainBlockPosition != null)
         {
-            if (this.getPos().getX() == mainBlockPosition.getX() && this.getPos().getZ() == mainBlockPosition.getZ())
+            if (this.getPos().getX() == this.mainBlockPosition.getX() && this.getPos().getZ() == this.mainBlockPosition.getZ())
             {
-                if (this.getPos().getY() > mainBlockPosition.getY())
+                if (this.getPos().getY() > this.mainBlockPosition.getY())
                 {
                     // If the block has the same x- and y- coordinates, but is
                     // above the base block, this is the

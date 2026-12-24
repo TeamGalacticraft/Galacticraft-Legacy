@@ -25,7 +25,7 @@ public class GuiEnergyStorageModule extends GuiContainerGC
 
     private static final ResourceLocation batteryBoxTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/energy_storage_module.png");
 
-    private TileEntityEnergyStorageModule tileEntity;
+    private final TileEntityEnergyStorageModule tileEntity;
 
     public GuiEnergyStorageModule(InventoryPlayer par1InventoryPlayer, TileEntityEnergyStorageModule batteryBox)
     {

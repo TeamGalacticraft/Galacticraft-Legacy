@@ -7,10 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.recipe;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import javax.annotation.Nonnull;
 
@@ -33,8 +31,6 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 import micdoodle8.mods.galacticraft.api.recipe.IRecipeUpdatable;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -74,7 +70,7 @@ public class OreRecipeUpdatable extends ShapedOreRecipe implements IRecipeUpdata
             Ingredient test = this.input.get(i);
             if (test.apply(inputA))
             {
-                this.input.set(i, Ingredient.fromStacks(inputB.toArray(new ItemStack[inputB.size()])));
+                this.input.set(i, Ingredient.fromStacks(inputB.toArray(new ItemStack[0])));
             }
         }
     }
@@ -105,7 +101,7 @@ public class OreRecipeUpdatable extends ShapedOreRecipe implements IRecipeUpdata
     public static OreRecipeUpdatable factory(JsonContext context, JsonObject json)
     {
         String group = JsonUtils.getString(json, "group", "");
-        Map<Character, Ingredient> ingMap = Maps.newHashMap();
+        Map<Character, Ingredient> ingMap = new HashMap<>();
         for (Entry<String, JsonElement> entry : JsonUtils.getJsonObject(json, "key").entrySet())
         {
             if (entry.getKey().length() != 1)
@@ -138,7 +134,7 @@ public class OreRecipeUpdatable extends ShapedOreRecipe implements IRecipeUpdata
         primer.mirrored = JsonUtils.getBoolean(json, "mirrored", true);
         primer.input = NonNullList.withSize(primer.width * primer.height, Ingredient.EMPTY);
 
-        Set<Character> keys = Sets.newHashSet(ingMap.keySet());
+        Set<Character> keys = new HashSet<>(ingMap.keySet());
         keys.remove(' ');
 
         int x = 0;
@@ -161,6 +157,7 @@ public class OreRecipeUpdatable extends ShapedOreRecipe implements IRecipeUpdata
         return new OreRecipeUpdatable(group.isEmpty() ? null : new ResourceLocation(group), result, primer);
     }
 
+    @SuppressWarnings("unused")
     public static class RecipeFactory implements IRecipeFactory
     {
 

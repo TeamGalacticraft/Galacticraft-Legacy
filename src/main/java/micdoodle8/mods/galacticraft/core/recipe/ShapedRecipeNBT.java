@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.recipe;
 
 import java.util.HashMap;
+import java.util.Map;
 
 import javax.annotation.Nullable;
 
@@ -16,10 +17,8 @@ import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
 
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistryEntry;
 
@@ -30,12 +29,11 @@ public class ShapedRecipeNBT extends IForgeRegistryEntry.Impl<IRecipe> implement
     public int recipeHeight;
     public final ItemStack[] recipeItems;
     private final ItemStack recipeOutput;
-    private boolean copyIngredientNBT;
 
     public ShapedRecipeNBT(ItemStack output, Object[] layout)
     {
         this.recipeOutput = output;
-        String shape = "";
+        StringBuilder shape = new StringBuilder();
         int idx = 0;
 
         int width = 0;
@@ -43,21 +41,21 @@ public class ShapedRecipeNBT extends IForgeRegistryEntry.Impl<IRecipe> implement
         while (layout[idx] instanceof String)
         {
             String s = (String) layout[idx++];
-            shape += s;
+            shape.append(s);
             width = s.length();
             height++;
         }
         if (width * height != shape.length())
         {
-            String ret = "Invalid shaped recipe: ";
+            StringBuilder ret = new StringBuilder("Invalid shaped recipe: ");
             for (Object tmp : layout)
             {
-                ret += tmp + ", ";
+                ret.append(tmp).append(", ");
             }
-            throw new RuntimeException(ret);
+            throw new RuntimeException(ret.toString());
         }
 
-        HashMap<Character, ItemStack> itemMap = new HashMap<>();
+        Map<Character, ItemStack> itemMap = new HashMap<>();
 
         for (; idx < layout.length; idx += 2)
         {
@@ -75,12 +73,12 @@ public class ShapedRecipeNBT extends IForgeRegistryEntry.Impl<IRecipe> implement
                 itemMap.put(chr, new ItemStack((Block) in, 1, OreDictionary.WILDCARD_VALUE));
             } else
             {
-                String ret = "Invalid shaped recipe: ";
+                StringBuilder ret = new StringBuilder("Invalid shaped recipe: ");
                 for (Object tmp : layout)
                 {
-                    ret += tmp + ", ";
+                    ret.append(tmp).append(", ");
                 }
-                throw new RuntimeException(ret);
+                throw new RuntimeException(ret.toString());
             }
         }
 
@@ -88,7 +86,7 @@ public class ShapedRecipeNBT extends IForgeRegistryEntry.Impl<IRecipe> implement
         this.recipeHeight = height;
         this.recipeItems = new ItemStack[width * height];
         int x = 0;
-        for (char chr : shape.toCharArray())
+        for (char chr : shape.toString().toCharArray())
         {
             this.recipeItems[x++] = itemMap.get(chr);
         }
@@ -99,12 +97,6 @@ public class ShapedRecipeNBT extends IForgeRegistryEntry.Impl<IRecipe> implement
     public ItemStack getRecipeOutput()
     {
         return this.recipeOutput;
-    }
-
-    @Override
-    public NonNullList<ItemStack> getRemainingItems(InventoryCrafting inv)
-    {
-        return ForgeHooks.defaultRecipeGetRemainingItems(inv);
     }
 
     @Override

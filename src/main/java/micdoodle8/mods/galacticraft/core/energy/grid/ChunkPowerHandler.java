@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.energy.grid;
 
-import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
@@ -20,8 +18,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 public class ChunkPowerHandler
 {
-
-    private static boolean initiated = false;
+    private static boolean initiated;
 
     public static void initiate()
     {
@@ -39,19 +36,11 @@ public class ChunkPowerHandler
         {
             try
             {
-                ArrayList<Object> tileList = Lists.newArrayList();
-                tileList.addAll(event.getChunk().getTileEntityMap().values());
-
-                for (Object o : tileList)
+                for (TileEntity tile : event.getChunk().getTileEntityMap().values())
                 {
-                    if (o instanceof TileEntity)
+                    if (tile instanceof INetworkConnection)
                     {
-                        TileEntity tile = (TileEntity) o;
-
-                        if (tile instanceof INetworkConnection)
-                        {
-                            ((INetworkConnection) tile).refresh();
-                        }
+                        ((INetworkConnection) tile).refresh();
                     }
                 }
             } catch (Exception e)

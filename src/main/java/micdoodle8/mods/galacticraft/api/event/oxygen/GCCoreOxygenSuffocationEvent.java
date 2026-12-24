@@ -29,7 +29,7 @@ public abstract class GCCoreOxygenSuffocationEvent extends LivingEvent
 
     /**
      * This event is posted just before the living entity suffocates <p> Set
-     * the event as cancelled to stop the living entity from suffocating <p> IF
+     * the event as canceled to stop the living entity from suffocating <p> IF
      * THE Pre EVENT IS CANCELLED, THE "WARNING: OXYGEN SETUP INVALID!" HUD
      * MESSAGE WILL NOT BE SHOWN
      */

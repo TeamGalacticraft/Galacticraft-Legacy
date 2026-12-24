@@ -14,7 +14,7 @@ import net.minecraft.inventory.Container;
 public class EntityAITradePlayerGC extends EntityAIBase
 {
 
-    private EntityAlienVillager villager;
+    private final EntityAlienVillager villager;
 
     public EntityAITradePlayerGC(EntityAlienVillager villagerIn)
     {
@@ -40,7 +40,7 @@ public class EntityAITradePlayerGC extends EntityAIBase
         } else
         {
             EntityPlayer entityplayer = this.villager.getCustomer();
-            return entityplayer == null ? false : (this.villager.getDistanceSq(entityplayer) > 16.0D ? false : entityplayer.openContainer instanceof Container);
+            return entityplayer != null && this.villager.getDistanceSq(entityplayer) <= 16.0D && entityplayer.openContainer instanceof Container;
         }
     }
 
@@ -53,6 +53,6 @@ public class EntityAITradePlayerGC extends EntityAIBase
     @Override
     public void resetTask()
     {
-        this.villager.setCustomer((EntityPlayer) null);
+        this.villager.setCustomer(null);
     }
 }

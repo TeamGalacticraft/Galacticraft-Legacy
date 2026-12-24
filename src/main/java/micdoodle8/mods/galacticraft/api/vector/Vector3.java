@@ -404,7 +404,7 @@ public class Vector3 implements Cloneable
 
     public Vector3 round()
     {
-        return new Vector3(Math.round(this.x), Math.round(this.y), Math.round(this.z));
+        return new Vector3((double) Math.round(this.x), (double) Math.round(this.y), (double) Math.round(this.z));
     }
 
     public Vector3 ceil()
@@ -523,7 +523,7 @@ public class Vector3 implements Cloneable
     }
 
     /**
-     * Rotate by a this vector around an axis.
+     * Rotate by a vector around an axis.
      *
      * @return The new Vector3 rotation.
      */
@@ -736,7 +736,7 @@ public class Vector3 implements Cloneable
         List<Entity> entitiesHit = world.getEntitiesWithinAABBExcludingEntity(null, boxToScan);
         double closestEntity = reachDistance;
 
-        if (entitiesHit == null || entitiesHit.isEmpty())
+        if (entitiesHit.isEmpty())
         {
             return null;
         }
@@ -755,11 +755,8 @@ public class Vector3 implements Cloneable
                         if (0.0D < closestEntity || closestEntity == 0.0D)
                         {
                             pickedEntity = new RayTraceResult(entityHit);
-                            if (pickedEntity != null)
-                            {
-                                pickedEntity.hitVec = hitMOP.hitVec;
-                                closestEntity = 0.0D;
-                            }
+                            pickedEntity.hitVec = hitMOP.hitVec;
+                            closestEntity = 0.0D;
                         }
                     } else
                     {

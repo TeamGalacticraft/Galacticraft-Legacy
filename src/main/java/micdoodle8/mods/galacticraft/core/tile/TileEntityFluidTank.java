@@ -52,8 +52,8 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 {
 
     public FluidTankGC fluidTank = new FluidTankGC(16000, this);
-    public boolean updateClient = false;
-    private DelayTimer delayTimer = new DelayTimer(1);
+    public boolean updateClient;
+    private final DelayTimer delayTimer = new DelayTimer(1);
     private AxisAlignedBB renderAABB;
 
     public TileEntityFluidTank()
@@ -75,15 +75,15 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 
     public void onBreak()
     {
-        if (fluidTank.getFluidAmount() > 0)
+        if (this.fluidTank.getFluidAmount() > 0)
         {
-            FluidEvent.fireEvent(new FluidEvent.FluidSpilledEvent(fluidTank.getFluid(), world, pos));
-            if (!this.world.isRemote && fluidTank.getFluidAmount() > 1000)
+            FluidEvent.fireEvent(new FluidEvent.FluidSpilledEvent(this.fluidTank.getFluid(), this.world, this.pos));
+            if (!this.world.isRemote && this.fluidTank.getFluidAmount() > 1000)
             {
-                Block b = fluidTank.getFluid().getFluid().getBlock();
+                Block b = this.fluidTank.getFluid().getFluid().getBlock();
                 if (!(b == null || b instanceof BlockAir))
                 {
-                    TickHandlerServer.scheduleNewBlockChange(GCCoreUtil.getDimensionID(this.world), new ScheduledBlockChange(pos, b.getStateFromMeta(0), 3));
+                    TickHandlerServer.scheduleNewBlockChange(GCCoreUtil.getDimensionID(this.world), new ScheduledBlockChange(this.pos, b.getStateFromMeta(0), 3));
                 }
             }
         }
@@ -94,16 +94,16 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
     {
         super.update();
 
-        if (fluidTank.getFluid() != null)
+        if (this.fluidTank.getFluid() != null)
         {
-            moveFluidDown();
+            this.moveFluidDown();
         }
 
-        if (!this.world.isRemote && updateClient && delayTimer.markTimeIfDelay(this.world))
+        if (!this.world.isRemote && this.updateClient && this.delayTimer.markTimeIfDelay(this.world))
         {
             PacketDynamic packet = new PacketDynamic(this);
             GalacticraftCore.packetPipeline.sendToAllAround(packet,
-                new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), this.getPacketRange()));
+                new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPacketRange()));
             this.updateClient = false;
         }
     }
@@ -118,7 +118,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 
         FluidStack copy = resource.copy();
         int totalUsed = 0;
-        TileEntityFluidTank toFill = getLastTank();
+        TileEntityFluidTank toFill = this.getLastTank();
 
         FluidStack fluid = toFill.fluidTank.getFluid();
         if (fluid != null && fluid.amount > 0 && !fluid.isFluidEqual(copy))
@@ -135,7 +135,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
             }
             copy.amount -= used;
             totalUsed += used;
-            toFill = getNextTank(toFill.getPos());
+            toFill = this.getNextTank(toFill.getPos());
         }
 
         return totalUsed;
@@ -148,18 +148,18 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
         {
             return null;
         }
-        TileEntityFluidTank last = getLastTank();
+        TileEntityFluidTank last = this.getLastTank();
         if (!resource.isFluidEqual(last.fluidTank.getFluid()))
         {
             return null;
         }
-        return drain(from, resource.amount, doDrain);
+        return this.drain(from, resource.amount, doDrain);
     }
 
     @Override
     public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain)
     {
-        TileEntityFluidTank last = getLastTank();
+        TileEntityFluidTank last = this.getLastTank();
         FluidStack stack = last.fluidTank.drain(maxDrain, doDrain);
         if (doDrain && stack != null && stack.amount > 0)
         {
@@ -171,20 +171,20 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
     @Override
     public boolean canFill(EnumFacing from, Fluid fluid)
     {
-        return fluidTank.getFluid() == null || fluidTank.getFluid().getFluid() == null || fluid == null || fluidTank.getFluid().getFluid() == fluid;
+        return this.fluidTank.getFluid() == null || this.fluidTank.getFluid().getFluid() == null || fluid == null || this.fluidTank.getFluid().getFluid() == fluid;
     }
 
     @Override
     public boolean canDrain(EnumFacing from, Fluid fluid)
     {
-        return fluid == null || fluidTank.getFluid() != null && fluidTank.getFluid().getFluid() == fluid;
+        return fluid == null || this.fluidTank.getFluid() != null && this.fluidTank.getFluid().getFluid() == fluid;
     }
 
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        FluidTank compositeTank = new FluidTank(fluidTank.getCapacity());
-        TileEntityFluidTank last = getLastTank();
+        FluidTank compositeTank = new FluidTank(this.fluidTank.getCapacity());
+        TileEntityFluidTank last = this.getLastTank();
 
         if (last != null && last.fluidTank.getFluid() != null)
         {
@@ -196,7 +196,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
         }
 
         int capacity = last.fluidTank.getCapacity();
-        last = getNextTank(last.getPos());
+        last = this.getNextTank(last.getPos());
 
         while (last != null)
         {
@@ -213,7 +213,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
             }
 
             capacity += last.fluidTank.getCapacity();
-            last = getNextTank(last.getPos());
+            last = this.getNextTank(last.getPos());
         }
 
         compositeTank.setCapacity(capacity);
@@ -223,16 +223,16 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 
     public void moveFluidDown()
     {
-        TileEntityFluidTank next = getPreviousTank(this.getPos());
+        TileEntityFluidTank next = this.getPreviousTank(this.getPos());
         if (next != null)
         {
-            int used = next.fluidTank.fill(fluidTank.getFluid(), true);
+            int used = next.fluidTank.fill(this.fluidTank.getFluid(), true);
 
             if (used > 0)
             {
                 this.updateClient = true;
                 next.updateClient = true;
-                fluidTank.drain(used, true);
+                this.fluidTank.drain(used, true);
             }
         }
     }
@@ -243,7 +243,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 
         while (true)
         {
-            TileEntityFluidTank tank = getPreviousTank(lastTank.getPos());
+            TileEntityFluidTank tank = this.getPreviousTank(lastTank.getPos());
             if (tank != null)
             {
                 lastTank = tank;
@@ -283,7 +283,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
 
         if (nbt.hasKey("fluidTank"))
         {
-            fluidTank.readFromNBT(nbt.getCompoundTag("fluidTank"));
+            this.fluidTank.readFromNBT(nbt.getCompoundTag("fluidTank"));
         }
     }
 
@@ -292,8 +292,8 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
     {
         super.writeToNBT(nbt);
 
-        if (fluidTank.getFluid() != null) {
-            nbt.setTag("fluidTank", fluidTank.writeToNBT(new NBTTagCompound()));
+        if (this.fluidTank.getFluid() != null) {
+            nbt.setTag("fluidTank", this.fluidTank.writeToNBT(new NBTTagCompound()));
         }
         return nbt;
     }
@@ -315,8 +315,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
         byte[] bytes = new byte[buf.readableBytes()];
         buf.readBytes(bytes);
         nbt.setByteArray("net-data", bytes);
-        SPacketUpdateTileEntity tileUpdate = new SPacketUpdateTileEntity(getPos(), 0, nbt);
-        return tileUpdate;
+        return new SPacketUpdateTileEntity(this.getPos(), 0, nbt);
     }
 
     @Override
@@ -326,10 +325,6 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
         if (!this.world.isRemote)
         {
             return;
-        }
-        if (pkt.getNbtCompound() == null)
-        {
-            throw new RuntimeException("[GC] Missing NBTTag compound!");
         }
         NBTTagCompound nbt = pkt.getNbtCompound();
         try
@@ -353,16 +348,16 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
     {
         if (!this.world.isRemote)
         {
-            if (fluidTank == null)
+            if (this.fluidTank == null)
             {
                 networkedList.add(0);
                 networkedList.add("");
                 networkedList.add(0);
             } else
             {
-                networkedList.add(fluidTank.getCapacity());
-                networkedList.add(fluidTank.getFluid() == null ? "" : fluidTank.getFluid().getFluid().getName());
-                networkedList.add(fluidTank.getFluidAmount());
+                networkedList.add(this.fluidTank.getCapacity());
+                networkedList.add(this.fluidTank.getFluid() == null ? "" : this.fluidTank.getFluid().getFluid().getName());
+                networkedList.add(this.fluidTank.getFluidAmount());
             }
         }
     }
@@ -377,7 +372,7 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
             FluidTankGC fluidTank = new FluidTankGC(capacity, this);
             int amount = buffer.readInt();
 
-            if (fluidName.equals(""))
+            if (fluidName.isEmpty())
             {
                 fluidTank.setFluid(null);
             } else
@@ -425,12 +420,13 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
         return super.getCapability(capability, facing);
     }
 
+    @Override
     @SideOnly(Side.CLIENT)
     public AxisAlignedBB getRenderBoundingBox()
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 1, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 1, 1));
         }
         return this.renderAABB;
     }

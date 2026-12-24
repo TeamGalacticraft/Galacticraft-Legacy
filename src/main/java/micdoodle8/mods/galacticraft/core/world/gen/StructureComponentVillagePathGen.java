@@ -31,7 +31,7 @@ public class StructureComponentVillagePathGen extends StructureComponentVillageR
     {
     }
 
-    public StructureComponentVillagePathGen(StructureComponentVillageStartPiece par1ComponentVillageStartPiece, int par2, Random par3Random, StructureBoundingBox par4StructureBoundingBox, EnumFacing par5)
+    public StructureComponentVillagePathGen(StructureComponentVillageStartPiece par1ComponentVillageStartPiece, int par2, StructureBoundingBox par4StructureBoundingBox, EnumFacing par5)
     {
         super(par1ComponentVillageStartPiece, par2);
         this.setCoordBaseMode(par5);
@@ -129,7 +129,7 @@ public class StructureComponentVillagePathGen extends StructureComponentVillageR
         }
     }
 
-    public static StructureBoundingBox func_74933_a(StructureComponentVillageStartPiece par0ComponentVillageStartPiece, List<StructureComponent> par1List, Random par2Random, int par3, int par4, int par5, EnumFacing par6)
+    public static StructureBoundingBox func_74933_a(List<StructureComponent> par1List, Random par2Random, int par3, int par4, int par5, EnumFacing par6)
     {
         for (int var7 = 7 * MathHelper.getInt(par2Random, 3, 5); var7 >= 7; var7 -= 7)
         {

@@ -21,7 +21,7 @@ public class TileEntityPlayerDetector extends TileEntity implements ITickable
 
     private int ticks = 24;
     private AxisAlignedBB playerSearch;
-    private boolean result = false;
+    private boolean result;
 
     @Override
     public void update()
@@ -39,7 +39,7 @@ public class TileEntityPlayerDetector extends TileEntity implements ITickable
             double y = this.getPos().getY();
             int z = this.getPos().getZ();
             double range = 14D;
-            double hysteresis = result ? 3D : 0D;
+            double hysteresis = this.result ? 3D : 0D;
             switch (facing)
             {
                 case 0:
@@ -59,16 +59,16 @@ public class TileEntityPlayerDetector extends TileEntity implements ITickable
                     this.playerSearch =
                         new AxisAlignedBB(x - range - hysteresis, y - 6 - hysteresis, z - range / 2 + 0.5D - hysteresis, x + hysteresis, y + 2 + hysteresis, z + range / 2 + 0.5D + hysteresis);
             }
-            result = !this.world.getEntitiesWithinAABB(EntityPlayer.class, playerSearch).isEmpty();
+            this.result = !this.world.getEntitiesWithinAABB(EntityPlayer.class, this.playerSearch).isEmpty();
             if (this.getBlockType() instanceof BlockConcealedDetector)
             {
-                ((BlockConcealedDetector) this.blockType).updateState(this.world, this.getPos(), result);
+                ((BlockConcealedDetector) this.blockType).updateState(this.world, this.getPos(), this.result);
             }
         }
     }
 
     public boolean detectingPlayer()
     {
-        return result;
+        return this.result;
     }
 }

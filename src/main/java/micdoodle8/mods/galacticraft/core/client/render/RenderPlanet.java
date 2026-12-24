@@ -21,20 +21,20 @@ import org.lwjgl.opengl.GL11;
 public class RenderPlanet
 {
 
-    private static TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
+    private static final TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
 
-    private static ResourceLocation textureEuropa = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/europa.png");
-    private static ResourceLocation textureGanymede = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/ganymede.png");
-    private static ResourceLocation textureIo = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/io.png");
-    private static ResourceLocation textureSaturn = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/saturn.png");
-    private static ResourceLocation textureJupiterInner = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/jupiter_inner.png");
-    private static ResourceLocation textureJupiterUpper = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/jupiter_upper.png");
+    private static final ResourceLocation textureEuropa = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/europa.png");
+    private static final ResourceLocation textureGanymede = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/ganymede.png");
+    private static final ResourceLocation textureIo = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/io.png");
+    private static final ResourceLocation textureSaturn = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/saturn.png");
+    private static final ResourceLocation textureJupiterInner = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/jupiter_inner.png");
+    private static final ResourceLocation textureJupiterUpper = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/planets/jupiter_upper.png");
 
     public static void renderPlanet(int textureId, float scale, float ticks, float relSize)
     {
         GlStateManager.bindTexture(textureId);
         float size = relSize / 70 * scale;
-        ticks = ((float) System.nanoTime()) / 50000000F;
+        ticks = (float) System.nanoTime() / 50000000F;
         RenderPlanet.drawTexturedRectUV(-size / 2, -size / 2, size, size, ticks);
     }
 
@@ -42,7 +42,7 @@ public class RenderPlanet
     {
         RenderPlanet.renderEngine.bindTexture(texture);
         float size = relSize / 70 * scale;
-        ticks = ((float) System.nanoTime()) / 50000000F;
+        ticks = (float) System.nanoTime() / 50000000F;
         RenderPlanet.drawTexturedRectUV(-size / 2, -size / 2, size, size, ticks);
     }
 
@@ -51,6 +51,7 @@ public class RenderPlanet
         ResourceLocation texture;
         switch (id)
         {
+            default:
             case 0:
                 texture = textureEuropa;
                 break;
@@ -66,8 +67,6 @@ public class RenderPlanet
             case 4:
                 texture = textureSaturn;
                 break;
-            default:
-                texture = textureGanymede;
         }
         if (id == 3) // Jupiter
         {
@@ -91,7 +90,7 @@ public class RenderPlanet
         for (int ysect = 0; ysect < 6; ysect++)
         {
             float factor = 1F + MathHelper.cos((7.5F + 10F * ysect) / 62F);
-            drawTexturedRectUVSixth(x, y, width, height, (ticks / 1100F) % 1F - (1F - factor) * 0.15F, ysect / 6F, 0.16F * factor);
+            drawTexturedRectUVSixth(x, y, width, height, ticks / 1100F % 1F - (1F - factor) * 0.15F, ysect / 6F, 0.16F * factor);
         }
     }
 

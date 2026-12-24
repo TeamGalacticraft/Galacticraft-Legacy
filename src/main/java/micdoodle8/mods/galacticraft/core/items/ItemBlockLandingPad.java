@@ -13,10 +13,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 
-public class ItemBlockLandingPad extends ItemBlockDesc implements GCRarity
+public class ItemBlockLandingPad extends ItemBlockDesc
 {
 
     public ItemBlockLandingPad(Block block)

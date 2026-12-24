@@ -11,6 +11,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.gen.structure.template.TemplateManager;
 
+import lombok.Getter;
+
+@Getter
 public abstract class SizedPieceVenus extends DirectionalPieceVenus
 {
 
@@ -48,20 +51,5 @@ public abstract class SizedPieceVenus extends DirectionalPieceVenus
         this.sizeX = tagCompound.getInteger("sizeX");
         this.sizeY = tagCompound.getInteger("sizeY");
         this.sizeZ = tagCompound.getInteger("sizeZ");
-    }
-
-    public int getSizeX()
-    {
-        return sizeX;
-    }
-
-    public int getSizeY()
-    {
-        return sizeY;
-    }
-
-    public int getSizeZ()
-    {
-        return sizeZ;
     }
 }
