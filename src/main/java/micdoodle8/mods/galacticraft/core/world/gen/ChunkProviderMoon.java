@@ -7,8 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.block.BlockFalling;
 import net.minecraft.block.state.IBlockState;
@@ -20,6 +24,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraft.world.gen.IChunkGenerator;
 
 import net.minecraftforge.event.ForgeEventFactory;
 
@@ -57,14 +63,35 @@ public class ChunkProviderMoon extends ChunkProviderBase
             5, 6, RoomBoss.class, RoomTreasure.class));
 
     private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
+    private final WorldGenMoonStructures structureGenerator = new WorldGenMoonStructures();
 
     private static final int CRATER_PROB = 300;
+    // noiseGen4 has a single octave of gradient noise, which cannot exceed sqrt(2)
+    private static final double MAX_CRATER_NOISE = 1.5D;
 
     // DO NOT CHANGE
     private static final int MID_HEIGHT = 63;
     private static final int CHUNK_SIZE_X = 16;
     private static final int CHUNK_SIZE_Y = 128;
     private static final int CHUNK_SIZE_Z = 16;
+
+    private static final int SMOOTHING_RADIUS = 8;
+    private static final int MAX_CACHED_CHUNKS = 512;
+
+    private final Map<Long, int[]> groundLevels = new LinkedHashMap<Long, int[]>()
+    {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Long, int[]> eldest)
+        {
+            return this.size() > MAX_CACHED_CHUNKS;
+        }
+    };
+
+    @FunctionalInterface
+    private interface CraterConsumer
+    {
+        void accept(int craterX, int craterZ, int size);
+    }
 
     public ChunkProviderMoon(World worldIn, long seed, boolean mapFeaturesEnabled)
     {
@@ -74,43 +101,121 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.noiseGen2 = new GradientNoise(this.rand.nextLong(), 4, 0.25D);
         this.noiseGen3 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
         this.noiseGen4 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
-    }
-
-    public void setBlocksInChunk(int chunkX, int chunkZ, ChunkPrimer primer)
-    {
         this.noiseGen1.setFrequencyAll(0.012500000186264515D);
         this.noiseGen2.setFrequencyAll(0.014999999664723873D);
         this.noiseGen3.setFrequencyAll(0.0D);
         this.noiseGen4.setFrequencyAll(0.019999999552965164D);
+    }
+
+    @Nullable
+    public static ChunkProviderMoon get(World world)
+    {
+        if (world.getChunkProvider() instanceof ChunkProviderServer)
+        {
+            final IChunkGenerator generator = ((ChunkProviderServer) world.getChunkProvider()).chunkGenerator;
+            return generator instanceof ChunkProviderMoon ? (ChunkProviderMoon) generator : null;
+        }
+
+        return null;
+    }
+
+    /** The first y level above the terrain, without caves and structures. Does not load the chunk. */
+    public int getGroundLevel(int x, int z)
+    {
+        final int chunkX = x >> 4;
+        final int chunkZ = z >> 4;
+        final int[] levels = this.groundLevels.computeIfAbsent(ChunkPos.asLong(chunkX, chunkZ), key -> this.calculateGroundLevels(chunkX, chunkZ));
+        return levels[(x & 15) << 4 | z & 15];
+    }
+
+    public int getSmoothedGroundLevel(int x, int z)
+    {
+        int sum = 0;
+
+        for (int dx = -SMOOTHING_RADIUS; dx <= SMOOTHING_RADIUS; dx++)
+        {
+            for (int dz = -SMOOTHING_RADIUS; dz <= SMOOTHING_RADIUS; dz++)
+            {
+                sum += this.getGroundLevel(x + dx, z + dz);
+            }
+        }
+
+        final int size = SMOOTHING_RADIUS * 2 + 1;
+        return Math.round(sum / (float) (size * size));
+    }
+
+    private int[] calculateGroundLevels(int chunkX, int chunkZ)
+    {
+        final int[] levels = new int[256];
+        final double blend = this.getTerrainBlend(chunkX, chunkZ);
+
+        for (int x = 0; x < 16; x++)
+        {
+            for (int z = 0; z < 16; z++)
+            {
+                levels[x << 4 | z] = (int) Math.ceil(MID_HEIGHT + this.getTerrainDeviation(x + chunkX * 16, z + chunkZ * 16, blend));
+            }
+        }
+
+        this.forEachCrater(chunkX, chunkZ, (craterX, craterZ, size) ->
+        {
+            for (int x = 0; x < 16; x++)
+            {
+                for (int z = 0; z < 16; z++)
+                {
+                    levels[x << 4 | z] -= getCraterDepth(craterX - (chunkX * 16 + x), craterZ - (chunkZ * 16 + z), size);
+                }
+            }
+        });
+        return levels;
+    }
+
+    private double getTerrainBlend(int chunkX, int chunkZ)
+    {
+        // Frequency 0, so this is the same everywhere
+        return (this.noiseGen3.evalNoise(chunkX * 16, chunkZ * 16) - 0.1) * 4;
+    }
+
+    private double getTerrainDeviation(int x, int z, double blend)
+    {
+        final double d = this.noiseGen1.evalNoise(x, z) * 8;
+        final double d2 = this.noiseGen2.evalNoise(x, z) * 24;
+
+        if (blend < 0.0D)
+        {
+            return d;
+        }
+
+        return blend > 1.0D ? d2 : d + (d2 - d) * blend;
+    }
+
+    private static int getCraterDepth(double xDev, double zDev, int size)
+    {
+        if (xDev * xDev + zDev * zDev >= size * size)
+        {
+            return 0;
+        }
+
+        xDev /= size;
+        zDev /= size;
+        final double distance = xDev * xDev + zDev * zDev;
+        final double depth = 5 - distance * distance * 6;
+        return depth < 0 ? 0 : (int) depth + 1;
+    }
+
+    public void setBlocksInChunk(int chunkX, int chunkZ, ChunkPrimer primer)
+    {
+        final double blend = this.getTerrainBlend(chunkX, chunkZ);
 
         for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++)
         {
             for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++)
             {
-                final double d = this.noiseGen1.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 8;
-                final double d2 = this.noiseGen2.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 24;
-                double d3 = this.noiseGen3.evalNoise(x + chunkX * 16, z + chunkZ * 16) - 0.1;
-                d3 *= 4;
+                final double yDev = this.getTerrainDeviation(x + chunkX * 16, z + chunkZ * 16, blend);
 
-                double yDev;
-
-                if (d3 < 0.0D)
+                for (int y = 0; y < ChunkProviderMoon.CHUNK_SIZE_Y && y < ChunkProviderMoon.MID_HEIGHT + yDev; y++)
                 {
-                    yDev = d;
-                } else if (d3 > 1.0D)
-                {
-                    yDev = d2;
-                } else
-                {
-                    yDev = d + (d2 - d) * d3;
-                }
-
-                for (int y = 0; y < ChunkProviderMoon.CHUNK_SIZE_Y; y++)
-                {
-                    if (y < ChunkProviderMoon.MID_HEIGHT + yDev)
-                    {
-                        primer.setBlockState(x, y, z, BLOCK_LOWER);
-                    }
+                    primer.setBlockState(x, y, z, BLOCK_LOWER);
                 }
             }
         }
@@ -123,7 +228,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         {
             for (int j = 0; j < 16; ++j)
             {
-                final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j * z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
+                final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j + z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
                 int var13 = -1;
                 IBlockState state0 = BLOCK_TOP;
                 IBlockState state1 = BLOCK_FILL;
@@ -185,9 +290,12 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
         this.dungeonGeneratorMoon.generate(this.world, x, z, chunkprimer);
-        this.villageGenerator.generate(this.world, x, z, chunkprimer);
+        if (!ConfigManagerCore.disableMoonVillageGen)
+        {
+            this.villageGenerator.generate(this.world, x, z, chunkprimer);
+        }
 
-        Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
+        Chunk chunk = ChunkPrimerConverter.createChunk(this.world, chunkprimer, x, z, ChunkProviderMoon.CHUNK_SIZE_Y);
         byte[] abyte = chunk.getBiomeArray();
         final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
         for (int i = 0; i < abyte.length; ++i)
@@ -201,6 +309,11 @@ public class ChunkProviderMoon extends ChunkProviderBase
 
     private void createCraters(int chunkX, int chunkZ, ChunkPrimer primer)
     {
+        this.forEachCrater(chunkX, chunkZ, (craterX, craterZ, size) -> this.makeCrater(craterX, craterZ, chunkX * 16, chunkZ * 16, size, primer));
+    }
+
+    private void forEachCrater(int chunkX, int chunkZ, CraterConsumer consumer)
+    {
         for (int cx = chunkX - 2; cx <= chunkX + 2; cx++)
         {
             for (int cz = chunkZ - 2; cz <= chunkZ + 2; cz++)
@@ -209,13 +322,15 @@ public class ChunkProviderMoon extends ChunkProviderBase
                 {
                     for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++)
                     {
-                        if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z)
-                            / ChunkProviderMoon.CRATER_PROB)
+                        // getNoise is slow, so rule out nearly all points first
+                        final double point = Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000));
+                        if (point < MAX_CRATER_NOISE / ChunkProviderMoon.CRATER_PROB
+                            && point < this.noiseGen4.evalNoise(cx * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z) / ChunkProviderMoon.CRATER_PROB)
                         {
                             final Random random = new Random(cx * 16 + x + (cz * 16 + z) * 5000);
                             final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
                             final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE;
-                            this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
+                            consumer.accept(cx * 16 + x, cz * 16 + z, size);
                         }
                     }
                 }
@@ -229,27 +344,14 @@ public class ChunkProviderMoon extends ChunkProviderBase
         {
             for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++)
             {
-                double xDev = craterX - (chunkX + x);
-                double zDev = craterZ - (chunkZ + z);
-                if (xDev * xDev + zDev * zDev < size * size)
+                int depth = getCraterDepth(craterX - (chunkX + x), craterZ - (chunkZ + z), size);
+
+                for (int y = 127; y > 0 && depth > 0; y--)
                 {
-                    xDev /= size;
-                    zDev /= size;
-                    final double sqrtY = xDev * xDev + zDev * zDev;
-                    double yDev = sqrtY * sqrtY * 6;
-                    yDev = 5 - yDev;
-                    int helper = 0;
-                    for (int y = 127; y > 0; y--)
+                    if (Blocks.AIR != primer.getBlockState(x, y, z).getBlock())
                     {
-                        if (Blocks.AIR != primer.getBlockState(x, y, z).getBlock() && helper <= yDev)
-                        {
-                            primer.setBlockState(x, y, z, Blocks.AIR.getDefaultState());
-                            helper++;
-                        }
-                        if (helper > yDev)
-                        {
-                            break;
-                        }
+                        primer.setBlockState(x, y, z, Blocks.AIR.getDefaultState());
+                        depth--;
                     }
                 }
             }
@@ -286,6 +388,10 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.dungeonGeneratorMoon.generateStructure(this.world, this.rand, new ChunkPos(x, z));
 
         biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
+        if (!ConfigManagerCore.disableMoonStructureGen && !flag)
+        {
+            this.structureGenerator.generate(this.world, x, z);
+        }
         ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
         BlockFalling.fallInstantly = false;
     }

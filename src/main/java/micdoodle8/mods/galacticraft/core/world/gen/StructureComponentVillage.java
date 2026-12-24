@@ -9,7 +9,12 @@ package micdoodle8.mods.galacticraft.core.world.gen;
 
 import java.util.List;
 import java.util.Random;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.blocks.BlockGlowstoneTorch;
 import micdoodle8.mods.galacticraft.core.entities.EntityAlienVillager;
+import net.minecraft.block.BlockPlanks;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
@@ -31,6 +36,8 @@ public abstract class StructureComponentVillage extends StructureComponent
 
         }
     }
+
+    private static final int MAX_HEIGHT_DIFFERENCE = 3;
 
     private int villagersSpawned;
     protected StructureComponentVillageStartPiece startPiece;
@@ -96,6 +103,67 @@ public abstract class StructureComponentVillage extends StructureComponent
                     this.boundingBox.maxZ + 1, EnumFacing.byHorizontalIndex(0), this.getComponentType());
             default:
                 return null;
+        }
+    }
+
+    protected int getGroundLevel(World world, StructureBoundingBox chunkBox, int x, int z)
+    {
+        final ChunkProviderMoon terrain = ChunkProviderMoon.get(world);
+        return terrain == null ? this.getAverageGroundLevel(world, chunkBox) : terrain.getSmoothedGroundLevel(x, z);
+    }
+
+    protected int getFrontGroundLevel(World world, StructureBoundingBox chunkBox)
+    {
+        final BlockPos front = this.getFrontPos();
+        return this.getGroundLevel(world, chunkBox, front.getX(), front.getZ());
+    }
+
+    private BlockPos getFrontPos()
+    {
+        final int width = this.getCoordBaseMode().getAxis() == EnumFacing.Axis.Z ? this.boundingBox.getXSize() : this.boundingBox.getZSize();
+        return new BlockPos(this.getXWithOffset(width / 2, 0), 0, this.getZWithOffset(width / 2, 0));
+    }
+
+    boolean fitsTerrain(ChunkProviderMoon terrain)
+    {
+        final BlockPos front = this.getFrontPos();
+        final int level = terrain.getSmoothedGroundLevel(front.getX(), front.getZ());
+
+        for (int x = this.boundingBox.minX; x <= this.boundingBox.maxX; x++)
+        {
+            for (int z = this.boundingBox.minZ; z <= this.boundingBox.maxZ; z++)
+            {
+                if (Math.abs(terrain.getGroundLevel(x, z) - level) > MAX_HEIGHT_DIFFERENCE)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    protected void placeTorch(World world, StructureBoundingBox chunkBox, int x, int y, int z, int supportX, int supportZ, IBlockState support)
+    {
+        final BlockPos pos = new BlockPos(this.getXWithOffset(x, z), this.getYWithOffset(y), this.getZWithOffset(x, z));
+
+        if (chunkBox.isVecInside(pos))
+        {
+            final BlockPos supportPos = new BlockPos(this.getXWithOffset(supportX, supportZ), pos.getY(), this.getZWithOffset(supportX, supportZ));
+            final EnumFacing facing = EnumFacing.getFacingFromVector(pos.getX() - supportPos.getX(), 0, pos.getZ() - supportPos.getZ());
+            // The support can be in a chunk which is decorated later, and the torch would drop without it
+            world.setBlockState(supportPos, support, 2);
+            world.setBlockState(pos, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, facing), 2);
+        }
+    }
+
+    protected void placeDoorstep(World world, StructureBoundingBox chunkBox)
+    {
+        for (int x = 7; x <= 9; x++)
+        {
+            this.fillWithAir(world, chunkBox, x, 1, 0, x, 3, 0);
+            this.setBlockState(world, Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.SPRUCE), x, 0, 0, chunkBox);
+            this.replaceAirAndLiquidDownwards(world, ChunkProviderMoon.BLOCK_LOWER, x, -1, 0, chunkBox);
         }
     }
 

@@ -9,9 +9,7 @@ package micdoodle8.mods.galacticraft.core.world.gen;
 
 import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockPlanks;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -144,30 +142,35 @@ public class StructureComponentVillagePathGen extends StructureComponentVillageR
         return null;
     }
 
-    /**
-     * second Part of Structure generating, this for example places Spiderwebs,
-     * Mob Spawners, it closes Mineshafts at the end, it adds Fences...
-     */
     @Override
-    public boolean addComponentParts(World par1World, Random par2Random, StructureBoundingBox par3StructureBoundingBox)
+    public boolean addComponentParts(World world, Random rand, StructureBoundingBox chunkBox)
     {
-        final Block var4 = Blocks.PLANKS;
+        final ChunkProviderMoon terrain = ChunkProviderMoon.get(world);
 
-        for (int var5 = this.boundingBox.minX; var5 <= this.boundingBox.maxX; ++var5)
+        for (int x = Math.max(this.boundingBox.minX, chunkBox.minX); x <= Math.min(this.boundingBox.maxX, chunkBox.maxX); x++)
         {
-            for (int var6 = this.boundingBox.minZ; var6 <= this.boundingBox.maxZ; ++var6)
+            for (int z = Math.max(this.boundingBox.minZ, chunkBox.minZ); z <= Math.min(this.boundingBox.maxZ, chunkBox.maxZ); z++)
             {
-                BlockPos pos = new BlockPos(var5, par1World.getTopSolidOrLiquidBlock(new BlockPos(var5, 0, var6)).getY() - 1, var6);
-                IBlockState state = par1World.getBlockState(pos);
-                if (par3StructureBoundingBox.isVecInside(new BlockPos(var5, 64, var6))
-                    && (state.getBlock() == GCBlocks.blockMoon && state.getBlock().getMetaFromState(state) == 5 || Blocks.AIR == state.getBlock()))
-                {
-                    final int var7 = par1World.getTopSolidOrLiquidBlock(new BlockPos(var5, 0, var6)).getY() - 1;
-                    par1World.setBlockState(new BlockPos(var5, var7, var6), var4.getStateFromMeta(1), 2);
-                }
+                final int surface = world.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z)).getY();
+                this.placePath(world, x, z, surface, terrain == null ? surface : terrain.getSmoothedGroundLevel(x, z));
             }
         }
 
         return true;
+    }
+
+    private void placePath(World world, int x, int z, int surface, int level)
+    {
+        for (int y = surface; y < level - 1; y++)
+        {
+            world.setBlockState(new BlockPos(x, y, z), ChunkProviderMoon.BLOCK_LOWER, 2);
+        }
+
+        world.setBlockState(new BlockPos(x, level - 1, z), Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.SPRUCE), 2);
+
+        for (int y = level; y < Math.max(surface, level + 3); y++)
+        {
+            world.setBlockToAir(new BlockPos(x, y, z));
+        }
     }
 }

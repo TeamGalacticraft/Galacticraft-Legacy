@@ -12,6 +12,7 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFalling;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -26,6 +27,7 @@ import micdoodle8.mods.galacticraft.api.prefab.core.BlockMetaPair;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
+import micdoodle8.mods.galacticraft.core.world.gen.ChunkPrimerConverter;
 import micdoodle8.mods.galacticraft.core.world.gen.EnumCraterSize;
 
 /**
@@ -60,6 +62,8 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
     private static final double MAIN_FEATURE_FILTER_MOD = 4;
     private static final double LARGE_FEATURE_FILTER_MOD = 8;
     private static final double SMALL_FEATURE_FILTER_MOD = 8;
+    // noiseGen5 has a single octave of gradient noise, which cannot exceed sqrt(2)
+    private static final double MAX_CRATER_NOISE = 1.5D;
 
     private List<MapGenBaseMeta> worldGenerators;
 
@@ -88,6 +92,8 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
         this.noiseGen6.setFrequencyAll(0.0010000000474974513D);
         this.noiseGen7.setFrequencyAll(0.004999999888241291D);
 
+        final IBlockState stone = this.getStoneBlock().getBlock().getStateFromMeta(this.getStoneBlock().getMetadata());
+
         for (int x = 0; x < CHUNK_SIZE; x++)
         {
             for (int z = 0; z < CHUNK_SIZE; z++)
@@ -106,12 +112,9 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
                 yDev = this.lerp(smallHillHeight, yDev, smallFilter);
                 yDev = this.lerp(baseHeight, yDev, featureFilter);
 
-                for (int y = 0; y < 255; y++)
+                for (int y = 0; y < 255 && y < this.MID_HEIGHT + yDev; y++)
                 {
-                    if (y < this.MID_HEIGHT + yDev)
-                    {
-                        primer.setBlockState(x, y, z, this.getStoneBlock().getBlock().getStateFromMeta(this.getStoneBlock().getMetadata()));
-                    }
+                    primer.setBlockState(x, y, z, stone);
                 }
             }
         }
@@ -246,7 +249,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
             e.printStackTrace();
         }
 
-        final Chunk var4 = new Chunk(this.world, primer, x, z);
+        final Chunk var4 = ChunkPrimerConverter.createChunk(this.world, primer, x, z, 256);
         final byte[] var5 = var4.getBiomeArray();
 
         for (int var6 = 0; var6 < var5.length; ++var6)
@@ -261,6 +264,7 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
     public void createCraters(int chunkX, int chunkZ, ChunkPrimer primer)
     {
         this.noiseGen5.setFrequencyAll(0.014999999664723873D);
+        final double maxPoint = Math.abs(MAX_CRATER_NOISE / this.CRATER_PROB);
         for (int cx = chunkX - 2; cx <= chunkX + 2; cx++)
         {
             for (int cz = chunkZ - 2; cz <= chunkZ + 2; cz++)
@@ -269,7 +273,9 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
                 {
                     for (int z = 0; z < CHUNK_SIZE; z++)
                     {
-                        if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen5.evalNoise(cx * 16 + x, cz * 16 + z) / this.CRATER_PROB)
+                        // getNoise is slow, so rule out nearly all points first
+                        final double point = Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000));
+                        if (point < maxPoint && point < this.noiseGen5.evalNoise(cx * 16 + x, cz * 16 + z) / this.CRATER_PROB)
                         {
                             final Random random = new Random(cx * 16 + x + (cz * 16 + z) * 5000);
                             final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];

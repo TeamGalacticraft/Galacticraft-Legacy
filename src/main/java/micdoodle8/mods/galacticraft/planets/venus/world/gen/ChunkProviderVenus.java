@@ -32,6 +32,7 @@ import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
+import micdoodle8.mods.galacticraft.core.world.gen.ChunkPrimerConverter;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockBasicVenus;
 import micdoodle8.mods.galacticraft.planets.venus.world.gen.dungeon.DungeonConfigurationVenus;
@@ -112,6 +113,16 @@ public class ChunkProviderVenus extends ChunkProviderBase
         this.biomesForGeneration = this.world.getBiomeProvider().getBiomesForGeneration(this.biomesForGeneration, chunkX * 4 - 2, chunkZ * 4 - 2, 10, 10);
         this.createLandPerBiome(chunkX * 4, chunkZ * 4);
 
+        final double[] surfaceNoise = new double[256];
+
+        for (int x = 0; x < 16; ++x)
+        {
+            for (int z = 0; z < 16; ++z)
+            {
+                surfaceNoise[x * 16 + z] = this.noiseGenSmooth1.evalNoise(chunkX * 16 + x, chunkZ * 16 + z) * 20.0;
+            }
+        }
+
         for (int i = 0; i < 4; ++i)
         {
             int j = i * 5;
@@ -152,7 +163,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
 
                             for (int l2 = 0; l2 < 4; ++l2)
                             {
-                                if ((lvt_45_1_ += d16) > this.noiseGenSmooth1.evalNoise(chunkX * 16 + (i * 4 + k2), chunkZ * 16 + (l * 4 + l2)) * 20.0)
+                                if ((lvt_45_1_ += d16) > surfaceNoise[(i * 4 + k2) * 16 + l * 4 + l2])
                                 {
                                     primer.setBlockState(i * 4 + k2, i2 * 8 + j2, l * 4 + l2, BLOCK_FILL);
                                 }
@@ -202,7 +213,7 @@ public class ChunkProviderVenus extends ChunkProviderBase
 
         this.dungeonGenerator.generate(this.world, x, z, chunkprimer);
 
-        Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
+        Chunk chunk = ChunkPrimerConverter.createChunk(this.world, chunkprimer, x, z, 256);
         byte[] abyte = chunk.getBiomeArray();
 
         for (int i = 0; i < abyte.length; ++i)

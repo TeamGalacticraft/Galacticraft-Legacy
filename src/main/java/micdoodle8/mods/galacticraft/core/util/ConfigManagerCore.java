@@ -112,9 +112,13 @@ public class ConfigManagerCore
     public static boolean                    disableTinMoon;
     public static boolean                    disableCopperMoon;
     public static boolean                    disableMoonVillageGen;
+    public static int                        moonVillageSpacing             = 48;
+    public static int                        moonVillageSeparation          = 16;
     public static boolean                    disableSapphireMoon;
     public static int[]                      externalOilGen;
     public static double                     oilGenFactor;
+    public static boolean                    disableMoonStructureGen;
+    public static int                        moonStructureSpacing           = 14;
     public static boolean                    retrogenOil;
     public static String[]                   oregenIDs                      = {};
     public static boolean                    enableOtherModsFeatures;
@@ -383,10 +387,37 @@ public class ConfigManagerCore
             disableSapphireMoon = prop.getBoolean(false);
             finishProp(prop);
 
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Structure Gen", false);
+            prop.setComment("If true, survey camps, crashed freighters and satellites, bases and extraction sites will not generate on the moon.");
+            prop.setLanguageKey("gc.configgui.disable_moon_structure_gen");
+            disableMoonStructureGen = prop.getBoolean(false);
+            finishProp(prop);
+
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Moon Structure Spacing", 14);
+            prop.setComment("Average distance between survey camps, crashed freighters and satellites, bases and extraction sites on the moon, in chunks. Only affects newly generated chunks.");
+            prop.setLanguageKey("gc.configgui.moon_structure_spacing");
+            prop.setMinValue(6).setMaxValue(512);
+            moonStructureSpacing = Math.min(512, Math.max(6, prop.getInt(14)));
+            finishProp(prop);
+
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Village Gen", false);
             prop.setComment("If true, moon villages will not generate.");
             prop.setLanguageKey("gc.configgui.disable_moon_village_gen");
             disableMoonVillageGen = prop.getBoolean(false);
+            finishProp(prop);
+
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Moon Village Spacing", 48);
+            prop.setComment("Average distance between moon villages, in chunks. There is one village in each square of this size. Only affects newly generated chunks.");
+            prop.setLanguageKey("gc.configgui.moon_village_spacing");
+            prop.setMinValue(9).setMaxValue(512);
+            moonVillageSpacing = Math.min(512, Math.max(9, prop.getInt(48)));
+            finishProp(prop);
+
+            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Moon Village Separation", 16);
+            prop.setComment("Minimum distance between moon villages, in chunks. Must be smaller than the spacing.");
+            prop.setLanguageKey("gc.configgui.moon_village_separation");
+            prop.setMinValue(0).setMaxValue(511);
+            moonVillageSeparation = Math.min(moonVillageSpacing - 1, Math.max(0, prop.getInt(16)));
             finishProp(prop);
 
             prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Generate all other mods features on planets", false);

@@ -61,14 +61,14 @@ public class StructureComponentVillageField extends StructureComponentVillage
     {
         if (this.averageGroundLevel < 0)
         {
-            this.averageGroundLevel = this.getAverageGroundLevel(par1World, par3StructureBoundingBox);
+            this.averageGroundLevel = this.getFrontGroundLevel(par1World, par3StructureBoundingBox);
 
             if (this.averageGroundLevel < 0)
             {
                 return true;
             }
 
-            this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 7 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLevel - 1 - this.boundingBox.minY, 0);
         }
 
         this.fillWithBlocks(par1World, par3StructureBoundingBox, 0, 1, 0, 12, 4, 8, Blocks.AIR.getDefaultState(), Blocks.AIR.getDefaultState(), false);
@@ -104,7 +104,7 @@ public class StructureComponentVillageField extends StructureComponentVillage
             for (int var5 = 0; var5 < 13; ++var5)
             {
                 this.clearCurrentPositionBlocksUpwards(par1World, var5, 4, var4, par3StructureBoundingBox);
-                this.replaceAirAndLiquidDownwards(par1World, Blocks.DIRT.getDefaultState(), var5, -1, var4, par3StructureBoundingBox);
+                this.replaceAirAndLiquidDownwards(par1World, ChunkProviderMoon.BLOCK_FILL, var5, -1, var4, par3StructureBoundingBox);
             }
         }
 
