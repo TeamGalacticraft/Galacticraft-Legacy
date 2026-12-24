@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.tile;
 
-import java.util.HashSet;
+import java.util.Set;
+
 import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -23,7 +24,7 @@ public interface IFuelDock
      *
      * @return the connected tiles
      */
-    HashSet<ILandingPadAttachable> getConnectedTiles();
+    Set<ILandingPadAttachable> getConnectedTiles();
 
     /**
      * Checks if is block attachable.

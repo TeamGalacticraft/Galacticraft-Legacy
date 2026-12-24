@@ -37,7 +37,7 @@ public class BaseDeck extends SizedPiece
     protected int deckTier; // flag 1 means lowest deck in a stack, flag 2 is
                             // for highest deck, 0 is for middle decks - flag 4
                             // is for control room
-    private ArrayList<BaseDeck> otherDecks = null;
+    private List<BaseDeck> otherDecks;
 
     public enum EnumBaseType
     {
@@ -82,12 +82,12 @@ public class BaseDeck extends SizedPiece
         this.boundingBox = new StructureBoundingBox(xMin, blockPosY, zMin, xMin + this.sizeX, blockPosY + this.sizeY, zMin + this.sizeZ);
         if (this.roomsOnSide <= 1)
         {
-            largeRoomPosA = 0;
-            largeRoomPosB = 2;
+            this.largeRoomPosA = 0;
+            this.largeRoomPosB = 2;
         } else
         {
-            largeRoomPosA = rand.nextInt(this.roomsOnSide - 1);
-            largeRoomPosB = largeRoomPosA + 1 + rand.nextInt(this.roomsOnSide - largeRoomPosA - 1);
+            this.largeRoomPosA = rand.nextInt(this.roomsOnSide - 1);
+            this.largeRoomPosB = this.largeRoomPosA + 1 + rand.nextInt(this.roomsOnSide - this.largeRoomPosA - 1);
         }
 
         if (tier == 1) // 1 means lowest tier and there are going to be some
@@ -133,7 +133,7 @@ public class BaseDeck extends SizedPiece
 
     private void createOtherDecks(BaseConfiguration configuration, Random rand, int blockPosX, int blockPosY, int blockPosZ)
     {
-        this.otherDecks = new ArrayList<BaseDeck>();
+        this.otherDecks = new ArrayList<>();
         if (this.configuration.isHangarDeck())
         {
             this.otherDecks.add(new BaseDeck(configuration, rand, blockPosX, blockPosY + this.sizeY + 1, blockPosZ, 6, this.direction));
@@ -173,14 +173,14 @@ public class BaseDeck extends SizedPiece
             int details = tagCompound.getInteger("dD");
             this.deckTier = details & 15;
             this.largeRoomPosB = details >> 8;
-            this.largeRoomPosA = (details >> 4) & 15;
-            this.roomsOnSide = configuration.getRoomsNo();
-            this.roomDepth = configuration.getRoomDepth() + (this.deckTier == 0 ? 1 : 0) - ((this.deckTier & 4) == 4 ? 3 : 0);
+            this.largeRoomPosA = details >> 4 & 15;
+            this.roomsOnSide = this.configuration.getRoomsNo();
+            this.roomDepth = this.configuration.getRoomDepth() + (this.deckTier == 0 ? 1 : 0) - ((this.deckTier & 4) == 4 ? 3 : 0);
 
             if (tagCompound.hasKey("oD"))
             {
                 NBTTagList tagList = tagCompound.getTagList("oD", 10);
-                this.otherDecks = new ArrayList<BaseDeck>();
+                this.otherDecks = new ArrayList<>();
                 for (int i = 0; i < tagList.tagCount(); i++)
                 {
                     NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
@@ -192,14 +192,13 @@ public class BaseDeck extends SizedPiece
         } catch (Exception e)
         {
             System.err.println("Failed to read Abandoned Base configuration from NBT");
-            System.err.println(tagCompound.toString());
+            System.err.println(tagCompound);
         }
     }
 
     @Override
     public boolean addComponentParts(World worldIn, Random randomIn, StructureBoundingBox chunkBounds)
     {
-        IBlockState block1;
         IBlockState blockWall = this.configuration.getWallBlock();
         IBlockState blockGrid = AsteroidBlocks.blockWalkway.getDefaultState();
         Block blockStair = GCBlocks.moonStoneStairs;
@@ -226,6 +225,7 @@ public class BaseDeck extends SizedPiece
                     if (x == startX || x == endX || y == 0 || y == endY || z == startZ || z == endZ)
                     {
                         boolean skipCap = false;
+                        boolean b = directionNS && (z == startZ || z == endZ) || !directionNS && (x == startX || x == endX);
                         if (this.configuration.isHangarDeck() && this.deckTier == 1 && (this.getDirection() == EnumFacing.NORTH && z == endZ || this.getDirection() == EnumFacing.SOUTH && z == startZ
                             || this.getDirection() == EnumFacing.WEST && x == endX || this.getDirection() == EnumFacing.EAST && x == startX))
                         {
@@ -233,7 +233,7 @@ public class BaseDeck extends SizedPiece
                             // deck
                             IBlockState blockLintel = GCBlocks.airLockFrame.getDefaultState();
                             IBlockState blockAirlock = GCBlocks.airLockFrame.getStateFromMeta(1);
-                            if ((!directionNS && (z == startZ + 1 || z == endZ - 1) || directionNS && (x == startX + 1 || x == endX - 1)) && y < sizeY - 1)
+                            if ((!directionNS && (z == startZ + 1 || z == endZ - 1) || directionNS && (x == startX + 1 || x == endX - 1)) && y < this.sizeY - 1)
                             {
                                 this.setBlockState(worldIn, blockLintel, x, y, z, chunkBounds);
                             } else if (y >= endY - 1 || directionNS && (x == startX || x == endX) || !directionNS && (z == startZ || z == endZ))
@@ -241,7 +241,7 @@ public class BaseDeck extends SizedPiece
                                 this.setBlockState(worldIn, blockWall, x, y, z, chunkBounds);
                             } else if (y == 0 || y == endY - 2)
                             {
-                                // Test mid point bottom
+                                // Test mid-point bottom
                                 if (y == 0 && (!directionNS && z == (startZ + endZ) / 2 || directionNS && x == (startX + endX) / 2))
                                     this.setBlockState(worldIn, blockAirlock, x, y, z, chunkBounds);
                                 else
@@ -255,7 +255,7 @@ public class BaseDeck extends SizedPiece
                         // Skip certain blocks at top and bottom to give
                         // chamfered edge
                         else if (!((y == 0 && (this.deckTier & 1) == 1 || y == endY && (this.deckTier & 1) == 2)
-                            && (directionNS && (z == startZ || z == endZ) || !directionNS && (x == startX || x == endX))))
+                            && b))
                         {
                             if (y == 0 && (this.deckTier & 1) == 1 && this.configuration.getDeckType() == EnumBaseType.HUMANOID
                                 && (directionNS && (x == startX + 2 + (this.configuration.isHangarDeck() ? 1 : 0) || x == startX + 4 + (this.configuration.isHangarDeck() ? 1 : 0))
@@ -282,7 +282,9 @@ public class BaseDeck extends SizedPiece
                                         break;
                                 }
 
-                                int w, startW, endW;
+                                int w;
+                                int startW;
+                                int endW;
                                 if (directionNS)
                                 {
                                     w = x;
@@ -318,12 +320,12 @@ public class BaseDeck extends SizedPiece
                         }
 
                         // Special case: cap the grid ends
-                        int hangarOffset = (this.configuration.isHangarDeck() ? 1 : 0);
+                        int hangarOffset = this.configuration.isHangarDeck() ? 1 : 0;
                         if (y == 0 && (this.deckTier & 1) == 1 && this.configuration.getDeckType() == EnumBaseType.HUMANOID
-                            && (directionNS && (x >= startX + 2 + hangarOffset && x <= startX + 4 + hangarOffset)
-                                || !directionNS && (z >= startZ + 2 + hangarOffset && z <= startZ + 4 + hangarOffset)))
+                            && (directionNS && x >= startX + 2 + hangarOffset && x <= startX + 4 + hangarOffset
+                                || !directionNS && z >= startZ + 2 + hangarOffset && z <= startZ + 4 + hangarOffset))
                         {
-                            if (directionNS && (z == startZ || z == endZ) || !directionNS && (x == startX || x == endX))
+                            if (b)
                             {
                                 if (!skipCap)
                                 {
@@ -335,7 +337,7 @@ public class BaseDeck extends SizedPiece
                     } else if (this.configuration.getDeckType().ordinal() >= EnumBaseType.AVIAN.ordinal() && (y == 1 || y == endY - 1))
                     {
                         // Internal decoration - deck corridor corners
-                        int top = (y == 1) ? 0 : 4;
+                        int top = y == 1 ? 0 : 4;
                         if (this.configuration.getDeckType() == EnumBaseType.TUNNELER)
                             top++;
 
@@ -343,7 +345,7 @@ public class BaseDeck extends SizedPiece
                         {
                             if (x == startX + 1)
                             {
-                                this.setBlockState(worldIn, blockStair.getStateFromMeta(0 ^ top), x, y, z, chunkBounds);
+                                this.setBlockState(worldIn, blockStair.getStateFromMeta(top), x, y, z, chunkBounds);
                             } else if (x == endX - 1)
                             {
                                 this.setBlockState(worldIn, blockStair.getStateFromMeta(1 ^ top), x, y, z, chunkBounds);
@@ -406,13 +408,13 @@ public class BaseDeck extends SizedPiece
             }
         }
 
-        int leftX = ((this.deckTier & 4) == 4 && (this.direction == EnumFacing.SOUTH || this.direction == EnumFacing.EAST)) ? 3 : 2;
+        int leftX = (this.deckTier & 4) == 4 && (this.direction == EnumFacing.SOUTH || this.direction == EnumFacing.EAST) ? 3 : 2;
         int rightX = leftX;
         int leftZ = leftX;
         int rightZ = rightX;
         for (int i = 0; i < this.roomsOnSide; i++)
         {
-            boolean largeRoom = (i == largeRoomPosA || i == largeRoomPosB);
+            boolean largeRoom = i == this.largeRoomPosA || i == this.largeRoomPosB;
             int roomsize = largeRoom ? ROOMLARGE : ROOMSMALL;
             int largeRoomOffset = largeRoom ? 2 : 1;
 
@@ -522,9 +524,9 @@ public class BaseDeck extends SizedPiece
         return true;
     }
 
-    public List<Piece> getRooms(int roomIndex, BaseStart startPiece, Random rand)
+    public List<Piece> getRooms(int roomIndex)
     {
-        List<Piece> rooms = new ArrayList<Piece>();
+        List<Piece> rooms = new ArrayList<>();
 
         boolean directionNS = this.getDirection().getAxis() == EnumFacing.Axis.Z;
         EnumFacing left = directionNS ? EnumFacing.WEST : EnumFacing.SOUTH;
@@ -548,10 +550,10 @@ public class BaseDeck extends SizedPiece
 
         for (int i = 0; i < this.roomsOnSide; i++)
         {
-            boolean largeRoom = (i == largeRoomPosA || i == largeRoomPosB);
+            boolean largeRoom = i == this.largeRoomPosA || i == this.largeRoomPosB;
             int roomsize = largeRoom ? ROOMLARGE : ROOMSMALL;
-            rooms.add(this.getRoom(roomIndex++, left, leftX, leftZ, largeRoom, true, rand));
-            rooms.add(this.getRoom(roomIndex++, right, rightX, rightZ, largeRoom, false, rand));
+            rooms.add(this.getRoom(roomIndex++, left, leftX, leftZ, largeRoom, true));
+            rooms.add(this.getRoom(roomIndex++, right, rightX, rightZ, largeRoom, false));
             if (directionNS)
             {
                 leftZ += roomsize;
@@ -565,8 +567,8 @@ public class BaseDeck extends SizedPiece
 
         if (this.configuration.isHangarDeck() && (this.deckTier & 1) == 1)
         {
-            int blockX = 0;
-            int blockZ = 0;
+            int blockX;
+            int blockZ;
             switch (this.direction)
             {
                 case NORTH:
@@ -587,7 +589,7 @@ public class BaseDeck extends SizedPiece
                     blockZ = this.boundingBox.minZ + (this.sizeZ - BaseHangar.HANGARWIDTH) / 2;
             }
 
-            rooms.add(new BaseHangar(this.configuration, rand, blockX, blockZ, this.direction.getOpposite()));
+            rooms.add(new BaseHangar(this.configuration, blockX, blockZ, this.direction.getOpposite()));
         }
 
         if ((this.configuration.isHangarDeck() || this.configuration.getDeckType() == EnumBaseType.HUMANOID) && (this.deckTier & 1) == 1)
@@ -635,7 +637,7 @@ public class BaseDeck extends SizedPiece
             for (BaseDeck deck : this.otherDecks)
             {
                 rooms.add(deck);
-                List<Piece> newRooms = deck.getRooms(roomIndex, startPiece, rand);
+                List<Piece> newRooms = deck.getRooms(roomIndex);
                 rooms.addAll(newRooms);
                 roomIndex += newRooms.size();
             }
@@ -680,7 +682,7 @@ public class BaseDeck extends SizedPiece
                 this.setBlockState(worldIn, blockLintel, x, 3, z, chunkBounds);
                 break;
             case AVIAN:
-                this.setBlockState(worldIn, blockStair.getStateFromMeta(0 + meta), x, this.sizeY - 4, z, chunkBounds);
+                this.setBlockState(worldIn, blockStair.getStateFromMeta(meta), x, this.sizeY - 4, z, chunkBounds);
                 this.setBlockState(worldIn, blockAir, x, this.sizeY - 3, z, chunkBounds);
                 this.setBlockState(worldIn, blockStair.getStateFromMeta(4 + meta), x, this.sizeY - 2, z, chunkBounds);
                 if (directionNS)
@@ -708,7 +710,7 @@ public class BaseDeck extends SizedPiece
                     z++;
                 else
                     x++;
-                this.setBlockState(worldIn, blockStair.getStateFromMeta(0 + meta), x, 2, z, chunkBounds);
+                this.setBlockState(worldIn, blockStair.getStateFromMeta(meta), x, 2, z, chunkBounds);
                 this.setBlockState(worldIn, blockStair.getStateFromMeta(4 + meta), x, 3, z, chunkBounds);
                 break;
             default:
@@ -716,7 +718,7 @@ public class BaseDeck extends SizedPiece
 
     }
 
-    protected Piece getRoom(int i, EnumFacing dir, int blockX, int blockZ, boolean large, boolean left, Random rand)
+    protected Piece getRoom(int i, EnumFacing dir, int blockX, int blockZ, boolean large, boolean left)
     {
         int sX = large ? ROOMLARGE : ROOMSMALL;
         int sZ = sX;
@@ -728,7 +730,7 @@ public class BaseDeck extends SizedPiece
             sX = this.roomDepth;
         }
         int sY = this.sizeY;
-        return new BaseRoom(this.configuration, rand, blockX, this.boundingBox.minY, blockZ, sX, sY, sZ, dir, this.configuration.getRandomRoom(i), left ? (i == 0) : (i == this.roomsOnSide - 1),
-            left ? (i == this.roomsOnSide - 1) : (i == 0), this.deckTier);
+        return new BaseRoom(this.configuration, blockX, this.boundingBox.minY, blockZ, sX, sY, sZ, dir, this.configuration.getRandomRoom(i), left ? i == 0 : i == this.roomsOnSide - 1,
+            left ? i == this.roomsOnSide - 1 : i == 0, this.deckTier);
     }
 }

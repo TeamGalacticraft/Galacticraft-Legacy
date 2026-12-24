@@ -23,7 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class LayerEvolvedEndermanHeldBlock implements LayerRenderer<EntityEvolvedEnderman>
 {
 
-    private RenderEvolvedEnderman render;
+    private final RenderEvolvedEnderman render;
 
     public LayerEvolvedEndermanHeldBlock(RenderEvolvedEnderman render)
     {

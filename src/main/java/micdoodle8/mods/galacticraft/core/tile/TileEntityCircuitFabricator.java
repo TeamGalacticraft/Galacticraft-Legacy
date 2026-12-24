@@ -7,10 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -34,13 +33,12 @@ import micdoodle8.mods.galacticraft.core.items.ItemBasic;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInventory implements ISidedInventory, IMachineSides
+public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInventory implements IMachineSides
 {
 
     public static final int PROCESS_TIME_REQUIRED = 300;
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int processTicks;
     private ItemStack producingStack = ItemStack.EMPTY;
-    private long ticks;
 
     public TileEntityCircuitFabricator()
     {
@@ -193,7 +191,7 @@ public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInvent
     {
         if (slotID == 0)
         {
-            return itemStack != null && ItemElectricBase.isElectricItem(itemStack.getItem());
+            return ItemElectricBase.isElectricItem(itemStack.getItem());
         }
 
         if (slotID > 5)
@@ -201,7 +199,7 @@ public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInvent
             return false;
         }
 
-        ArrayList<ItemStack> list = CircuitFabricatorRecipes.slotValidItems.get(slotID - 1);
+        List<ItemStack> list = CircuitFabricatorRecipes.slotValidItems.get(slotID - 1);
 
         for (ItemStack test : list)
         {
@@ -251,7 +249,7 @@ public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInvent
     @Override
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -260,16 +258,16 @@ public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInvent
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 

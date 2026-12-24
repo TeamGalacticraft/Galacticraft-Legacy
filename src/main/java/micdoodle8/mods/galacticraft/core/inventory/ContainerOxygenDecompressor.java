@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDecompressor;
 public class ContainerOxygenDecompressor extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerOxygenDecompressor(InventoryPlayer par1InventoryPlayer, TileEntityOxygenDecompressor compressor, EntityPlayer player)
     {
@@ -83,7 +83,7 @@ public class ContainerOxygenDecompressor extends Container
                         return ItemStack.EMPTY;
                     }
                     movedToMachineSlot = true;
-                } else if (stack.getItem() instanceof ItemCanisterOxygenInfinite || (stack.getItem() instanceof ItemOxygenTank && stack.getItemDamage() < stack.getMaxDamage()))
+                } else if (stack.getItem() instanceof ItemCanisterOxygenInfinite || stack.getItem() instanceof ItemOxygenTank && stack.getItemDamage() < stack.getMaxDamage())
                 {
                     if (!this.mergeItemStack(stack, 0, 1, false))
                     {

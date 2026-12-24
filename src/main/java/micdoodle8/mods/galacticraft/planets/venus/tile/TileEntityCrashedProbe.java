@@ -33,7 +33,7 @@ public class TileEntityCrashedProbe extends TileEntityInventory
     public TileEntityCrashedProbe()
     {
         super("container.crashed_probe.name");
-        inventory = NonNullList.withSize(6, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(6, ItemStack.EMPTY);
     }
 
     protected void fillWithLoot(EntityPlayer player)

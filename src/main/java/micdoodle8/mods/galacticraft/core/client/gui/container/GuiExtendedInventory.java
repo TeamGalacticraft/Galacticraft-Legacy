@@ -28,7 +28,7 @@ public class GuiExtendedInventory extends InventoryEffectRenderer
 
     private static final ResourceLocation inventoryTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/inventory.png");
     private int potionOffsetLast;
-    private static float rotation = 0.0F;
+    private static float rotation;
     private boolean initWithPotion;
 
     public GuiExtendedInventory(EntityPlayer player, InventoryExtended inventory)
@@ -94,10 +94,8 @@ public class GuiExtendedInventory extends InventoryEffectRenderer
             this.potionOffsetLast = newPotionOffset;
             this.guiLeft += diff;
 
-            for (int k = 0; k < this.buttonList.size(); ++k)
+            for (GuiButton button : this.buttonList)
             {
-                GuiButton button = this.buttonList.get(k);
-
                 if (!(button instanceof AbstractTab))
                 {
                     button.x += diff;

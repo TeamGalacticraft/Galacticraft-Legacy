@@ -31,8 +31,8 @@ public class GenLayerVenusSurround extends GenLayer
         int nz = z - 1;
         int nwidth = width + 2;
         int ndepth = depth + 2;
-        int input[] = parent.getInts(nx, nz, nwidth, ndepth);
-        int output[] = IntCache.getIntCache(width * depth);
+        int[] input = this.parent.getInts(nx, nz, nwidth, ndepth);
+        int[] output = IntCache.getIntCache(width * depth);
         for (int dz = 0; dz < depth; dz++)
         {
             for (int dx = 0; dx < width; dx++)
@@ -63,11 +63,6 @@ public class GenLayerVenusSurround extends GenLayer
         {
             return false;
         }
-        if (down != biome)
-        {
-            return false;
-        }
-
-        return true;
+        return down == biome;
     }
 }

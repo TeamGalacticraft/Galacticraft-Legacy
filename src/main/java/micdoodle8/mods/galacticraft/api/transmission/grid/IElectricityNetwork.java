@@ -15,7 +15,7 @@ import net.minecraft.tileentity.TileEntity;
  *
  * @author Calclavia
  */
-public interface IElectricityNetwork extends IGridNetwork<IElectricityNetwork, IConductor, TileEntity>
+public interface IElectricityNetwork extends IGridNetwork<IElectricityNetwork, IConductor>
 {
 
     /**
@@ -33,8 +33,8 @@ public interface IElectricityNetwork extends IGridNetwork<IElectricityNetwork, I
     /**
      * Get the total energy request in this network
      *
-     * @param ignoreTiles Tiles to ignore in the request calculations (NOTE:
-     *        only used in initial (internal) check.
+     * @param ignoreTiles Tiles to ignore in the request calculations
+     *        NOTE: only used in initial (internal) check.
      * @return Amount of energy requested in this network
      */
     float getRequest(TileEntity... ignoreTiles);

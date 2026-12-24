@@ -13,10 +13,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.network.NetHandlerPlayServer;
-import net.minecraft.network.NetworkManager;
 import net.minecraft.network.PacketBuffer;
 
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -40,10 +36,10 @@ public class ConnectionPacket
     public static final String CHANNEL = "galacticraft";
     public static FMLEventChannel bus;
 
-    public void handle(ByteBuf payload, EntityPlayer player)
+    public void handle(ByteBuf payload)
     {
         int packetId = payload.readByte();
-        List<Object> data = new ArrayList<Object>();
+        List<Object> data = new ArrayList<>();
         switch (packetId)
         {
             case 101:
@@ -88,17 +84,14 @@ public class ConnectionPacket
 
     public static FMLProxyPacket createDimPacket(Integer[] dims)
     {
-        ArrayList<Integer> data = new ArrayList<>();
-        for (Integer dim : dims)
-        {
-            data.add(dim);
-        }
+        List<Integer> data = new ArrayList<>();
+        Collections.addAll(data, dims);
         return createPacket((byte) 101, data);
     }
 
     public static FMLProxyPacket createSSPacket(Integer[] dims)
     {
-        ArrayList<Integer> data = new ArrayList<>();
+        List<Integer> data = new ArrayList<>();
         Collections.addAll(data, dims);
         return createPacket((byte) 102, data);
     }
@@ -111,7 +104,7 @@ public class ConnectionPacket
         payload.writeInt(data.size());
         for (Integer i : data)
         {
-            payload.writeInt(i.intValue());
+            payload.writeInt(i);
         }
         payload.writeInt(3519); // signature
         return new FMLProxyPacket(payload, CHANNEL);
@@ -138,7 +131,7 @@ public class ConnectionPacket
     {
         FMLProxyPacket pkt = event.getPacket();
 
-        onFMLProxyPacketData(event.getManager(), pkt, Minecraft.getMinecraft().player);
+        this.onFMLProxyPacketData(pkt);
     }
 
     @SubscribeEvent
@@ -146,19 +139,19 @@ public class ConnectionPacket
     {
         FMLProxyPacket pkt = event.getPacket();
 
-        onFMLProxyPacketData(event.getManager(), pkt, ((NetHandlerPlayServer) event.getHandler()).player);
+        this.onFMLProxyPacketData(pkt);
     }
 
-    public void onFMLProxyPacketData(NetworkManager manager, FMLProxyPacket packet, EntityPlayer player)
+    public void onFMLProxyPacketData(FMLProxyPacket packet)
     {
         try
         {
-            if ((packet == null) || (packet.payload() == null))
+            if (packet == null || packet.payload() == null)
             {
                 throw new RuntimeException("Empty packet sent to Galacticraft channel");
             }
             ByteBuf data = packet.payload();
-            this.handle(data, player);
+            this.handle(data);
         } catch (Exception e)
         {
             GalacticraftCore.logger.error("GC login packet handler: Failed to read packet");

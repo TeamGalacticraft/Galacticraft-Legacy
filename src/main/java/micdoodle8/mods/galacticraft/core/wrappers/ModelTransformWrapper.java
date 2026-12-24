@@ -21,7 +21,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.model.TRSRTransformation;
 import org.apache.commons.lang3.tuple.Pair;
 
-abstract public class ModelTransformWrapper implements IBakedModel
+public abstract class ModelTransformWrapper implements IBakedModel
 {
 
     private final IBakedModel parent;
@@ -31,46 +31,53 @@ abstract public class ModelTransformWrapper implements IBakedModel
         this.parent = parent;
     }
 
+    @Override
     public boolean isAmbientOcclusion()
     {
-        return parent.isAmbientOcclusion();
+        return this.parent.isAmbientOcclusion();
     }
 
+    @Override
     public boolean isGui3d()
     {
-        return parent.isGui3d();
+        return this.parent.isGui3d();
     }
 
+    @Override
     public boolean isBuiltInRenderer()
     {
-        return parent.isBuiltInRenderer();
+        return this.parent.isBuiltInRenderer();
     }
 
+    @Override
     public TextureAtlasSprite getParticleTexture()
     {
-        return parent.getParticleTexture();
+        return this.parent.getParticleTexture();
     }
 
+    @Override
     @SuppressWarnings("deprecation")
     public ItemCameraTransforms getItemCameraTransforms()
     {
-        return parent.getItemCameraTransforms();
+        return this.parent.getItemCameraTransforms();
     }
 
+    @Override
     public List<BakedQuad> getQuads(@Nullable IBlockState state, @Nullable EnumFacing side, long rand)
     {
-        return parent.getQuads(state, side, rand);
+        return this.parent.getQuads(state, side, rand);
     }
 
+    @Override
     public ItemOverrideList getOverrides()
     {
-        return parent.getOverrides();
+        return this.parent.getOverrides();
     }
 
     @Override
     public Pair<? extends IBakedModel, Matrix4f> handlePerspective(ItemCameraTransforms.TransformType cameraTransformType)
     {
-        Matrix4f matrix4f = getTransformForPerspective(cameraTransformType);
+        Matrix4f matrix4f = this.getTransformForPerspective(cameraTransformType);
 
         if (matrix4f == null)
         {
@@ -80,5 +87,5 @@ abstract public class ModelTransformWrapper implements IBakedModel
         return Pair.of(this, matrix4f);
     }
 
-    abstract protected Matrix4f getTransformForPerspective(TransformType cameraTransformType);
+    protected abstract Matrix4f getTransformForPerspective(TransformType cameraTransformType);
 }

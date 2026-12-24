@@ -9,7 +9,9 @@ package micdoodle8.mods.galacticraft.core.client.jei;
 
 import java.util.LinkedList;
 import java.util.List;
-import javax.annotation.Nonnull;
+
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 
 import mezz.jei.api.*;
 import mezz.jei.api.ingredients.IIngredientRegistry;
@@ -41,8 +43,8 @@ import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecip
 import micdoodle8.mods.galacticraft.core.recipe.ShapedRecipeNBT;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipe;
+
+import javax.annotation.Nonnull;
 
 @JEIPlugin
 public class GalacticraftJEI implements IModPlugin
@@ -52,7 +54,7 @@ public class GalacticraftJEI implements IModPlugin
 
     private static boolean hiddenSteel;
     private static boolean hiddenAdventure;
-    public static List<IRecipeWrapper> hidden = new LinkedList<>();
+    public static final List<IRecipeWrapper> HIDDEN_WRAPPERS = new LinkedList<>();
 
     @Override
     public void register(@Nonnull IModRegistry registry)
@@ -148,11 +150,10 @@ public class GalacticraftJEI implements IModPlugin
         {
             unhide();
             List<IRecipe> toHide = CompressorRecipes.getRecipeListHidden(hideSteel, hideAdventure);
-            hidden.clear();
-
+            HIDDEN_WRAPPERS.clear();
             for (IRecipe recipe : toHide)
             {
-                hidden.add(recipesCached.getRecipeWrapper(recipe, RecipeCategories.INGOT_COMPRESSOR_ID));
+                HIDDEN_WRAPPERS.add(recipesCached.getRecipeWrapper(recipe, RecipeCategories.INGOT_COMPRESSOR_ID));
             }
             hide();
         }
@@ -160,7 +161,7 @@ public class GalacticraftJEI implements IModPlugin
 
     private static void hide()
     {
-        for (IRecipeWrapper wrapper : hidden)
+        for (IRecipeWrapper wrapper : HIDDEN_WRAPPERS)
         {
             recipesCached.hideRecipe(wrapper, VanillaRecipeCategoryUid.CRAFTING);
         }
@@ -168,7 +169,7 @@ public class GalacticraftJEI implements IModPlugin
 
     private static void unhide()
     {
-        for (IRecipeWrapper wrapper : hidden)
+        for (IRecipeWrapper wrapper : HIDDEN_WRAPPERS)
         {
             recipesCached.unhideRecipe(wrapper, VanillaRecipeCategoryUid.CRAFTING);
         }

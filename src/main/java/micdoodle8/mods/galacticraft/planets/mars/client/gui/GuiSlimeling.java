@@ -40,7 +40,7 @@ public class GuiSlimeling extends GuiScreen
     public GuiTextField nameField;
     public GuiButton stayButton;
 
-    public static boolean renderingOnGui = false;
+    public static boolean renderingOnGui;
 
     private int invX;
     private int invY;
@@ -166,11 +166,11 @@ public class GuiSlimeling extends GuiScreen
         this.drawTexturedModalRect(i + this.xSize - 15, j + 9, 176, 0, 9, 9);
         this.drawTexturedModalRect(i + this.xSize - 15, j + 22, 185, 0, 9, 9);
         this.drawTexturedModalRect(i + this.xSize - 15, j + 35, 194, 0, 9, 9);
-        String str = "" + Math.round(this.slimeling.getColorRed() * 1000) / 10.0F + "% ";
+        String str = Math.round(this.slimeling.getColorRed() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, i + this.xSize - 15 - this.fontRenderer.getStringWidth(str), j + 10, ColorUtil.to32BitColor(255, 255, 0, 0));
-        str = "" + Math.round(this.slimeling.getColorGreen() * 1000) / 10.0F + "% ";
+        str = Math.round(this.slimeling.getColorGreen() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, i + this.xSize - 15 - this.fontRenderer.getStringWidth(str), j + 23, ColorUtil.to32BitColor(255, 0, 255, 0));
-        str = "" + Math.round(this.slimeling.getColorBlue() * 1000) / 10.0F + "% ";
+        str = Math.round(this.slimeling.getColorBlue() * 1000) / 10.0F + "% ";
         this.drawString(this.fontRenderer, str, i + this.xSize - 15 - this.fontRenderer.getStringWidth(str), j + 36, ColorUtil.to32BitColor(255, 0, 0, 255));
 
         this.mc.renderEngine.bindTexture(GuiSlimeling.slimelingPanelGui);
@@ -190,9 +190,9 @@ public class GuiSlimeling extends GuiScreen
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.slimeling.name") + ": ", dX + i + 55, dY + j - 6, 0x404040);
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.slimeling.owner") + ": " + this.slimeling.getOwnerUsername(), dX + i + 55, dY + j + 7, 0x404040);
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.slimeling.kills") + ": " + this.slimeling.getKillCount(), dX + i + 55, dY + j + 20, 0x404040);
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.slimeling.scale") + ": " + Math.round(this.slimeling.getAge() / (float) this.slimeling.MAX_AGE * 1000.0F) / 10.0F + "%", dX + i + 55,
+        this.fontRenderer.drawString(GCCoreUtil.translate("gui.slimeling.scale") + ": " + Math.round(this.slimeling.getAge() / (float) EntitySlimeling.MAX_AGE * 1000.0F) / 10.0F + "%", dX + i + 55,
             dY + j + 33, 0x404040);
-        str = "" + (this.slimeling.isSitting() ? GCCoreUtil.translate("gui.slimeling.sitting") : GCCoreUtil.translate("gui.slimeling.following"));
+        str = this.slimeling.isSitting() ? GCCoreUtil.translate("gui.slimeling.sitting") : GCCoreUtil.translate("gui.slimeling.following");
         this.fontRenderer.drawString(str, i + 145 - this.fontRenderer.getStringWidth(str) / 2, j + 112, 0x404040);
         str = GCCoreUtil.translate("gui.slimeling.damage") + ": " + Math.round(this.slimeling.getDamage() * 100.0F) / 100.0F;
         this.fontRenderer.drawString(str, dX + i + 55, dY + j + 33 + 13, 0x404040);

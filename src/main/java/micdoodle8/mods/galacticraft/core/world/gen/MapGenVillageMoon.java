@@ -7,23 +7,16 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.structure.MapGenStructure;
 import net.minecraft.world.gen.structure.MapGenStructureIO;
 import net.minecraft.world.gen.structure.StructureStart;
 
 public class MapGenVillageMoon extends MapGenStructure
 {
-
-    public static List<Biome> villageSpawnBiomes = Arrays.asList(new Biome[]
-    {BiomeAdaptive.biomeDefault});
     private final int terrainType;
     private static boolean initialized;
 
@@ -38,7 +31,7 @@ public class MapGenVillageMoon extends MapGenStructure
         }
     }
 
-    public static void initiateStructures() throws Throwable
+    public static void initiateStructures()
     {
         if (!MapGenVillageMoon.initialized)
         {
@@ -91,10 +84,10 @@ public class MapGenVillageMoon extends MapGenStructure
     }
 
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean p_180706_3_)
+    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean findUnexplored)
     {
         this.world = worldIn;
-        return findNearestStructurePosBySpacing(worldIn, this, pos, 32, 8, 10387312, false, 100, p_180706_3_);
+        return findNearestStructurePosBySpacing(worldIn, this, pos, 32, 8, 10387312, false, 100, findUnexplored);
     }
 
     @Override

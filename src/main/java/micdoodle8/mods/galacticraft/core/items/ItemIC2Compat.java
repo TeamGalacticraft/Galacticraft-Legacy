@@ -20,9 +20,9 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 public class ItemIC2Compat extends Item implements ISortableItem, GCRarity
 {
 
-    public static final String[] types =
+    public static final String[] TYPES =
     {"dust", "ore_purified", "ore_crushed", "dust_small"};
-    public static final String[] names =
+    public static final String[] NAMES =
     {"alu", "titanium"};
 
     public ItemIC2Compat(String assetName)
@@ -45,7 +45,7 @@ public class ItemIC2Compat extends Item implements ISortableItem, GCRarity
         int meta = itemStack.getItemDamage();
         if (!CompatibilityManager.isIc2Loaded())
             meta = 0;
-        return this.getTranslationKey() + "." + ItemIC2Compat.types[meta % 4] + "_" + ItemIC2Compat.names[meta / 4];
+        return this.getTranslationKey() + "." + ItemIC2Compat.TYPES[meta % 4] + "_" + ItemIC2Compat.NAMES[meta / 4];
     }
 
     @Override

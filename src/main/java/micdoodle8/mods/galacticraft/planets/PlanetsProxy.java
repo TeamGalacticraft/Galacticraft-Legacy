@@ -72,15 +72,15 @@ public class PlanetsProxy implements IGuiHandler
     }
 
     @Override
-    public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
     {
         for (IPlanetsModule module : GalacticraftPlanets.commonModules)
         {
-            List<Integer> guiIDs = new ArrayList<Integer>();
+            List<Integer> guiIDs = new ArrayList<>();
             module.getGuiIDs(guiIDs);
-            if (guiIDs.contains(ID))
+            if (guiIDs.contains(id))
             {
-                return module.getGuiElement(Side.SERVER, ID, player, world, x, y, z);
+                return module.getGuiElement(Side.SERVER, id, player, world, x, y, z);
             }
         }
 
@@ -88,15 +88,15 @@ public class PlanetsProxy implements IGuiHandler
     }
 
     @Override
-    public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
     {
         for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules)
         {
-            List<Integer> guiIDs = new ArrayList<Integer>();
+            List<Integer> guiIDs = new ArrayList<>();
             module.getGuiIDs(guiIDs);
-            if (guiIDs.contains(ID))
+            if (guiIDs.contains(id))
             {
-                return module.getGuiElement(Side.CLIENT, ID, player, world, x, y, z);
+                return module.getGuiElement(Side.CLIENT, id, player, world, x, y, z);
             }
         }
 

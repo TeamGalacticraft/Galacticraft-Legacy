@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.client.gui.overlay;
 
 import micdoodle8.mods.galacticraft.core.entities.EntityTier1Rocket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -32,6 +31,7 @@ public class OverlayRocket extends Overlay
     /**
      * Render the GUI when player is in inventory
      */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
     public static void renderSpaceshipOverlay(Minecraft mc, ResourceLocation guiTexture)
     {
         if (guiTexture == null)
@@ -39,8 +39,7 @@ public class OverlayRocket extends Overlay
             return;
         }
 
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(mc, mc.displayWidth, mc.displayHeight);
-        scaledresolution.getScaledWidth();
+        final ScaledResolution scaledresolution = new ScaledResolution(mc);
         final int height = scaledresolution.getScaledHeight();
         mc.entityRenderer.setupOverlayRendering();
         GlStateManager.depthMask(true);
@@ -49,9 +48,9 @@ public class OverlayRocket extends Overlay
         mc.renderEngine.bindTexture(guiTexture);
 
         float var1 = 0F;
-        float var2 = height / 2 - 170 / 2;
+        float var2 = height / 2f - 170 / 2f;
         float var3 = 0.0F;
-        float var3b = 0.0F;
+        float var3b;
         float var4 = 0.0F;
         float var5 = 1.0F;
         float var6 = 1.0F;
@@ -76,7 +75,7 @@ public class OverlayRocket extends Overlay
         {
             headOffset = 5F;
         }
-        Render spaceshipRender = (Render) mc.getRenderManager().entityRenderMap.get(rocket.getClass());
+        Render spaceshipRender = mc.getRenderManager().entityRenderMap.get(rocket.getClass());
 
         final int y1 = height / 2 + 60 - (int) Math.floor(Overlay.getPlayerPositionY(mc.player) / 10.5F);
         var1 = 2.5F;
@@ -93,7 +92,7 @@ public class OverlayRocket extends Overlay
         final int i = rocket.getBrightnessForRender();
         final int j = i % 65536;
         final int k = i / 65536;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, j / 1.0F, k / 1.0F);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, j, k);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableColorMaterial();
         GlStateManager.translate(var1 + 4, var2 + 6, 50F);

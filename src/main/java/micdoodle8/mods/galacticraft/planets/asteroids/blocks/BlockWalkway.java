@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTransmitter;
@@ -53,21 +54,17 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
 
         WALKWAY(0, "walkway"), WALKWAY_WIRE(1, "walkway_wire"), WALKWAY_PIPE(2, "walkway_pipe");
 
+        @Getter
         private final int meta;
         private final String name;
 
-        private EnumWalkwayType(int meta, String name)
+        EnumWalkwayType(int meta, String name)
         {
             this.meta = meta;
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumWalkwayType[] values = values();
+        private static final EnumWalkwayType[] values = values();
 
         public static EnumWalkwayType byMetadata(int meta)
         {
@@ -222,7 +219,7 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
         }
         for (EnumFacing direction : EnumFacing.VALUES)
         {
-            if (direction == EnumFacing.UP || (direction == EnumFacing.DOWN && tileEntity == null))
+            if (direction == EnumFacing.UP || direction == EnumFacing.DOWN && tileEntity == null)
             {
                 continue;
             }
@@ -245,9 +242,9 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
             }
         }
 
-        return state.withProperty(NORTH, Boolean.valueOf(connectable[EnumFacing.NORTH.ordinal()] != null)).withProperty(EAST, Boolean.valueOf(connectable[EnumFacing.EAST.ordinal()] != null))
-            .withProperty(SOUTH, Boolean.valueOf(connectable[EnumFacing.SOUTH.ordinal()] != null)).withProperty(WEST, Boolean.valueOf(connectable[EnumFacing.WEST.ordinal()] != null))
-            .withProperty(DOWN, Boolean.valueOf(connectable[EnumFacing.DOWN.ordinal()] != null));
+        return state.withProperty(NORTH, connectable[EnumFacing.NORTH.ordinal()] != null).withProperty(EAST, connectable[EnumFacing.EAST.ordinal()] != null)
+            .withProperty(SOUTH, connectable[EnumFacing.SOUTH.ordinal()] != null).withProperty(WEST, connectable[EnumFacing.WEST.ordinal()] != null)
+            .withProperty(DOWN, connectable[EnumFacing.DOWN.ordinal()] != null);
     }
 
     @Override
@@ -259,7 +256,7 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumWalkwayType) state.getValue(WALKWAY_TYPE)).getMeta();
+        return state.getValue(WALKWAY_TYPE).getMeta();
     }
 
     @Override

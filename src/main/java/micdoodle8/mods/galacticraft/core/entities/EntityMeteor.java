@@ -151,20 +151,17 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
     {
         if (!this.world.isRemote)
         {
-            this.world.newExplosion(this, this.posX, this.posY, this.posZ, this.size / 3 + 2, false, true);
+            this.world.newExplosion(this, this.posX, this.posY, this.posZ, this.size / 3f + 2, false, true);
 
             if (movingObjPos != null)
             {
-                BlockPos pos = movingObjPos.getBlockPos();
-                if (pos == null)
+                BlockPos pos;
+                if (movingObjPos.entityHit != null)
                 {
-                    if (movingObjPos.entityHit != null)
-                    {
-                        pos = this.world.getTopSolidOrLiquidBlock(movingObjPos.entityHit.getPosition());
-                    } else
-                    {
-                        pos = this.world.getTopSolidOrLiquidBlock(this.getPosition());
-                    }
+                    pos = this.world.getTopSolidOrLiquidBlock(movingObjPos.entityHit.getPosition());
+                } else
+                {
+                    pos = this.world.getTopSolidOrLiquidBlock(this.getPosition());
                 }
                 BlockPos above = pos.up();
                 if (this.world.getBlockState(above).getBlock() instanceof BlockAir)
@@ -183,16 +180,16 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
     }
 
     @Override
-    public boolean canExplosionDestroyBlock(Explosion explosionIn, World worldIn, BlockPos pos, IBlockState blockStateIn, float p_174816_5_)
+    public boolean canExplosionDestroyBlock(Explosion explosionIn, World worldIn, BlockPos pos, IBlockState blockStateIn, float explosionSize)
     {
         return ConfigManagerCore.meteorBlockDamageEnabled;
     }
 
     public static DamageSource causeMeteorDamage(EntityMeteor par0EntityMeteor, Entity par1Entity)
     {
-        if (par1Entity != null && par1Entity instanceof EntityPlayer)
+        if (par1Entity instanceof EntityPlayer)
         {
-            I18n.translateToLocalFormatted("death." + "meteor", PlayerUtil.getName(((EntityPlayer) par1Entity)) + " was hit by a meteor! That's gotta hurt!");
+            I18n.translateToLocalFormatted("death." + "meteor", PlayerUtil.getName((EntityPlayer) par1Entity) + " was hit by a meteor! That's gotta hurt!");
         }
         return new EntityDamageSourceIndirect("explosion", par0EntityMeteor, par1Entity).setProjectile();
     }
@@ -209,12 +206,9 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
         return this.dataManager.get(SIZE);
     }
 
-    /**
-     * Sets the state of creeper, -1 to idle and 1 to be 'in fuse'
-     */
     public void setSize(int par1)
     {
-        this.dataManager.set(SIZE, Integer.valueOf(par1));
+        this.dataManager.set(SIZE, par1);
     }
 
     @Override

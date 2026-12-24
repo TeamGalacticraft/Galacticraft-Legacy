@@ -7,10 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -45,19 +42,19 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
 {
 
     @NetworkedField(targetSide = Side.CLIENT) public boolean sealed;
-    public boolean lastSealed = false;
+    public boolean lastSealed;
 
-    public boolean lastDisabled = false;
+    public boolean lastDisabled;
 
     @NetworkedField(targetSide = Side.CLIENT) public boolean active;
     public ThreadFindSeal threadSeal;
     @NetworkedField(targetSide = Side.CLIENT) public int stopSealThreadCooldown;
     @NetworkedField(targetSide = Side.CLIENT) public int threadCooldownTotal;
     @NetworkedField(targetSide = Side.CLIENT) public boolean calculatingSealed;
-    public static int countEntities = 0;
-    private static int countTemp = 0;
-    private static boolean sealerCheckedThisTick = false;
-    public static ArrayList<TileEntityOxygenSealer> loadedTiles = new ArrayList<>();
+    public static int countEntities;
+    private static int countTemp;
+    private static boolean sealerCheckedThisTick;
+    public static final List<TileEntityOxygenSealer> LOADED_TILES = new ArrayList<>();
     private static final int UNSEALED_OXYGENPERTICK = 12;
     public List<BlockVec3> leaksClient;
 
@@ -69,7 +66,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
                                           // draw
         this.storage.setMaxReceive(25.0F);
         this.storage.setCapacity(EnergyStorageTile.STANDARD_CAPACITY * 2);
-        inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
 
     @Override
@@ -77,9 +74,9 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     {
         if (!this.world.isRemote)
         {
-            if (!TileEntityOxygenSealer.loadedTiles.contains(this))
+            if (!TileEntityOxygenSealer.LOADED_TILES.contains(this))
             {
-                TileEntityOxygenSealer.loadedTiles.add(this);
+                TileEntityOxygenSealer.LOADED_TILES.add(this);
             }
             this.stopSealThreadCooldown = 126 + countEntities;
         } else
@@ -93,7 +90,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     {
         if (!this.world.isRemote)
         {
-            TileEntityOxygenSealer.loadedTiles.remove(this);
+            TileEntityOxygenSealer.LOADED_TILES.remove(this);
         }
         super.invalidate();
     }
@@ -103,7 +100,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     {
         if (!this.world.isRemote)
         {
-            TileEntityOxygenSealer.loadedTiles.remove(this);
+            TileEntityOxygenSealer.LOADED_TILES.remove(this);
         }
         super.onChunkUnload();
     }
@@ -125,7 +122,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
         }
         BlockPos posAbove = new BlockPos(this.getPos().getX(), this.getPos().getY() + 1, this.getPos().getZ());
         IBlockState stateAbove = this.world.getBlockState(posAbove);
-        if (!(stateAbove.getBlock().isAir(stateAbove, this.world, posAbove)) && !OxygenPressureProtocol.canBlockPassAir(this.world, stateAbove, this.getPos().up(), EnumFacing.UP))
+        if (!stateAbove.getBlock().isAir(stateAbove, this.world, posAbove) && !OxygenPressureProtocol.canBlockPassAir(this.world, stateAbove, this.getPos().up(), EnumFacing.UP))
         {
             // The vent is blocked
             return 0;
@@ -137,7 +134,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     public boolean thermalControlEnabled()
     {
         ItemStack oxygenItemStack = this.getStackInSlot(2);
-        return oxygenItemStack != null && oxygenItemStack.getItem() == GCItems.basicItem && oxygenItemStack.getItemDamage() == 20 && this.hasEnoughEnergyToRun && !this.disabled;
+        return oxygenItemStack.getItem() == GCItems.basicItem && oxygenItemStack.getItemDamage() == 20 && this.hasEnoughEnergyToRun && !this.disabled;
     }
 
     @Override
@@ -146,11 +143,11 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
         if (!this.world.isRemote)
         {
             ItemStack oxygenItemStack = this.getStackInSlot(1);
-            if (oxygenItemStack != null && oxygenItemStack.getItem() instanceof IItemOxygenSupply)
+            if (oxygenItemStack.getItem() instanceof IItemOxygenSupply)
             {
                 IItemOxygenSupply oxygenItem = (IItemOxygenSupply) oxygenItemStack.getItem();
                 int oxygenDraw = (int) Math.floor(Math.min(UNSEALED_OXYGENPERTICK * 2.5F, this.getMaxOxygenStored() - this.getOxygenStored()));
-                this.setOxygenStored(getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
+                this.setOxygenStored(this.getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
                 if (this.getOxygenStored() > this.getMaxOxygenStored())
                 {
                     this.setOxygenStored(this.getOxygenStored());
@@ -277,12 +274,6 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     }
 
     @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
-    @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
     {
         if (itemstack.isEmpty())
@@ -313,7 +304,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockOxygenSealer)
         {
             return state.getValue(BlockOxygenSealer.FACING);
@@ -324,7 +315,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override
@@ -345,17 +336,11 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
         return EnumSet.of(this.getElectricInputDirection().getOpposite());
     }
 
-    @Override
-    public EnumSet<EnumFacing> getOxygenOutputDirections()
+    public static Map<BlockVec3, TileEntityOxygenSealer> getSealersAround(World world, BlockPos pos, int rSquared)
     {
-        return EnumSet.noneOf(EnumFacing.class);
-    }
+        Map<BlockVec3, TileEntityOxygenSealer> ret = new HashMap<>();
 
-    public static HashMap<BlockVec3, TileEntityOxygenSealer> getSealersAround(World world, BlockPos pos, int rSquared)
-    {
-        HashMap<BlockVec3, TileEntityOxygenSealer> ret = new HashMap<>();
-
-        for (TileEntityOxygenSealer tile : new ArrayList<>(TileEntityOxygenSealer.loadedTiles))
+        for (TileEntityOxygenSealer tile : TileEntityOxygenSealer.LOADED_TILES)
         {
             if (tile != null && tile.getWorld() == world && tile.getDistanceSq(pos.getX(), pos.getY(), pos.getZ()) < rSquared)
             {
@@ -405,7 +390,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
             if (dx < 0 || dx > 255 || dz < 0 || dz > 255 || dy < 0)
                 composite = -1;
             else
-                composite = dz + ((dy + (dx << 8)) << 8);
+                composite = dz + (dy + (dx << 8) << 8);
             data[index++] = composite;
         }
         GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_LEAK_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
@@ -430,7 +415,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
                 if (comp >= 0)
                 {
                     int dx = (comp >> 16) - 128;
-                    int dy = (comp >> 8) & 255;
+                    int dy = comp >> 8 & 255;
                     int dz = (comp & 255) - 128;
                     this.leaksClient.add(new BlockVec3(this.pos.getX() + dx, dy, this.pos.getZ() + dz));
                 }

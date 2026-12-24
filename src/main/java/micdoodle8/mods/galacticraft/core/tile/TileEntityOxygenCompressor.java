@@ -26,13 +26,13 @@ public class TileEntityOxygenCompressor extends TileEntityOxygen
 {
 
     public static final int TANK_TRANSFER_SPEED = 2;
-    private boolean usingEnergy = false;
+    private boolean usingEnergy;
 
     public TileEntityOxygenCompressor()
     {
         super("container.oxygencompressor.name", 1200, 16);
         this.storage.setMaxExtract(15);
-        inventory = NonNullList.withSize(3, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
 
     @Override
@@ -41,11 +41,11 @@ public class TileEntityOxygenCompressor extends TileEntityOxygen
         if (!this.world.isRemote)
         {
             ItemStack oxygenItemStack = this.getStackInSlot(2);
-            if (oxygenItemStack != null && oxygenItemStack.getItem() instanceof IItemOxygenSupply)
+            if (oxygenItemStack.getItem() instanceof IItemOxygenSupply)
             {
                 IItemOxygenSupply oxygenItem = (IItemOxygenSupply) oxygenItemStack.getItem();
                 int oxygenDraw = (int) Math.floor(Math.min(this.oxygenPerTick * 2.5F, this.getMaxOxygenStored() - this.getOxygenStored()));
-                this.setOxygenStored(getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
+                this.setOxygenStored(this.getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
                 if (this.getOxygenStored() > this.getMaxOxygenStored())
                 {
                     this.setOxygenStored(this.getOxygenStored());
@@ -151,7 +151,7 @@ public class TileEntityOxygenCompressor extends TileEntityOxygen
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockOxygenCompressor)
         {
             return state.getValue(BlockOxygenCompressor.FACING).rotateY();
@@ -183,12 +183,6 @@ public class TileEntityOxygenCompressor extends TileEntityOxygen
         return EnumSet.of(this.getElectricInputDirection().getOpposite());
     }
 
-    @Override
-    public EnumSet<EnumFacing> getOxygenOutputDirections()
-    {
-        return EnumSet.noneOf(EnumFacing.class);
-    }
-    
     @Override
     @Deprecated
     @ForRemoval(deadline = "4.1.0")

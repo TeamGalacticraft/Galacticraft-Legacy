@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -36,7 +35,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityNasaWorkbench;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class BlockNasaWorkbench extends BlockContainer implements ITileEntityProvider, IShiftDescription, IPartialSealableBlock, ISortableBlock
+public class BlockNasaWorkbench extends BlockContainer implements IShiftDescription, IPartialSealableBlock, ISortableBlock
 {
 
     public BlockNasaWorkbench(String assetName)

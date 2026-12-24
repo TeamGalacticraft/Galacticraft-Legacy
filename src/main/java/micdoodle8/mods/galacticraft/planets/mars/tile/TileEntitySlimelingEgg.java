@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.mars.tile;
 import java.util.UUID;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntitySlimeling;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.management.PreYggdrasilConverter;
 import net.minecraft.tileentity.TileEntity;
@@ -33,7 +32,7 @@ public class TileEntitySlimelingEgg extends TileEntity implements ITickable
             if (this.timeToHatch > 0)
             {
                 this.timeToHatch--;
-            } else if (this.timeToHatch == 0 && lastTouchedPlayerUUID != null && lastTouchedPlayerUUID.length() > 0)
+            } else if (this.timeToHatch == 0 && this.lastTouchedPlayerUUID != null && !this.lastTouchedPlayerUUID.isEmpty())
             {
                 IBlockState state = this.world.getBlockState(this.getPos());
                 int metadata = state.getBlock().getMetaFromState(state) % 3;
@@ -69,7 +68,7 @@ public class TileEntitySlimelingEgg extends TileEntity implements ITickable
 
                 slimeling.setTamed(true);
                 slimeling.getNavigator().clearPath();
-                slimeling.setAttackTarget((EntityLivingBase) null);
+                slimeling.setAttackTarget(null);
                 slimeling.setHealth(20.0F);
 
                 this.world.setBlockToAir(this.getPos());
@@ -92,9 +91,9 @@ public class TileEntitySlimelingEgg extends TileEntity implements ITickable
             uuid = PreYggdrasilConverter.convertMobOwnerIfNeeded(this.world.getMinecraftServer(), nbt.getString("Owner"));
         }
 
-        if (uuid.length() > 0)
+        if (!uuid.isEmpty())
         {
-            lastTouchedPlayerUUID = uuid;
+            this.lastTouchedPlayerUUID = uuid;
         }
 
         this.lastTouchedPlayerName = nbt.getString("OwnerUsername");

@@ -8,11 +8,7 @@
 package micdoodle8.mods.galacticraft.core.recipe;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -57,9 +53,9 @@ import appeng.api.util.AEColor;
 public class RecipeManagerGC
 {
 
-    public static ArrayList<ItemStack> aluminumIngots              = new ArrayList<>();
+    public static List<ItemStack> aluminumIngots              = new ArrayList<>();
     private static boolean             configSaved_RequireGCmetals = true;
-    private static boolean             configSaved_QuickMode       = false;
+    private static boolean             configSaved_QuickMode;
     private static String              configSaved_Silicon         = "-";
 
     public static void loadCompatibilityRecipes()
@@ -114,7 +110,7 @@ public class RecipeManagerGC
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCItems.foodItem, 1, 6), new ItemStack(GCItems.foodItem, 1, 7), 1.0F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.blockMoon, 1, 6), new ItemStack(GCItems.itemBasicMoon, 1, 2), 1.0F);
 
-        HashMap<Integer, ItemStack> input = new HashMap<>();
+        Map<Integer, ItemStack> input = new HashMap<>();
         input.put(1, new ItemStack(GCItems.partNoseCone));
         input.put(2, new ItemStack(GCItems.heavyPlatingTier1));
         input.put(3, new ItemStack(GCItems.heavyPlatingTier1));
@@ -249,7 +245,7 @@ public class RecipeManagerGC
         RecipeUtil.addBuggyBenchRecipe(new ItemStack(GCItems.buggy, 1, 3), input2);
 
         aluminumIngots.addAll(OreDictionary.getOres("ingotAluminum"));
-        ArrayList<ItemStack> addedList = new ArrayList<>();
+        List<ItemStack> addedList = new ArrayList<>();
         for (ItemStack ingotNew : OreDictionary.getOres("ingotAluminium"))
         {
             boolean flag = false;
@@ -267,7 +263,7 @@ public class RecipeManagerGC
                 OreDictionary.registerOre("ingotAluminum", ingotNew);
             }
         }
-        if (addedList.size() > 0)
+        if (!addedList.isEmpty())
         {
             aluminumIngots.addAll(addedList);
             addedList.clear();
@@ -282,12 +278,12 @@ public class RecipeManagerGC
                 }
             }
         }
-        if (addedList.size() > 0)
+        if (!addedList.isEmpty())
         {
             aluminumIngots.addAll(addedList);
         }
 
-        final HashMap<Object, Integer> spaceStationRequirements = new HashMap<>(4, 1.0F);
+        Map<Object, Integer> spaceStationRequirements = new HashMap<>(4, 1.0F);
         spaceStationRequirements.put("ingotTin", 32);
         spaceStationRequirements.put(aluminumIngots, 16);
         spaceStationRequirements.put(new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED), 1);
@@ -306,11 +302,11 @@ public class RecipeManagerGC
          * aluminumIngots) { CompressorRecipes.addShapelessRecipe(new
          * ItemStack(GCItems.basicItem, 1, 8), stack, stack); }
          */
-        if (OreDictionary.getOres("ingotBronze").size() > 0)
+        if (!OreDictionary.getOres("ingotBronze").isEmpty())
         {
             CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.basicItem, 1, 10), "ingotBronze", "ingotBronze");
         }
-        if (OreDictionary.getOres("ingotSteel").size() > 0)
+        if (!OreDictionary.getOres("ingotSteel").isEmpty())
         {
             CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.basicItem, 1, 9), "ingotSteel", "ingotSteel");
             CompressorRecipes.steelIngotsPresent = true;
@@ -336,7 +332,7 @@ public class RecipeManagerGC
         if (GCCoreUtil.getEffectiveSide() == Side.CLIENT && CompatibilityManager.modJEILoaded)
             TickHandlerClient.updateJEIhiding = true;
 
-        // Update Aluminium Wire and Battery crafting recipes and GC Advanced
+        // Update Aluminum Wire and Battery crafting recipes and GC Advanced
         // Metals recipes
         ItemStack aluWire = new ItemStack(GCBlocks.aluminumWire, ConfigManagerCore.quickMode ? 9 : 6, 0);
         ItemStack battery = new ItemStack(GCItems.battery, ConfigManagerCore.quickMode ? 3 : 2, 100);
@@ -399,7 +395,7 @@ public class RecipeManagerGC
             ItemStack siliconGC = new ItemStack(GCItems.basicItem, 1, 2);
             boolean needNewList = true;
             List<ItemStack> silicons = OreDictionary.getOres(ConfigManagerCore.otherModsSilicon);
-            if (silicons.size() > 0)
+            if (!silicons.isEmpty())
             {
                 for (ItemStack s : silicons)
                 {
@@ -414,7 +410,7 @@ public class RecipeManagerGC
             {
                 List<ItemStack> newList = new ArrayList<>(1 + silicons.size());
                 newList.add(siliconGC);
-                if (silicons.size() > 0)
+                if (!silicons.isEmpty())
                     newList.addAll(silicons);
                 silicons = newList;
             }
@@ -437,7 +433,7 @@ public class RecipeManagerGC
             ItemStack sswafer = new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED);
             for (SpaceStationType station : GalacticraftRegistry.getSpaceStationData())
             {
-                HashMap<Object, Integer> ssrecipe = station.getRecipeForSpaceStation().getInput();
+                Map<Object, Integer> ssrecipe = station.getRecipeForSpaceStation().getInput();
                 if (doMetalsToOreDict)
                 {
                     ItemStack found = null;
@@ -455,7 +451,7 @@ public class RecipeManagerGC
                         ssrecipe.put(OreDictionary.getOres("waferAdvanced"), 1);
                     }
                 }
-                else if (doMetalsToGC)
+                else
                 {
                     Object found = null;
                     for (Object test : ssrecipe.keySet())

@@ -28,7 +28,7 @@ public class BlockMachineTiered extends BlockMachineBase
 
     public static final PropertyEnum<EnumTieredMachineType> TYPE = PropertyEnum.create("type", EnumTieredMachineType.class);
     public static IMachineSidesProperties MACHINESIDES_RENDERTYPE = IMachineSidesProperties.TWOFACES_HORIZ;
-    public static final PropertyEnum SIDES = MACHINESIDES_RENDERTYPE.asProperty;
+    public static final PropertyEnum<IMachineSidesProperties.MachineSidesModel> SIDES = MACHINESIDES_RENDERTYPE.asProperty;
     public static final PropertyInteger FILL_VALUE = PropertyInteger.create("fill_value", 0, 33);
 
     public enum EnumTieredMachineType implements EnumMachineBase, IStringSerializable
@@ -41,7 +41,7 @@ public class BlockMachineTiered extends BlockMachineBase
 
         private final int meta;
         private final String name;
-        private TileConstructor tile;
+        private final TileConstructor tile;
         private final String shiftDescriptionKey;
         private final String blockName;
 
@@ -60,12 +60,12 @@ public class BlockMachineTiered extends BlockMachineBase
             return this.meta;
         }
 
-        private final static EnumTieredMachineType[] values = values();
+        private static final EnumTieredMachineType[] values = values();
 
         @Override
         public EnumMachineBase fromMetadata(int meta)
         {
-            return values[(meta / 4) % values.length];
+            return values[meta / 4 % values.length];
         }
 
         @Override
@@ -82,7 +82,7 @@ public class BlockMachineTiered extends BlockMachineBase
         }
 
         @FunctionalInterface
-        private static interface TileConstructor
+        private interface TileConstructor
         {
 
             TileEntity create(int tier); // Note this variant picks up the new
@@ -128,14 +128,14 @@ public class BlockMachineTiered extends BlockMachineBase
     public IBlockState getStateFromMeta(int meta)
     {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumTieredMachineType type = (EnumTieredMachineType) typeBase.fromMetadata(meta);
+        EnumTieredMachineType type = (EnumTieredMachineType) this.typeBase.fromMetadata(meta);
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex() + ((EnumTieredMachineType) state.getValue(TYPE)).getMetadata();
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
     }
 
     @Override

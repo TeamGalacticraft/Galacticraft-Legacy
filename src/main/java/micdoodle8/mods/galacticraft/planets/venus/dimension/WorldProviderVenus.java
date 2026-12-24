@@ -14,7 +14,6 @@ import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.api.world.IWeatherProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -42,16 +41,14 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class WorldProviderVenus extends WorldProviderSpace implements IGalacticraftWorldProvider, ISolarLevel, IWeatherProvider
+public class WorldProviderVenus extends WorldProviderSpace implements ISolarLevel, IWeatherProvider
 {
 
     private double solarMultiplier = -0.36D;
-    private float prevRainingStrength;
-    private float rainingStrength;
-    private boolean raining = false;
+    private boolean raining;
     private int rainTime = 100;
     private int rainChange = 100;
-    private float targetRain = 0.0F;
+    private float targetRain;
 
     @Override
     public Vector3 getFogColor()
@@ -72,7 +69,7 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     {
         float night = this.getStarBrightness(1.0F);
         float day = 1.0F - this.getStarBrightness(1.0F);
-        float dayColR = 255.0F / 255.0F;
+        float dayColR = 1.0f;
         float dayColG = 207.0F / 255.0F;
         float dayColB = 81.0F / 255.0F;
         float nightColR = 118.0F / 255.0F;
@@ -258,17 +255,17 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
                 this.raining = !this.raining;
                 if (this.raining)
                 {
-                    this.rainTime = (this.world.rand.nextInt(3600) + 1000);
+                    this.rainTime = this.world.rand.nextInt(3600) + 1000;
                 } else
                 {
-                    this.rainTime = (this.world.rand.nextInt(2000) + 1000);
+                    this.rainTime = this.world.rand.nextInt(2000) + 1000;
                 }
             }
 
             if (--this.rainChange <= 0)
             {
                 this.targetRain = 0.15F + this.world.rand.nextFloat() * 0.45F;
-                this.rainChange = (this.world.rand.nextInt(200) + 100);
+                this.rainChange = this.world.rand.nextInt(200) + 100;
             }
 
             float strength = this.world.rainingStrength;
@@ -300,6 +297,6 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     public int getSoundInterval(float rainStrength)
     {
         int result = 80 - (int) (rainStrength * 88F);
-        return result > 0 ? result : 0;
+        return Math.max(result, 0);
     }
 }

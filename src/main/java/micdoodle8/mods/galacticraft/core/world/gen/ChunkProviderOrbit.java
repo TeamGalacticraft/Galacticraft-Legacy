@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
@@ -46,10 +47,7 @@ public class ChunkProviderOrbit extends ChunkProviderBase
 
         final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
         final byte[] biomesArray = var4.getBiomeArray();
-        for (int i = 0; i < biomesArray.length; ++i)
-        {
-            biomesArray[i] = b;
-        }
+        Arrays.fill(biomesArray, b);
 
         var4.generateSkylightMap();
         return var4;
@@ -89,7 +87,7 @@ public class ChunkProviderOrbit extends ChunkProviderBase
     }
 
     @Override
-    public void recreateStructures(Chunk p_180514_1_, int p_180514_2_, int p_180514_3_)
+    public void recreateStructures(Chunk chunk, int x, int z)
     {
     }
 }

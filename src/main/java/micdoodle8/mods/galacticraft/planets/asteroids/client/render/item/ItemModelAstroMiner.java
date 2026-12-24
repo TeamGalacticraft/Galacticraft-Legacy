@@ -123,7 +123,7 @@ public class ItemModelAstroMiner extends ModelTransformWrapper
             mul.rotX((float) -(Math.PI / 2.0F));
             ret.mul(mul);
             mul.setIdentity();
-            mul.rotZ((float) (Math.PI));
+            mul.rotZ((float) Math.PI);
             ret.mul(mul);
             return ret;
         }

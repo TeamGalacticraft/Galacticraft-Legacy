@@ -12,7 +12,6 @@ import java.util.Random;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.nbt.NBTTagCompound;
@@ -33,7 +32,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 
-public class TileEntityCrafting extends TileEntity implements IInventoryDefaults, ISidedInventory, IInventorySettable
+public class TileEntityCrafting extends TileEntity implements IInventoryDefaults, IInventorySettable
 {
 
     private static final int SIZEINVENTORY = 9;
@@ -119,7 +118,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         // Crafting Manager can produce concurrent modification exception in
         // single player
         // if a server-side tick (e.g. from a Hopper) calls this while
-        // client-side is still initialising recipes
+        // client-side is still initializing recipes
         try
         {
             return CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld());
@@ -193,7 +192,6 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
 
     protected boolean stillMatchesRecipe()
     {
-        int emptyCount = 0;
         for (int i = 0; i < SIZEINVENTORY; i++)
         {
             ItemStack stack = this.craftMatrix.getStackInSlot(i);
@@ -201,12 +199,12 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             if (targetOther.isEmpty() && stack.isEmpty())
                 continue;
 
-            if (targetOther.isEmpty() || stack.isEmpty() || !sameItem(targetOther, stack))
+            if (targetOther.isEmpty() || stack.isEmpty() || !this.sameItem(targetOther, stack))
             {
                 return false;
             }
         }
-        return emptyCount < SIZEINVENTORY;
+        return true;
     }
 
     @Override
@@ -249,7 +247,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             {
                 if (this.hiddenOutputBuffer.isEmpty())
                 {
-                    // Standard behaviour: hiddenOutputBuffer not in use
+                    // Standard behavior: hiddenOutputBuffer not in use
                     this.craftOutput();
                 }
             } else
@@ -311,7 +309,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             for (int i = 0; i < SIZEINVENTORY; ++i)
                 this.memory.set(i, ItemStack.EMPTY);
             NBTTagList contents = nbt.getTagList("Items", 10);
-            if (contents != null && contents.tagCount() > 0)
+            if (contents.tagCount() > 0)
             {
                 for (int i = 0; i < contents.tagCount(); ++i)
                 {
@@ -344,7 +342,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             if (!this.craftMatrix.getStackInSlot(i).isEmpty())
             {
                 NBTTagCompound var4 = new NBTTagCompound();
-                var4.setByte("Slot", (byte) (i));
+                var4.setByte("Slot", (byte) i);
                 this.craftMatrix.getStackInSlot(i).writeToNBT(var4);
                 var2.appendTag(var4);
             }
@@ -407,7 +405,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         boolean override = this.overriddenMemory();
         ItemStack target = override ? this.craftMatrix.getStackInSlot(index) : this.memory.get(index);
 
-        if (!target.isEmpty() && sameItem(target, stack))
+        if (!target.isEmpty() && this.sameItem(target, stack))
         {
             ItemStack is3 = this.getStackInSlot(index);
             if (is3.isEmpty())
@@ -424,7 +422,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
 
                 // It's another memory slot matching this item, and may be a
                 // more suitable recipient if the stack count is lower
-                if (!targetOther.isEmpty() && sameItem(targetOther, stack))
+                if (!targetOther.isEmpty() && this.sameItem(targetOther, stack))
                 {
                     ItemStack itemstack2;
                     if (override)
@@ -440,7 +438,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
                                           // needs this item
                     }
 
-                    if (override || sameItem(stack, itemstack2))
+                    if (override || this.sameItem(stack, itemstack2))
                     {
                         if (itemstack2.getCount() < currentSize)
                             return false; // A less well-filled slot in the
@@ -488,7 +486,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             boolean fuzzyMatch = true;
             for (int i = 0; i < 9; i++)
             {
-                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
+                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !this.matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
                 {
                     fuzzyMatch = false;
                     break;
@@ -501,7 +499,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             {
                 for (int i = 0; i < 9; i++)
                 {
-                    if (matchingStacks(itemstack1, this.craftMatrix.getStackInSlot(i)))
+                    if (this.matchingStacks(itemstack1, this.craftMatrix.getStackInSlot(i)))
                     {
                         for (int j = 0; j < 9; j++)
                         {
@@ -525,7 +523,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             // (empty slots which should have recipe components are OK)
             for (int i = 0; i < 9; i++)
             {
-                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
+                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !this.matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
                 {
                     this.overriddenStatus = true;
                     return true;

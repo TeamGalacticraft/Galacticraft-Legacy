@@ -39,19 +39,12 @@ import com.google.common.base.Function;
 
 public class EventHandlerClient
 {
-
-    public static Minecraft mc = FMLClientHandler.instance().getClient();
+    public static final Minecraft mc = FMLClientHandler.instance().getClient();
     public static boolean sneakRenderOverride;
-    public static IBakedModel[] fluidPipeModels = new IBakedModel[6];
+    public static final IBakedModel[] fluidPipeModels = new IBakedModel[6];
 
-    @SubscribeEvent(priority = EventPriority.LOWEST) // Lowest priority to do
-                                                     // the PushMatrix last,
-                                                     // just before vanilla
-                                                     // RenderPlayer - this also
-                                                     // means if it gets
-                                                     // cancelled first by
-                                                     // another mod, this will
-                                                     // never be called
+    // Lowest priority to do the PushMatrix last, just before vanilla RenderPlayer - this also means if it gets canceled first by another mod, this will never be called
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderPlayerPre(RenderPlayerEvent.Pre event)
     {
         GlStateManager.pushMatrix();
@@ -142,7 +135,7 @@ public class EventHandlerClient
             try
             {
                 // Get the first character of the direction name (n/e/s/w/u/d)
-                Character c = Character.toLowerCase(facing.getName().charAt(0));
+                char c = Character.toLowerCase(facing.getName().charAt(0));
                 IModel model;
                 synchronized (ModelLoaderRegistry.class)
                 {

@@ -39,14 +39,14 @@ public class EnergyDisplayHelper
             return getEnergyDisplayRF(energyVal * EnergyConfigHandler.TO_RF_RATIOdisp);
         }
         String val = String.valueOf(getEnergyDisplayI(energyVal));
-        String newVal = "";
+        StringBuilder newVal = new StringBuilder();
 
         for (int i = val.length() - 1; i >= 0; i--)
         {
-            newVal += val.charAt(val.length() - 1 - i);
+            newVal.append(val.charAt(val.length() - 1 - i));
             if (i % 3 == 0 && i != 0)
             {
-                newVal += ',';
+                newVal.append(',');
             }
         }
 
@@ -56,14 +56,14 @@ public class EnergyDisplayHelper
     public static String getEnergyDisplayIC2(float energyVal)
     {
         String val = String.valueOf(getEnergyDisplayI(energyVal));
-        String newVal = "";
+        StringBuilder newVal = new StringBuilder();
 
         for (int i = val.length() - 1; i >= 0; i--)
         {
-            newVal += val.charAt(val.length() - 1 - i);
+            newVal.append(val.charAt(val.length() - 1 - i));
             if (i % 3 == 0 && i != 0)
             {
-                newVal += ',';
+                newVal.append(',');
             }
         }
 
@@ -108,6 +108,6 @@ public class EnergyDisplayHelper
 
     public static String getEnergyDisplay1DP(float energyVal)
     {
-        return "" + MathHelper.floor(energyVal) + "." + (MathHelper.floor(energyVal * 10) % 10) + (MathHelper.floor(energyVal * 100) % 10);
+        return MathHelper.floor(energyVal) + "." + MathHelper.floor(energyVal * 10) % 10 + MathHelper.floor(energyVal * 100) % 10;
     }
 }

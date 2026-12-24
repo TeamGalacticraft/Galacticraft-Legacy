@@ -14,13 +14,15 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
+@Getter
 @EqualsAndHashCode
 public final class CelestialType
 {
 
     private static final Map<String, CelestialType> byName = new HashMap<>();
-    private static Collection<CelestialType> allTypes = Collections.unmodifiableCollection(byName.values());
+    private static final Collection<CelestialType> allTypes = Collections.unmodifiableCollection(byName.values());
 
     public static final CelestialType SATELLITE = new CelestialType("satellite");
     public static final CelestialType MOON = new CelestialType("moon");
@@ -41,25 +43,20 @@ public final class CelestialType
         byName.put(name, this);
     }
 
-    public String getName()
-    {
-        return name;
-    }
-
     @Override
     public String toString()
     {
-        return name;
+        return this.name;
     }
 
     public String getPrefix()
     {
-        return name + ".";
+        return this.name + ".";
     }
 
     public static Collection<String> getAllNames()
     {
-        return allTypes.stream().map(t -> t.getName()).collect(Collectors.toList());
+        return allTypes.stream().map(CelestialType::getName).collect(Collectors.toList());
     }
 
     public static Collection<CelestialType> getAll()

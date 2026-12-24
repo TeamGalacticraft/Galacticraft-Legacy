@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.entities;
 import java.util.List;
 import java.util.Random;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.player.EntityPlayer;
@@ -31,16 +32,16 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityDungeonSpawner;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTreasureChest;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public abstract class EntityBossBase extends EntityMob implements IBoss
+public abstract class EntityBossBase<E extends Entity> extends EntityMob implements IBoss<E>
 {
 
-    protected TileEntityDungeonSpawner<?> spawner;
-    public int deathTicks = 0;
+    protected TileEntityDungeonSpawner<E> spawner;
+    public int deathTicks;
 
     public int entitiesWithin;
     public int entitiesWithinLast;
 
-    private final BossInfoServer bossInfo = (BossInfoServer) (new BossInfoServer(this.getDisplayName(), getHealthBarColor(), BossInfo.Overlay.PROGRESS));
+    private final BossInfoServer bossInfo = new BossInfoServer(this.getDisplayName(), this.getHealthBarColor(), BossInfo.Overlay.PROGRESS);
 
     public EntityBossBase(World world)
     {
@@ -116,7 +117,7 @@ public abstract class EntityBossBase extends EntityMob implements IBoss
             {
                 TileEntity chestTest = this.world.getTileEntity(this.spawner.getChestPos());
 
-                if (chestTest != null && chestTest instanceof TileEntityTreasureChest)
+                if (chestTest instanceof TileEntityTreasureChest)
                 {
                     chest = (TileEntityTreasureChest) chestTest;
                 }
@@ -226,7 +227,7 @@ public abstract class EntityBossBase extends EntityMob implements IBoss
     }
 
     @Override
-    public void onBossSpawned(TileEntityDungeonSpawner spawner)
+    public void onBossSpawned(TileEntityDungeonSpawner<E> spawner)
     {
         this.spawner = spawner;
     }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.util.HashMap;
+import java.util.Map;
 
 import javax.annotation.Nonnull;
 
@@ -85,12 +85,12 @@ public class RecipeUtil
         GameData.register_impl(rec);
     }
 
-    public static void addRocketBenchRecipe(ItemStack result, HashMap<Integer, ItemStack> input)
+    public static void addRocketBenchRecipe(ItemStack result, Map<Integer, ItemStack> input)
     {
         GalacticraftRegistry.addT1RocketRecipe(new NasaWorkbenchRecipe(result, input));
     }
 
-    public static void addBuggyBenchRecipe(ItemStack result, HashMap<Integer, ItemStack> input)
+    public static void addBuggyBenchRecipe(ItemStack result, Map<Integer, ItemStack> input)
     {
         GalacticraftRegistry.addMoonBuggyRecipe(new NasaWorkbenchRecipe(result, input));
     }

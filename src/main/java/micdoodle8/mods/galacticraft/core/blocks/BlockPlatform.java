@@ -22,7 +22,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -33,6 +32,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -48,7 +48,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     public static final PropertyEnum<EnumCorner> CORNER = PropertyEnum.create("type", EnumCorner.class);
     public static final float HEIGHT = 0.875F;
     protected static final AxisAlignedBB BOUNDING_BOX = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, HEIGHT, 1.0D);
-    protected static final AxisAlignedBB BOUNDING_BOX_ZEROG = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, 1.0D, 1.0D);;
+    protected static final AxisAlignedBB BOUNDING_BOX_ZEROG = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, 1.0D, 1.0D);
     public static boolean ignoreCollisionTests;
 
     public enum EnumCorner implements IStringSerializable
@@ -58,6 +58,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
         // Yes these labels are the wrong way round, n should be s! But the
         // BlockState model is hard-coded to work with this as it is.
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -67,12 +68,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumCorner[] values = values();
+        private static final EnumCorner[] values = values();
 
         public static EnumCorner byMetadata(int meta)
         {
@@ -122,8 +118,8 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     {
         final Block id = GCBlocks.platform;
 
-        if (checkAxis(worldIn, pos, id, EnumFacing.EAST) || checkAxis(worldIn, pos, id, EnumFacing.WEST) || checkAxis(worldIn, pos, id, EnumFacing.NORTH)
-            || checkAxis(worldIn, pos, id, EnumFacing.SOUTH))
+        if (this.checkAxis(worldIn, pos, id, EnumFacing.EAST) || this.checkAxis(worldIn, pos, id, EnumFacing.WEST) || this.checkAxis(worldIn, pos, id, EnumFacing.NORTH)
+            || this.checkAxis(worldIn, pos, id, EnumFacing.SOUTH))
         {
             return false;
         }
@@ -170,12 +166,6 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     }
 
     @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
-
-    @Override
     public boolean isFullCube(IBlockState state)
     {
         return false;
@@ -194,7 +184,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
 
         if (var9 instanceof TileEntityPlatform)
         {
-            ((TileEntityPlatform) var9).onDestroy(var9);
+            ((TileEntityPlatform) var9).onDestroy();
         }
 
         super.breakBlock(worldIn, pos, state);
@@ -204,12 +194,6 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
     {
         return direction == EnumFacing.UP;
-    }
-
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return 0;
     }
 
     @Override
@@ -233,7 +217,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumCorner) state.getValue(CORNER)).getMeta();
+        return state.getValue(CORNER).getMeta();
     }
 
     @Override
@@ -261,7 +245,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
         }
         AxisAlignedBB axisalignedbb = this.getCollisionBoundingBox(state, worldIn, pos).offset(pos);
 
-        if (axisalignedbb != null && mask.intersects(axisalignedbb))
+        if (mask.intersects(axisalignedbb))
         {
             list.add(axisalignedbb);
         }
@@ -285,10 +269,10 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
             if (((TileEntityPlatform) te).noCollide())
             {
                 if (bs.getBlock() == this && bs.getValue(BlockPlatform.CORNER) == BlockPlatform.EnumCorner.SE)
-                    return new AxisAlignedBB((double) pos.getX() + 9 / 16D, (double) pos.getY(), (double) pos.getZ() + 9 / 16D, (double) pos.getX() + 1.0D, (double) pos.getY() + HEIGHT,
+                    return new AxisAlignedBB((double) pos.getX() + 9 / 16D, pos.getY(), (double) pos.getZ() + 9 / 16D, (double) pos.getX() + 1.0D, (double) pos.getY() + HEIGHT,
                         (double) pos.getZ() + 1.0D);
                 else
-                    return new AxisAlignedBB((double) pos.getX(), (double) pos.getY(), (double) pos.getZ(), (double) pos.getX() + 7 / 16D, (double) pos.getY() + HEIGHT, (double) pos.getZ() + 7 / 16D);
+                    return new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(), (double) pos.getX() + 7 / 16D, (double) pos.getY() + HEIGHT, (double) pos.getZ() + 7 / 16D);
             }
         }
         return super.getSelectedBoundingBox(bs, worldIn, pos);

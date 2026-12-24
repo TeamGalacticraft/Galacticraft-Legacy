@@ -37,7 +37,7 @@ public abstract class TileBaseConductor extends TileEntity implements IConductor
 
     protected IGridNetwork network;
 
-    public TileEntity[] adjacentConnections = null;
+    public TileEntity[] adjacentConnections;
 
     @Override
     public void validate()
@@ -118,8 +118,8 @@ public abstract class TileBaseConductor extends TileEntity implements IConductor
     @Override
     public TileEntity[] getAdjacentConnections()
     {
-        /**
-         * Cache the adjacentConnections.
+        /*
+          Cache the adjacentConnections.
          */
         if (this.adjacentConnections == null)
         {

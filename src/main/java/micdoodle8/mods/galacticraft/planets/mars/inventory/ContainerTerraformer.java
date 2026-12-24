@@ -29,7 +29,7 @@ public class ContainerTerraformer extends Container
 {
 
     private final TileEntityTerraformer tileEntity;
-    private static LinkedList<ItemStack> saplingList = null;
+    private static List<ItemStack> saplingList;
 
     public ContainerTerraformer(InventoryPlayer par1InventoryPlayer, TileEntityTerraformer tileEntity, EntityPlayer player)
     {
@@ -44,7 +44,7 @@ public class ContainerTerraformer extends Container
 
         for (var6 = 0; var6 < 3; ++var6)
         {
-            List<ItemStack> stacks = new ArrayList<ItemStack>();
+            List<ItemStack> stacks = new ArrayList<>();
 
             if (var6 == 0)
             {
@@ -64,7 +64,7 @@ public class ContainerTerraformer extends Container
 
             for (var7 = 0; var7 < 4; ++var7)
             {
-                this.addSlotToContainer(new SlotSpecific(tileEntity, var7 + var6 * 4 + 2, 25 + var7 * 18, 63 + var6 * 24, stacks.toArray(new ItemStack[stacks.size()])));
+                this.addSlotToContainer(new SlotSpecific(tileEntity, var7 + var6 * 4 + 2, 25 + var7 * 18, 63 + var6 * 24, stacks.toArray(new ItemStack[0])));
             }
         }
 
@@ -217,7 +217,7 @@ public class ContainerTerraformer extends Container
                         {
                             ItemStack testStack = new ItemStack(item, 1, i);
                             String testName = item.getTranslationKey(testStack);
-                            if (testName.equals("") || testName.equals(basicName))
+                            if (testName.isEmpty() || testName.equals(basicName))
                             {
                                 break;
                             }

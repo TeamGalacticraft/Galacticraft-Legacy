@@ -17,7 +17,7 @@ public class AsteroidSaveData extends WorldSavedData
     public static final String saveDataID = Constants.GCDATAFOLDER + "GCAsteroidData";
     public NBTTagCompound datacompound;
 
-    public AsteroidSaveData(String s)
+    public AsteroidSaveData()
     {
         super(AsteroidSaveData.saveDataID);
         this.datacompound = new NBTTagCompound();

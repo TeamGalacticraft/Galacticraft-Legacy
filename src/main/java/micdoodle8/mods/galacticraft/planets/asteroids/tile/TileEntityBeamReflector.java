@@ -17,17 +17,11 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityBeamReflector extends TileEntityBeamOutput implements ILaserNode
+public class TileEntityBeamReflector extends TileEntityBeamOutput
 {
 
     public Vector3 color = new Vector3(0, 1, 0);
-    private EnergyStorage storage = new EnergyStorage(10, 1);
-
-//    @Override
-//    public void update()
-//    {
-//        super.update();
-//    }
+    private final EnergyStorage storage = new EnergyStorage(10, 1);
 
     public TileEntityBeamReflector()
     {
@@ -142,7 +136,7 @@ public class TileEntityBeamReflector extends TileEntityBeamOutput implements ILa
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 2, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 2, 1));
         }
         return this.renderAABB;
     }

@@ -27,7 +27,7 @@ public interface IPlayerServer
 
     float attackEntityFrom(EntityPlayerMP player, DamageSource par1DamageSource, float par2);
 
-    void knockBack(EntityPlayerMP player, Entity p_70653_1_, float p_70653_2_, double impulseX, double impulseZ);
+    void knockBack(EntityPlayerMP player, Entity entity, float strength, double impulseX, double impulseZ);
 
     boolean isSpectator(EntityPlayerMP player);
 

@@ -25,7 +25,7 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
     private final int metadata;
 
-    private boolean usingMetadata = false;
+    private final boolean usingMetadata;
 
     private final Block fillerID;
 
@@ -50,23 +50,23 @@ public class WorldGenMinableMeta extends WorldGenMinable
         float cosFvalue = MathHelper.cos(f) * (float) this.numberOfBlocks / 8.0F;
         float chunkCentreX = (float) (position.getX() + 8);
         float chunkCentreZ = (float) (position.getZ() + 8);
-        double clumpXa = (double) (chunkCentreX + sinFvalue);
-        double clumpXb = (double) (chunkCentreX - sinFvalue) - clumpXa;
-        double clumpZa = (double) (chunkCentreZ + cosFvalue);
-        double clumpZb = (double) (chunkCentreZ - cosFvalue) - clumpZa;
-        double clumpYa = (double) (position.getY() + rand.nextInt(3) - 2);
+        double clumpXa = chunkCentreX + sinFvalue;
+        double clumpXb = (chunkCentreX - sinFvalue) - clumpXa;
+        double clumpZa = chunkCentreZ + cosFvalue;
+        double clumpZb = (chunkCentreZ - cosFvalue) - clumpZa;
+        double clumpYa = position.getY() + rand.nextInt(3) - 2;
         double clumpYb = (double) (position.getY() + rand.nextInt(3) - 2) - clumpYa;
 
         final IBlockState oreState = this.minableBlockId.getStateFromMeta(this.usingMetadata ? this.metadata : 0);
         float concentricRadius = this.numberOfBlocks;
-        double size = (rand.nextDouble() * (double) this.numberOfBlocks + 1D) / 16.0D;
+        double size = (rand.nextDouble() * this.numberOfBlocks + 1D) / 16.0D;
 
         for (int i = 0; i < this.numberOfBlocks; ++i)
         {
             float f1 = (float) i / concentricRadius;
-            double centreX = clumpXa + clumpXb * (double) f1;
-            double centreY = clumpYa + clumpYb * (double) f1;
-            double centreZ = clumpZa + clumpZb * (double) f1;
+            double centreX = clumpXa + clumpXb * f1;
+            double centreY = clumpYa + clumpYb * f1;
+            double centreZ = clumpZa + clumpZb * f1;
             double sizeXZ = ((double) (MathHelper.sin((float) Math.PI * f1) + 1.0F) * size + 1.0D) / 2.0D;
             double sizeY = sizeXZ;
             int xmin = MathHelper.floor(centreX - sizeXZ);
@@ -81,20 +81,20 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
             for (int x = xmin; x <= xmax; ++x)
             {
-                double dx = ((double) x - centreX) / sizeXZ;
+                double dx = (x - centreX) / sizeXZ;
 
                 if (dx * dx < 1.0D)
                 {
                     for (int y = ymin; y <= ymax; ++y)
                     {
-                        double dy = ((double) y - centreY) / sizeY;
+                        double dy = (y - centreY) / sizeY;
                         double xySquared = dx * dx + dy * dy;
 
                         if (xySquared < 1.0D)
                         {
                             for (int z = zmin; z <= zmax; ++z)
                             {
-                                double dz = ((double) z - centreZ) / sizeXZ;
+                                double dz = (z - centreZ) / sizeXZ;
 
                                 if (xySquared + dz * dz < 1.0D)
                                 {

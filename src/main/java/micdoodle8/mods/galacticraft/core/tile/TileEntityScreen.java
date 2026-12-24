@@ -20,6 +20,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.tile.ITileClientUpdates;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -30,13 +31,16 @@ import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 
 public class TileEntityScreen extends TileEntityAdvanced implements ITileClientUpdates
 {
-
     public static float FRAMEBORDER = 0.098F; // used for rendering
     public int imageType;
     public DrawGameScreen screen;
+    @Setter
     public boolean connectedUp;
+    @Setter
     public boolean connectedDown;
+    @Setter
     public boolean connectedLeft;
+    @Setter
     public boolean connectedRight;
     public int connectionsUp;
     public int connectionsDown;
@@ -44,13 +48,12 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
     public int connectionsRight;
     public boolean isMultiscreen;
 
-    public int screenOffsetx = 0;
-    public int screenOffsetz = 0;
+    public int screenOffsetx;
+    public int screenOffsetz;
 
-    private int requiresUpdate = 0;
-    private boolean doneClientUpdate = false;
+    private boolean doneClientUpdate;
     // Used on client side only
-    public boolean refreshOnUpdate = false;
+    public boolean refreshOnUpdate;
     private AxisAlignedBB renderAABB;
     private static final boolean LOGGING = false;
 
@@ -63,26 +66,6 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
     public int[] getSlotsForFace(EnumFacing side)
     {
         return new int[0];
-    }
-
-    public void setConnectedUp(boolean connectedUpL)
-    {
-        this.connectedUp = connectedUpL;
-    }
-
-    public void setConnectedDown(boolean connectedDownL)
-    {
-        this.connectedDown = connectedDownL;
-    }
-
-    public void setConnectedLeft(boolean connectedLeftL)
-    {
-        this.connectedLeft = connectedLeftL;
-    }
-
-    public void setConnectedRight(boolean connectedRightL)
-    {
-        this.connectedRight = connectedRightL;
     }
 
     public TileEntity setVerifiedConnectedUp(BlockVec3 vec, int meta)
@@ -151,7 +134,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
 
     public EnumFacing byIndex()
     {
-        return this.getFacing(this.world.getBlockState(getPos()));
+        return this.getFacing(this.world.getBlockState(this.getPos()));
     }
 
     private EnumFacing getFacing(IBlockState state)
@@ -170,7 +153,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         BlockVec3 vec = new BlockVec3(this);
         int meta = state.getBlock().getMetaFromState(state);
         TileEntity tile;
-        EnumFacing facingRight = getFacing(state).rotateY();
+        EnumFacing facingRight = this.getFacing(state).rotateY();
 
         int left = this.connectionsLeft;
         int right = this.connectionsRight;
@@ -320,7 +303,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         TileEntity tileRight = null;
         BlockVec3 vec = new BlockVec3(this);
 
-        // First, basic check that a neighbour is there and in the same
+        // First, basic check that a neighbor is there and in the same
         // orientation
         if (this.connectedUp)
         {
@@ -367,12 +350,6 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             this.markDirty();
         }
     }
-
-//	@Override
-//    public boolean canUpdate()
-//    {
-//        return false;
-//    }
 
     /**
      * Cycle through different screen contents
@@ -523,7 +500,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         vec = new BlockVec3(this);
         tile = this;
         int leftside = this.getLeft(meta);
-        while (left < ((up + down == 0) ? 1 : 8))
+        while (left < (up + down == 0 ? 1 : 8))
         {
             if (tile.connectedLeft)
             {
@@ -551,7 +528,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         vec = new BlockVec3(this);
         tile = this;
         int rightside = this.getRight(meta);
-        while (right < ((up + down == 0) ? 1 : 8) - left)
+        while (right < (up + down == 0 ? 1 : 8) - left)
         {
             if (tile.connectedRight)
             {
@@ -581,13 +558,13 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
 
         vec = new BlockVec3(this);
         TileEntity newtile = vec.getTileEntityOnSide(this.world, 1);
-        TileEntityScreen tileUp = (newtile instanceof TileEntityScreen) ? (TileEntityScreen) newtile : null;
+        TileEntityScreen tileUp = newtile instanceof TileEntityScreen ? (TileEntityScreen) newtile : null;
         newtile = vec.getTileEntityOnSide(this.world, 0);
-        TileEntityScreen tileDown = (newtile instanceof TileEntityScreen) ? (TileEntityScreen) newtile : null;
+        TileEntityScreen tileDown = newtile instanceof TileEntityScreen ? (TileEntityScreen) newtile : null;
         newtile = vec.getTileEntityOnSide(this.world, leftside);
-        TileEntityScreen tileLeft = (newtile instanceof TileEntityScreen) ? (TileEntityScreen) newtile : null;
+        TileEntityScreen tileLeft = newtile instanceof TileEntityScreen ? (TileEntityScreen) newtile : null;
         newtile = vec.getTileEntityOnSide(this.world, rightside);
-        TileEntityScreen tileRight = (newtile instanceof TileEntityScreen) ? (TileEntityScreen) newtile : null;
+        TileEntityScreen tileRight = newtile instanceof TileEntityScreen ? (TileEntityScreen) newtile : null;
         // Prevent 3 x 1 and longer
         if (left + right == 0 && up + down >= 1)
         {
@@ -719,10 +696,10 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
 
         int meta = this.getBlockMetadata() & 7;
         BlockVec3 vec = new BlockVec3(this);
-        ArrayList<TileEntityScreen> screenList = new ArrayList<TileEntityScreen>();
+        List<TileEntityScreen> screenList = new ArrayList<>();
 
 //		int side = this.getRight(meta);
-        EnumFacing side = byIndex().rotateY();
+        EnumFacing side = this.byIndex().rotateY();
 
         for (int x = -left; x <= right; x++)
         {
@@ -927,11 +904,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         {
             return false;
         }
-        if (screenTile.connectionsRight > 0)
-        {
-            return false;
-        }
-        return true;
+        return screenTile.connectionsRight <= 0;
     }
 
     private boolean canJoinLeft()
@@ -963,11 +936,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         {
             return false;
         }
-        if (screenTile.connectionsLeft > 0)
-        {
-            return false;
-        }
-        return true;
+        return screenTile.connectionsLeft <= 0;
     }
 
     private boolean canJoinUp()
@@ -999,11 +968,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         {
             return false;
         }
-        if (screenTile.connectionsUp > 0)
-        {
-            return false;
-        }
-        return true;
+        return screenTile.connectionsUp <= 0;
     }
 
     private boolean canJoinDown()
@@ -1035,11 +1000,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
         {
             return false;
         }
-        if (screenTile.connectionsDown > 0)
-        {
-            return false;
-        }
-        return true;
+        return screenTile.connectionsDown <= 0;
     }
 
     private void joinRight()
@@ -1106,7 +1067,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
     {
         int meta = this.getBlockMetadata();
 //    	EnumFacing side = EnumFacing.byIndex(this.getRight(meta));
-        EnumFacing side = byIndex().rotateY();
+        EnumFacing side = this.byIndex().rotateY();
         BlockVec3 vec = new BlockVec3(this);
         for (int x = -this.connectionsLeft; x <= this.connectionsRight; x++)
         {
@@ -1137,7 +1098,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
     {
         int meta = this.getBlockMetadata();
 //    	EnumFacing side = EnumFacing.byIndex(this.getRight(meta));
-        EnumFacing side = byIndex().rotateY();
+        EnumFacing side = this.byIndex().rotateY();
         BlockVec3 vec = new BlockVec3(this);
         for (int x = -this.connectionsLeft; x <= this.connectionsRight; x++)
         {
@@ -1189,9 +1150,9 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             screenTile.setVerifiedConnectedRight(vec, meta);
         }
         screenTile.refreshConnections(false);
-        // Undo if the neighbour could not maintain the same left-right
+        // Undo if the neighbor could not maintain the same left-right
         // connections
-        if ((this.connectedLeft ^ screenTile.connectedLeft) || (this.connectedRight ^ screenTile.connectedRight))
+        if (this.connectedLeft ^ screenTile.connectedLeft || this.connectedRight ^ screenTile.connectedRight)
         {
             screenTile.setConnectedDown(false);
 //			screenTile.connectedDown = false;
@@ -1226,9 +1187,9 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             screenTile.setVerifiedConnectedRight(vec, meta);
         }
         screenTile.refreshConnections(false);
-        // Undo if the neighbour could not maintain the same left-right
+        // Undo if the neighbor could not maintain the same left-right
         // connections
-        if ((this.connectedLeft ^ screenTile.connectedLeft) || (this.connectedRight ^ screenTile.connectedRight))
+        if (this.connectedLeft ^ screenTile.connectedLeft || this.connectedRight ^ screenTile.connectedRight)
         {
             screenTile.setConnectedUp(false);
 //			screenTile.connectedUp = false;
@@ -1245,7 +1206,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             return true; // No checks?
         }
 
-        if ((screenTile.connectedUp && !this.connectedUp) || (screenTile.connectedDown && !this.connectedDown))
+        if (screenTile.connectedUp && !this.connectedUp || screenTile.connectedDown && !this.connectedDown)
         {
             return false;
         }
@@ -1268,8 +1229,8 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             screenTile.setVerifiedConnectedDown(vec, meta);
         }
         screenTile.refreshConnections(false);
-        // Undo if the neighbour could not maintain the same up-down connections
-        if ((this.connectedUp ^ screenTile.connectedUp) || (this.connectedDown ^ screenTile.connectedDown))
+        // Undo if the neighbor could not maintain the same up-down connections
+        if (this.connectedUp ^ screenTile.connectedUp || this.connectedDown ^ screenTile.connectedDown)
         {
             screenTile.setConnectedRight(false);
 //			screenTile.connectedRight = false;
@@ -1286,7 +1247,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             return true; // No checks?
         }
 
-        if ((screenTile.connectedUp && !this.connectedUp) || (screenTile.connectedDown && !this.connectedDown))
+        if (screenTile.connectedUp && !this.connectedUp || screenTile.connectedDown && !this.connectedDown)
         {
             return false;
         }
@@ -1309,8 +1270,8 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
             screenTile.setVerifiedConnectedDown(vec, meta);
         }
         screenTile.refreshConnections(false);
-        // Undo if the neighbour could not maintain the same up-down connections
-        if ((this.connectedUp ^ screenTile.connectedUp) || (this.connectedDown ^ screenTile.connectedDown))
+        // Undo if the neighbor could not maintain the same up-down connections
+        if (this.connectedUp ^ screenTile.connectedUp || this.connectedDown ^ screenTile.connectedDown)
         {
             screenTile.setConnectedLeft(false);
 //			screenTile.connectedLeft = false;
@@ -1399,7 +1360,7 @@ public class TileEntityScreen extends TileEntityAdvanced implements ITileClientU
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 1, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 1, 1));
         }
         return this.renderAABB;
     }

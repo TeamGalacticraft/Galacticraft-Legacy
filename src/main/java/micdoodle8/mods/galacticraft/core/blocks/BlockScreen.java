@@ -45,14 +45,14 @@ public class BlockScreen extends BlockAdvanced implements IShiftDescription, IPa
     public static final PropertyBool UP = PropertyBool.create("up");
     public static final PropertyBool DOWN = PropertyBool.create("down");
 
-    protected static final float boundsFront = 0.094F;
-    protected static final float boundsBack = 1.0F - boundsFront;
-    protected static final AxisAlignedBB DOWN_AABB = new AxisAlignedBB(0F, 0F, 0F, 1.0F, boundsBack, 1.0F);
-    protected static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0F, boundsFront, 0F, 1.0F, 1.0F, 1.0F);
-    protected static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0F, 0F, boundsFront, 1.0F, 1.0F, 1.0F);
-    protected static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0F, 0F, 0F, 1.0F, 1.0F, boundsBack);
-    protected static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(boundsFront, 0F, 0F, 1.0F, 1.0F, 1.0F);
-    protected static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0F, 0F, 0F, boundsBack, 1.0F, 1.0F);
+    protected static final float BOUNDS_FRONT = 0.094F;
+    protected static final float BOUNDS_BACK = 1.0F - BOUNDS_FRONT;
+    protected static final AxisAlignedBB DOWN_AABB = new AxisAlignedBB(0F, 0F, 0F, 1.0F, BOUNDS_BACK, 1.0F);
+    protected static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0F, BOUNDS_FRONT, 0F, 1.0F, 1.0F, 1.0F);
+    protected static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0F, 0F, BOUNDS_FRONT, 1.0F, 1.0F, 1.0F);
+    protected static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0F, 0F, 0F, 1.0F, 1.0F, BOUNDS_BACK);
+    protected static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(BOUNDS_FRONT, 0F, 0F, 1.0F, 1.0F, 1.0F);
+    protected static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0F, 0F, 0F, BOUNDS_BACK, 1.0F, 1.0F);
 
     // Metadata: 0-5 = direction of screen back; bit 3 = reserved for future use
     public BlockScreen(String assetName)
@@ -66,9 +66,9 @@ public class BlockScreen extends BlockAdvanced implements IShiftDescription, IPa
     }
 
     @Override
-    public boolean isSideSolid(IBlockState base_state, IBlockAccess world, BlockPos pos, EnumFacing direction)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing direction)
     {
-        return direction.ordinal() != getMetaFromState(base_state);
+        return direction.ordinal() != this.getMetaFromState(baseState);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class BlockScreen extends BlockAdvanced implements IShiftDescription, IPa
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
     {
-        return face.ordinal() == getMetaFromState(state) ? BlockFaceShape.UNDEFINED : BlockFaceShape.BOWL;
+        return face.ordinal() == this.getMetaFromState(state) ? BlockFaceShape.UNDEFINED : BlockFaceShape.BOWL;
     }
 
     @Override
@@ -101,7 +101,7 @@ public class BlockScreen extends BlockAdvanced implements IShiftDescription, IPa
     {
         final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getIndex();
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
     }
 
     @Override
@@ -195,7 +195,7 @@ public class BlockScreen extends BlockAdvanced implements IShiftDescription, IPa
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getIndex();
+        return state.getValue(FACING).getIndex();
     }
 
     @Override

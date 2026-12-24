@@ -269,7 +269,7 @@ public final class ItemUtil
     {
         public ItemStack getOre(String oreName, int amount)
         {
-            if (!oreNameExists(oreName))
+            if (!this.oreNameExists(oreName))
             {
                 return ItemStack.EMPTY;
             }
@@ -278,7 +278,7 @@ public final class ItemUtil
 
         public NonNullList<ItemStack> getOres(String oreName)
         {
-            if (!oreNameExists(oreName))
+            if (!this.oreNameExists(oreName))
             {
                 return NonNullList.create();
             }
@@ -287,7 +287,7 @@ public final class ItemUtil
 
         public int getOreID(ItemStack stack)
         {
-            return getOreID(getOreName(stack));
+            return this.getOreID(this.getOreName(stack));
         }
 
         public int getOreID(String oreName)
@@ -307,7 +307,7 @@ public final class ItemUtil
         public String getOreName(ItemStack stack)
         {
             int[] ids = OreDictionary.getOreIDs(stack);
-            if (ids != null && ids.length >= 1)
+            if (ids.length >= 1)
             {
                 return OreDictionary.getOreName(ids[0]);
             }
@@ -321,17 +321,17 @@ public final class ItemUtil
 
         public boolean isOreIDEqual(ItemStack stack, int oreID)
         {
-            return getOreID(stack) == oreID;
+            return this.getOreID(stack) == oreID;
         }
 
         public boolean isOreNameEqual(ItemStack stack, String oreName)
         {
-            return OreDictionary.getOreName(getOreID(stack)).equals(oreName);
+            return OreDictionary.getOreName(this.getOreID(stack)).equals(oreName);
         }
 
         public boolean oreNameExists(String oreName)
         {
-            return OreDictionary.doesOreNameExist(oreName) && OreDictionary.getOres(oreName, false).size() > 0;
+            return OreDictionary.doesOreNameExist(oreName) && !OreDictionary.getOres(oreName, false).isEmpty();
         }
     }
 }

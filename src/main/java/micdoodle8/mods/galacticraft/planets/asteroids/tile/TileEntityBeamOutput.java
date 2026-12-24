@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
 import java.util.LinkedList;
+
 import micdoodle8.mods.galacticraft.api.power.ILaserNode;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -28,12 +29,11 @@ import net.minecraftforge.fml.relauncher.Side;
 
 public abstract class TileEntityBeamOutput extends TileEntityAdvanced implements ILaserNode
 {
-
-    public LinkedList<ILaserNode> nodeList = new LinkedList<ILaserNode>();
+    public LinkedList<ILaserNode> nodeList = new LinkedList<>();
     @NetworkedField(targetSide = Side.CLIENT) public BlockPos targetVec = new BlockPos(-1, -1, -1);
     public float pitch;
     public float yaw;
-    private BlockPos preLoadTarget = null;
+    private BlockPos preLoadTarget;
     private BlockPos lastTargetVec = new BlockPos(-1, -1, -1);
 
     public TileEntityBeamOutput(String tileName)
@@ -48,7 +48,7 @@ public abstract class TileEntityBeamOutput extends TileEntityAdvanced implements
         {
             TileEntity tileAtTarget = this.world.getTileEntity(this.preLoadTarget);
 
-            if (tileAtTarget != null && tileAtTarget instanceof ILaserNode)
+            if (tileAtTarget instanceof ILaserNode)
             {
                 this.setTarget((ILaserNode) tileAtTarget);
                 this.preLoadTarget = null;
@@ -91,11 +91,6 @@ public abstract class TileEntityBeamOutput extends TileEntityAdvanced implements
     public int[] getSlotsForFace(EnumFacing side)
     {
         return new int[0];
-    }
-
-    @Override
-    public void onLoad()
-    {
     }
 
     @Override
@@ -322,7 +317,7 @@ public abstract class TileEntityBeamOutput extends TileEntityAdvanced implements
         {
             TileEntity tileAtTarget = this.world.getTileEntity(this.targetVec);
 
-            if (tileAtTarget != null && tileAtTarget instanceof ILaserNode)
+            if (tileAtTarget instanceof ILaserNode)
             {
                 return (ILaserNode) tileAtTarget;
             }

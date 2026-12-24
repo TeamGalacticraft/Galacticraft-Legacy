@@ -28,7 +28,7 @@ public class ContainerBuggyBench extends Container
     public IInventory craftResult = new InventoryCraftResult();
     private final World world;
 
-    public ContainerBuggyBench(InventoryPlayer par1InventoryPlayer, BlockPos pos, EntityPlayer player)
+    public ContainerBuggyBench(InventoryPlayer par1InventoryPlayer, BlockPos pos)
     {
         final int change = 27;
         this.world = par1InventoryPlayer.player.world;
@@ -109,14 +109,14 @@ public class ContainerBuggyBench extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1)
     {
         ItemStack var2 = ItemStack.EMPTY;
-        final Slot slot = (Slot) this.inventorySlots.get(par1);
+        final Slot slot = this.inventorySlots.get(par1);
         final int b = this.inventorySlots.size();
 
         if (slot != null && slot.getHasStack())
@@ -142,9 +142,9 @@ public class ContainerBuggyBench extends Container
                 {
                     for (int j = 1; j < 20; j++)
                     {
-                        if (((Slot) this.inventorySlots.get(j)).isItemValid(var4))
+                        if (this.inventorySlots.get(j).isItemValid(var4))
                         {
-                            this.mergeOneItem(var4, j, j + 1, false);
+                            this.mergeOneItem(var4, j, j + 1);
                         }
                     }
                 } else
@@ -182,9 +182,8 @@ public class ContainerBuggyBench extends Container
         return var2;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected void mergeOneItem(ItemStack par1ItemStack, int par2, int par3)
     {
-        boolean flag1 = false;
         if (par1ItemStack.getCount() > 0)
         {
             Slot slot;
@@ -202,12 +201,10 @@ public class ContainerBuggyBench extends Container
                     par1ItemStack.shrink(1);
                     slot.putStack(stackOneItem);
                     slot.onSlotChanged();
-                    flag1 = true;
                     break;
                 }
             }
         }
 
-        return flag1;
     }
 }

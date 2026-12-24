@@ -11,12 +11,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-
-import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDoor;
@@ -75,14 +72,14 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     private int adjacentSourceBlocks;
     private final IBlockState liquidEquivalentDynamic;
     private final IBlockState liquidEquivalentStatic;
-    private boolean forgeFluid = false;
-    private BlockFluidBase forgeBlock = null;
-    public static List<BlockGrating> forgeBlocks = new ArrayList<>();
-    public static int number = 3; // That's Plain, Water, Lava - any more will
+    private boolean forgeFluid;
+    private BlockFluidBase forgeBlock;
+    public static final List<BlockGrating> forgeBlocks = new ArrayList<>();
+    public static int number = 3; // That's Plain, Water, Lava - anymore will
                                   // be Forge Fluids
     private static Method gofd;
     private static Field fieldQuantaPerBlock;
-    private ThreadLocal<Boolean> replaceWithFluidIntended = new ThreadLocal<>().withInitial(() -> false);
+    private final ThreadLocal<Boolean> replaceWithFluidIntended = ThreadLocal.withInitial(() -> false);
 
     static
     {
@@ -130,7 +127,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
 
     public BlockGrating(Block forge)
     {
-        super(forge.getMaterial(forge.getDefaultState()));
+        super(forge.getDefaultState().getMaterial());
         this.forgeFluid = true;
         this.forgeBlock = (BlockFluidBase) forge;
         this.liquidEquivalentStatic = null;
@@ -156,10 +153,8 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
 
     public static void createForgeFluidVersions(IForgeRegistry<Block> blockRegistry)
     {
-        Iterator<Block> it = Block.REGISTRY.iterator();
-        while (it.hasNext())
+        for (Block test : Block.REGISTRY)
         {
-            Block test = it.next();
             if (test instanceof BlockFluidBase)
             {
                 createForgeFluidVersion(test, blockRegistry);
@@ -206,7 +201,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     }
 
     @Override
-    public boolean isSideSolid(IBlockState base_state, IBlockAccess world, BlockPos pos, EnumFacing side)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing side)
     {
         return false;
     }
@@ -275,13 +270,6 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     }
 
     @Override
-    @Nullable
-    public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state)
-    {
-        return new ItemStack(Item.getItemFromBlock(GCBlocks.grating), 1, 0);
-    }
-
-    @Override
     public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
     {
         return new ItemStack(Item.getItemFromBlock(GCBlocks.grating), 1, 0);
@@ -298,13 +286,13 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     @Override
     public IBlockState getStateFromMeta(int meta)
     {
-        return this.getDefaultState().withProperty(BlockLiquid.LEVEL, Integer.valueOf(meta)).withProperty(BlockFluidBase.LEVEL, Integer.valueOf(meta));
+        return this.getDefaultState().withProperty(BlockLiquid.LEVEL, meta).withProperty(BlockFluidBase.LEVEL, meta);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((Integer) state.getValue(BlockLiquid.LEVEL)).intValue();
+        return state.getValue(BlockLiquid.LEVEL);
     }
 
     @Override
@@ -319,11 +307,11 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     {
         if (this.forgeFluid && state.getPropertyKeys().contains(BlockFluidBase.LEVEL))
         {
-            int level = state.getValue(BlockFluidBase.LEVEL).intValue();
+            int level = state.getValue(BlockFluidBase.LEVEL);
             return this.forgeBlock.getDefaultState().withProperty(BlockFluidBase.LEVEL, level);
         } else if (this.material == Material.WATER || this.material == Material.LAVA)
         {
-            int level = state.getValue(BlockLiquid.LEVEL).intValue();
+            int level = state.getValue(BlockLiquid.LEVEL);
             return this.liquidEquivalentStatic.withProperty(BlockLiquid.LEVEL, level);
         }
 
@@ -356,7 +344,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             {
                 if (newBlock.getBlock() == b.forgeBlock)
                 {
-                    int level = newBlock.getValue(BlockFluidBase.LEVEL).intValue();
+                    int level = newBlock.getValue(BlockFluidBase.LEVEL);
                     IBlockState bs = b.getDefaultState().withProperty(BlockFluidBase.LEVEL, level).withProperty(BlockLiquid.LEVEL, level);
                     world.setBlockState(pos, bs);
                     return;
@@ -370,12 +358,12 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         {
             if (newBlock.getMaterial() == Material.WATER)
             {
-                int level = newBlock.getValue(BlockLiquid.LEVEL).intValue();
+                int level = newBlock.getValue(BlockLiquid.LEVEL);
                 IBlockState bs = GCBlocks.gratingWater.getDefaultState().withProperty(BlockLiquid.LEVEL, level);
                 world.setBlockState(pos, bs);
             } else if (newBlock.getMaterial() == Material.LAVA)
             {
-                int level = newBlock.getValue(BlockLiquid.LEVEL).intValue();
+                int level = newBlock.getValue(BlockLiquid.LEVEL);
                 IBlockState bs = GCBlocks.gratingLava.getDefaultState().withProperty(BlockLiquid.LEVEL, level);
                 world.setBlockState(pos, bs);
             }
@@ -408,7 +396,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             {
                 if (oldBlock.getBlock() == b.forgeBlock)
                 {
-                    int level = oldBlock.getValue(BlockFluidBase.LEVEL).intValue();
+                    int level = oldBlock.getValue(BlockFluidBase.LEVEL);
                     return b.getDefaultState().withProperty(BlockFluidBase.LEVEL, level).withProperty(BlockLiquid.LEVEL, level);
                 }
             }
@@ -416,11 +404,11 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         {
             if (oldBlock.getMaterial() == Material.WATER)
             {
-                int level = oldBlock.getValue(BlockLiquid.LEVEL).intValue();
+                int level = oldBlock.getValue(BlockLiquid.LEVEL);
                 return GCBlocks.gratingWater.getDefaultState().withProperty(BlockLiquid.LEVEL, level);
             } else if (oldBlock.getMaterial() == Material.LAVA)
             {
-                int level = oldBlock.getValue(BlockLiquid.LEVEL).intValue();
+                int level = oldBlock.getValue(BlockLiquid.LEVEL);
                 return GCBlocks.gratingLava.getDefaultState().withProperty(BlockLiquid.LEVEL, level);
             }
         }
@@ -431,7 +419,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     public Material getMaterial(IBlockState state)
     {
         // Disable conversion to plain stone (lava above water in
-        // BlockDynamicLiquid.updateTick) - also allows water centre source
+        // BlockDynamicLiquid.updateTick) - also allows water center source
         // block to form above this
         // also allow endermen and others to teleport onto this
         // (EntityLivingBase) and players to spawn on this (World)
@@ -488,7 +476,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             return;
         }
 
-        int i = ((Integer) state.getValue(BlockLiquid.LEVEL)).intValue();
+        int i = state.getValue(BlockLiquid.LEVEL);
         int j = 1;
 
         if (this.material == Material.LAVA && !worldIn.provider.doesWaterVaporize())
@@ -532,16 +520,13 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             {
                 IBlockState iblockstate = worldIn.getBlockState(pos.down());
 
-                if (iblockstate.getMaterial().isSolid())
-                {
-                    i1 = 0;
-                } else if (iblockstate.getMaterial() == this.material && ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0)
+                if (iblockstate.getMaterial().isSolid() || iblockstate.getMaterial() == this.material && iblockstate.getValue(BlockLiquid.LEVEL) == 0)
                 {
                     i1 = 0;
                 }
             }
 
-            if (this.material == Material.LAVA && i < 8 && i1 < 8 && i1 > i && rand.nextInt(4) != 0)
+            if (this.material == Material.LAVA && i1 < 8 && i1 > i && rand.nextInt(4) != 0)
             {
                 k *= 4;
             }
@@ -558,7 +543,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
                     worldIn.setBlockState(pos, GCBlocks.grating.getDefaultState(), 3);
                 } else
                 {
-                    state = state.withProperty(BlockLiquid.LEVEL, Integer.valueOf(i1));
+                    state = state.withProperty(BlockLiquid.LEVEL, i1);
                     worldIn.setBlockState(pos, state, 2);
                     worldIn.scheduleUpdate(pos, this, k);
                     worldIn.notifyNeighborsOfStateChange(pos, this, false);
@@ -587,7 +572,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             {
                 this.tryFlowInto(worldIn, down, iblockstate1, i + 8);
             }
-        } else if (i >= 0 && (i == 0 || this.isBlocked(worldIn, down, iblockstate1)))
+        } else if (i >= 0 && (i == 0 || this.isBlocked(worldIn, down)))
         {
             Set<EnumFacing> set = this.getPossibleFlowDirections(worldIn, pos);
             int k1 = i + j;
@@ -615,16 +600,14 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         {
             if (state.getMaterial() != Material.AIR && !(state.getBlock() instanceof BlockGrating))
             {
-                if (this.material == Material.LAVA)
-                {
-                } else
+                if (this.material != Material.LAVA)
                 {
                     if (state.getBlock() != Blocks.SNOW_LAYER)
                         state.getBlock().dropBlockAsItem(worldIn, pos, state, 0);
                 }
             }
 
-            worldIn.setBlockState(pos, this.liquidEquivalentDynamic.withProperty(BlockLiquid.LEVEL, Integer.valueOf(level)), 3);
+            worldIn.setBlockState(pos, this.liquidEquivalentDynamic.withProperty(BlockLiquid.LEVEL, level), 3);
         }
     }
 
@@ -639,9 +622,9 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
                 BlockPos blockpos = pos.offset(enumfacing);
                 IBlockState iblockstate = worldIn.getBlockState(blockpos);
 
-                if (!this.isBlocked(worldIn, blockpos, iblockstate) && (iblockstate.getMaterial() != this.material || ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() > 0))
+                if (!this.isBlocked(worldIn, blockpos) && (iblockstate.getMaterial() != this.material || iblockstate.getValue(BlockLiquid.LEVEL) > 0))
                 {
-                    if (!this.isBlocked(worldIn, blockpos.down(), iblockstate))
+                    if (!this.isBlocked(worldIn, blockpos.down()))
                     {
                         return distance;
                     }
@@ -673,18 +656,18 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     private Set<EnumFacing> getPossibleFlowDirections(World worldIn, BlockPos pos)
     {
         int i = 1000;
-        Set<EnumFacing> set = EnumSet.<EnumFacing>noneOf(EnumFacing.class);
+        Set<EnumFacing> set = EnumSet.noneOf(EnumFacing.class);
 
         for (EnumFacing enumfacing : EnumFacing.Plane.HORIZONTAL)
         {
             BlockPos blockpos = pos.offset(enumfacing);
             IBlockState iblockstate = worldIn.getBlockState(blockpos);
 
-            if (!this.isBlocked(worldIn, blockpos, iblockstate) && (iblockstate.getMaterial() != this.material || ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() > 0))
+            if (!this.isBlocked(worldIn, blockpos) && (iblockstate.getMaterial() != this.material || iblockstate.getValue(BlockLiquid.LEVEL) > 0))
             {
                 int j;
 
-                if (this.isBlocked(worldIn, blockpos.down(), worldIn.getBlockState(blockpos.down())))
+                if (this.isBlocked(worldIn, blockpos.down()))
                 {
                     j = this.getSlopeDistance(worldIn, blockpos, 1, enumfacing.getOpposite());
                 } else
@@ -708,12 +691,11 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         return set;
     }
 
-    private boolean isBlocked(World worldIn, BlockPos pos, IBlockState state)
+    private boolean isBlocked(World worldIn, BlockPos pos)
     {
         IBlockState bs = worldIn.getBlockState(pos);
         Block block = bs.getBlock();
-        return !(block instanceof BlockDoor) && block != Blocks.STANDING_SIGN && block != Blocks.LADDER && block != Blocks.REEDS
-            ? (block.getMaterial(bs) != Material.PORTAL && block.getMaterial(bs) != Material.STRUCTURE_VOID ? block.getMaterial(bs).blocksMovement() : true) : true;
+        return block instanceof BlockDoor || block == Blocks.STANDING_SIGN || block == Blocks.LADDER || block == Blocks.REEDS || block.getMaterial(bs) == Material.PORTAL || block.getMaterial(bs) == Material.STRUCTURE_VOID || block.getMaterial(bs).blocksMovement();
     }
 
     protected int checkAdjacentBlock(World worldIn, BlockPos pos, int currentMinLevel)
@@ -742,7 +724,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
     private boolean canFlowInto(World worldIn, BlockPos pos, IBlockState state)
     {
         Material material = state.getMaterial();
-        return material != this.material && material != Material.LAVA && !this.isBlocked(worldIn, pos, state);
+        return material != this.material && material != Material.LAVA && !this.isBlocked(worldIn, pos);
     }
 
     // ---------------From BlockLiquid etc
@@ -772,12 +754,12 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         {
             return this.forgeBlock.tickRate(worldIn);
         }
-        return this.material == Material.WATER ? 5 : (this.material == Material.LAVA ? (worldIn.provider.isNether() ? 10 : 30) : 0);
+        return this.material == Material.WATER ? 5 : this.material == Material.LAVA ? worldIn.provider.isNether() ? 10 : 30 : 0;
     }
 
-    protected int getDepth(IBlockState p_189542_1_)
+    protected int getDepth(IBlockState blockState)
     {
-        return p_189542_1_.getMaterial() == this.material ? ((Integer) p_189542_1_.getValue(BlockLiquid.LEVEL)).intValue() : -1;
+        return blockState.getMaterial() == this.material ? blockState.getValue(BlockLiquid.LEVEL) : -1;
     }
 
     // ------------------From BlockFluidBase
@@ -804,21 +786,21 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         }
         int tickRate = this.forgeBlock.tickRate(world);
         int quantaRemaining = quantaPerBlock - state.getValue(BlockFluidBase.LEVEL);
-        int expQuanta = -101;
+        int expQuanta;
 
         // check adjacent block levels if non-source
         if (quantaRemaining < quantaPerBlock)
         {
-            if (testSame(world, pos.add(0, 1, 0)) || testSame(world, pos.add(-1, 1, 0)) || testSame(world, pos.add(1, 1, 0)) || testSame(world, pos.add(0, 1, -1)) || testSame(world, pos.add(0, 1, 1)))
+            if (this.testSame(world, pos.add(0, 1, 0)) || this.testSame(world, pos.add(-1, 1, 0)) || this.testSame(world, pos.add(1, 1, 0)) || this.testSame(world, pos.add(0, 1, -1)) || this.testSame(world, pos.add(0, 1, 1)))
             {
                 expQuanta = quantaPerBlock - 1;
             } else
             {
                 int maxQuanta = -100;
-                maxQuanta = getLargerQuanta(world, pos.add(-1, 0, 0), maxQuanta);
-                maxQuanta = getLargerQuanta(world, pos.add(1, 0, 0), maxQuanta);
-                maxQuanta = getLargerQuanta(world, pos.add(0, 0, -1), maxQuanta);
-                maxQuanta = getLargerQuanta(world, pos.add(0, 0, 1), maxQuanta);
+                maxQuanta = this.getLargerQuanta(world, pos.add(-1, 0, 0), maxQuanta);
+                maxQuanta = this.getLargerQuanta(world, pos.add(1, 0, 0), maxQuanta);
+                maxQuanta = this.getLargerQuanta(world, pos.add(0, 0, -1), maxQuanta);
+                maxQuanta = this.getLargerQuanta(world, pos.add(0, 0, 1), maxQuanta);
 
                 expQuanta = maxQuanta - 1;
             }
@@ -841,7 +823,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         }
         // This is a "source" block, set meta to zero, and send a server only
         // update
-        else if (quantaRemaining >= quantaPerBlock)
+        else
         {
             world.setBlockState(pos, this.getDefaultState(), 2);
         }
@@ -849,7 +831,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         // Flow vertically if possible
         if (this.forgeBlock.canDisplace(world, pos.down(1)))
         {
-            flowIntoBlock(world, pos.down(1), 1);
+            this.flowIntoBlock(world, pos.down(1), 1);
             return;
         }
 
@@ -860,7 +842,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
             return;
         }
 
-        if (isSourceBlock(world, pos) || !((BlockFluidClassic) this.forgeBlock).isFlowingVertically(world, pos))
+        if (this.isSourceBlock(world, pos) || !((BlockFluidClassic) this.forgeBlock).isFlowingVertically(world, pos))
         {
             Block test = world.getBlockState(pos.up(1)).getBlock();
             if (test == this || test == this.forgeBlock)
@@ -868,19 +850,19 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
                 flowMeta = 1;
             }
 
-            boolean flowTo[];
+            boolean[] flowTo;
             try
             {
                 flowTo = (boolean[]) gofd.invoke(this.forgeBlock, world, pos);
 
                 if (flowTo[0])
-                    flowIntoBlock(world, pos.add(-1, 0, 0), flowMeta);
+                    this.flowIntoBlock(world, pos.add(-1, 0, 0), flowMeta);
                 if (flowTo[1])
-                    flowIntoBlock(world, pos.add(1, 0, 0), flowMeta);
+                    this.flowIntoBlock(world, pos.add(1, 0, 0), flowMeta);
                 if (flowTo[2])
-                    flowIntoBlock(world, pos.add(0, 0, -1), flowMeta);
+                    this.flowIntoBlock(world, pos.add(0, 0, -1), flowMeta);
                 if (flowTo[3])
-                    flowIntoBlock(world, pos.add(0, 0, 1), flowMeta);
+                    this.flowIntoBlock(world, pos.add(0, 0, 1), flowMeta);
             } catch (Exception e)
             {
                 e.printStackTrace();
@@ -907,7 +889,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
         {
             return compare;
         }
-        return quantaRemaining >= compare ? quantaRemaining : compare;
+        return Math.max(quantaRemaining, compare);
     }
 
     protected void flowIntoBlock(World world, BlockPos pos, int meta)

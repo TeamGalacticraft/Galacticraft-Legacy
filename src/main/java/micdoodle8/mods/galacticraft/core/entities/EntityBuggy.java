@@ -73,9 +73,9 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     private static final DataParameter<Integer> TIME_SINCE_HIT = EntityDataManager.createKey(EntityBuggy.class, DataSerializers.VARINT);
     private static final DataParameter<Integer> ROCK_DIRECTION = EntityDataManager.createKey(EntityBuggy.class, DataSerializers.VARINT);
     private static final Logger logger = LogManager.getLogger();
-    public static final int tankCapacity = 1000;
-    public FluidTank buggyFuelTank = new FluidTank(EntityBuggy.tankCapacity);
-    protected long ticks = 0;
+    public static final int TANK_CAPACITY = 1000;
+    public FluidTank buggyFuelTank = new FluidTank(EntityBuggy.TANK_CAPACITY);
+    protected long ticks;
     @Setter
     public int buggyType;
     public double speed;
@@ -126,7 +126,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     {
         final double fuelLevel = this.buggyFuelTank.getFluid() == null ? 0 : this.buggyFuelTank.getFluid().amount;
 
-        return (int) (fuelLevel * i / EntityBuggy.tankCapacity);
+        return (int) (fuelLevel * i / EntityBuggy.TANK_CAPACITY);
     }
 
     public ModelBase getModel()
@@ -404,7 +404,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
         if (this.collidedHorizontally && this.shouldClimb)
         {
             this.speed *= 0.9;
-            this.motionY = 0.15D * (-Math.pow(this.timeClimbing - 1, 2) / 250.0F) + 0.15F;
+            this.motionY = 0.15D * (-Math.pow(this.timeClimbing - 1d, 2) / 250.0F) + 0.15F;
             this.motionY = Math.max(-0.15, this.motionY);
             this.shouldClimb = false;
         }
@@ -453,7 +453,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (this.world.isRemote)
         {
@@ -841,7 +841,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
             return null;
         }
 
-        return !this.getPassengers().isEmpty() ? this.getPassengers().get(0).getPersistentID() : null;
+        return this.getPassengers().isEmpty() ? null : this.getPassengers().get(0).getPersistentID();
     }
 
     @Override

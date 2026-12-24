@@ -44,7 +44,7 @@ import static net.minecraft.item.EnumDyeColor.YELLOW;
 public class ItemParaChute extends Item implements ISortableItem, IClickableItem, GCRarity
 {
 
-    public static final String[] names =
+    public static final String[] NAMES =
     {"plain", // 0
             "black", // 1
             "blue", // 2
@@ -88,7 +88,7 @@ public class ItemParaChute extends Item implements ISortableItem, IClickableItem
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemParaChute.names.length; i++)
+            for (int i = 0; i < ItemParaChute.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -104,7 +104,7 @@ public class ItemParaChute extends Item implements ISortableItem, IClickableItem
     @Override
     public String getTranslationKey(ItemStack itemStack)
     {
-        return this.getTranslationKey() + "_" + ItemParaChute.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "_" + ItemParaChute.NAMES[itemStack.getItemDamage()];
     }
 
     public static EnumDyeColor getDyeEnumFromParachuteDamage(int damage)
@@ -220,6 +220,7 @@ public class ItemParaChute extends Item implements ISortableItem, IClickableItem
         return new ActionResult<>(EnumActionResult.PASS, itemStack);
     }
 
+    @Override
     public ItemStack onItemRightClick(ItemStack itemStack, World worldIn, EntityPlayer player)
     {
         GCPlayerStats stats = GCPlayerStats.get(player);

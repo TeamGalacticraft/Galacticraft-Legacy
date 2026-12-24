@@ -55,7 +55,7 @@ public class ItemModelBeamReflector extends ModelTransformWrapper
             mul.setRotation(rot);
             ret.mul(mul);
             mul.setIdentity();
-            mul.rotY((float) (Math.PI));
+            mul.rotY((float) Math.PI);
             ret.mul(mul);
             mul.setIdentity();
             mul.setScale(0.3F);
@@ -69,7 +69,7 @@ public class ItemModelBeamReflector extends ModelTransformWrapper
         if (cameraTransformType == TransformType.THIRD_PERSON_RIGHT_HAND || cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND)
         {
             float xTran = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? -0.3F : 0.6F;
-            float zTran = cameraTransformType == TransformType.THIRD_PERSON_LEFT_HAND ? 0.3F : 0.3F;
+            float zTran = 0.3F;
             Vector3f trans = new Vector3f(xTran, 0.3F, zTran);
             Matrix4f ret = new Matrix4f();
             ret.setIdentity();

@@ -33,7 +33,7 @@ public class ItemBlockDummy extends ItemBlock implements GCRarity
     public String getTranslationKey(ItemStack itemstack)
     {
         int metadata = itemstack.getItemDamage();
-        String blockName = "";
+        String blockName;
 
         switch (metadata)
         {

@@ -31,7 +31,7 @@ public abstract class BiomeProviderSpace extends BiomeProvider
     public BiomeProviderSpace()
     {
         this.biomeCache = new BiomeCache(this);
-        this.biomesToSpawnIn = new ArrayList<Biome>();
+        this.biomesToSpawnIn = new ArrayList<>();
         this.biomesToSpawnIn.add(this.getBiome());
     }
 
@@ -48,16 +48,11 @@ public abstract class BiomeProviderSpace extends BiomeProvider
     }
 
     @Override
-    public float getTemperatureAtHeight(float temp, int height)
-    {
-        return temp;
-    }
-    
-    @Override
     public Biome[] getBiomesForGeneration(Biome[] biomes, int x, int z, int width, int height)
     {
         IntCache.resetIntCache();
 
+        //noinspection ConstantValue
         if (biomes == null || biomes.length < width * height)
         {
             biomes = new Biome[width * height];
@@ -91,7 +86,6 @@ public abstract class BiomeProviderSpace extends BiomeProvider
         {
             final Biome[] var9 = this.biomeCache.getCachedBiomes(x, z);
             System.arraycopy(var9, 0, listToReuse, 0, width * length);
-            return listToReuse;
         } else
         {
             for (int var8 = 0; var8 < width * length; ++var8)
@@ -99,8 +93,8 @@ public abstract class BiomeProviderSpace extends BiomeProvider
                 listToReuse[var8] = this.getBiome();
             }
 
-            return listToReuse;
         }
+        return listToReuse;
     }
 
     @Override
@@ -114,11 +108,9 @@ public abstract class BiomeProviderSpace extends BiomeProvider
     {
         final int i = x - range >> 2;
         final int j = z - range >> 2;
-        final int k = x + range >> 2;
-        final int l = k - i + 1;
 
-        final int i1 = i + 0 % l << 2;
-        final int j1 = j + 0 / l << 2;
+        final int i1 = i << 2;
+        final int j1 = j << 2;
 
         return new BlockPos(i1, 0, j1);
     }

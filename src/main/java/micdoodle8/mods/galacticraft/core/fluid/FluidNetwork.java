@@ -7,15 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.fluid;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
@@ -30,6 +22,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.grid.IGridNetwork;
 import micdoodle8.mods.galacticraft.api.transmission.grid.Pathfinder;
@@ -46,8 +39,6 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -56,15 +47,15 @@ import org.apache.commons.lang3.tuple.Pair;
  *
  * @author aidancbrady
  */
-public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitter<FluidStack>, TileEntity>
+public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitter<FluidStack>>
 {
-
-    public Map<BlockPos, IFluidHandler> acceptors = Maps.newHashMap();
-    public Map<BlockPos, EnumSet<EnumFacing>> acceptorDirections = Maps.newHashMap();
-    public final Set<IBufferTransmitter<FluidStack>> pipes = Sets.newHashSet();
-    private Set<IBufferTransmitter<FluidStack>> pipesAdded = Sets.newHashSet();
-    private Set<DelayQueue> updateQueue = Sets.newLinkedHashSet();
+    public Map<BlockPos, IFluidHandler> acceptors = new HashMap<>();
+    public Map<BlockPos, EnumSet<EnumFacing>> acceptorDirections = new HashMap<>();
+    public final Set<IBufferTransmitter<FluidStack>> pipes = new HashSet<>();
+    private final Set<IBufferTransmitter<FluidStack>> pipesAdded = new HashSet<>();
+    private final Set<DelayQueue> updateQueue = new LinkedHashSet<>();
     public FluidStack buffer;
+    @Getter
     private int capacity;
     private World world;
     private int prevBufferAmount;
@@ -73,7 +64,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
     public Fluid refFluid;
     public boolean didTransfer;
     public boolean prevTransfer;
-    public int transferDelay = 0;
+    public int transferDelay;
     private int prevTransferAmount;
     private int updateDelay;
     private boolean firstUpdate = true;
@@ -95,10 +86,10 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                         this.buffer = network.buffer.copy();
                     } else
                     {
-                        if (buffer.getFluid() == network.buffer.getFluid())
+                        if (this.buffer.getFluid() == network.buffer.getFluid())
                         {
-                            buffer.amount += network.buffer.amount;
-                        } else if (network.buffer.amount > buffer.amount)
+                            this.buffer.amount += network.buffer.amount;
+                        } else if (network.buffer.amount > this.buffer.amount)
                         {
                             this.buffer = network.buffer.copy();
                         }
@@ -175,18 +166,18 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             return;
         }
 
-        if (buffer == null || buffer.getFluid() == null || buffer.amount == 0)
+        if (this.buffer == null || this.buffer.getFluid() == null || this.buffer.amount == 0)
         {
             // Set transmitter buffer to network buffer
-            buffer = stack.copy();
+            this.buffer = stack.copy();
             stack.amount = 0;
             return;
         }
 
-        if (buffer.isFluidEqual(stack))
+        if (this.buffer.isFluidEqual(stack))
         {
             // Add transmitter fluid to network buffer
-            buffer.amount += stack.amount;
+            this.buffer.amount += stack.amount;
         }
 
         stack.amount = 0;
@@ -194,9 +185,9 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
     public void clamp()
     {
-        if (buffer != null && buffer.amount > getCapacity())
+        if (this.buffer != null && this.buffer.amount > this.getCapacity())
         {
-            buffer.amount = this.capacity;
+            this.buffer.amount = this.capacity;
         }
     }
 
@@ -210,20 +201,14 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
         }
     }
 
-    public int getCapacity()
-    {
-        return capacity;
-    }
-
     public int getRequest()
     {
-        return getCapacity() - (buffer != null ? buffer.amount : 0);
+        return this.getCapacity() - (this.buffer != null ? this.buffer.amount : 0);
     }
 
     private int emitToAcceptors(FluidStack toSend, boolean doTransfer)
     {
-        List<Pair<BlockPos, Map<EnumFacing, IFluidHandler>>> available = new ArrayList<>();
-        available.addAll(this.getAcceptors(toSend));
+        List<Pair<BlockPos, Map<EnumFacing, IFluidHandler>>> available = new ArrayList<>(this.getAcceptors(toSend));
 
         Collections.shuffle(available);
 
@@ -239,7 +224,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             {
                 int currentSend = each;
                 Map<EnumFacing, IFluidHandler> acceptors = pair.getRight();
-                EnumSet<EnumFacing> sides = acceptorDirections.get(pair.getLeft());
+                EnumSet<EnumFacing> sides = this.acceptorDirections.get(pair.getLeft());
 
                 if (remainder > 0)
                 {
@@ -279,24 +264,24 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
     public int emitToBuffer(FluidStack toSend, boolean doTransfer)
     {
-        if (toSend == null || (buffer != null && buffer.getFluid() != toSend.getFluid()))
+        if (toSend == null || this.buffer != null && this.buffer.getFluid() != toSend.getFluid())
         {
             return 0;
         }
 
-        int toUse = Math.min(getRequest(), toSend.amount);
+        int toUse = Math.min(this.getRequest(), toSend.amount);
 
         if (doTransfer)
         {
-            if (buffer == null)
+            if (this.buffer == null)
             {
                 // Copy
-                buffer = toSend.copy();
-                buffer.amount = toUse;
+                this.buffer = toSend.copy();
+                this.buffer.amount = toUse;
             } else
             {
                 // Add
-                buffer.amount += toUse;
+                this.buffer.amount += toUse;
             }
         }
 
@@ -372,7 +357,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                 this.transferDelay--;
             }
 
-            int stored = buffer != null ? buffer.amount : 0;
+            int stored = this.buffer != null ? this.buffer.amount : 0;
 
             if (stored != this.prevBufferAmount)
             {
@@ -391,14 +376,14 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
             this.prevTransfer = this.didTransfer;
 
-            if (buffer != null)
+            if (this.buffer != null)
             {
-                this.prevTransferAmount = this.emitToAcceptors(buffer, true);
-                if (buffer != null)
+                this.prevTransferAmount = this.emitToAcceptors(this.buffer, true);
+                if (this.buffer != null)
                 {
-                    buffer.amount -= this.prevTransferAmount;
+                    this.buffer.amount -= this.prevTransferAmount;
 
-                    if (buffer.amount <= 0)
+                    if (this.buffer.amount <= 0)
                     {
                         this.buffer = null;
                     }
@@ -413,8 +398,8 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
         if (this.didTransfer && this.fluidScale < 1.0F)
         {
-            this.fluidScale = Math.max(this.getScale(), Math.min(1, fluidScale + 0.02F));
-        } else if (!this.didTransfer && fluidScale > 0.0F)
+            this.fluidScale = Math.max(this.getScale(), Math.min(1, this.fluidScale + 0.02F));
+        } else if (!this.didTransfer && this.fluidScale > 0.0F)
         {
             this.fluidScale = this.getScale();
 
@@ -449,25 +434,19 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             this.refreshAcceptors();
         }
 
-        List<BlockPos> acceptorsCopy = new ArrayList<>();
-        acceptorsCopy.addAll(acceptors.keySet());
+        List<BlockPos> acceptorsCopy = new ArrayList<>(this.acceptors.keySet());
 
         for (BlockPos coords : acceptorsCopy)
         {
-            EnumSet<EnumFacing> sides = acceptorDirections.get(coords);
-            if (sides == null || sides.isEmpty())
-            {
-                continue;
-            }
-
+            EnumSet<EnumFacing> sides = this.acceptorDirections.get(coords);
             TileEntity tile = this.world.getTileEntity(coords);
 
-            if (tile == null)
+            if (sides == null || sides.isEmpty() || tile == null)
             {
                 continue;
             }
 
-            Map<EnumFacing, IFluidHandler> handlers = Maps.newHashMap();
+            Map<EnumFacing, IFluidHandler> handlers = new HashMap<>();
 
             IFluidHandler handler;
             Fluid fluidToSend = toSend.getFluid();
@@ -511,10 +490,9 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
                 transmitter.onNetworkChanged();
 
-                if (tileTransmitter.isInvalid() || tileTransmitter.getWorld() == null)
+                if (tileTransmitter.isInvalid() || !tileTransmitter.hasWorld())
                 {
                     it.remove();
-                    continue;
                 } else
                 {
                     if (this.world == null)
@@ -526,8 +504,8 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                 }
             }
 
-            updateCapacity();
-            clamp();
+            this.updateCapacity();
+            this.clamp();
         } catch (Exception e)
         {
             GalacticraftCore.logger.error("Failed to refresh liquid pipe network.");
@@ -539,7 +517,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
     {
         if (this.acceptors == null)
         {
-            this.acceptors = Maps.newHashMap();
+            this.acceptors = new HashMap<>();
         } else
         {
             this.acceptors.clear();
@@ -554,7 +532,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                 IBufferTransmitter<FluidStack> transmitter = it.next();
                 TileEntity tile = (TileEntity) transmitter;
 
-                if (transmitter == null || tile.isInvalid() || tile.getWorld() == null)
+                if (transmitter == null || tile.isInvalid() || !tile.hasWorld())
                 {
                     it.remove();
                     continue;
@@ -641,7 +619,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                             Pathfinder finder = new PathfinderChecker(((TileEntity) splitPoint).getWorld(), (INetworkConnection) connectedBlockB, NetworkType.FLUID, splitPoint);
                             finder.init(new BlockVec3(connectedBlockA));
 
-                            if (finder.results.size() > 0)
+                            if (!finder.results.isEmpty())
                             {
                                 /**
                                  * The connections A and B are still intact

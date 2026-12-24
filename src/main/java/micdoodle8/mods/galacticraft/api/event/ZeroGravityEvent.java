@@ -59,9 +59,9 @@ public abstract class ZeroGravityEvent extends LivingEvent
     /**
      * Cancel this to block the sneak override on Zero G dimensions when
      * descending (no sneak) or landing (sneak during impact)
-     * 
-     * (This sneaking will mostly be cancelled anyhow if the Motion event is
-     * cancelled)
+     * <p>
+     * (This sneaking will mostly be canceled anyhow if the Motion event is
+     * canceled)
      */
     @Cancelable
     public static class SneakOverride extends ZeroGravityEvent

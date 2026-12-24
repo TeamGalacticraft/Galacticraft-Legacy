@@ -17,7 +17,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
-import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.block.model.ItemOverrideList;
 import net.minecraft.client.renderer.block.model.ModelManager;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
@@ -93,12 +92,6 @@ public class ModelGrating implements IBakedModel
     public TextureAtlasSprite getParticleTexture()
     {
         return Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(Constants.ASSET_PREFIX + ":blocks/screen_side");
-    }
-
-    @Override
-    public ItemCameraTransforms getItemCameraTransforms()
-    {
-        return ItemCameraTransforms.DEFAULT;
     }
 
     @Override

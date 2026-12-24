@@ -14,7 +14,6 @@ import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
-import micdoodle8.mods.galacticraft.core.entities.IScaleableFuelLevel;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
@@ -25,7 +24,7 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class EntityEntryPod extends EntityLanderBase implements IScaleableFuelLevel, ICameraZoomEntity, IIgnoreShift
+public class EntityEntryPod extends EntityLanderBase implements ICameraZoomEntity, IIgnoreShift
 {
 
     public EntityEntryPod(World var1)
@@ -36,7 +35,7 @@ public class EntityEntryPod extends EntityLanderBase implements IScaleableFuelLe
 
     public EntityEntryPod(EntityPlayerMP player)
     {
-        super(player, 0.0F);
+        super(player);
         this.setSize(1.5F, 3.0F);
     }
 
@@ -151,12 +150,6 @@ public class EntityEntryPod extends EntityLanderBase implements IScaleableFuelLe
     }
 
     @Override
-    protected boolean canTriggerWalking()
-    {
-        return false;
-    }
-
-    @Override
     public AxisAlignedBB getCollisionBoundingBox()
     {
         return null;
@@ -166,18 +159,6 @@ public class EntityEntryPod extends EntityLanderBase implements IScaleableFuelLe
     public AxisAlignedBB getCollisionBox(Entity par1Entity)
     {
         return null;
-    }
-
-    @Override
-    public boolean canBePushed()
-    {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith()
-    {
-        return !this.isDead;
     }
 
     @Override

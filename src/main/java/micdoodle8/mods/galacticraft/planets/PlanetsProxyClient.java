@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
@@ -22,8 +22,7 @@ import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
 public class PlanetsProxyClient extends PlanetsProxy
 {
-
-    private List<Item> itemsToRegisterJson = Lists.newArrayList();
+    private final List<Item> itemsToRegisterJson = new ArrayList<>();
 
     @Override
     public void preInit(FMLPreInitializationEvent event)
@@ -60,7 +59,7 @@ public class PlanetsProxyClient extends PlanetsProxy
             module.init(event);
         }
 
-        for (Item toReg : itemsToRegisterJson)
+        for (Item toReg : this.itemsToRegisterJson)
         {
             ClientUtil.registerItemJson(GalacticraftPlanets.TEXTURE_PREFIX, toReg);
         }
@@ -88,7 +87,7 @@ public class PlanetsProxyClient extends PlanetsProxy
     {
         if (!item.getHasSubtypes())
         {
-            itemsToRegisterJson.add(item);
+            this.itemsToRegisterJson.add(item);
         }
     }
 }

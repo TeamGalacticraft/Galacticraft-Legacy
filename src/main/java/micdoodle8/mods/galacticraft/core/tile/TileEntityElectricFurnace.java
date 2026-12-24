@@ -13,7 +13,6 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.nbt.NBTTagCompound;
@@ -36,7 +35,7 @@ import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithIn
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
 
-public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventory implements ISidedInventory, IMachineSides
+public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventory implements IMachineSides
 {
     // The electric furnace is 50% faster than a vanilla Furnace
     // but at a cost of some inefficiency:
@@ -49,11 +48,11 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
 
     @NetworkedField(targetSide = Side.CLIENT) public int processTimeRequired = PROCESS_TIME_REQUIRED;
 
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int processTicks;
 
-    public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
+    public final Set<EntityPlayer> playersUsing = new HashSet<>();
 
-    private boolean initialised = false;
+    private boolean initialised;
 
     public TileEntityElectricFurnace()
     {
@@ -171,17 +170,8 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         {
             int burnable = TileEntityFurnace.getItemBurnTime(stack);
             if (burnable >= 200 && burnable < 400)
-                result = new ItemStack(MarsItems.carbonFragments); // this
-                                                                   // includes
-                                                                   // most
-                                                                   // wooden
-                                                                   // tools,
-                                                                   // doors,
-                                                                   // stairs,
-                                                                   // boats etc
-                                                                   // but not
-                                                                   // saplings
-                                                                   // and sticks
+                // this includes most wooden tools, doors, stairs, boats etc. but not saplings and sticks
+                result = new ItemStack(MarsItems.carbonFragments);
             else
                 return false;
         }
@@ -190,7 +180,7 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         {
             if (!this.getInventory().get(2).isEmpty())
             {
-                return (this.getInventory().get(2).isItemEqual(result) && this.getInventory().get(2).getCount() < 64);
+                return this.getInventory().get(2).isItemEqual(result) && this.getInventory().get(2).getCount() < 64;
             }
         }
 
@@ -234,7 +224,7 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
             if (doubleResult)
             {
                 int space2 = 0;
-                int space3 = 0;
+                int space3;
                 if (this.getInventory().get(2).isEmpty())
                 {
                     this.getInventory().set(2, resultItemStack.copy());
@@ -308,12 +298,6 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         return nbt;
     }
 
-//    @Override
-//    public boolean hasCustomName()
-//    {
-//        return true;
-//    }
-
     /**
      * Returns true if automation is allowed to insert the given stack (ignoring
      * stack size) into the given slot.
@@ -367,7 +351,7 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     @Override
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -376,16 +360,16 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 

@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.buggy;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
+
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IIngredientType;
 import mezz.jei.api.recipe.IRecipeWrapper;
@@ -28,7 +29,7 @@ public class BuggyRecipeWrapper implements IRecipeWrapper
 	@Override
 	public void getIngredients(IIngredients ingredients)
 	{
-		ingredients.setInputs(this.stackIngredient, Lists.newArrayList(this.recipe.getRecipeInput().values()));
+		ingredients.setInputs(this.stackIngredient, new ArrayList<>(this.recipe.getRecipeInput().values()));
 		ingredients.setOutput(this.stackIngredient, this.recipe.getRecipeOutput());
 	}
 }

@@ -95,6 +95,7 @@ public class EntitySmallAsteroid extends Entity
     {
     }
 
+    @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound)
     {
         return compound;

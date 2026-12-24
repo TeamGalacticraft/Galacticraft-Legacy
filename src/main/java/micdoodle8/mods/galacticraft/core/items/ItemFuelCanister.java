@@ -18,12 +18,11 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class ItemFuelCanister extends ItemCanisterGeneric implements ISortableItem, GCRarity
+public class ItemFuelCanister extends ItemCanisterGeneric implements ISortableItem
 {
 
     public ItemFuelCanister(String assetName)

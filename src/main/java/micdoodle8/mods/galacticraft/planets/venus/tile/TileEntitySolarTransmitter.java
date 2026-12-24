@@ -21,7 +21,7 @@ public abstract class TileEntitySolarTransmitter extends TileEntityAdvanced impl
 {
 
     private IGridNetwork network;
-    public TileEntity[] adjacentConnections = null;
+    public TileEntity[] adjacentConnections;
     private boolean validated = true;
 
     public TileEntitySolarTransmitter(String tileName)
@@ -39,9 +39,7 @@ public abstract class TileEntitySolarTransmitter extends TileEntityAdvanced impl
     @Override
     public void invalidate()
     {
-        {
-            this.getNetwork().split(this);
-        }
+        this.getNetwork().split(this);
         super.invalidate();
     }
 
@@ -139,9 +137,9 @@ public abstract class TileEntitySolarTransmitter extends TileEntityAdvanced impl
 
                 if (tileEntity != null)
                 {
-                    if (tileEntity.getClass() == this.getClass() && tileEntity instanceof INetworkProvider && ((INetworkProvider) tileEntity).hasNetwork())
+                    if (tileEntity.getClass() == this.getClass() && ((INetworkProvider) tileEntity).hasNetwork())
                     {
-                        if (!(tileEntity instanceof ITransmitter) || (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType())))
+                        if (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType()))
                         {
                             if (!this.hasNetwork())
                             {
@@ -163,9 +161,7 @@ public abstract class TileEntitySolarTransmitter extends TileEntityAdvanced impl
     @Override
     public TileEntity[] getAdjacentConnections()
     {
-        /**
-         * Cache the adjacentConnections.
-         */
+        // Cache the adjacentConnections
         if (this.adjacentConnections == null)
         {
             this.adjacentConnections = new TileEntity[EnumFacing.VALUES.length];

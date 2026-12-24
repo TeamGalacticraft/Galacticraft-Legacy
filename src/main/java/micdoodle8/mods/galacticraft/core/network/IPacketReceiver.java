@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import io.netty.buffer.ByteBuf;
 
@@ -20,7 +20,7 @@ public interface IPacketReceiver
      * sure any fields referenced in getNetworkedData() are either in the
      * superclass, or add some null checks!!
      */
-    void getNetworkedData(ArrayList<Object> sendData);
+    void getNetworkedData(List<Object> sendData);
 
     void decodePacketdata(ByteBuf buffer);
 }

@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.api.prefab.world.gen;
 
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
+
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
@@ -32,9 +33,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public abstract class WorldProviderSpace extends WorldProvider implements IGalacticraftWorldProvider
 {
-    private long timeCurrentOffset = 0L;
+    private long timeCurrentOffset;
     public long preTickTime = Long.MIN_VALUE;
-    private long saveTCO = 0L;
+    private long saveTCO;
 
     /**
      * @return The fog color in this dimension
@@ -47,7 +48,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     public abstract Vector3 getSkyColor();
 
     /**
-     * Whether or not there will be rain or snow in this dimension
+     * Whether there will be rain or snow in this dimension
      *
      * @deprecated Use new shouldDisablePrecipitation method in
      *             IGalacticraftWorldProvider interface
@@ -60,7 +61,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     }
 
     /**
-     * Whether or not to render vanilla sunset (can be overridden with custom
+     * Whether to render vanilla sunset (can be overridden with custom
      * sky provider)
      */
     public abstract boolean hasSunset();
@@ -75,7 +76,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     /**
      * If possible you should not override this so that BiomeProviderDefault is
      * used (see Moon, Mars and Asteroids for examples)
-     *
+     * <p>
      * But this can be used for planets where you have multiple biomes In that
      * case if using BiomeAdaptive (see Venus for example) this will need a
      * BiomeAdaptive.setBodyMultiBiome() call;
@@ -96,7 +97,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     {
         if (!this.world.isRemote)
         {
-            long newTime = world.getWorldInfo().getWorldTime();
+            long newTime = this.world.getWorldInfo().getWorldTime();
             if (this.preTickTime == Long.MIN_VALUE)
             {
                 // First tick: get the timeCurrentOffset from saved ticks in
@@ -115,7 +116,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
             {
                 // Detect jumps in world time (e.g. because of bed use on
                 // Overworld) and reverse them for this world
-                long diff = (newTime - this.preTickTime);
+                long diff = newTime - this.preTickTime;
                 if (diff > 1L)
                 {
                     this.timeCurrentOffset -= diff - 1L;
@@ -298,15 +299,15 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     /**
      * Do not override this.
-     *
-     * Returns true on clients (to allow rendering of sky etc, maybe even
+     * <p>
+     * Returns true on clients (to allow rendering of sky etc., maybe even
      * clouds). Returns false on servers (to disable Nether Portal mob spawning
      * and sleeping in beds).
      */
     @Override
     public boolean isSurfaceWorld()
     {
-        return (this.world == null) ? false : this.world.isRemote;
+        return this.world != null && this.world.isRemote;
     }
 
     /**
@@ -314,8 +315,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * 'static' loading it will not keep chunks around the dimension spawn
      * position permanently loaded. It is also needed to be false so that the
      * 'Force Overworld Respawn' setting in core.conf will work correctly - see
-     * also WorldProviderS[ace.getRespawnDimension().
-     *
+     * also WorldProviderSpace.getRespawnDimension().
+     * <p>
      * But: returning 'false' will cause beds to explode in this dimension. If
      * you want beds NOT to explode, you can override this, like in
      * WorldProviderMoon.
@@ -328,7 +329,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     /**
      * Do NOT override this in your add-ons.
-     *
+     * <p>
      * This controls whether the player will respawn in the space dimension or
      * the Overworld in accordance with the 'Force Overworld Respawn' setting on
      * core.conf.
@@ -340,8 +341,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     }
 
     /**
-     * If true, the the player should respawn in this dimension upon death.
-     *
+     * If true, the player should respawn in this dimension upon death.
+     * <p>
      * Obeying the 'Force Overworld Respawn' setting from core.conf is an
      * important protection for players are endlessly dying in a space
      * dimension: for example respawning in an airless environment with no
@@ -379,14 +380,13 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
             Class<? extends IChunkGenerator> chunkProviderClass = this.getChunkProviderClass();
 
             Constructor<?>[] constructors = chunkProviderClass.getConstructors();
-            for (int i = 0; i < constructors.length; i++)
+            for (Constructor<?> constr : constructors)
             {
-                Constructor<?> constr = constructors[i];
-                if (Arrays.equals(constr.getParameterTypes(), new Object[] {World.class, long.class, boolean.class}))
+                if (Arrays.equals(constr.getParameterTypes(), new Object[] { World.class, long.class, boolean.class }))
                 {
                     return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
                 }
-                if(Arrays.equals(constr.getParameterTypes(), new Object[] {World.class, long.class}))
+                if (Arrays.equals(constr.getParameterTypes(), new Object[] { World.class, long.class }))
                 {
                     return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed());
                 }
@@ -443,7 +443,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         {
             BiomeAdaptive.setBody(this.getCelestialBody());
         }
-        return biomeProvider;
+        return this.biomeProvider;
     }
 
     @Override
@@ -458,8 +458,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     public void setWorldTime(long time)
     {
-        world.getWorldInfo().setWorldTime(time);
-        if (!world.isRemote)
+        this.world.getWorldInfo().setWorldTime(time);
+        if (!this.world.isRemote)
         {
             if (JavaUtil.instance.isCalledBy(CommandTime.class))
             {
@@ -468,7 +468,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
                 this.preTickTime = time;
             } else
             {
-                long newTCO = time - world.getWorldInfo().getWorldTime();
+                long newTCO = time - this.world.getWorldInfo().getWorldTime();
                 long diff = newTCO - this.timeCurrentOffset;
                 if (diff > 1L || diff < -1L)
                 {
@@ -488,11 +488,11 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         {
             this.saveTCO = this.timeCurrentOffset;
         }
-        return world.getWorldInfo().getWorldTime() + this.timeCurrentOffset;
+        return this.world.getWorldInfo().getWorldTime() + this.timeCurrentOffset;
     }
 
     /**
-     * Adjust time offset on Galacticraft worlds when the Overworld time jumps
+     * Adjust time offset on Galacticraft worlds when the Overworld time jumps,
      * and you don't want the time on all the other Galacticraft worlds to jump
      * also - see WorldUtil.setNextMorning() for example
      */
@@ -526,7 +526,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         try
         {
             VillageCollection vc = this.world.villageCollection;
-			vc.tickCounter = (int) (this.getWorldTime());
+			vc.tickCounter = (int) this.getWorldTime();
             vc.markDirty();
         } catch (Exception ignore)
         {

@@ -72,7 +72,7 @@ public class BlockOxygenCollector extends BlockAdvancedTile implements IShiftDes
     {
         final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+        worldIn.setBlockState(pos, this.getStateFromMeta(change), 3);
     }
 
     @SideOnly(Side.CLIENT)
@@ -89,15 +89,15 @@ public class BlockOxygenCollector extends BlockAdvancedTile implements IShiftDes
                     double x2 = pos.getX() + rand.nextFloat();
                     double y2 = pos.getY() + rand.nextFloat();
                     double z2 = pos.getZ() + rand.nextFloat();
-                    double mX = 0.0D;
-                    double mY = 0.0D;
-                    double mZ = 0.0D;
+                    double mX;
+                    double mY;
+                    double mZ;
                     int dir = rand.nextInt(2) * 2 - 1;
                     mX = (rand.nextFloat() - 0.5D) * 0.5D;
                     mY = (rand.nextFloat() - 0.5D) * 0.5D;
                     mZ = (rand.nextFloat() - 0.5D) * 0.5D;
 
-                    final int meta = getMetaFromState(stateIn);
+                    final int meta = this.getMetaFromState(stateIn);
 
                     if (meta == 3 || meta == 2)
                     {

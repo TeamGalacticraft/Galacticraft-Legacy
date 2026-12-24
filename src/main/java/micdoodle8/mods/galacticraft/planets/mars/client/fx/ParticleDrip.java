@@ -82,7 +82,7 @@ public class ParticleDrip extends Particle
 
             if (state.getBlock() instanceof BlockLiquid)
             {
-                d0 = BlockLiquid.getLiquidHeightPercent(((Integer) state.getValue(BlockLiquid.LEVEL)).intValue());
+                d0 = BlockLiquid.getLiquidHeightPercent(state.getValue(BlockLiquid.LEVEL));
             }
 
             double d1 = MathHelper.floor(this.posY) + 1 - d0;

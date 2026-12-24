@@ -7,14 +7,14 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.tile;
 
-import java.util.ArrayList;
+import java.util.List;
+
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.IGasHandler;
 import mekanism.common.capabilities.Capabilities;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenReceiver;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -60,15 +60,14 @@ import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.relauncher.Side;
 
 @Interface(modid = CompatibilityManager.modidMekanism, iface = "mekanism.api.gas.IGasHandler")
-public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory implements IDisableableMachine, IFluidHandlerWrapper, IOxygenReceiver, IGasHandler
+public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory implements IFluidHandlerWrapper, IOxygenReceiver, IGasHandler
 {
-
-    private final int tankCapacity = 2000;
+    private static final int TANK_CAPACITY = 2000;
     public static final int OUTPUT_PER_SECOND = 1;
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank gasTank = new FluidTank(this.tankCapacity * 2);
+    public FluidTank gasTank = new FluidTank(TANK_CAPACITY * 2);
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank liquidTank = new FluidTank(this.tankCapacity);
+    public FluidTank liquidTank = new FluidTank(TANK_CAPACITY);
 
     public int processTimeRequired = 3;
     @NetworkedField(targetSide = Side.CLIENT)
@@ -85,9 +84,9 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
 
         METHANE(0, "methane", ConfigManagerCore.useOldFuelFluidID ? "fuelgc" : "fuel"), OXYGEN(1, "oxygen", "liquidoxygen"), NITROGEN(2, "nitrogen", "liquidnitrogen"), ARGON(3, "argon", "liquidargon"), AIR(4, "atmosphericgases", "xxyyzz");
 
-        int index;
-        String gas;
-        String liquid;
+        final int index;
+        final String gas;
+        final String liquid;
 
         TankGases(int id, String fluidname, String outputname)
         {
@@ -182,15 +181,15 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
             }
 
             // First, see if any gas needs to be put into the gas storage
-            ItemStack inputCanister = getInventory().get(1);
+            ItemStack inputCanister = this.getInventory().get(1);
             if (!inputCanister.isEmpty())
             {
                 if (inputCanister.getItem() instanceof ItemAtmosphericValve && this.airProducts > 0)
                 {
                     // Air -> Air tank
-                    if (this.gasTankType == -1 || (this.gasTankType == TankGases.AIR.index && this.gasTank.getFluid().amount < this.gasTank.getCapacity()))
+                    if (this.gasTankType == -1 || this.gasTankType == TankGases.AIR.index && this.gasTank.getFluid().amount < this.gasTank.getCapacity())
                     {
-                        IBlockState stateAbove = this.world.getBlockState(getPos().up());
+                        IBlockState stateAbove = this.world.getBlockState(this.getPos().up());
                         if (stateAbove.getMaterial() == Material.AIR && stateAbove.getBlock() != GCBlocks.breatheableAir && stateAbove.getBlock() != GCBlocks.brightBreatheableAir)
                         {
                             FluidStack gcAtmosphere = FluidRegistry.getFluidStack(TankGases.AIR.gas, 4);
@@ -229,10 +228,10 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
                             int used = this.gasTank.fill(canisterGas, true) / factor;
                             if (used == amount)
                             {
-                                getInventory().set(1, new ItemStack(GCItems.oilCanister, 1, ItemCanisterGeneric.EMPTY));
+                                this.getInventory().set(1, new ItemStack(GCItems.oilCanister, 1, ItemCanisterGeneric.EMPTY));
                             } else
                             {
-                                getInventory().set(1, new ItemStack(canisterType, 1, ItemCanisterGeneric.EMPTY - amount + used));
+                                this.getInventory().set(1, new ItemStack(canisterType, 1, ItemCanisterGeneric.EMPTY - amount + used));
                             }
                         }
                     }
@@ -251,7 +250,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
                                 this.gasTank.fill(gcMethane, true);
                                 this.gasTankType = 0;
                                 ItemStack stack = FluidUtil.getUsedContainer(inputCanister);
-                                getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
+                                this.getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
                             }
                             // Oxygen -> Oxygen tank
                         } else if ((this.gasTankType == TankGases.OXYGEN.index || this.gasTankType == -1) && inputName.contains("oxygen"))
@@ -263,7 +262,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
                                 this.gasTank.fill(gcgas, true);
                                 this.gasTankType = TankGases.OXYGEN.index;
                                 ItemStack stack = FluidUtil.getUsedContainer(inputCanister);
-                                getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
+                                this.getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
                             }
                             // Nitrogen -> Nitrogen tank
                         } else if ((this.gasTankType == TankGases.NITROGEN.index || this.gasTankType == -1) && inputName.contains("nitrogen"))
@@ -275,7 +274,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
                                 this.gasTank.fill(gcgas, true);
                                 this.gasTankType = TankGases.NITROGEN.index;
                                 ItemStack stack = FluidUtil.getUsedContainer(inputCanister);
-                                getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
+                                this.getInventory().set(1, stack == null ? ItemStack.EMPTY : stack);
                             }
                         }
                     }
@@ -283,7 +282,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
             }
 
             // Now see if any liquids from the output tanks need to be put into the output slot
-            checkFluidTankTransfer(2, this.liquidTank);
+            this.checkFluidTankTransfer(2, this.liquidTank);
 
             if (this.hasEnoughEnergyToRun && this.canProcess())
             {
@@ -411,17 +410,17 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
             return false;
         }
 
-        return (this.gasTankType == this.fluidTankType && tank1HasSpace);
+        return this.gasTankType == this.fluidTankType && tank1HasSpace;
     }
 
     public int getAirProducts()
     {
-        WorldProvider WP = this.world.provider;
-        if (WP instanceof IGalacticraftWorldProvider)
+        WorldProvider provider = this.world.provider;
+        if (provider instanceof IGalacticraftWorldProvider)
         {
             int result = 0;
-            ArrayList<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) WP).getCelestialBody().atmosphere.composition;
-            if (atmos.size() > 0)
+            List<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) provider).getCelestialBody().atmosphere.composition;
+            if (!atmos.isEmpty())
             {
                 result = this.getIdFromName(atmos.get(0).name().toLowerCase()) + 1;
             }
@@ -452,7 +451,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
         if (this.gasTankType == TankGases.AIR.index)
         {
             int airProducts = this.airProducts;
-            int amountToDrain = Math.min(gasAmount / 2, (airProducts > 15) ? 2 : 3);
+            int amountToDrain = Math.min(gasAmount / 2, airProducts > 15 ? 2 : 3);
             if (amountToDrain == 0)
             {
                 amountToDrain = 1;
@@ -541,19 +540,11 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
         return nbt;
     }
 
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
     // ISidedInventory Implementation:
 
     @Override
     public int[] getSlotsForFace(EnumFacing side)
     {
-       
-       
         return side == EnumFacing.UP ? new int[] { 0 } : new int[] { 0, 1, 2 };
     }
 
@@ -633,9 +624,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public boolean canDrain(EnumFacing from, Fluid fluid)
     {
-
-
-        if (from == getGasInputDirection().getOpposite())
+        if (from == this.getGasInputDirection().getOpposite())
         {
             return this.liquidTank.getFluid() != null && this.liquidTank.getFluidAmount() > 0;
         }
@@ -646,9 +635,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain)
     {
-
-
-        if (from == getGasInputDirection().getOpposite())
+        if (from == this.getGasInputDirection().getOpposite())
         {
             if (resource != null && resource.isFluidEqual(this.liquidTank.getFluid()))
             {
@@ -662,9 +649,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain)
     {
-
-
-        if (from == getGasInputDirection().getOpposite())
+        if (from == this.getGasInputDirection().getOpposite())
         {
             return this.liquidTank.drain(maxDrain, doDrain);
         }
@@ -693,7 +678,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
         {
             int type = this.getIdFromName(FluidRegistry.getFluidName(resource));
 
-            if (this.gasTankType == -1 || (this.gasTankType == type && this.gasTank.getFluidAmount() < this.gasTank.getCapacity()))
+            if (this.gasTankType == -1 || this.gasTankType == type && this.gasTank.getFluidAmount() < this.gasTank.getCapacity())
             {
                 used = this.gasTank.fill(resource, doFill);
             }
@@ -705,14 +690,14 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        FluidTankInfo[] tankInfo = new FluidTankInfo[] {};
+        FluidTankInfo[] tankInfo = {};
 
         if (from == this.getGasInputDirection())
         {
             tankInfo = new FluidTankInfo[] {new FluidTankInfo(this.gasTank)};
         }
 
-        if (getGasInputDirection().getOpposite() == from)
+        if (this.getGasInputDirection().getOpposite() == from)
         {
             tankInfo = new FluidTankInfo[] {new FluidTankInfo(this.liquidTank)};
         }
@@ -723,13 +708,13 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public int getBlockMetadata()
     {
-        return getBlockType().getMetaFromState(this.world.getBlockState(getPos())) & 3;
+        return this.getBlockType().getMetaFromState(this.world.getBlockState(this.getPos())) & 3;
     }
 
     @Override
     public boolean shouldPullOxygen()
     {
-        return this.gasTankType == -1 || (this.gasTankType == 1 && this.gasTank.getFluidAmount() < this.gasTank.getCapacity());
+        return this.gasTankType == -1 || this.gasTankType == 1 && this.gasTank.getFluidAmount() < this.gasTank.getCapacity();
     }
 
     @Override
@@ -740,8 +725,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
             // Special conversion ratio for breathable air
             float conversion = 2F * Constants.LOX_GAS_RATIO;
             FluidStack fluidToFill = new FluidStack(AsteroidsModule.fluidOxygenGas, (int) (receive * conversion));
-            int used = MathHelper.ceil(this.gasTank.fill(fluidToFill, doReceive) / conversion);
-            return used;
+            return MathHelper.ceil(this.gasTank.fill(fluidToFill, doReceive) / conversion);
         }
 
         return 0;
@@ -775,7 +759,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
 
         if (type == NetworkType.FLUID)
         {
-            return direction == getGasInputDirection() || direction == this.getGasInputDirection().getOpposite() || direction == this.getGasInputDirection().rotateY();
+            return direction == this.getGasInputDirection() || direction == this.getGasInputDirection().getOpposite() || direction == this.getGasInputDirection().rotateY();
         }
 
         if (type == NetworkType.POWER)
@@ -789,7 +773,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockMachineMarsT2)
         {
             return state.getValue(BlockMachineMarsT2.FACING);

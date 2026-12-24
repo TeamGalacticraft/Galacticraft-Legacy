@@ -35,8 +35,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-//import buildcraft.api.power.PowerHandler.Type;
-
 /**
  * A universal network that works with multiple energy systems.
  *
@@ -45,12 +43,12 @@ import net.minecraft.world.World;
 public class EnergyNetwork implements IElectricityNetwork
 {
 
-    private boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded() && !EnergyConfigHandler.disableMekanismOutput;
-    private boolean isRF1Loaded = EnergyConfigHandler.isRFAPIv1Loaded() && !EnergyConfigHandler.disableRFOutput;
-    private boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded() && !EnergyConfigHandler.disableRFOutput;
-    private boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded() && !EnergyConfigHandler.disableIC2Output;
-    private boolean isFELoaded = !EnergyConfigHandler.disableFEOutput;
-    private boolean isBCLoaded = EnergyConfigHandler.isBuildcraftLoaded() && !EnergyConfigHandler.disableBuildCraftOutput;
+    private final boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded() && !EnergyConfigHandler.disableMekanismOutput;
+    private final boolean isRF1Loaded = EnergyConfigHandler.isRFAPIv1Loaded() && !EnergyConfigHandler.disableRFOutput;
+    private final boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded() && !EnergyConfigHandler.disableRFOutput;
+    private final boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded() && !EnergyConfigHandler.disableIC2Output;
+    private final boolean isFELoaded = !EnergyConfigHandler.disableFEOutput;
+    private final boolean isBCLoaded = EnergyConfigHandler.isBuildcraftLoaded() && !EnergyConfigHandler.disableBuildCraftOutput;
 
     /*
      * Re-written by radfast for better performance Imagine a 30 producer, 80
@@ -59,15 +57,15 @@ public class EnergyNetwork implements IElectricityNetwork
      * times - part of it is in doTickStartCalc() at/near the tick start, and
      * part of it is in doProduce() at the end of the tick
      */
-    public static int tickCount = 0;
+    public static int tickCount;
     private int tickDone = -1;
-    private float totalRequested = 0F;
-    private float totalStorageExcess = 0F;
-    private float totalEnergy = 0F;
-    private float totalSent = 0F;
-    private boolean doneScheduled = false;
-    private boolean spamstop = false;
-    private boolean loopPrevention = false;
+    private float totalRequested;
+    private float totalStorageExcess;
+    private float totalEnergy;
+    private float totalSent;
+    private boolean doneScheduled;
+    private boolean spamstop;
+    private boolean loopPrevention;
     public int networkTierGC = 1;
     private int producersTierGC = 1;
 
@@ -78,8 +76,8 @@ public class EnergyNetwork implements IElectricityNetwork
      * linked lists matches so, an acceptor connected on two sides will be in
      * connectedAcceptors twice
      */
-    private List<Object> connectedAcceptors = new LinkedList<>();
-    private List<EnumFacing> connectedDirections = new LinkedList<>();
+    private final List<Object> connectedAcceptors = new LinkedList<>();
+    private final List<EnumFacing> connectedDirections = new LinkedList<>();
 
     /*
      * availableAcceptors is the acceptors which can receive energy (this tick)
@@ -89,18 +87,18 @@ public class EnergyNetwork implements IElectricityNetwork
      * (there is no point trying to put power into a machine twice from two
      * different sides)
      */
-    private Set<Object> availableAcceptors = new HashSet<>();
-    private Map<Object, EnumFacing> availableconnectedDirections = new HashMap<>();
+    private final Set<Object> availableAcceptors = new HashSet<>();
+    private final Map<Object, EnumFacing> availableconnectedDirections = new HashMap<>();
 
-    private Map<Object, Float> energyRequests = new HashMap<>();
-    private List<TileEntity> ignoreAcceptors = new LinkedList<>();
+    private final Map<Object, Float> energyRequests = new HashMap<>();
+    private final List<TileEntity> ignoreAcceptors = new LinkedList<>();
 
     private final Set<IConductor> conductors = new HashSet<>();
 
     // This is an energy per tick which exceeds what any normal machine will
     // request, so the requester must be an energy storage - for example, a
     // battery or an energy cube
-    private final static float ENERGY_STORAGE_LEVEL = 200F;
+    private static final float ENERGY_STORAGE_LEVEL = 200F;
 
     @Override
     public Set<IConductor> getTransmitters()
@@ -120,7 +118,7 @@ public class EnergyNetwork implements IElectricityNetwork
     {
         if (EnergyNetwork.tickCount != this.tickDone)
         {
-            // Start the new tick - initialise everything
+            // Start the new tick - initialize everything
             this.ignoreAcceptors.clear();
             this.ignoreAcceptors.addAll(Arrays.asList(ignoreTiles));
             this.doTickStartCalc();
@@ -150,7 +148,7 @@ public class EnergyNetwork implements IElectricityNetwork
             if (EnergyNetwork.tickCount != this.tickDone)
             {
                 this.tickDone = EnergyNetwork.tickCount;
-                // Start the new tick - initialise everything
+                // Start the new tick - initialize everything
                 this.ignoreAcceptors.clear();
                 this.ignoreAcceptors.addAll(Arrays.asList(ignoreTiles));
                 this.producersTierGC = 1;
@@ -255,7 +253,7 @@ public class EnergyNetwork implements IElectricityNetwork
             EnergyUtil.initialiseIC2Methods();
         }
 
-        if (this.conductors.size() == 0)
+        if (this.conductors.isEmpty())
         {
             return;
         }
@@ -287,10 +285,10 @@ public class EnergyNetwork implements IElectricityNetwork
                     if (acceptor instanceof IElectrical)
                     {
                         e = ((IElectrical) acceptor).getRequest(sideFrom);
-                    } else if (isMekLoaded && acceptor instanceof IStrictEnergyAcceptor)
+                    } else if (this.isMekLoaded && acceptor instanceof IStrictEnergyAcceptor)
                     {
                         e = (float) (((IStrictEnergyAcceptor) acceptor).acceptEnergy(sideFrom, 1000000D, true) / EnergyConfigHandler.TO_MEKANISM_RATIO);
-                    } else if (isIC2Loaded && acceptor instanceof IEnergySink)
+                    } else if (this.isIC2Loaded && acceptor instanceof IEnergySink)
                     {
                         double result = 0;
                         try
@@ -307,7 +305,7 @@ public class EnergyNetwork implements IElectricityNetwork
                         // wire, 256EU/t for heavy Alu wire
                         result = Math.min(result, this.networkTierGC * 128D);
                         e = (float) result / EnergyConfigHandler.TO_IC2_RATIO;
-                    } else if (isBCLoaded && acceptor instanceof IMjReceiver)
+                    } else if (this.isBCLoaded && acceptor instanceof IMjReceiver)
                     {
                         long bcDemand = ((IMjReceiver) acceptor).getPowerRequested();
                         bcDemand = Math.min(bcDemand, this.networkTierGC * this.networkTierGC * 16000000L); // Capped
@@ -322,10 +320,10 @@ public class EnergyNetwork implements IElectricityNetwork
                         // for
                         // heavy.
                         e = bcDemand / EnergyConfigHandler.TO_BC_RATIO;
-                    } else if (isRF2Loaded && acceptor instanceof IEnergyReceiver)
+                    } else if (this.isRF2Loaded && acceptor instanceof IEnergyReceiver)
                     {
                         e = ((IEnergyReceiver) acceptor).receiveEnergy(sideFrom, Integer.MAX_VALUE, true) / EnergyConfigHandler.TO_RF_RATIO;
-                    } else if (isFELoaded && acceptor instanceof net.minecraftforge.energy.IEnergyStorage)
+                    } else if (this.isFELoaded && acceptor instanceof net.minecraftforge.energy.IEnergyStorage)
                     {
                         net.minecraftforge.energy.IEnergyStorage forgeEnergy = (net.minecraftforge.energy.IEnergyStorage) acceptor;
                         if (forgeEnergy.canReceive())
@@ -432,11 +430,11 @@ public class EnergyNetwork implements IElectricityNetwork
                     if (tileEntity instanceof IElectrical)
                     {
                         sentToAcceptor = ((IElectrical) tileEntity).receiveElectricity(sideFrom, currentSending, tierProduced, true);
-                    } else if (isMekLoaded && tileEntity instanceof IStrictEnergyAcceptor)
+                    } else if (this.isMekLoaded && tileEntity instanceof IStrictEnergyAcceptor)
                     {
                         sentToAcceptor =
                             (float) ((IStrictEnergyAcceptor) tileEntity).acceptEnergy(sideFrom, currentSending * EnergyConfigHandler.TO_MEKANISM_RATIO, false) / EnergyConfigHandler.TO_MEKANISM_RATIO;
-                    } else if (isIC2Loaded && tileEntity instanceof IEnergySink)
+                    } else if (this.isIC2Loaded && tileEntity instanceof IEnergySink)
                     {
                         double energySendingIC2 = currentSending * EnergyConfigHandler.TO_IC2_RATIO;
                         if (energySendingIC2 >= 1D)
@@ -467,19 +465,19 @@ public class EnergyNetwork implements IElectricityNetwork
                         {
                             sentToAcceptor = 0F;
                         }
-                    } else if (isBCLoaded && tileEntity instanceof IMjReceiver)
+                    } else if (this.isBCLoaded && tileEntity instanceof IMjReceiver)
                     {
                         long toSendBC = (long) (currentSending * EnergyConfigHandler.TO_BC_RATIO);
                         sentToAcceptor = (toSendBC - ((IMjReceiver) tileEntity).receivePower(toSendBC, false)) / EnergyConfigHandler.TO_BC_RATIO;
-                    } else if (isRF2Loaded && tileEntity instanceof IEnergyReceiver)
+                    } else if (this.isRF2Loaded && tileEntity instanceof IEnergyReceiver)
                     {
                         final int currentSendinginRF =
-                            (currentSending >= Integer.MAX_VALUE / EnergyConfigHandler.TO_RF_RATIO) ? Integer.MAX_VALUE : (int) (currentSending * EnergyConfigHandler.TO_RF_RATIO);
+                            currentSending >= Integer.MAX_VALUE / EnergyConfigHandler.TO_RF_RATIO ? Integer.MAX_VALUE : (int) (currentSending * EnergyConfigHandler.TO_RF_RATIO);
                         sentToAcceptor = ((IEnergyReceiver) tileEntity).receiveEnergy(sideFrom, currentSendinginRF, false) / EnergyConfigHandler.TO_RF_RATIO;
-                    } else if (isFELoaded && tileEntity instanceof net.minecraftforge.energy.IEnergyStorage)
+                    } else if (this.isFELoaded && tileEntity instanceof net.minecraftforge.energy.IEnergyStorage)
                     {
                         final int currentSendinginRF =
-                            (currentSending >= Integer.MAX_VALUE / EnergyConfigHandler.TO_RF_RATIO) ? Integer.MAX_VALUE : (int) (currentSending * EnergyConfigHandler.TO_RF_RATIO);
+                            currentSending >= Integer.MAX_VALUE / EnergyConfigHandler.TO_RF_RATIO ? Integer.MAX_VALUE : (int) (currentSending * EnergyConfigHandler.TO_RF_RATIO);
                         sentToAcceptor = ((net.minecraftforge.energy.IEnergyStorage) tileEntity).receiveEnergy(currentSendinginRF, false) / EnergyConfigHandler.TO_RF_RATIO;
                     } else
                     {
@@ -546,7 +544,7 @@ public class EnergyNetwork implements IElectricityNetwork
             TileEntity tile = (TileEntity) conductor;
             World world = tile.getWorld();
             // Remove any conductors in unloaded chunks
-            if (tile.isInvalid() || world == null || !world.isBlockLoaded(tile.getPos()))
+            if (tile.isInvalid() || !tile.hasWorld() || !world.isBlockLoaded(tile.getPos()))
             {
                 it.remove();
                 continue;
@@ -594,9 +592,8 @@ public class EnergyNetwork implements IElectricityNetwork
             }
 
             TileEntity tile = (TileEntity) conductor;
-            World world = tile.getWorld();
             // Remove any conductors in unloaded chunks
-            if (tile.isInvalid() || world == null)
+            if (tile.isInvalid() || !tile.hasWorld())
             {
                 it.remove();
                 continue;
@@ -635,8 +632,7 @@ public class EnergyNetwork implements IElectricityNetwork
 
         try
         {
-            LinkedList<IConductor> conductorsCopy = new LinkedList<>();
-            conductorsCopy.addAll(this.conductors);
+            LinkedList<IConductor> conductorsCopy = new LinkedList<>(this.conductors);
             // This prevents concurrent modifications if something in the loop
             // causes chunk loading
             // (Chunk loading can change the network if new conductors are
@@ -647,7 +643,7 @@ public class EnergyNetwork implements IElectricityNetwork
             }
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("GC Aluminium Wire: Error when testing whether another mod's tileEntity can accept energy.");
+            GalacticraftCore.logger.error("GC Aluminum Wire: Error when testing whether another mod's tileEntity can accept energy.");
             e.printStackTrace();
         }
     }
@@ -708,7 +704,7 @@ public class EnergyNetwork implements IElectricityNetwork
             {
                 World world = ((TileEntity) splitPoint).getWorld();
 
-                if (this.getTransmitters().size() > 0)
+                if (!this.getTransmitters().isEmpty())
                 {
                     TileEntity[] nextToSplit = new TileEntity[6];
                     boolean[] toDo =
@@ -771,7 +767,7 @@ public class EnergyNetwork implements IElectricityNetwork
 
                                 if (toDo[i2])
                                 {
-                                    if (partNetwork.contains(connectedBlockB))
+                                    if (connectedBlockB instanceof IConductor && partNetwork.contains(connectedBlockB))
                                     {
                                         toDo[i2] = false;
                                     }
@@ -789,7 +785,7 @@ public class EnergyNetwork implements IElectricityNetwork
                 }
             }
             // Splitting a 1-block network leaves nothing
-            else if (this.getTransmitters().size() == 0)
+            else if (this.getTransmitters().isEmpty())
             {
                 this.destroy();
             }

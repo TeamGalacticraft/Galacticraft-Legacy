@@ -24,6 +24,6 @@ public interface IItemMeshDefinitionCustom extends ItemMeshDefinition
     @Override
     default ModelResourceLocation getModelLocation(ItemStack stack)
     {
-        return getLocation(stack);
+        return this.getLocation(stack);
     }
 }

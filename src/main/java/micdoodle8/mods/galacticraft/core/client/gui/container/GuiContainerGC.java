@@ -21,7 +21,7 @@ import net.minecraft.item.ItemStack;
 public abstract class GuiContainerGC extends GuiContainer
 {
 
-    public List<GuiElementInfoRegion> infoRegions = new ArrayList<GuiElementInfoRegion>();
+    public List<GuiElementInfoRegion> infoRegions = new ArrayList<>();
 
     public GuiContainerGC(Container container)
     {
@@ -35,9 +35,8 @@ public abstract class GuiContainerGC extends GuiContainer
         super.drawScreen(par1, par2, par3);
         this.renderHoveredToolTip(par1, par2);
 
-        for (int k = 0; k < this.infoRegions.size(); ++k)
+        for (GuiElementInfoRegion guibutton : this.infoRegions)
         {
-            GuiElementInfoRegion guibutton = this.infoRegions.get(k);
             guibutton.drawRegion(par1, par2);
         }
     }
@@ -61,7 +60,7 @@ public abstract class GuiContainerGC extends GuiContainer
 
                 if (!itemStack.isEmpty())
                 {
-                    List list = itemStack.getTooltip(this.mc.player, this.mc.gameSettings.advancedItemTooltips ? ITooltipFlag.TooltipFlags.ADVANCED : ITooltipFlag.TooltipFlags.NORMAL);
+                    List<String> list = itemStack.getTooltip(this.mc.player, this.mc.gameSettings.advancedItemTooltips ? ITooltipFlag.TooltipFlags.ADVANCED : ITooltipFlag.TooltipFlags.NORMAL);
                     int size = list.size();
 
                     if (CompatibilityManager.isWailaLoaded())

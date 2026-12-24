@@ -107,7 +107,7 @@ public class GuiHandler implements IGuiHandler
 {
 
     @Override
-    public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
     {
         EntityPlayerMP playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
 
@@ -119,10 +119,10 @@ public class GuiHandler implements IGuiHandler
 
         GCPlayerStats stats = GCPlayerStats.get(playerBase);
 
-        if (ID == GuiIdsCore.ROCKET_INVENTORY && player.getRidingEntity() instanceof EntityTieredRocket)
+        if (id == GuiIdsCore.ROCKET_INVENTORY && player.getRidingEntity() instanceof EntityTieredRocket)
         {
             return new ContainerRocketInventory(player.inventory, (EntityTieredRocket) player.getRidingEntity(), ((EntityTieredRocket) player.getRidingEntity()).getType(), player);
-        } else if (ID == GuiIdsCore.EXTENDED_INVENTORY)
+        } else if (id == GuiIdsCore.EXTENDED_INVENTORY)
         {
             return new ContainerExtendedInventory(player, stats.getExtendedInventory());
         }
@@ -200,7 +200,7 @@ public class GuiHandler implements IGuiHandler
 
         for (ISchematicPage page : stats.getUnlockedSchematics())
         {
-            if (ID == page.getGuiID())
+            if (id == page.getGuiID())
             {
                 return page.getResultContainer(playerBase, new BlockPos(x, y, z));
             }
@@ -210,37 +210,37 @@ public class GuiHandler implements IGuiHandler
     }
 
     @Override
-    public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z)
     {
         if (GCCoreUtil.getEffectiveSide() == Side.CLIENT)
         {
-            return this.getClientGuiElement(ID, player, world, new BlockPos(x, y, z));
+            return this.getClientGuiElement(id, player, world, new BlockPos(x, y, z));
         }
 
         return null;
     }
 
     @SideOnly(Side.CLIENT)
-    private Object getClientGuiElement(int ID, EntityPlayer player, World world, BlockPos position)
+    private Object getClientGuiElement(int id, EntityPlayer player, World world, BlockPos position)
     {
         EntityPlayerSP playerClient = PlayerUtil.getPlayerBaseClientFromPlayer(player, false);
 
-        if (ID == GuiIdsCore.GALAXY_MAP)
+        if (id == GuiIdsCore.GALAXY_MAP)
         {
             return new GuiCelestialSelection(true, null, true);
-        } else if (ID == GuiIdsCore.ROCKET_INVENTORY && player.getRidingEntity() instanceof EntityTieredRocket)
+        } else if (id == GuiIdsCore.ROCKET_INVENTORY && player.getRidingEntity() instanceof EntityTieredRocket)
         {
             return new GuiRocketInventory(player.inventory, (EntityTieredRocket) player.getRidingEntity(), ((EntityTieredRocket) player.getRidingEntity()).getType());
-        } else if (ID == GuiIdsCore.EXTENDED_INVENTORY)
+        } else if (id == GuiIdsCore.EXTENDED_INVENTORY)
         {
             return new GuiExtendedInventory(player, ClientProxyCore.dummyInventory);
-        } else if (ID == GuiIdsCore.SPACE_RACE_START)
+        } else if (id == GuiIdsCore.SPACE_RACE_START)
         {
             return new GuiNewSpaceRace(player);
-        } else if (ID == GuiIdsCore.SPACE_RACE_JOIN)
+        } else if (id == GuiIdsCore.SPACE_RACE_JOIN)
         {
             return new GuiJoinSpaceRace(playerClient);
-        } else if (ID == GuiIdsCore.PRE_LAUNCH_CHECKLIST)
+        } else if (id == GuiIdsCore.PRE_LAUNCH_CHECKLIST)
         {
             ItemStack checkList = GCCoreUtil.getMatchingItemEitherHand(playerClient, GCItems.prelaunchChecklist);
             return new GuiPreLaunchChecklist(WorldUtil.getAllChecklistKeys(),
@@ -326,7 +326,7 @@ public class GuiHandler implements IGuiHandler
 
             for (ISchematicPage page : stats.getUnlockedSchematics())
             {
-                if (ID == page.getGuiID())
+                if (id == page.getGuiID())
                 {
                     GuiScreen screen = page.getResultScreen(playerClient, position);
 

@@ -23,7 +23,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class RenderTier1Rocket extends Render<EntitySpaceshipBase>
 {
 
-    private ResourceLocation spaceshipTexture;
+    private final ResourceLocation spaceshipTexture;
 
     protected ModelBase modelSpaceship;
 
@@ -62,7 +62,7 @@ public class RenderTier1Rocket extends Render<EntitySpaceshipBase>
 
         if (var28 > 0.0F)
         {
-            final float i = entity.getLaunched() ? (5 - MathHelper.floor(entity.timeUntilLaunch / 85)) / 10F : 0.3F;
+            final float i = entity.getLaunched() ? (5 - MathHelper.floor(entity.timeUntilLaunch / 85f)) / 10F : 0.3F;
             GlStateManager.rotate(MathHelper.sin(var28) * var28 * i * par9, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(MathHelper.sin(var28) * var28 * i * par9, 1.0F, 0.0F, 1.0F);
         }

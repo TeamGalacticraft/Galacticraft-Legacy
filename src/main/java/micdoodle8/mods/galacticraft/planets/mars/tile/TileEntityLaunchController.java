@@ -48,7 +48,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     @NetworkedField(targetSide = Side.CLIENT)
     public boolean          launchPadRemovalDisabled = true;
     private Ticket          chunkLoadTicket;
-    private List<BlockPos>  connectedPads            = new ArrayList<>();
+    private final List<BlockPos>  connectedPads            = new ArrayList<>();
     @NetworkedField(targetSide = Side.CLIENT)
     public int              frequency                = -1;
     @NetworkedField(targetSide = Side.CLIENT)
@@ -67,8 +67,8 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     public boolean          controlEnabled;
     public boolean          hideTargetDestination    = true;
     public boolean          requiresClientUpdate;
-    public IRocketPlatform  attachedDock             = null;
-    private boolean         frequencyCheckNeeded     = false;
+    public IRocketPlatform  attachedDock;
+    private boolean         frequencyCheckNeeded;
 
     public TileEntityLaunchController()
     {
@@ -249,12 +249,6 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     }
 
     @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
-    @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemStack)
     {
         return slotID == 0 && ItemElectricBase.isElectricItem(itemStack.getItem());
@@ -339,30 +333,27 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
             this.frequencyValid = true;
             WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
 
-            worldLoop: for (int i = 0; i < servers.length; i++)
+            worldLoop:
+            for (WorldServer world : servers)
             {
-                WorldServer world = servers[i];
-
-                for (TileEntity tile2 : new ArrayList<TileEntity>(world.loadedTileEntityList))
+                for (TileEntity tile2 : world.loadedTileEntityList)
                 {
                     if (this != tile2)
                     {
                         tile2 = world.getTileEntity(tile2.getPos());
-                        if (tile2 == null)
+
+                        if (!(tile2 instanceof TileEntityLaunchController))
                         {
                             continue;
                         }
 
-                        if (tile2 instanceof TileEntityLaunchController)
-                        {
-                            TileEntityLaunchController launchController2 = (TileEntityLaunchController) tile2;
+                        TileEntityLaunchController launchController2 = (TileEntityLaunchController) tile2;
 
-                            if (launchController2.frequency == this.frequency)
-                            {
-                                GalacticraftPlanets.logger.debug("Launch Controller frequency conflict at " + tile2.getPos() + " on dim: " + GCCoreUtil.getDimensionID(tile2));
-                                this.frequencyValid = false;
-                                break worldLoop;
-                            }
+                        if (launchController2.frequency == this.frequency)
+                        {
+                            GalacticraftPlanets.logger.debug("Launch Controller frequency conflict at " + tile2.getPos() + " on dim: " + GCCoreUtil.getDimensionID(tile2));
+                            this.frequencyValid = false;
+                            break worldLoop;
                         }
                     }
                 }
@@ -392,11 +383,9 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
             if (this.destFrequency >= 0)
             {
                 WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
-                for (int i = 0; i < servers.length; i++)
+                for (WorldServer world : servers)
                 {
-                    WorldServer world = servers[i];
-
-                    for (TileEntity tile2 : new ArrayList<TileEntity>(world.loadedTileEntityList))
+                    for (TileEntity tile2 : world.loadedTileEntityList)
                     {
                         if (this != tile2)
                         {
@@ -470,7 +459,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockMachineMars)
         {
             return state.getValue(BlockMachineMars.FACING);
@@ -481,7 +470,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override

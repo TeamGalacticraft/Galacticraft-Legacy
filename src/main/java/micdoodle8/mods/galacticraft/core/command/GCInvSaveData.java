@@ -47,16 +47,13 @@ public class GCInvSaveData extends WorldSavedData
                     {
                         NBTTagCompound obj1 = entry.getCompoundTagAt(j);
 
-                        if (obj1 != null)
+                        int i = obj1.getByte("Slot") & 7;
+                        if (i >= 6)
                         {
-                            int i = obj1.getByte("Slot") & 7;
-                            if (i >= 6)
-                            {
-                                System.out.println("GCInv error retrieving savefile: slot was outside range 0-5");
-                                return;
-                            }
-                            saveinv[i] = new ItemStack(obj1);
+                            System.out.println("GCInv error retrieving savefile: slot was outside range 0-5");
+                            return;
                         }
+                        saveinv[i] = new ItemStack(obj1);
                     }
                 }
                 CommandGCInv.savedata.put(name.toLowerCase(), saveinv);

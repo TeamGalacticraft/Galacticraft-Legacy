@@ -13,16 +13,16 @@ public class DelayTimer
 {
 
     private long lastMark = Long.MIN_VALUE;
-    private long internalDelay = 1;
+    private final long internalDelay;
 
     public DelayTimer(long delay)
     {
-        internalDelay = delay;
+        this.internalDelay = delay;
     }
 
     public boolean markTimeIfDelay(World world)
     {
-        return markTimeIfDelay(world, internalDelay);
+        return this.markTimeIfDelay(world, this.internalDelay);
     }
 
     public boolean markTimeIfDelay(World world, long delay)
@@ -34,13 +34,13 @@ public class DelayTimer
 
         long currentTime = world.getTotalWorldTime();
 
-        if (currentTime < lastMark)
+        if (currentTime < this.lastMark)
         {
-            lastMark = currentTime;
+            this.lastMark = currentTime;
             return false;
-        } else if (lastMark + delay <= currentTime)
+        } else if (this.lastMark + delay <= currentTime)
         {
-            lastMark = currentTime;
+            this.lastMark = currentTime;
             return true;
         } else
         {

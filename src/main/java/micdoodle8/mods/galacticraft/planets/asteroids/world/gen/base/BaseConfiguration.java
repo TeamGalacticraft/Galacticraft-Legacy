@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen.base;
 
 import java.util.Random;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.planets.asteroids.world.gen.base.BaseDeck.EnumBaseType;
 import micdoodle8.mods.galacticraft.planets.asteroids.world.gen.base.BaseRoom.EnumRoomType;
 import net.minecraft.block.state.IBlockState;
@@ -16,17 +18,20 @@ import net.minecraft.nbt.NBTTagCompound;
 public class BaseConfiguration
 {
 
-    private final static int HANGAR_AIRLOCK_HEIGHT = 6;
-    private final static int HANGAR_AIRLOCK_WIDTH = 7;
+    private static final int HANGAR_AIRLOCK_HEIGHT = 6;
+    private static final int HANGAR_AIRLOCK_WIDTH = 7;
+    @Getter
     private int yPosition;
     private int baseType;
     private boolean hangar;
     private int roomHeight;
+    @Getter
     private int roomDepth;
+    @Getter
     private IBlockState wallBlock;
     private int roomsNo;
     private int[] randomRoomTypes;
-    private EnumRoomType[] roomTypes = EnumRoomType.values();
+    private final EnumRoomType[] roomTypes = EnumRoomType.values();
 
     public BaseConfiguration()
     {
@@ -54,7 +59,8 @@ public class BaseConfiguration
         {
             this.randomRoomTypes[i] = i % range;
         }
-        int index, temp;
+        int index;
+        int temp;
         for (int i = size - 1; i > 0; i--)
         {
             index = rand.nextInt(i + 1);
@@ -116,24 +122,9 @@ public class BaseConfiguration
         }
     }
 
-    public int getYPosition()
-    {
-        return this.yPosition;
-    }
-
-    public IBlockState getWallBlock()
-    {
-        return this.wallBlock;
-    }
-
     public int getRoomHeight()
     {
-        return hangar ? HANGAR_AIRLOCK_HEIGHT : this.roomHeight;
-    }
-
-    public int getRoomDepth()
-    {
-        return this.roomDepth;
+        return this.hangar ? HANGAR_AIRLOCK_HEIGHT : this.roomHeight;
     }
 
     public EnumBaseType getDeckType()
@@ -143,32 +134,32 @@ public class BaseConfiguration
 
     public boolean isHangarDeck()
     {
-        return hangar;
+        return this.hangar;
     }
 
     public int getCorridorWidth()
     {
-        return hangar ? HANGAR_AIRLOCK_WIDTH : this.getDeckType().width;
+        return this.hangar ? HANGAR_AIRLOCK_WIDTH : this.getDeckType().width;
     }
 
     public int getRoomsNo()
     {
-        return hangar ? 2 : roomsNo;
+        return this.hangar ? 2 : this.roomsNo;
     }
 
     public int getCorridorLength()
     {
-        if (getRoomsNo() == 1)
+        if (this.getRoomsNo() == 1)
             return BaseDeck.ROOMLARGE;
 
-        if (getRoomsNo() == 2)
+        if (this.getRoomsNo() == 2)
             return BaseDeck.ROOMLARGE + BaseDeck.ROOMLARGE;
 
-        return getRoomsNo() * BaseDeck.ROOMSMALL + 2 * (BaseDeck.ROOMLARGE - BaseDeck.ROOMSMALL);
+        return this.getRoomsNo() * BaseDeck.ROOMSMALL + 2 * (BaseDeck.ROOMLARGE - BaseDeck.ROOMSMALL);
     }
 
     public EnumRoomType getRandomRoom(int i)
     {
-        return roomTypes[this.randomRoomTypes[i % this.randomRoomTypes.length]];
+        return this.roomTypes[this.randomRoomTypes[i % this.randomRoomTypes.length]];
     }
 }

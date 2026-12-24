@@ -37,8 +37,8 @@ public class GenLayerVenusBiomes extends GenLayer
         {
             for (int i = 0; i < width; ++i)
             {
-                initChunkSeed(x + i, z + k);
-                dest[i + k * width] = Biome.getIdForBiome(biomes[nextInt(biomes.length)]);
+                this.initChunkSeed(x + i, z + k);
+                dest[i + k * width] = Biome.getIdForBiome(biomes[this.nextInt(biomes.length)]);
             }
         }
 

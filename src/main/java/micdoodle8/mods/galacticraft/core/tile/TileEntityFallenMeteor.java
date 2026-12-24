@@ -14,6 +14,8 @@ import net.minecraft.util.EnumFacing;
 
 import net.minecraftforge.fml.relauncher.Side;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.miccore.Annotations.NetworkedField;
 
 import io.netty.buffer.ByteBuf;
@@ -22,8 +24,10 @@ public class TileEntityFallenMeteor extends TileEntityAdvanced
 {
 
     public static final int MAX_HEAT_LEVEL = 5000;
+    @Setter
+    @Getter
     @NetworkedField(targetSide = Side.CLIENT) public int heatLevel = TileEntityFallenMeteor.MAX_HEAT_LEVEL;
-    private boolean sentOnePacket = false;
+    private boolean sentOnePacket;
 
     public TileEntityFallenMeteor()
     {
@@ -45,16 +49,6 @@ public class TileEntityFallenMeteor extends TileEntityAdvanced
         {
             this.heatLevel--;
         }
-    }
-
-    public int getHeatLevel()
-    {
-        return this.heatLevel;
-    }
-
-    public void setHeatLevel(int heatLevel)
-    {
-        this.heatLevel = heatLevel;
     }
 
     public float getScaledHeatLevel()

@@ -20,7 +20,7 @@ public interface IArmorGravity
      *         standard Galacticraft gravity for the world 50 = mid=way 100 =
      *         gravity as if the player was on the Overworld (the armor makes
      *         the player heavy)
-     * 
+     * <p>
      *         The total effect will be cumulative for all pieces of
      *         IArmorGravity armor worn.
      */
@@ -34,7 +34,7 @@ public interface IArmorGravity
      *         standard Galacticraft gravity for the world 50 = mid=way 100 =
      *         gravity as if the player was on the Overworld (the armor makes
      *         the player lighter / stronger)
-     * 
+     * <p>
      *         The total effect will be cumulative for all pieces of
      *         IArmorGravity armor worn.
      */

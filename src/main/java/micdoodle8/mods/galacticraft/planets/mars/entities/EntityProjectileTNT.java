@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.entities;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.projectile.EntityFireball;
@@ -65,14 +64,9 @@ public class EntityProjectileTNT extends EntityFireball
                 movingObjectPosition.entityHit.attackEntityFrom(DamageSource.causeFireballDamage(this, this.shootingEntity), 6.0F + 3.0F * difficulty);
             }
 
-            this.world.newExplosion((Entity) null, this.posX, this.posY, this.posZ, 1.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
+            this.world.newExplosion(null, this.posX, this.posY, this.posZ, 1.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
             this.setDead();
         }
     }
 
-    @Override
-    public boolean canBeCollidedWith()
-    {
-        return true;
-    }
 }

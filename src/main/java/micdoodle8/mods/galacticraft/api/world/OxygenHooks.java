@@ -62,11 +62,11 @@ public class OxygenHooks
      * Test whether a bounding box (normally a block but it could be an entity)
      * is inside an oxygen bubble or oxygen sealed space, on an otherwise
      * oxygen-free world. (Do not use this on the Overworld or other oxygen-rich
-     * world,, it will return false negatives!!)
-     * 
+     * world, it will return false negatives!!)
+     * <p>
      * NOTE: In a complex build where this block is surrounded by air-permeable
      * blocks on all sides (for example torches, ladders, signs, wires, chests
-     * etc etc) then it may have to look quite far to find whether it is in
+     * etc.) then it may have to look quite far to find whether it is in
      * oxygen or not - it will check up to 5 blocks in each direction. This can
      * impose a performance load in the unlikely event there are permeable
      * blocks in all directions. It is therefore advisable not to call this
@@ -134,7 +134,7 @@ public class OxygenHooks
      * Simplified (better performance) version of the block oxygen check for use
      * with torch blocks and other oxygen-requiring blocks which can access
      * oxygen on any side.
-     * 
+     * <p>
      * NOTE: this does not run an inOxygenBubble() check, you will need to do
      * that also.
      * 
@@ -174,7 +174,7 @@ public class OxygenHooks
      * @param avgX avg X, avgY, avgZ are the average co-ordinates of the
      *        location
      * @param avgY (for example, the central point of a block being tested
-     * @param avgZ or the average position of the centre of a living entity)
+     * @param avgZ or the average position of the center of a living entity)
      * @return True if it is in an oxygen bubble, otherwise false
      */
     public static boolean inOxygenBubble(World worldObj, double avgX, double avgY, double avgZ)

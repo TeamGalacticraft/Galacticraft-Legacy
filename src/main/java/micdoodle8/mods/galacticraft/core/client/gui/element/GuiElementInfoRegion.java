@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
@@ -88,11 +87,9 @@ public class GuiElementInfoRegion extends Gui
         if (this.tooltipStrings != null && !this.tooltipStrings.isEmpty() && this.withinRegion)
         {
             int k = 0;
-            Iterator<String> iterator = this.tooltipStrings.iterator();
 
-            while (iterator.hasNext())
+            for (String s : this.tooltipStrings)
             {
-                String s = iterator.next();
                 int l = FMLClientHandler.instance().getClient().fontRenderer.getStringWidth(s);
 
                 if (l > k)
@@ -121,7 +118,6 @@ public class GuiElementInfoRegion extends Gui
             }
 
             this.zLevel = 300.0F;
-//            GuiElementInfoRegion.itemRenderer.zLevel = 300.0F;
             int l1 = -267386864;
             this.drawGradientRect(i1 - 3, j1 - 4, i1 + k + 3, j1 - 3, l1, l1);
             this.drawGradientRect(i1 - 3, j1 + k1 + 3, i1 + k + 3, j1 + k1 + 4, l1, l1);
@@ -135,16 +131,14 @@ public class GuiElementInfoRegion extends Gui
             this.drawGradientRect(i1 - 3, j1 - 3, i1 + k + 3, j1 - 3 + 1, i2, i2);
             this.drawGradientRect(i1 - 3, j1 + k1 + 2, i1 + k + 3, j1 + k1 + 3, j2, j2);
 
-            for (int k2 = 0; k2 < this.tooltipStrings.size(); ++k2)
+            for (String s1 : this.tooltipStrings)
             {
-                String s1 = this.tooltipStrings.get(k2);
                 FMLClientHandler.instance().getClient().fontRenderer.drawStringWithShadow(s1, i1, j1, -1);
 
                 j1 += 10;
             }
 
             this.zLevel = 0.0F;
-//            GuiElementInfoRegion.itemRenderer.zLevel = 0.0F;
         }
 
         GlStateManager.enableLighting();

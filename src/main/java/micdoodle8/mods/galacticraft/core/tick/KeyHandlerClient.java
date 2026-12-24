@@ -57,7 +57,7 @@ public class KeyHandlerClient extends KeyHandler
     public static KeyBinding downKey;
     public static KeyBinding spaceKey;
     public static KeyBinding leftShiftKey;
-    private static Minecraft mc = Minecraft.getMinecraft();
+    private static final Minecraft mc = Minecraft.getMinecraft();
 
     public KeyHandlerClient()
     {
@@ -112,10 +112,7 @@ public class KeyHandlerClient extends KeyHandler
                 }
             } else if (kb.getKeyCode() == KeyHandlerClient.toggleAdvGoggles.getKeyCode())
             {
-                if (playerBase != null)
-                {
-                    stats.setUsingAdvancedGoggles(!stats.isUsingAdvancedGoggles());
-                }
+                stats.setUsingAdvancedGoggles(!stats.isUsingAdvancedGoggles());
             }
         }
 
@@ -144,7 +141,7 @@ public class KeyHandlerClient extends KeyHandler
             }
 
             Entity entityTest = KeyHandlerClient.mc.player.getRidingEntity();
-            if (entityTest != null && entityTest instanceof IControllableEntity && keyNum != -1)
+            if (entityTest instanceof IControllableEntity && keyNum != -1)
             {
                 IControllableEntity entity = (IControllableEntity) entityTest;
 
@@ -154,7 +151,7 @@ public class KeyHandlerClient extends KeyHandler
                 }
 
                 entity.pressKey(keyNum);
-            } else if (entityTest != null && entityTest instanceof EntityAutoRocket)
+            } else if (entityTest instanceof EntityAutoRocket)
             {
                 EntityAutoRocket autoRocket = (EntityAutoRocket) entityTest;
 

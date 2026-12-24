@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
+import java.util.stream.IntStream;
+
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.entities.IScaleableFuelLevel;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerParaChest;
@@ -23,20 +25,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class GuiParaChest extends GuiContainerGC
 {
 
-    private static ResourceLocation[] parachestTexture = new ResourceLocation[4];
+    private static final ResourceLocation[] parachestTexture = IntStream.rangeClosed(0, 4).boxed().map(i -> new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/chest_" + i * 18 + ".png")).toArray(ResourceLocation[]::new);
 
-    static
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            GuiParaChest.parachestTexture[i] = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/chest_" + i * 18 + ".png");
-        }
-    }
+    private final IInventory upperChestInventory;
+    private final IInventory lowerChestInventory;
 
-    private IInventory upperChestInventory;
-    private IInventory lowerChestInventory;
-
-    private int inventorySlots = 0;
+    private final int inventorySlots;
 
     public GuiParaChest(IInventory par1IInventory, IInventory par2IInventory)
     {

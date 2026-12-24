@@ -26,10 +26,9 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
 
     protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/checklist_book.png");
     public Boolean isSelected;
-    private ICheckBoxCallback parentGui;
-    private int textColor;
-    private int texX;
-    private int texY;
+    private final ICheckBoxCallback parentGui;
+    private final int texX;
+    private final int texY;
 
     public GuiElementCheckboxPreLaunch(int id, ICheckBoxCallback parentGui, int x, int y, String text)
     {
@@ -38,14 +37,13 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
 
     public GuiElementCheckboxPreLaunch(int id, ICheckBoxCallback parentGui, int x, int y, String text, int textColor)
     {
-        this(id, parentGui, x, y, 9, 9, 194, 0, text, textColor);
+        this(id, parentGui, x, y, 9, 9, 194, 0, text);
     }
 
-    private GuiElementCheckboxPreLaunch(int id, ICheckBoxCallback parentGui, int x, int y, int width, int height, int texX, int texY, String text, int textColor)
+    private GuiElementCheckboxPreLaunch(int id, ICheckBoxCallback parentGui, int x, int y, int width, int height, int texX, int texY, String text)
     {
         super(id, x, y, width, height, text);
         this.parentGui = parentGui;
-        this.textColor = textColor;
         this.texX = texX;
         this.texY = texY;
     }
@@ -65,7 +63,7 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
             this.hovered = par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height;
             int texWidth = this.isSelected ? 12 : 9;
             int texHeight = this.isSelected ? 16 : 9;
-            this.drawTexturedModalRect(this.x, this.isSelected ? this.y - 7 : this.y, this.hovered ? (this.texX + 12) : this.texX, this.isSelected ? this.texY + 9 : this.texY, texWidth, texHeight);
+            this.drawTexturedModalRect(this.x, this.isSelected ? this.y - 7 : this.y, this.hovered ? this.texX + 12 : this.texX, this.isSelected ? this.texY + 9 : this.texY, texWidth, texHeight);
             this.mouseDragged(par1Minecraft, par2, par3);
             par1Minecraft.fontRenderer.drawSplitString(EnumColor.BLACK + this.displayString, this.x + this.width + 3, this.y + (this.height - 6) / 2, 100, ColorUtil.to32BitColor(255, 5, 5, 5));
         }
@@ -81,10 +79,10 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldRenderer = tessellator.getBuffer();
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        worldRenderer.pos(par1 + 0, par2 + par6, this.zLevel).tex((par3 + 0) * f, (par4 + texHeight) * f1).endVertex();
+        worldRenderer.pos(par1, par2 + par6, this.zLevel).tex(par3 * f, (par4 + texHeight) * f1).endVertex();
         worldRenderer.pos(par1 + par5, par2 + par6, this.zLevel).tex((par3 + texWidth) * f, (par4 + texHeight) * f1).endVertex();
-        worldRenderer.pos(par1 + par5, par2 + 0, this.zLevel).tex((par3 + texWidth) * f, (par4 + 0) * f1).endVertex();
-        worldRenderer.pos(par1 + 0, par2 + 0, this.zLevel).tex((par3 + 0) * f, (par4 + 0) * f1).endVertex();
+        worldRenderer.pos(par1 + par5, par2, this.zLevel).tex((par3 + texWidth) * f, par4 * f1).endVertex();
+        worldRenderer.pos(par1, par2, this.zLevel).tex(par3 * f, par4 * f1).endVertex();
         tessellator.draw();
     }
 
@@ -110,7 +108,7 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
     public int willFit(int max)
     {
         int size = Minecraft.getMinecraft().fontRenderer.listFormattedStringToWidth(this.displayString, 100).size() * Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT;
-        GalacticraftCore.logger.debug(displayString + " " + size + " " + max);
+        GalacticraftCore.logger.debug(this.displayString + " " + size + " " + max);
         if (size > max)
         {
             return -1;

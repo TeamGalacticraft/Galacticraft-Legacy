@@ -18,7 +18,7 @@ public interface Annotations
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
-    public @interface RuntimeInterface
+    @interface RuntimeInterface
     {
 
         String clazz();
@@ -33,7 +33,7 @@ public interface Annotations
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.FIELD)
-    public @interface NetworkedField
+    @interface NetworkedField
     {
 
         Side targetSide();

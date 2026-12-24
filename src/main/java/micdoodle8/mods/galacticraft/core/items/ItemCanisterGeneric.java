@@ -25,18 +25,23 @@ import net.minecraftforge.fluids.capability.ItemFluidContainer;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 
+@Setter
+@Getter
 public abstract class ItemCanisterGeneric extends ItemFluidContainer implements GCRarity
 {
-    public final static int EMPTY = Fluid.BUCKET_VOLUME + 1;
-    private static boolean isTELoaded = CompatibilityManager.isTELoaded();
 
-    private String allowedFluid = null;
+    public static final int EMPTY = Fluid.BUCKET_VOLUME + 1;
+    private static final boolean isTELoaded = CompatibilityManager.isTELoaded();
+
+    private String allowedFluid;
 
     public ItemCanisterGeneric(String assetName)
     {
@@ -80,7 +85,7 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
     @Override
     public ItemStack getContainerItem(ItemStack itemStack)
     {
-        // Workaround for strange behaviour in TE Transposer
+        // Workaround for strange behavior in TE Transposer
         if (isTELoaded)
         {
             if (JavaUtil.instance.isCalledBy("thermalexpansion.block.machine.TileTransposer"))
@@ -106,16 +111,6 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
         {
             par1ItemStack.setItemDamage(1);
         }
-    }
-
-    public void setAllowedFluid(String name)
-    {
-        this.allowedFluid = name;
-    }
-
-    public String getAllowedFluid()
-    {
-        return this.allowedFluid;
     }
 
     public int fill(ItemStack container, FluidStack resource, boolean doFill)
@@ -201,7 +196,6 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
             if (container.getItem() != GCItems.oilCanister)
             {
                 this.replaceEmptyCanisterItem(container, GCItems.oilCanister);
-                return;
             }
         }
     }

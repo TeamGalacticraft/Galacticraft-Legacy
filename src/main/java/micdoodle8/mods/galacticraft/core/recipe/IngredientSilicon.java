@@ -19,6 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 
 import com.google.gson.JsonObject;
 
+@SuppressWarnings("unused")
 public class IngredientSilicon implements IIngredientFactory
 {
 

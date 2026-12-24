@@ -35,15 +35,15 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
     @Override
     public ItemStack getContainer()
     {
-        return container; // never varies
+        return this.container; // never varies
     }
 
     @Nullable
     public FluidStack getFluid()
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric)
         {
-            return ((ItemCanisterGeneric) container.getItem()).getFluid(container);
+            return ((ItemCanisterGeneric) this.container.getItem()).getFluid(this.container);
         }
         return null;
     }
@@ -52,17 +52,17 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
     {
         if (this.canFillFluidType(fluid))
         {
-            ((ItemCanisterGeneric) container.getItem()).setDamage(container, ItemCanisterGeneric.EMPTY - fluid.amount);
+            this.container.getItem().setDamage(this.container, ItemCanisterGeneric.EMPTY - fluid.amount);
         }
     }
 
     @Override
     public IFluidTankProperties[] getTankProperties()
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric)
         {
             return new FluidTankProperties[]
-            {new FluidTankProperties(getFluid(), ItemCanisterGeneric.EMPTY - 1)};
+            {new FluidTankProperties(this.getFluid(), ItemCanisterGeneric.EMPTY - 1)};
         }
         return new FluidTankProperties[0];
     }
@@ -70,9 +70,9 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
     @Override
     public int fill(FluidStack resource, boolean doFill)
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric)
         {
-            return ((ItemCanisterGeneric) container.getItem()).fill(container, resource, doFill);
+            return ((ItemCanisterGeneric) this.container.getItem()).fill(this.container, resource, doFill);
         }
         return 0;
     }
@@ -80,9 +80,9 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
     @Override
     public FluidStack drain(int maxDrain, boolean doDrain)
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric)
         {
-            return ((ItemCanisterGeneric) container.getItem()).drain(container, maxDrain, doDrain);
+            return ((ItemCanisterGeneric) this.container.getItem()).drain(this.container, maxDrain, doDrain);
         }
         return null;
     }
@@ -92,16 +92,16 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
     {
         if (this.canDrainFluidType(resource))
         {
-            return ((ItemCanisterGeneric) container.getItem()).drain(container, resource.amount, doDrain);
+            return ((ItemCanisterGeneric) this.container.getItem()).drain(this.container, resource.amount, doDrain);
         }
         return null;
     }
 
     public boolean canFillFluidType(FluidStack fluid)
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric && fluid != null && fluid.getFluid() != null)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric && fluid != null && fluid.getFluid() != null)
         {
-            return ((ItemCanisterGeneric) container.getItem()).getAllowedFluid().equalsIgnoreCase(fluid.getFluid().getName());
+            return ((ItemCanisterGeneric) this.container.getItem()).getAllowedFluid().equalsIgnoreCase(fluid.getFluid().getName());
         }
         return false;
     }
@@ -113,10 +113,9 @@ public class ItemCanisterGenericHandler implements IFluidHandlerItem, ICapabilit
 
     protected void setContainerToEmpty()
     {
-        if (container.getCount() > 0 && container.getItem() instanceof ItemCanisterGeneric)
+        if (this.container.getCount() > 0 && this.container.getItem() instanceof ItemCanisterGeneric)
         {
-            ((ItemCanisterGeneric) container.getItem()).setDamage(container, ItemCanisterGeneric.EMPTY);
-            ;
+            this.container.getItem().setDamage(this.container, ItemCanisterGeneric.EMPTY);
         }
     }
 

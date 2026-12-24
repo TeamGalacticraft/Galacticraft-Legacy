@@ -18,21 +18,21 @@ import net.minecraft.world.World;
 public class TileCableIC2Sealed extends TileEntity
 {
 
-    private static boolean onLoadedDone = false;
-    private static boolean loadStateDone = false;
-    private static boolean rSWTDone = false;
-    private static boolean cableFieldsDone = false;
-    private static Method onLoaded = null;
-    private static Field loadState = null;
-    private static Method requestSingleWorldTick = null;
-    private static Field fieldInsulation = null;
-    private static Field fieldCableType = null;
+    private static boolean onLoadedDone;
+    private static boolean loadStateDone;
+    private static boolean rSWTDone;
+    private static boolean cableFieldsDone;
+    private static Method onLoaded;
+    private static Field loadState;
+    private static Method requestSingleWorldTick;
+    private static Field fieldInsulation;
+    private static Field fieldCableType;
 
     @RuntimeInterface(clazz = "ic2.core.block.wiring.TileEntityCable", modID = CompatibilityManager.modidIC2, deobfName = "EXTENDS")
     public TileCableIC2Sealed setupInsulation(Object cableType, int insulation)
     {
         if (!cableFieldsDone)
-            getCableFields();
+            this.getCableFields();
         try
         {
             if (fieldInsulation != null)
@@ -54,17 +54,17 @@ public class TileCableIC2Sealed extends TileEntity
     {
         this.tileEntityInvalid = false;
         World world = this.getWorld();
-        if (world != null && this.pos != null)
+        if (this.hasWorld() && this.pos != null)
         {
             try
             {
                 if (!loadStateDone)
-                    getLoadState();
+                    this.getLoadState();
                 if (loadState != null)
                     loadState.set(this, (byte) 1);
                 Object tickHandler = CompatibilityManager.fieldIC2tickhandler.get(null);
                 if (!rSWTDone)
-                    getRSWT(tickHandler);
+                    this.getRSWT(tickHandler);
                 if (requestSingleWorldTick != null)
                     requestSingleWorldTick.invoke(tickHandler, world, this);
             } catch (Exception ignore)
@@ -76,10 +76,10 @@ public class TileCableIC2Sealed extends TileEntity
     @RuntimeInterface(clazz = "ic2.core.IWorldTickCallback", modID = CompatibilityManager.modidIC2)
     public void onTick(World worldIn)
     {
-        if (!this.isInvalid() && world.isBlockLoaded(this.pos) && (world.getBlockState(this.pos)).getBlock() == GCBlocks.sealableBlock && world.getTileEntity(this.pos) == this)
+        if (!this.isInvalid() && this.world.isBlockLoaded(this.pos) && this.world.getBlockState(this.pos).getBlock() == GCBlocks.sealableBlock && this.world.getTileEntity(this.pos) == this)
         {
             if (!onLoadedDone)
-                getOnLoaded();
+                this.getOnLoaded();
             if (onLoaded != null)
             {
                 try
@@ -94,7 +94,7 @@ public class TileCableIC2Sealed extends TileEntity
 
     private void getOnLoaded()
     {
-        Class ic2Tile = this.getClass().getSuperclass().getSuperclass();
+        Class<?> ic2Tile = this.getClass().getSuperclass().getSuperclass();
         try
         {
             onLoaded = ic2Tile.getDeclaredMethod("onLoaded");
@@ -117,7 +117,7 @@ public class TileCableIC2Sealed extends TileEntity
 
     private void getLoadState()
     {
-        Class tileIC2 = this.getClass().getSuperclass().getSuperclass();
+        Class<?> tileIC2 = this.getClass().getSuperclass().getSuperclass();
         try
         {
             loadState = tileIC2.getDeclaredField("loadState");
@@ -155,7 +155,7 @@ public class TileCableIC2Sealed extends TileEntity
 
     private void getCableFields()
     {
-        Class tileIC2 = this.getClass().getSuperclass();
+        Class<?> tileIC2 = this.getClass().getSuperclass();
         try
         {
             fieldInsulation = tileIC2.getDeclaredField("insulation");

@@ -23,7 +23,7 @@ public class LayerEvolvedEndermanEyes implements LayerRenderer<EntityEvolvedEnde
 
     private static final ResourceLocation eyesTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/evolved_enderman_eyes.png");
 
-    private RenderEvolvedEnderman render;
+    private final RenderEvolvedEnderman render;
 
     public LayerEvolvedEndermanEyes(RenderEvolvedEnderman render)
     {

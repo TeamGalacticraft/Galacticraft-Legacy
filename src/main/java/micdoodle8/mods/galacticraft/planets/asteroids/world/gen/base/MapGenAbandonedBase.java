@@ -25,25 +25,18 @@ import net.minecraft.world.gen.structure.StructureStart;
 
 public class MapGenAbandonedBase extends MapGenStructure
 {
-
     private static boolean initialized;
 
     static
     {
-        try
-        {
-            MapGenAbandonedBase.initiateStructures();
-        } catch (Throwable e)
-        {
-
-        }
+        MapGenAbandonedBase.initiateStructures();
     }
 
     public MapGenAbandonedBase()
     {
     }
 
-    public static void initiateStructures() throws Throwable
+    public static void initiateStructures()
     {
         if (!MapGenAbandonedBase.initialized)
         {
@@ -62,7 +55,7 @@ public class MapGenAbandonedBase extends MapGenStructure
     }
 
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean p_180706_3_)
+    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean findUnexplored)
     {
         return null;
     }
@@ -95,8 +88,8 @@ public class MapGenAbandonedBase extends MapGenStructure
         {
             for (int i1 = z - i; i1 <= z + i; ++i1)
             {
-                long j1 = (long) l * j;
-                long k1 = (long) i1 * k;
+                long j1 = l * j;
+                long k1 = i1 * k;
                 this.rand.setSeed(j1 ^ k1 ^ worldIn.getSeed());
                 this.recursiveGenerate(worldIn, l, i1, x, z, chunkPrimerIn);
             }
@@ -111,27 +104,23 @@ public class MapGenAbandonedBase extends MapGenStructure
     @Override
     protected StructureStart getStructureStart(int chunkX, int chunkZ)
     {
-        BlockVec3 asteroid = ((WorldProviderAsteroids) this.world.provider).getClosestAsteroidXZ((chunkX << 4) + 8, 0, (chunkZ << 4) + 8, false);
+        BlockVec3 asteroid = ((WorldProviderAsteroids) this.world.provider).getClosestAsteroidXZ((chunkX << 4) + 8, (chunkZ << 4) + 8, false);
         if (asteroid == null)
         {
-            return new MapGenAbandonedBase.Start(this.world, this.rand, (chunkX << 4) + 8, (chunkZ << 4) + 8, 15, new BaseConfiguration(148, this.rand));
+            return new MapGenAbandonedBase.Start(this.rand, (chunkX << 4) + 8, (chunkZ << 4) + 8, 15, new BaseConfiguration(148, this.rand));
         }
-        return new MapGenAbandonedBase.Start(this.world, this.rand, asteroid.x, asteroid.z, asteroid.sideDoneBits - 5, new BaseConfiguration(asteroid.y - 10, this.rand));
+        return new MapGenAbandonedBase.Start(this.rand, asteroid.x, asteroid.z, asteroid.sideDoneBits - 5, new BaseConfiguration(asteroid.y - 10, this.rand));
     }
 
     public static class Start extends StructureStart
     {
-
-        private BaseConfiguration configuration;
-
         public Start()
         {
         }
 
-        public Start(World worldIn, Random rand, int posX, int posZ, int size, BaseConfiguration configuration)
+        public Start(Random rand, int posX, int posZ, int size, BaseConfiguration configuration)
         {
             super(posX >> 4, posZ >> 4);
-            this.configuration = configuration;
             if (size < 1)
                 size = 1;
             size = size * (int) MathHelper.sqrt(size) / 4;

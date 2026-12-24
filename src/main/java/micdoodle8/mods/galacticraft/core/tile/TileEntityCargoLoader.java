@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -34,7 +33,7 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 
-public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory implements ISidedInventory, ILandingPadAttachable, ILockable
+public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory implements ILandingPadAttachable, ILockable
 {
 
     public boolean outOfItems;
@@ -103,7 +102,7 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
         {
             final TileEntity pad = thisVec.getTileEntityOnSide(this.getWorld(), dir);
 
-            if (pad != null && pad instanceof TileEntityMulti)
+            if (pad instanceof TileEntityMulti)
             {
                 final TileEntity mainTile = ((TileEntityMulti) pad).getMainBlockTile();
 
@@ -113,7 +112,7 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
                     foundFuelable = true;
                     break;
                 }
-            } else if (pad != null && pad instanceof ICargoEntity)
+            } else if (pad instanceof ICargoEntity)
             {
                 this.attachedFuelable = (ICargoEntity) pad;
                 foundFuelable = true;
@@ -142,20 +141,12 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
         return nbt;
     }
 
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
     // ISidedInventory Implementation:
 
     @Override
     public int[] getSlotsForFace(EnumFacing side)
     {
-        return side != this.getElectricInputDirection() ? new int[]
-        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14} : new int[]
-        {};
+        return side == this.getElectricInputDirection() ? new int[] {} : new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
     }
 
     @Override
@@ -234,7 +225,7 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
     // Used by Abandoned Base worldgen
     public EnumCargoLoadingState addCargo(ItemStack stack, boolean doAdd)
     {
-        int count = 1;
+        int count;
 
         for (count = 1; count < this.getInventory().size(); count++)
         {
@@ -305,10 +296,10 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockCargoLoader)
         {
-            return (state.getValue(BlockCargoLoader.FACING));
+            return state.getValue(BlockCargoLoader.FACING);
         }
         return EnumFacing.NORTH;
     }
@@ -316,7 +307,7 @@ public class TileEntityCargoLoader extends TileBaseElectricBlockWithInventory im
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override

@@ -35,7 +35,7 @@ public interface IGalacticraftWorldProvider
      * Determines the rate to spawn meteors in this planet. Lower means MORE
      * meteors. <p> Typical value would be about 7. Return 0 for no meteors.
      *
-     * @return
+     * @return meteor frequency for this provider
      */
     double getMeteorFrequency();
 
@@ -49,11 +49,11 @@ public interface IGalacticraftWorldProvider
     double getFuelUsageMultiplier();
 
     /**
-     * Whether or not the spaceship tier from {@link IRocketType} can enter this
+     * Whether the spaceship tier from {@link IRocketType} can enter this
      * dimension
      *
      * @param tier The tier of the spaceship entering this dimension
-     * @return Whether or not the spaceship with given tier can enter this
+     * @return Whether the spaceship with given tier can enter this
      *         dimension
      */
     boolean canSpaceshipTierPass(int tier);
@@ -77,13 +77,13 @@ public interface IGalacticraftWorldProvider
      * values for thin atmospheres and high values for dense atmospheres
      *
      * @return Sound reduction divisor. Value of 10 will make sounds ten times
-     *         more quiet. Value of 0.1 will make sounds 10 times louder. Be
+     *         quieter. Value of 0.1 will make sounds 10 times louder. Be
      *         careful with the values you choose!
      */
     float getSoundVolReductionAmount();
 
     /**
-     * Whether or not the atmosphere of this dimension is valid for players to
+     * Whether the atmosphere of this dimension is valid for players to
      * breathe
      *
      * @return True if players can breathe here, False if not.
@@ -100,7 +100,7 @@ public interface IGalacticraftWorldProvider
     boolean netherPortalsOperational();
 
     /**
-     * Whether or not the atmosphere of this dimension contains the specified
+     * Whether the atmosphere of this dimension contains the specified
      * gas
      *
      * @return True if the gas is present in the atmosphere, False if not.
@@ -139,7 +139,7 @@ public interface IGalacticraftWorldProvider
      * @see micdoodle8.mods.galacticraft.api.galaxies.Planet
      * @see micdoodle8.mods.galacticraft.api.galaxies.Moon
      */
-    abstract CelestialBody getCelestialBody();
+    CelestialBody getCelestialBody();
 
     /**
      * Whether rain and snow should be disabled on this planet
@@ -149,7 +149,7 @@ public interface IGalacticraftWorldProvider
     boolean shouldDisablePrecipitation();
 
     /**
-     * Whether or not player's armor should be corroded in this world
+     * Whether player's armor should be corroded in this world
      *
      * @return true if armor should be corroded, false if not
      */

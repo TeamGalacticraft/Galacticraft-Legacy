@@ -35,11 +35,12 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 
 import com.mojang.authlib.GameProfile;
+import java.util.Collections;
 
 public class CommandGCHouston extends CommandBase
 {
 
-    private static List<EntityPlayerMP> timerList = new LinkedList<>();
+    private static final List<EntityPlayerMP> timerList = new LinkedList<>();
 
     public static void reset()
     {
@@ -77,7 +78,7 @@ public class CommandGCHouston extends CommandBase
         {
             return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
@@ -103,7 +104,7 @@ public class CommandGCHouston extends CommandBase
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
     {
-        EntityPlayerMP playerBase = null;
+        EntityPlayerMP playerBase;
         boolean isOp = this.isOp(server, sender);
 
         if (args.length < 2)
@@ -148,6 +149,7 @@ public class CommandGCHouston extends CommandBase
                 {
                     int dimID = ConfigManagerCore.idDimensionOverworld;
                     WorldServer worldserver = server.getWorld(dimID);
+                    //noinspection ConstantValue
                     if (worldserver == null)
                     {
                         worldserver = server.getWorld(0);
@@ -159,6 +161,7 @@ public class CommandGCHouston extends CommandBase
                     }
                     BlockPos spawnPoint = null;
                     BlockPos bedPos = playerBase.getBedLocation(dimID);
+                    //noinspection ConstantValue
                     if (bedPos != null)
                     {
                         spawnPoint = EntityPlayer.getBedSpawnLocation(worldserver, bedPos, false);
@@ -187,19 +190,18 @@ public class CommandGCHouston extends CommandBase
                         throw e;
                     }
 
-                    CommandBase.notifyCommandListener(sender, this, "commands.gchouston.success", new Object[]
-                    {String.valueOf(EnumColor.GREY + "" + playerBase.getName())});
+                    CommandBase.notifyCommandListener(sender, this, "commands.gchouston.success", EnumColor.GREY + playerBase.getName());
                 } else
                 {
                     throw new Exception("Could not find player with name: " + args[0]);
                 }
             } catch (final Exception var6)
             {
-                throw new CommandException(var6.getMessage(), new Object[0]);
+                throw new CommandException(var6.getMessage());
             }
         } else
         {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)), new Object[0]);
+            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
     }
 }

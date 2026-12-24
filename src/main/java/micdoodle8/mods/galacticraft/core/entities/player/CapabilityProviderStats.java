@@ -17,14 +17,12 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCompound>
 {
 
-    private EntityPlayerMP owner;
-    private GCPlayerStats statsCapability;
+    private final GCPlayerStats statsCapability;
 
     public CapabilityProviderStats(EntityPlayerMP owner)
     {
-        this.owner = owner;
         this.statsCapability = GCCapabilities.GC_STATS_CAPABILITY.getDefaultInstance();
-        this.statsCapability.setPlayer(new WeakReference<>(this.owner));
+        this.statsCapability.setPlayer(new WeakReference<>(owner));
     }
 
     @Override
@@ -38,7 +36,7 @@ public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCo
     {
         if (GCCapabilities.GC_STATS_CAPABILITY != null && capability == GCCapabilities.GC_STATS_CAPABILITY)
         {
-            return GCCapabilities.GC_STATS_CAPABILITY.cast(statsCapability);
+            return GCCapabilities.GC_STATS_CAPABILITY.cast(this.statsCapability);
         }
 
         return null;
@@ -48,13 +46,13 @@ public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCo
     public NBTTagCompound serializeNBT()
     {
         NBTTagCompound nbt = new NBTTagCompound();
-        statsCapability.saveNBTData(nbt);
+        this.statsCapability.saveNBTData(nbt);
         return nbt;
     }
 
     @Override
     public void deserializeNBT(NBTTagCompound nbt)
     {
-        statsCapability.loadNBTData(nbt);
+        this.statsCapability.loadNBTData(nbt);
     }
 }

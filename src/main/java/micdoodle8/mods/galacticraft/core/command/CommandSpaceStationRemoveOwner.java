@@ -7,11 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.command;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -27,11 +23,8 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 
-import com.google.common.collect.Sets;
-
 public class CommandSpaceStationRemoveOwner extends CommandBase
 {
-
     @Override
     public String getUsage(ICommandSender var1)
     {
@@ -59,8 +52,8 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
     {
-        String var3 = null;
-        EntityPlayerMP playerBase = null;
+        String var3;
+        EntityPlayerMP playerBase;
 
         if (args.length > 0)
         {
@@ -76,7 +69,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
 
                     if (stats.getSpaceStationDimensionData().isEmpty())
                     {
-                        throw new WrongUsageException(GCCoreUtil.translate("commands.ssinvite.not_found"), new Object[0]);
+                        throw new WrongUsageException(GCCoreUtil.translate("commands.ssinvite.not_found"));
                     } else
                     {
                         for (Map.Entry<Integer, Integer> e : stats.getSpaceStationDimensionData().entrySet())
@@ -99,19 +92,19 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
                                 data.markDirty();
                             } else
                             {
-                                throw new CommandException(GCCoreUtil.translateWithFormat("commands.ssuninvite.no_player", "\"" + var3 + "\""), new Object[0]);
+                                throw new CommandException(GCCoreUtil.translateWithFormat("commands.ssuninvite.no_player", "\"" + var3 + "\""));
                             }
                         }
                     }
                 }
             } catch (final Exception var6)
             {
-                throw new CommandException(var6.getMessage(), new Object[0]);
+                throw new CommandException(var6.getMessage());
             }
 
         } else
         {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)), new Object[0]);
+            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         if (playerBase != null)
@@ -139,7 +132,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
                 // data.getAllowedPlayers may include some in lowercase
                 // Convert to correct case at least for those players who are
                 // online
-                HashSet<String> allowedNames = Sets.newHashSet();
+                Set<String> allowedNames = new HashSet<>();
 
                 for (Map.Entry<Integer, Integer> e : stats.getSpaceStationDimensionData().entrySet())
                 {
@@ -148,7 +141,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
                 }
 
                 Iterator<String> itName = allowedNames.iterator();
-                ArrayList<String> replaceNames = new ArrayList<String>();
+                List<String> replaceNames = new ArrayList<>();
                 while (itName.hasNext())
                 {
                     String name = itName.next();
@@ -168,9 +161,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase
             }
         }
 
-        String[] returnvalue =
-        {""};
-        return returnvalue;
+        return new String[] {""};
     }
 
     @Override

@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 public class ItemMoon extends ItemDesc implements ISortableItem, GCRarity
 {
 
-    public static String[] names =
+    public static String[] NAMES =
     {"meteoric_iron_ingot", "compressed_meteoric_iron", "lunar_sapphire"};
 
     public ItemMoon(String str)
@@ -35,7 +35,7 @@ public class ItemMoon extends ItemDesc implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemMoon.names.length; i++)
+            for (int i = 0; i < ItemMoon.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -45,9 +45,9 @@ public class ItemMoon extends ItemDesc implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (names.length > par1ItemStack.getItemDamage())
+        if (NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemMoon.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemMoon.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";

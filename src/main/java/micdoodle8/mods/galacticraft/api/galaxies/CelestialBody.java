@@ -20,6 +20,8 @@ import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
@@ -34,31 +36,66 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 public abstract class CelestialBody extends CelestialObject implements Comparable<CelestialBody>
 {
 
+    /**
+     * -- GETTER --
+     *  Used for rendering planet's location on the map. <p> Value of 2.0F would result in the planet being rendered twice as large as earth.
+     *
+     * @return Size of the planet/moon relative to earth.
+     */
+    @Getter
     protected float relativeSize = 1.0F;
+    /**
+     * -- GETTER --
+     *  Used for rendering planet's location on the map. <p> Value of 2.0F would result in an ellipse with twice the radius of the overworld.
+     *
+     * @return Distance from the center of the map relative to earth.
+     */
+    @Getter
     protected ScalableDistance relativeDistanceFromCenter = new ScalableDistance(1.0F);
+    /**
+     * -- GETTER --
+     *  Multiplier for length of time relative to earth that this planet takes to orbit fully. <p> Value of 2.0F would result in the planet rotating twice as slow (and therefore take twice as long) as the earth takes to revolve around the sun.
+     *
+     * @return Multiple value for planet's revolution around the sun.
+     */
+    @Getter
     protected float relativeOrbitTime = 1.0F;
-    protected float phaseShift = 0.0F;
+    /**
+     * -- GETTER --
+     *  Used for rendering planet's location on the map. <p> Value of 1π would result in the planet being rendered directly accross from the original position <p> Value of 2π is a full rotation and therefore would be rendered at the same spot as the original position
+     *
+     * @return Phase shift of planet for planet's revolution around the sun.
+     */
+    @Getter
+    protected float phaseShift;
+    @Getter
     protected int dimensionID = -1;
     protected Class<? extends WorldProvider> providerClass;
+    @Getter
+    @Setter
     protected String dimensionSuffix;
-    protected boolean autoRegisterDimension = false;
-    protected boolean isReachable = false;
+    protected boolean autoRegisterDimension;
+    protected boolean isReachable;
     protected boolean forceStaticLoad = true;
-    protected int tierRequired = 0;
+    protected int tierRequired;
 
     public AtmosphereInfo atmosphere = new AtmosphereInfo(false, false, false, 0.0F, 0.0F, 1.0F);
-    protected LinkedList<Biome> biomeInfo;
-    public LinkedList<Biome> biomesToGenerate;
+    protected List<Biome> biomeInfo;
+    public List<Biome> biomesToGenerate;
     public BiomeGenBaseGC[] biomesToAdapt;
-    protected LinkedList<SpawnListEntry> mobInfo;
+    protected List<SpawnListEntry> mobInfo;
 
     protected ResourceLocation celestialBodyIcon;
 
+    @Getter
     protected float ringColorR = 1.0F;
+    @Getter
     protected float ringColorG = 1.0F;
+    @Getter
     protected float ringColorB = 1.0F;
 
-    protected ArrayList<String> checklistKeys = new ArrayList<>();
+    @Getter
+    protected List<String> checklistKeys = new ArrayList<>();
 
     public CelestialBody(String bodyName)
     {
@@ -77,53 +114,13 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
 
     public int getID()
     {
-        return dimensionID;
+        return this.dimensionID;
     }
 
     @Override
     public void setOwnerId(String ownerId)
     {
         super.setOwnerId(ownerId);
-    }
-
-    /**
-     * Used for rendering planet's location on the map. <p> Value of 2.0F would result in the planet being rendered twice as large as earth.
-     *
-     * @return Size of the planet/moon relative to earth.
-     */
-    public float getRelativeSize()
-    {
-        return this.relativeSize;
-    }
-
-    /**
-     * Used for rendering planet's location on the map. <p> Value of 2.0F would result in an ellipse with twice the radius of the overworld.
-     *
-     * @return Distance from the center of the map relative to earth.
-     */
-    public ScalableDistance getRelativeDistanceFromCenter()
-    {
-        return this.relativeDistanceFromCenter;
-    }
-
-    /**
-     * Used for rendering planet's location on the map. <p> Value of 1π would result in the planet being rendered directly accross from the original position <p> Value of 2π is a full rotation and therefore would be rendered at the same spot as the original position
-     *
-     * @return Phase shift of planet for planet's revolution around the sun.
-     */
-    public float getPhaseShift()
-    {
-        return this.phaseShift;
-    }
-
-    /**
-     * Multiplier for length of time relative to earth that this planet takes to orbit fully. <p> Value of 2.0F would result in the planet rotating twice as slow (and therefore take twice as long) as the earth takes to revolve around the sun.
-     *
-     * @return Multiple value for planet's revolution around the sun.
-     */
-    public float getRelativeOrbitTime()
-    {
-        return this.relativeOrbitTime;
     }
 
     public int getTierRequirement()
@@ -186,11 +183,6 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
         return this.autoRegisterDimension;
     }
 
-    public int getDimensionID()
-    {
-        return this.dimensionID;
-    }
-
     public Class<? extends WorldProvider> getWorldProvider()
     {
         return this.providerClass;
@@ -236,21 +228,6 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
         return this;
     }
 
-    public float getRingColorR()
-    {
-        return this.ringColorR;
-    }
-
-    public float getRingColorG()
-    {
-        return this.ringColorG;
-    }
-
-    public float getRingColorB()
-    {
-        return this.ringColorB;
-    }
-
     public ResourceLocation getBodyIcon()
     {
         return this.celestialBodyIcon;
@@ -278,11 +255,6 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
         this.checklistKeys.addAll(Arrays.asList(keys));
     }
 
-    public List<String> getChecklistKeys()
-    {
-        return this.checklistKeys;
-    }
-
     @Override
     public int hashCode()
     {
@@ -305,12 +277,11 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     {
         ScalableDistance thisDistance = this.getRelativeDistanceFromCenter();
         ScalableDistance otherDistance = other.getRelativeDistanceFromCenter();
-        return otherDistance.unScaledDistance < thisDistance.unScaledDistance ? 1 : (otherDistance.unScaledDistance > thisDistance.unScaledDistance ? -1 : 0);
+        return Float.compare(thisDistance.unScaledDistance, otherDistance.unScaledDistance);
     }
 
     public static class ScalableDistance
     {
-
         public final float unScaledDistance;
         public final float scaledDistance;
 
@@ -328,15 +299,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
 
     public static Predicate<CelestialBody> filterReachable()
     {
-        return new Predicate<CelestialBody>()
-        {
-
-            @Override
-            public boolean test(CelestialBody celestialObject)
-            {
-                return celestialObject.isReachable();
-            }
-        };
+        return CelestialBody::isReachable;
     }
 
     public void setUnreachable()
@@ -344,21 +307,11 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
         this.isReachable = false;
     }
 
-    public String getDimensionSuffix()
-    {
-        return dimensionSuffix;
-    }
-
-    public void setDimensionSuffix(String dimensionSuffix)
-    {
-        this.dimensionSuffix = dimensionSuffix;
-    }
-
     public void setBiomeInfo(Biome... biomes)
     {
         this.biomeInfo = new LinkedList<>();
         this.biomesToGenerate = new LinkedList<>();
-        LinkedList<BiomeGenBaseGC> adaptiveBiomes = new LinkedList<>();
+        List<BiomeGenBaseGC> adaptiveBiomes = new LinkedList<>();
         int index = 0;
         for (Biome b : biomes)
         {
@@ -372,7 +325,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
                 this.biomesToGenerate.add(b);
             }
         }
-        this.biomesToAdapt = adaptiveBiomes.toArray(new BiomeGenBaseGC[adaptiveBiomes.size()]);
+        this.biomesToAdapt = adaptiveBiomes.toArray(new BiomeGenBaseGC[0]);
     }
 
     public List<Biome> getBiomes()
@@ -397,7 +350,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
             {
                 if (biome instanceof IMobSpawnBiome)
                 {
-                    ((IMobSpawnBiome) biome).initialiseMobLists(this.mobInfo);
+                    ((IMobSpawnBiome) biome).initialiseMobLists(new LinkedList<>(this.mobInfo));
                 }
             }
         }
@@ -425,7 +378,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     @ReplaceWith("isReachable()")
     public boolean getReachable()
     {
-        return isReachable();
+        return this.isReachable();
     }
 
     @Deprecated
@@ -441,7 +394,7 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     @ReplaceWith("getTranslationKey()")
     public String getUnlocalizedName()
     {
-        return getTranslationKey();
+        return this.getTranslationKey();
     }
 
     @Deprecated
@@ -449,6 +402,6 @@ public abstract class CelestialBody extends CelestialObject implements Comparabl
     @ReplaceWith("getTranslatedName()")
     public String getLocalizedName()
     {
-        return getTranslatedName();
+        return this.getTranslatedName();
     }
 }

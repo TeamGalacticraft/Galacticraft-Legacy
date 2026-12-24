@@ -25,9 +25,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity
 {
-
-    public static String[] names =
-    {"ingot_titanium", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "reinforced_plate_t3", "compressed_titanium", "thermal_cloth", "beam_core", "dust_titanium"};
+    public static final String[] NAMES = {"ingot_titanium", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "reinforced_plate_t3", "compressed_titanium", "thermal_cloth", "beam_core", "dust_titanium"};
 
     public ItemBasicAsteroids(String name)
     {
@@ -49,7 +47,7 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemBasicAsteroids.names.length; i++)
+            for (int i = 0; i < ItemBasicAsteroids.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -59,9 +57,9 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (ItemBasicAsteroids.names.length > par1ItemStack.getItemDamage())
+        if (ItemBasicAsteroids.NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemBasicAsteroids.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemBasicAsteroids.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";
@@ -71,7 +69,7 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
     {
-        if (par1ItemStack != null && par1ItemStack.getItemDamage() == 5)
+        if (par1ItemStack.getItemDamage() == 5)
         {
             tooltip.add(GCCoreUtil.translate("item.tier3.desc"));
         }

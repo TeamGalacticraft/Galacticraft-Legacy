@@ -18,7 +18,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerCrashedProbe extends Container
 {
 
-    private TileEntityCrashedProbe tileEntity;
+    private final TileEntityCrashedProbe tileEntity;
 
     public ContainerCrashedProbe(InventoryPlayer par1InventoryPlayer, TileEntityCrashedProbe tileEntityCrashedProbe)
     {

@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.event;
 
-import java.util.ArrayList;
 import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
@@ -31,14 +30,13 @@ public class EventHandlerVenus
     {
         if (event.side == Side.SERVER && event.phase == Phase.START)
         {
-            ArrayList<Entity> list = new ArrayList<>(event.world.loadedEntityList);
-            for (Entity e : list)
+            for (Entity entity : event.world.loadedEntityList)
             {
-                if (e.ticksExisted % 20 == 1 && e instanceof EntityLivingBase)
+                if (entity.ticksExisted % 20 == 1 && entity instanceof EntityLivingBase)
                 {
-                    if (event.world.isMaterialInBB(e.getEntityBoundingBox().grow(-0.1D, -0.4D, -0.1D), VenusModule.acidMaterial))
+                    if (event.world.isMaterialInBB(entity.getEntityBoundingBox().grow(-0.1D, -0.4D, -0.1D), VenusModule.acidMaterial))
                     {
-                        e.attackEntityFrom(DamageSourceGC.acid, 3.0F);
+                        entity.attackEntityFrom(DamageSourceGC.acid, 3.0F);
                     }
                 }
             }

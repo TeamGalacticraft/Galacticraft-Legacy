@@ -34,7 +34,7 @@ public class TileEntityFluidTankRenderer extends TileEntitySpecialRenderer<TileE
             return;
         }
         FluidStack tankFluid = info[0].fluid;
-        if (tankFluid == null || tankFluid.getFluid() == null || (!tankFluid.getFluid().isGaseous() && tankFluid.amount == 0))
+        if (tankFluid == null || tankFluid.getFluid() == null || !tankFluid.getFluid().isGaseous() && tankFluid.amount == 0)
         {
             return;
         }
@@ -120,7 +120,7 @@ public class TileEntityFluidTankRenderer extends TileEntitySpecialRenderer<TileE
             worldRenderer.pos(0.399, 1.0, -0.4).tex(uMin, vMin + (vMax - vMin) * level).endVertex();
             tess.draw();
 
-            if (tankAbove == null || (tankAbove.fluidTank.getFluidAmount() == 0 && !compositeGaseous))
+            if (tankAbove == null || tankAbove.fluidTank.getFluidAmount() == 0 && !compositeGaseous)
             {
                 worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
                 worldRenderer.pos(0.4, 0.01 + levelInv, 0.4).tex(uMax, vMax).endVertex();
@@ -130,7 +130,7 @@ public class TileEntityFluidTankRenderer extends TileEntitySpecialRenderer<TileE
                 tess.draw();
             }
 
-            if (tankBelow == null || (tankBelow.fluidTank.getFluidAmount() == 0 && !compositeGaseous))
+            if (tankBelow == null || tankBelow.fluidTank.getFluidAmount() == 0 && !compositeGaseous)
             {
                 worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
                 worldRenderer.pos(0.4, 0.99, 0.4).tex(uMax, vMax).endVertex();

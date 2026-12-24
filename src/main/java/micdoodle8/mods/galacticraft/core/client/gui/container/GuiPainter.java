@@ -31,7 +31,7 @@ public class GuiPainter extends GuiContainerGC
 
     private static final ResourceLocation painterTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/painter.png");
 
-    private TileEntityPainter tileEntity;
+    private final TileEntityPainter tileEntity;
     private GuiButton buttonApplyPaint;
 
     public GuiPainter(InventoryPlayer par1InventoryPlayer, TileEntityPainter tileEntity)
@@ -55,7 +55,7 @@ public class GuiPainter extends GuiContainerGC
     {
         GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
         {this.tileEntity.getPos(), par1GuiButton.id}));
-        tileEntity.buttonPressed(par1GuiButton.id, this.mc.player, Side.CLIENT);
+        this.tileEntity.buttonPressed(par1GuiButton.id, this.mc.player, Side.CLIENT);
     }
 
     /**
@@ -66,8 +66,6 @@ public class GuiPainter extends GuiContainerGC
     protected void drawGuiContainerForegroundLayer(int par1, int par2)
     {
         this.fontRenderer.drawString(this.tileEntity.getName(), 39, 6, 4210752);
-        String displayText = "";
-
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
@@ -87,7 +85,7 @@ public class GuiPainter extends GuiContainerGC
 
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.disableTexture2D();
-        ColorUtil.setGLColor(tileEntity.guiColor);
+        ColorUtil.setGLColor(this.tileEntity.guiColor);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldrenderer = tessellator.getBuffer();
         int x = guiLeft + this.xSize / 2 - 9;
@@ -95,10 +93,10 @@ public class GuiPainter extends GuiContainerGC
         int height = 18;
         int width = 18;
         worldrenderer.begin(7, DefaultVertexFormats.POSITION);
-        worldrenderer.pos((double) (x + 0F), (double) (y + height), (double) this.zLevel).endVertex();
-        worldrenderer.pos((double) (x + width), (double) (y + height), (double) this.zLevel).endVertex();
-        worldrenderer.pos((double) (x + width), (double) (y + 0), (double) this.zLevel).endVertex();
-        worldrenderer.pos((double) (x + 0F), (double) (y + 0), (double) this.zLevel).endVertex();
+        worldrenderer.pos(x + 0F, y + height, this.zLevel).endVertex();
+        worldrenderer.pos(x + width, y + height, this.zLevel).endVertex();
+        worldrenderer.pos(x + width, y, this.zLevel).endVertex();
+        worldrenderer.pos(x + 0F, y, this.zLevel).endVertex();
         tessellator.draw();
         GlStateManager.enableTexture2D();
     }

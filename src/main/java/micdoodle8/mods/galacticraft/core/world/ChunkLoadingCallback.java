@@ -10,13 +10,11 @@ package micdoodle8.mods.galacticraft.core.world;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
+import java.nio.file.Files;
+import java.util.*;
 import java.util.Map.Entry;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -25,7 +23,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldServer;
 
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
@@ -33,14 +30,13 @@ import net.minecraftforge.common.ForgeChunkManager.LoadingCallback;
 import net.minecraftforge.common.ForgeChunkManager.Ticket;
 import net.minecraftforge.common.config.Configuration;
 
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.GCLog;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 
 public class ChunkLoadingCallback implements LoadingCallback
 {
-    private static HashMap<String, HashMap<Integer, HashSet<BlockPos>>> chunkLoaderList = new HashMap<>();
-
+    private static final Map<String, Map<Integer, Set<BlockPos>>> chunkLoaderList = new HashMap<>();
 
     private static boolean       loaded;
     private static boolean       configLoaded;
@@ -82,7 +78,7 @@ public class ChunkLoadingCallback implements LoadingCallback
             ChunkLoadingCallback.loadOnLogin = ChunkLoadingCallback.config.get("CHUNKLOADING", "LoadOnLogin", true, "If you don't want each player's chunks to load when they log in, set to false.").getBoolean(true);
         } catch (final Exception e)
         {
-            GCLog.severe("Problem loading chunkloading config (\"core.conf\")");
+            GalacticraftCore.logger.error("Problem loading chunkloading config (\"core.conf\")");
         } finally
         {
             if (ChunkLoadingCallback.config.hasChanged())
@@ -96,15 +92,8 @@ public class ChunkLoadingCallback implements LoadingCallback
 
     public static void addToList(World world, int x, int y, int z, String playerName)
     {
-        HashMap<Integer, HashSet<BlockPos>> dimensionMap = ChunkLoadingCallback.chunkLoaderList.get(playerName);
-
-        if (dimensionMap == null)
-        {
-            dimensionMap = new HashMap<>();
-            ChunkLoadingCallback.chunkLoaderList.put(playerName, dimensionMap);
-        }
-
-        HashSet<BlockPos> chunkLoaders = dimensionMap.get(world.provider.getDimension());
+        Map<Integer, Set<BlockPos>> dimensionMap = ChunkLoadingCallback.chunkLoaderList.computeIfAbsent(playerName, k -> new HashMap<>());
+        Set<BlockPos> chunkLoaders = dimensionMap.get(world.provider.getDimension());
 
         if (chunkLoaders == null)
         {
@@ -124,7 +113,7 @@ public class ChunkLoadingCallback implements LoadingCallback
         ForgeChunkManager.forceChunk(ticket, chunkPos);
     }
 
-    public static void save(WorldServer world)
+    public static void save()
     {
         if (!ChunkLoadingCallback.dirtyData)
         {
@@ -143,11 +132,11 @@ public class ChunkLoadingCallback implements LoadingCallback
                 {
                     if (!saveFile.createNewFile())
                     {
-                        GCLog.severe("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
+                        GalacticraftCore.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
                     }
                 } catch (IOException e)
                 {
-                    GCLog.severe("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
+                    GalacticraftCore.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
                     e.printStackTrace();
                 }
             }
@@ -167,12 +156,12 @@ public class ChunkLoadingCallback implements LoadingCallback
                 {
                     dataStream.writeInt(ChunkLoadingCallback.chunkLoaderList.size());
 
-                    for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet())
+                    for (Entry<String, Map<Integer, Set<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet())
                     {
                         dataStream.writeUTF(playerEntry.getKey());
                         dataStream.writeInt(playerEntry.getValue().size());
 
-                        for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet())
+                        for (Entry<Integer, Set<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet())
                         {
                             dataStream.writeInt(dimensionEntry.getKey());
                             dataStream.writeInt(dimensionEntry.getValue().size());
@@ -212,7 +201,7 @@ public class ChunkLoadingCallback implements LoadingCallback
             {
                 if (!saveDir.mkdirs())
                 {
-                    GCLog.severe("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
+                    GalacticraftCore.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
                 }
             }
 
@@ -222,7 +211,7 @@ public class ChunkLoadingCallback implements LoadingCallback
         return null;
     }
 
-    public static void load(WorldServer world)
+    public static void load()
     {
         if (ChunkLoadingCallback.loaded)
         {
@@ -241,7 +230,7 @@ public class ChunkLoadingCallback implements LoadingCallback
                 {
                     if (!saveDir.mkdirs())
                     {
-                        GCLog.severe("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
+                        GalacticraftCore.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
                     }
                 }
 
@@ -249,7 +238,7 @@ public class ChunkLoadingCallback implements LoadingCallback
 
                 if (saveFile.exists())
                 {
-                    dataStream = new DataInputStream(new FileInputStream(saveFile));
+                    dataStream = new DataInputStream(Files.newInputStream(saveFile.toPath()));
 
                     int playerCount = dataStream.readInt();
 
@@ -258,12 +247,12 @@ public class ChunkLoadingCallback implements LoadingCallback
                         String ownerName = dataStream.readUTF();
 
                         int mapSize = dataStream.readInt();
-                        HashMap<Integer, HashSet<BlockPos>> dimensionMap = new HashMap<>();
+                        Map<Integer, Set<BlockPos>> dimensionMap = new HashMap<>();
 
                         for (int i = 0; i < mapSize; i++)
                         {
                             int dimensionID = dataStream.readInt();
-                            HashSet<BlockPos> coords = new HashSet<>();
+                            Set<BlockPos> coords = new HashSet<>();
                             dimensionMap.put(dimensionID, coords);
                             int coordSetSize = dataStream.readInt();
 
@@ -301,11 +290,11 @@ public class ChunkLoadingCallback implements LoadingCallback
 
     public static void onPlayerLogin(EntityPlayer player)
     {
-        for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet())
+        for (Entry<String, Map<Integer, Set<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet())
         {
             if (PlayerUtil.getName(player).equals(playerEntry.getKey()))
             {
-                for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet())
+                for (Entry<Integer, Set<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet())
                 {
                     int dimID = dimensionEntry.getKey();
 

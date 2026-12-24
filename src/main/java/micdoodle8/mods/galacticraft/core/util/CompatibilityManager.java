@@ -15,8 +15,6 @@ import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
-//import cpw.mods.fml.common.Loader;
-//import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -35,30 +33,29 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
 
-@SuppressWarnings({"rawtypes", "unchecked"})
 public class CompatibilityManager
 {
-    public final static String modidIC2               = "ic2";
-    public final static String modidMekanism          = "mekanism";
-    public final static String modidBuildcraft        = "buildcraftcore";
-    public final static String modBCraftTransport     = "buildcrafttransport";
-    public final static String modBCraftEnergy        = "buildcraftenergy";
+    public static final String modidIC2               = "ic2";
+    public static final String modidMekanism          = "mekanism";
+    public static final String modidBuildcraft        = "buildcraftcore";
+    public static final String modBCraftTransport     = "buildcrafttransport";
+    public static final String modBCraftEnergy        = "buildcraftenergy";
     public static boolean      PlayerAPILoaded        = Loader.isModLoaded("PlayerAPI");
     public static boolean      RenderPlayerAPILoaded  = Loader.isModLoaded("RenderPlayerAPI");
     public static boolean      modJEILoaded           = Loader.isModLoaded("jei");
-    private static boolean     modIc2Loaded           = Loader.isModLoaded(modidIC2);
+    private static final boolean     modIc2Loaded           = Loader.isModLoaded(modidIC2);
     private static boolean     modICClassicLoaded;
     public static boolean      modBCraftLoaded        = Loader.isModLoaded(modidBuildcraft);
-    private static boolean     modBCraftEnergyLoaded  = Loader.isModLoaded(modBCraftEnergy);
+    private static final boolean     modBCraftEnergyLoaded  = Loader.isModLoaded(modBCraftEnergy);
     private static boolean     modBCraftTransportLoaded;
     private static boolean     modGTLoaded;
-    private static boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
-    private static boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
+    private static final boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
+    private static final boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
     private static boolean     modAetherIILoaded;
-    private static boolean     modAppEngLoaded        = Loader.isModLoaded("appliedenergistics2");
+    private static final boolean     modAppEngLoaded        = Loader.isModLoaded("appliedenergistics2");
     private static boolean     modPneumaticCraftLoaded;
-    private static boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
-    private static boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
+    private static final boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
+    private static final boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
     public static boolean      modAALoaded            = Loader.isModLoaded("actuallyadditions");
     private static boolean     spongeLoaded;
     private static boolean     modMatterOverdriveLoaded;
@@ -67,26 +64,26 @@ public class CompatibilityManager
     public static boolean      isTConstructLoaded     = Loader.isModLoaded("tconstruct");
     public static boolean      isWitcheryLoaded       = Loader.isModLoaded("witchery");
     public static boolean      isCubicChunksLoaded;
-    public static Class<?>     classGTOre             = null;
-    private static Method      spongeOverrideSet      = null;
-    private static Method      spongeOverrideGet      = null;
-    public static Class        classBCTransport;
-    public static Class        classBCTransportPipeTile;
-    public static Class        classBOPWorldType      = null;
-    public static Class        classBOPws             = null;
-    public static Class        classBOPwcm            = null;
-    public static Class        classIC2wrench         = null;
-    public static Class        classIC2wrenchElectric = null;
-    public static Class        classIC2tileEventLoad;
-    public static Class        classIC2tileEventUnload;
+    public static Class<?>     classGTOre;
+    private static Method      spongeOverrideSet;
+    private static Method      spongeOverrideGet;
+    public static Class<?>        classBCTransport;
+    public static Class<?>        classBCTransportPipeTile;
+    public static Class<?>        classBOPWorldType;
+    public static Class<?>        classBOPws;
+    public static Class<?>        classBOPwcm;
+    public static Class<?>        classIC2wrench;
+    public static Class<?>        classIC2wrenchElectric;
+    public static Class<?>        classIC2tileEventLoad;
+    public static Class<?>        classIC2tileEventUnload;
     public static Field        fieldIC2tickhandler;
     public static Field        fieldIC2networkManager;
-    public static Class        classIc2ClassicNetworkManager;
-    public static Class        classIC2cableType      = null;
-    public static Constructor  constructorIC2cableTE  = null;
+    public static Class<?>        classIc2ClassicNetworkManager;
+    public static Class<?>        classIC2cableType;
+    public static Constructor<?>  constructorIC2cableTE;
     private static Method      androidPlayerGet;
     private static Method      androidPlayerIsAndroid;
-    public static Class        classIc2ClassicTileCable;
+    public static Class<?>        classIc2ClassicTileCable;
 
     public static void checkForCompatibleMods()
     {
@@ -123,10 +120,10 @@ public class CompatibilityManager
                 classIC2wrenchElectric = tryClass("ic2.core.item.tool.ItemToolWrenchElectric");
                 classIC2tileEventLoad = tryClass("ic2.api.energy.event.EnergyTileLoadEvent");
                 classIC2tileEventUnload = tryClass("ic2.api.energy.event.EnergyTileUnloadEvent");
-                Class clazzIC2 = tryClass("ic2.core.IC2");
+                Class<?> clazzIC2 = tryClass("ic2.core.IC2");
                 fieldIC2networkManager = clazzIC2.getDeclaredField("network");
                 fieldIC2tickhandler = clazzIC2.getDeclaredField("tickHandler");
-                Class classIC2cable;
+                Class<?> classIC2cable;
                 try
                 {
                     classIC2cable = Class.forName("ic2.core.block.wiring.TileEntityCable");
@@ -227,7 +224,7 @@ public class CompatibilityManager
         {
             try
             {
-                Class clazz = Class.forName("org.spongepowered.common.interfaces.world.gen.IMixinChunkProviderServer");
+                Class<?> clazz = Class.forName("org.spongepowered.common.interfaces.world.gen.IMixinChunkProviderServer");
                 spongeOverrideSet = clazz.getMethod("setForceChunkRequests", boolean.class);
                 spongeOverrideGet = clazz.getMethod("getForceChunkRequests");
                 spongeLoaded = true;
@@ -235,7 +232,7 @@ public class CompatibilityManager
             {
                 try
                 {
-                    Class clazz = Class.forName("org.spongepowered.common.bridge.world.chunk.ChunkProviderServerBridge");
+                    Class<?> clazz = Class.forName("org.spongepowered.common.bridge.world.chunk.ChunkProviderServerBridge");
                     spongeOverrideSet = clazz.getMethod("bridge$setForceChunkRequests", boolean.class);
                     spongeOverrideGet = clazz.getMethod("bridge$getForceChunkRequests");
                     spongeLoaded = true;
@@ -406,32 +403,29 @@ public class CompatibilityManager
     {
         try
         {
-            Class clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
-            if (clazz != null)
+            Class<?> clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
+            Method registerMethod = null;
+            Method[] methodz        = clazz.getMethods();
+            for (Method m : methodz)
             {
-                Method   registerMethod = null;
-                Method[] methodz        = clazz.getMethods();
-                for (Method m : methodz)
+                if (m.getName().equals("registerMaterial"))
                 {
-                    if (m.getName().equals("registerMaterial"))
-                    {
-                        registerMethod = m;
-                        break;
-                    }
+                    registerMethod = m;
+                    break;
                 }
-                Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 3), "tile.gcBlockCore.decoblock1");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 4), "tile.gcBlockCore.decoblock2");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 9), "tile.gcBlockCore.copperBlock");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 10), "tile.gcBlockCore.tinBlock");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 11), "tile.gcBlockCore.aluminumBlock");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 12), "tile.gcBlockCore.meteorironBlock");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 3), "tile.moonBlock.moondirt");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 4), "tile.moonBlock.moonstone");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 5), "tile.moonBlock.moongrass");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 14), "tile.moonBlock.bricks");
-                GalacticraftCore.logger.info("Activating CodeChicken Microblocks compatibility.");
             }
+            Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 3), "tile.gcBlockCore.decoblock1");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 4), "tile.gcBlockCore.decoblock2");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 9), "tile.gcBlockCore.copperBlock");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 10), "tile.gcBlockCore.tinBlock");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 11), "tile.gcBlockCore.aluminumBlock");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 12), "tile.gcBlockCore.meteorironBlock");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 3), "tile.moonBlock.moondirt");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 4), "tile.moonBlock.moonstone");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 5), "tile.moonBlock.moongrass");
+            registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 14), "tile.moonBlock.bricks");
+            GalacticraftCore.logger.info("Activating CodeChicken Microblocks compatibility.");
         } catch (Exception e)
         {
         }

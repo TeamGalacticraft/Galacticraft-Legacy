@@ -11,6 +11,8 @@ import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
@@ -28,7 +30,6 @@ import micdoodle8.mods.galacticraft.planets.mars.entities.EntitySlimeling;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityCryogenicChamber;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityLaunchController;
 import micdoodle8.mods.galacticraft.planets.mars.util.MarsUtil;
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -42,7 +43,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class PacketSimpleMars extends PacketBase
 {
 
-    public static enum EnumSimplePacketMars
+    public enum EnumSimplePacketMars
     {
 
         // SERVER
@@ -56,18 +57,14 @@ public class PacketSimpleMars extends PacketBase
         C_OPEN_CUSTOM_GUI_TILE(Side.CLIENT, Integer.class, Integer.class, BlockPos.class),
         C_BEGIN_CRYOGENIC_SLEEP(Side.CLIENT, BlockPos.class);
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+        @Getter
+        private final Side targetSide;
+        private final Class<?>[] decodeAs;
 
-        private EnumSimplePacketMars(Side targetSide, Class<?>... decodeAs)
+        EnumSimplePacketMars(Side targetSide, Class<?>... decodeAs)
         {
             this.targetSide = targetSide;
             this.decodeAs = decodeAs;
-        }
-
-        public Side getTargetSide()
-        {
-            return this.targetSide;
         }
 
         public Class<?>[] getDecodeClasses()
@@ -95,7 +92,7 @@ public class PacketSimpleMars extends PacketBase
 
         if (packetType.getDecodeClasses().length != data.size())
         {
-            GalacticraftPlanets.logger.info("Mars Simple Packet found data length different than packet type: " + packetType.name());
+            GalacticraftPlanets.logger.info("Mars Simple Packet found data length different from packet type: " + packetType.name());
         }
 
         this.type = packetType;
@@ -133,18 +130,11 @@ public class PacketSimpleMars extends PacketBase
     @Override
     public void handleClientSide(EntityPlayer player)
     {
-        EntityPlayerSP playerBaseClient = null;
-
-        if (player instanceof EntityPlayerSP)
-        {
-            playerBaseClient = (EntityPlayerSP) player;
-        }
-
         switch (this.type)
         {
             case C_OPEN_CUSTOM_GUI:
-                int entityID = 0;
-                Entity entity = null;
+                int entityID;
+                Entity entity;
 
                 switch ((Integer) this.data.get(1))
                 {
@@ -152,7 +142,7 @@ public class PacketSimpleMars extends PacketBase
                         entityID = (Integer) this.data.get(2);
                         entity = player.world.getEntityByID(entityID);
 
-                        if (entity != null && entity instanceof EntitySlimeling)
+                        if (entity instanceof EntitySlimeling)
                         {
                             FMLClientHandler.instance().getClient().displayGuiScreen(new GuiSlimelingInventory(player, (EntitySlimeling) entity));
                         }
@@ -163,7 +153,7 @@ public class PacketSimpleMars extends PacketBase
                         entityID = (Integer) this.data.get(2);
                         entity = player.world.getEntityByID(entityID);
 
-                        if (entity != null && entity instanceof EntityCargoRocket)
+                        if (entity instanceof EntityCargoRocket)
                         {
                             FMLClientHandler.instance().getClient().displayGuiScreen(new GuiCargoRocket(player.inventory, (EntityCargoRocket) entity));
                         }
@@ -185,7 +175,7 @@ public class PacketSimpleMars extends PacketBase
                         pos = (BlockPos) this.data.get(2);
                         tile = player.world.getTileEntity(pos);
 
-                        if (tile != null && tile instanceof TileEntityLaunchController)
+                        if (tile instanceof TileEntityLaunchController)
                         {
                             FMLClientHandler.instance().getClient().displayGuiScreen(new GuiLaunchControllerAdvanced(player.inventory, (TileEntityLaunchController) tile));
                         }

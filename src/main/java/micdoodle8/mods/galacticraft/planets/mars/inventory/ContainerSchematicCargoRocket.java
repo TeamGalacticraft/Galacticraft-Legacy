@@ -151,7 +151,7 @@ public class ContainerSchematicCargoRocket extends Container
                     Slot testSlot = this.inventorySlots.get(i);
                     if (!testSlot.getHasStack() && testSlot.isItemValid(var2))
                     {
-                        if (!this.mergeOneItem(var4, i, i + 1, false))
+                        if (!this.mergeOneItem(var4, i, i + 1))
                         {
                             return ItemStack.EMPTY;
                         }
@@ -162,31 +162,31 @@ public class ContainerSchematicCargoRocket extends Container
 
                 if (!done)
                 {
-                    if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !((Slot) this.inventorySlots.get(14)).getHasStack())
+                    if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !this.inventorySlots.get(14).getHasStack())
                     {
-                        if (!this.mergeOneItem(var4, 14, 15, false))
+                        if (!this.mergeOneItem(var4, 14, 15))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !((Slot) this.inventorySlots.get(15)).getHasStack())
+                    } else if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !this.inventorySlots.get(15).getHasStack())
                     {
-                        if (!this.mergeOneItem(var4, 15, 16, false))
+                        if (!this.mergeOneItem(var4, 15, 16))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !((Slot) this.inventorySlots.get(16)).getHasStack())
+                    } else if (var2.getItem() == Item.getItemFromBlock(Blocks.CHEST) && !this.inventorySlots.get(16).getHasStack())
                     {
-                        if (!this.mergeOneItem(var4, 16, 17, false))
+                        if (!this.mergeOneItem(var4, 16, 17))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (par1 >= 17 && par1 < 44)
+                    } else if (par1 < 44)
                     {
                         if (!this.mergeItemStack(var4, 44, 53, false))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (par1 >= 44 && par1 < 53)
+                    } else if (par1 < 53)
                     {
                         if (!this.mergeItemStack(var4, 17, 44, false))
                         {
@@ -218,7 +218,7 @@ public class ContainerSchematicCargoRocket extends Container
         return var2;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (!par1ItemStack.isEmpty())

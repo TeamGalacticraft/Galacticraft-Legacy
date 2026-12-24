@@ -33,14 +33,14 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
 
     public GuiSchematicInput(InventoryPlayer par1InventoryPlayer, BlockPos pos)
     {
-        super(new ContainerSchematic(par1InventoryPlayer, pos), pos);
+        super(new ContainerSchematic(par1InventoryPlayer), pos);
     }
 
     @Override
     public void initGui()
     {
         super.initGui();
-        List<String> schematicSlotDesc = new ArrayList<String>();
+        List<String> schematicSlotDesc = new ArrayList<>();
         GuiButton nextButton;
         schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.0"));
         schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.1"));
@@ -67,7 +67,7 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
                     SchematicRegistry.flipToNextPage(this, this.pageIndex);
                     break;
                 case 2:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                     {}));
                     break;
             }

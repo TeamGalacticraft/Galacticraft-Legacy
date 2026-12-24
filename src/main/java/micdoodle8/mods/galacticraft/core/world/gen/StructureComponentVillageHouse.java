@@ -28,17 +28,17 @@ public class StructureComponentVillageHouse extends StructureComponentVillage
     {
     }
 
-    public StructureComponentVillageHouse(StructureComponentVillageStartPiece par1ComponentVillageStartPiece, int par2, Random par3Random, StructureBoundingBox par4StructureBoundingBox, EnumFacing par5)
+    public StructureComponentVillageHouse(StructureComponentVillageStartPiece par1ComponentVillageStartPiece, int par2, StructureBoundingBox par4StructureBoundingBox, EnumFacing par5)
     {
         super(par1ComponentVillageStartPiece, par2);
         this.setCoordBaseMode(par5);
         this.boundingBox = par4StructureBoundingBox;
     }
 
-    public static StructureComponentVillageHouse func_74921_a(StructureComponentVillageStartPiece par0ComponentVillageStartPiece, List<StructureComponent> par1List, Random par2Random, int par3, int par4, int par5, EnumFacing par6, int par7)
+    public static StructureComponentVillageHouse func_74921_a(StructureComponentVillageStartPiece par0ComponentVillageStartPiece, List<StructureComponent> par1List, int par3, int par4, int par5, EnumFacing par6, int par7)
     {
         final StructureBoundingBox var8 = StructureBoundingBox.getComponentToAddBoundingBox(par3, par4, par5, 0, 0, 0, 17, 9, 17, par6);
-        return StructureComponent.findIntersecting(par1List, var8) == null ? new StructureComponentVillageHouse(par0ComponentVillageStartPiece, par7, par2Random, var8, par6) : null;
+        return StructureComponent.findIntersecting(par1List, var8) == null ? new StructureComponentVillageHouse(par0ComponentVillageStartPiece, par7, var8, par6) : null;
     }
 
     @Override
@@ -104,7 +104,7 @@ public class StructureComponentVillageHouse extends StructureComponentVillage
             }
         }
 
-        int yLevel = 0;
+        int yLevel;
 
         for (yLevel = -8; yLevel < 4; yLevel++)
         {

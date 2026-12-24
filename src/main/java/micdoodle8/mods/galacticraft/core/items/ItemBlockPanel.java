@@ -17,11 +17,10 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPanelLighting;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 
-public class ItemBlockPanel extends ItemBlockDesc implements GCRarity
+public class ItemBlockPanel extends ItemBlockDesc
 {
 
     public ItemBlockPanel(Block block)
@@ -40,8 +39,6 @@ public class ItemBlockPanel extends ItemBlockDesc implements GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        String name = "";
-
         int meta = par1ItemStack.getItemDamage();
         if (meta >= BlockPanelLighting.PANELTYPES_LENGTH)
         {

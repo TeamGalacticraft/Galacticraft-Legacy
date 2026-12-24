@@ -26,13 +26,13 @@ public class NetworkRenderer
 
     public static void renderNetworks(World world, float partialTicks)
     {
-        List<TileEntityBeamOutput> nodes = new ArrayList<TileEntityBeamOutput>();
+        List<TileEntityBeamOutput> nodes = new ArrayList<>();
 
-        for (Object o : new ArrayList<TileEntity>(world.loadedTileEntityList))
+        for (TileEntity tileEntity : world.loadedTileEntityList)
         {
-            if (o instanceof TileEntityBeamOutput)
+            if (tileEntity instanceof TileEntityBeamOutput)
             {
-                nodes.add((TileEntityBeamOutput) o);
+                nodes.add((TileEntityBeamOutput) tileEntity);
             }
         }
 

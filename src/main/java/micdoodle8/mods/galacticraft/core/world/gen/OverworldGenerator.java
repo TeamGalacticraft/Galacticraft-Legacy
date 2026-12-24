@@ -62,8 +62,8 @@ public class OverworldGenerator implements IWorldGenerator
         double var9 = par3 + 8 - MathHelper.sin(var6) * this.amountPerVein / 8.0F;
         double var11 = par5 + 8 + MathHelper.cos(var6) * this.amountPerVein / 8.0F;
         double var13 = par5 + 8 - MathHelper.cos(var6) * this.amountPerVein / 8.0F;
-        double var15 = par4 + par2Random.nextInt(3) - 2;
-        double var17 = par4 + par2Random.nextInt(3) - 2;
+        double var15 = par4 + par2Random.nextInt(3) - 2d;
+        double var17 = par4 + par2Random.nextInt(3) - 2d;
 
         for (int var19 = 0; var19 <= this.amountPerVein; ++var19)
         {

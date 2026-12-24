@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.energy.tile;
 import buildcraft.api.mj.IMjConnector;
 import buildcraft.api.mj.IMjReceiver;
 import buildcraft.api.mj.MjAPI;
-import ic2.api.energy.tile.IEnergyAcceptor;
 import ic2.api.energy.tile.IEnergyEmitter;
 import ic2.api.energy.tile.IEnergySink;
 import ic2.api.energy.tile.IEnergyTile;
@@ -51,13 +50,12 @@ import net.minecraftforge.items.CapabilityItemHandler;
     @Interface(iface = "mekanism.api.energy.IStrictEnergyOutputter", modid = CompatibilityManager.modidMekanism),
     @Interface(iface = "mekanism.api.energy.IStrictEnergyAcceptor", modid = CompatibilityManager.modidMekanism)
 })
-public abstract class TileBaseUniversalElectrical extends EnergyStorageTile implements IEnergySink, IEnergyAcceptor, IMjReceiver, IStrictEnergyOutputter, IStrictEnergyAcceptor
+public abstract class TileBaseUniversalElectrical extends EnergyStorageTile implements IEnergySink, IMjReceiver, IStrictEnergyOutputter, IStrictEnergyAcceptor
 {
 
     protected boolean isAddedToEnergyNet;
-    protected Object powerHandlerBC;
 
-    private float IC2surplusInGJ = 0F;
+    private float IC2surplusInGJ;
 
     public TileBaseUniversalElectrical(String tileName)
     {
@@ -277,7 +275,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
             if (this.IC2surplusInGJ < 0.001F)
             {
                 this.IC2surplusInGJ = 0F;
-                return Math.ceil((this.storage.receiveEnergyGC(Integer.MAX_VALUE, true)) / EnergyConfigHandler.IC2_RATIO);
+                return Math.ceil(this.storage.receiveEnergyGC(Integer.MAX_VALUE, true) / EnergyConfigHandler.IC2_RATIO);
             }
 
             float received = this.storage.receiveEnergyGC(this.IC2surplusInGJ, true);
@@ -301,7 +299,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
         if (!EnergyConfigHandler.disableIC2Input && (direction == null || this.getElectricalInputDirections().contains(direction.getOpposite())))
         {
             float convertedEnergy = (float) amount * EnergyConfigHandler.IC2_RATIO;
-            int tierFromIC2 = ((int) voltage > 120) ? (((int) voltage > 256) ? 4 : 2) : 1;
+            int tierFromIC2 = (int) voltage > 120 ? (int) voltage > 256 ? 4 : 2 : 1;
             float receive = this.receiveElectricity(direction == null ? null : direction.getOpposite(), convertedEnergy, tierFromIC2, true);
 
             if (convertedEnergy > receive)
@@ -524,7 +522,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing)
     {
-        if (capability == CapabilityEnergy.ENERGY || (EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR)))
+        if (capability == CapabilityEnergy.ENERGY || EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR))
         {
             return this.getElectricalInputDirections().contains(facing);
         }
@@ -534,7 +532,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
     @Override
     public <T> T getCapability(Capability<T> capability, EnumFacing facing)
     {
-        if (capability == CapabilityEnergy.ENERGY || (EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR)))
+        if (capability == CapabilityEnergy.ENERGY || EnergyConfigHandler.isBuildcraftLoaded() && (capability == MjAPI.CAP_RECEIVER || capability == MjAPI.CAP_CONNECTOR))
         {
             return this.getElectricalInputDirections().contains(facing) ? (T) new ForgeReceiver(this) : null;
         }
@@ -545,7 +543,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
     private static class ForgeReceiver implements net.minecraftforge.energy.IEnergyStorage, IMjReceiver
     {
 
-        private TileBaseUniversalElectrical tile;
+        private final TileBaseUniversalElectrical tile;
 
         public ForgeReceiver(TileBaseUniversalElectrical tileElectrical)
         {
@@ -558,7 +556,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
             if (EnergyConfigHandler.disableFEInput)
                 return 0;
 
-            return MathHelper.floor(tile.receiveElectricity(null, maxReceive * EnergyConfigHandler.RF_RATIO, 1, !simulate) / EnergyConfigHandler.RF_RATIO);
+            return MathHelper.floor(this.tile.receiveElectricity(null, maxReceive * EnergyConfigHandler.RF_RATIO, 1, !simulate) / EnergyConfigHandler.RF_RATIO);
         }
 
         @Override
@@ -573,7 +571,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
             if (EnergyConfigHandler.disableFEInput)
                 return 0;
 
-            return MathHelper.floor(tile.getEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
+            return MathHelper.floor(this.tile.getEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
         }
 
         @Override
@@ -582,7 +580,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
             if (EnergyConfigHandler.disableFEInput)
                 return 0;
 
-            return MathHelper.floor(tile.getMaxEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
+            return MathHelper.floor(this.tile.getMaxEnergyStoredGC() / EnergyConfigHandler.RF_RATIO);
         }
 
         @Override
@@ -608,14 +606,14 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
         @Method(modid = CompatibilityManager.modBCraftEnergy)
         public long getPowerRequested()
         {
-            return tile.getPowerRequested();
+            return this.tile.getPowerRequested();
         }
 
         @Override
         @Method(modid = CompatibilityManager.modBCraftEnergy)
         public long receivePower(long microJoules, boolean simulate)
         {
-            return tile.receivePower(microJoules, simulate);
+            return this.tile.receivePower(microJoules, simulate);
         }
     }
 }

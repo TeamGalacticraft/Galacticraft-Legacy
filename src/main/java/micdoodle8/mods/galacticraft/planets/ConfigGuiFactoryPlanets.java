@@ -39,12 +39,13 @@ public class ConfigGuiFactoryPlanets implements IModGuiFactory
         return null;
     }
 
-    public GuiScreen createConfigGui(GuiScreen arg0)
+    @Override
+    public GuiScreen createConfigGui(GuiScreen screen)
     {
-        // TODO Forge 2282 addition!
-        return new PlanetsConfigGUI(arg0);
+        return new PlanetsConfigGUI(screen);
     }
 
+    @Override
     public boolean hasConfigGui()
     {
         return true;

@@ -28,6 +28,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -44,8 +45,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     private static final float MINH = 0.3F;
     private static final float MAX = 0.62F;
     private static final float MAXH = 0.7F;
-    protected static final AxisAlignedBB[] BOUNDING_BOXES = new AxisAlignedBB[]
-    {
+    protected static final AxisAlignedBB[] BOUNDING_BOXES = {
 
             new AxisAlignedBB(MIN, MIN, MIN, MAX, MAX, MAX), // No connection
                                                              // 0000000
@@ -392,6 +392,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
 
         ALUMINUM_WIRE(0, "alu_wire"), ALUMINUM_WIRE_HEAVY(1, "alu_wire_heavy"), ALUMINUM_WIRE_SWITCHED(2, "alu_wire_switch"), ALUMINUM_WIRE_SWITCHED_HEAVY(3, "alu_wire_switch_heavy");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -401,12 +402,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumWireType[] values = values();
+        private static final EnumWireType[] values = values();
 
         public static EnumWireType byMetadata(int meta)
         {
@@ -440,38 +436,38 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     {
         int i = 0;
 
-        if (state.getValue(NORTH).booleanValue())
+        if (state.getValue(NORTH))
         {
             i |= 1 << EnumFacing.NORTH.getHorizontalIndex();
         }
 
-        if (state.getValue(EAST).booleanValue())
+        if (state.getValue(EAST))
         {
             i |= 1 << EnumFacing.EAST.getHorizontalIndex();
         }
 
-        if (state.getValue(SOUTH).booleanValue())
+        if (state.getValue(SOUTH))
         {
             i |= 1 << EnumFacing.SOUTH.getHorizontalIndex();
         }
 
-        if (state.getValue(WEST).booleanValue())
+        if (state.getValue(WEST))
         {
             i |= 1 << EnumFacing.WEST.getHorizontalIndex();
         }
 
-        if (state.getValue(DOWN).booleanValue())
+        if (state.getValue(DOWN))
         {
             i |= 1 << 4;
         }
 
-        if (state.getValue(UP).booleanValue())
+        if (state.getValue(UP))
         {
             i |= 1 << 5;
         }
 
         // Is heavy:
-        if (((EnumWireType) state.getValue(WIRE_TYPE)).ordinal() % 2 == 1)
+        if (state.getValue(WIRE_TYPE).ordinal() % 2 == 1)
         {
             i |= 1 << 6;
         }
@@ -506,7 +502,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
 
     @Override
@@ -576,7 +572,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumWireType) state.getValue(WIRE_TYPE)).getMeta();
+        return state.getValue(WIRE_TYPE).getMeta();
     }
 
     @Override

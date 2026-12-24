@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 public class ContainerOxygenSealer extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerOxygenSealer(InventoryPlayer par1InventoryPlayer, TileEntityOxygenSealer sealer)
     {

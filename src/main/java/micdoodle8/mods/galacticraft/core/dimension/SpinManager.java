@@ -7,10 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDynamicLiquid;
@@ -44,18 +41,15 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 
-import com.google.common.collect.Lists;
-
 public class SpinManager
 {
-
     private static final float GFORCE = 9.81F / 400F; // gravity in metres per
                                                       // tick squared
     public boolean doSpinning = true;
-    public float angularVelocityRadians = 0F;
+    public float angularVelocityRadians;
     public float skyAngularVelocity = this.angularVelocityRadians * Constants.RADIANS_TO_DEGREES;
-    public float angularVelocityTarget = 0F;
-    public float angularVelocityAccel = 0F;
+    public float angularVelocityTarget;
+    public float angularVelocityAccel;
     public double spinCentreX;
     public double spinCentreZ;
     private float momentOfInertia;
@@ -70,24 +64,22 @@ public class SpinManager
 
     private OrbitSpinSaveData savefile;
 
-    private LinkedList<BlockPos> thrustersPlus = Lists.newLinkedList();
-    private LinkedList<BlockPos> thrustersMinus = Lists.newLinkedList();
+    private final List<BlockPos> thrustersPlus = new LinkedList<>();
+    private final List<BlockPos> thrustersMinus = new LinkedList<>();
     private BlockPos oneSSBlock;
-    // private HashSet<BlockPos> stationBlocks = new HashSet<>();
 
-    private HashSet<BlockVec3> checked = new HashSet<BlockVec3>();
+    private final Set<BlockVec3> checked = new HashSet<>();
 
-    private float artificialG;
     // Used to make continuous particles + thrust sounds at the spin thrusters
     // in this dimension
     // If false, make particles + sounds occasionally in small bursts, just for
     // fun (micro attitude changes)
     // see: BlockSpinThruster.randomDisplayTick()
-    public boolean thrustersFiring = false;
+    public boolean thrustersFiring;
     private boolean dataNotLoaded = true;
-    private List<Entity> loadedEntities = Lists.newLinkedList();
+    private final List<Entity> loadedEntities = new LinkedList<>();
 
-    private WorldProviderSpaceStation worldProvider;
+    private final WorldProviderSpaceStation worldProvider;
     private boolean clientSide = true;
 
     public SpinManager(WorldProviderSpaceStation provider)
@@ -149,7 +141,7 @@ public class SpinManager
         {
             if (ConfigManagerCore.enableDebug)
             {
-                GalacticraftCore.logger.info("Clientside update to spin centre: " + x + "," + z);
+                GalacticraftCore.logger.info("Clientside update to spin center: " + x + "," + z);
             }
         }
     }
@@ -177,7 +169,7 @@ public class SpinManager
 
     /**
      * This will check all blocks which are in contact with each other to find
-     * the shape of the spacestation. It also finds the centre of mass (to
+     * the shape of the spacestation. It also finds the center of mass (to
      * rotate around) and the moment of inertia (how easy/hard this is to
      * rotate). <p> If placingThruster is true, it will return false if the
      * thruster (at baseBlock) is not in contact with the "existing"
@@ -204,9 +196,9 @@ public class SpinManager
         }
 
         // Find contiguous blocks using an algorithm like the oxygen sealer one
-        List<BlockVec3> currentLayer = new LinkedList<BlockVec3>();
-        List<BlockVec3> nextLayer = new LinkedList<BlockVec3>();
-        final List<BlockPos> foundThrusters = new LinkedList<BlockPos>();
+        List<BlockVec3> currentLayer = new LinkedList<>();
+        List<BlockVec3> nextLayer = new LinkedList<>();
+        final List<BlockPos> foundThrusters = new LinkedList<>();
 
         this.checked.clear();
         currentLayer.add(new BlockVec3(this.oneSSBlock));
@@ -230,7 +222,7 @@ public class SpinManager
         float thismassCentreZ = 0.1F * thisssBoundsMaxZ;
         float thismoment = 0F;
 
-        while (currentLayer.size() > 0)
+        while (!currentLayer.isEmpty())
         {
             int bits;
             for (BlockVec3 vec : currentLayer)
@@ -263,7 +255,7 @@ public class SpinManager
 
                 for (int side = 0; side < 6; side++)
                 {
-                    if ((bits & (1 << side)) == 1)
+                    if ((bits & 1 << side) == 1)
                     {
                         continue;
                     }
@@ -278,7 +270,7 @@ public class SpinManager
                             continue;
                         }
                         Block b = state.getBlock();
-                        if (b != null && !b.isAir(state, this.worldProvider.world, sideVec.toBlockPos()) && !(b instanceof BlockDynamicLiquid))
+                        if (!b.isAir(state, this.worldProvider.world, sideVec.toBlockPos()) && !(b instanceof BlockDynamicLiquid))
                         {
                             nextLayer.add(sideVec);
                             if (bStart.isAir(bsStart, this.worldProvider.world, this.oneSSBlock))
@@ -287,7 +279,7 @@ public class SpinManager
                                 bStart = b;
                             }
                             float m = 1.0F;
-                            // Liquids have a mass of 1, stone, metal blocks etc
+                            // Liquids have a mass of 1, stone, metal blocks etc.
                             // will be heavier
                             if (!(b instanceof BlockLiquid))
                             {
@@ -328,12 +320,12 @@ public class SpinManager
             }
 
             currentLayer = nextLayer;
-            nextLayer = new LinkedList<BlockVec3>();
+            nextLayer = new LinkedList<>();
         }
 
         if (placingThruster && !this.checked.contains(new BlockVec3(baseBlock)))
         {
-            if (foundThrusters.size() > 0)
+            if (!foundThrusters.isEmpty())
             {
                 // The thruster was not placed on the existing contiguous space
                 // station: it must be.
@@ -379,7 +371,7 @@ public class SpinManager
             }
         }
 
-        // Calculate centre of mass
+        // Calculate center of mass
         float mass = thismass;
 
         this.massCentreX = thismassCentreX / thismass + 0.5F;
@@ -402,7 +394,6 @@ public class SpinManager
         thismoment -= this.massCentreZ * this.massCentreZ * mass;
         this.momentOfInertia = thismoment;
 
-        // TODO
         // TODO defy gravity
         // TODO break blocks which are outside SS (not in checked)
         // TODO prevent spin if there is a huge number of blocks outside SS
@@ -410,19 +401,19 @@ public class SpinManager
         GalacticraftCore.logger.debug("MoI = " + this.momentOfInertia + " CoMx = " + this.massCentreX + " CoMz = " + this.massCentreZ);
 
         // Send packets to clients in this dimension
-        List<Object> objList = new ArrayList<Object>();
-        objList.add(Double.valueOf(this.spinCentreX));
-        objList.add(Double.valueOf(this.spinCentreZ));
+        List<Object> objList = new ArrayList<>();
+        objList.add(this.spinCentreX);
+        objList.add(this.spinCentreZ);
         GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCCoreUtil.getDimensionID(this.worldProvider), objList),
             GCCoreUtil.getDimensionID(this.worldProvider));
 
-        objList = new ArrayList<Object>();
-        objList.add(Integer.valueOf(this.ssBoundsMinX));
-        objList.add(Integer.valueOf(this.ssBoundsMaxX));
-        objList.add(Integer.valueOf(this.ssBoundsMinY));
-        objList.add(Integer.valueOf(this.ssBoundsMaxY));
-        objList.add(Integer.valueOf(this.ssBoundsMinZ));
-        objList.add(Integer.valueOf(this.ssBoundsMaxZ));
+        objList = new ArrayList<>();
+        objList.add(this.ssBoundsMinX);
+        objList.add(this.ssBoundsMaxX);
+        objList.add(this.ssBoundsMinY);
+        objList.add(this.ssBoundsMaxY);
+        objList.add(this.ssBoundsMinZ);
+        objList.add(this.ssBoundsMaxZ);
         GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCCoreUtil.getDimensionID(this.worldProvider), objList),
             GCCoreUtil.getDimensionID(this.worldProvider));
 
@@ -556,9 +547,9 @@ public class SpinManager
                 {
                     this.writeToNBT(this.savefile.datacompound);
                     this.savefile.markDirty();
-                    List<Object> objList = new ArrayList<Object>();
-                    objList.add(Float.valueOf(this.angularVelocityRadians));
-                    objList.add(Boolean.valueOf(this.thrustersFiring));
+                    List<Object> objList = new ArrayList<>();
+                    objList.add(this.angularVelocityRadians);
+                    objList.add(this.thrustersFiring);
                     GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCCoreUtil.getDimensionID(this.worldProvider), objList),
                         GCCoreUtil.getDimensionID(this.worldProvider));
                 }
@@ -703,11 +694,11 @@ public class SpinManager
             // appropriately
             // First check that there are no existing collisions where the
             // player is now (TODO: bounce the player away)
-            if (p.world.getCollisionBoxes(p, p.getEntityBoundingBox()).size() == 0)
+            if (p.world.getCollisionBoxes(p, p.getEntityBoundingBox()).isEmpty())
             {
                 // Now check for collisions in the new direction and if there
                 // are some, try reducing the movement
-                int collisions = 0;
+                int collisions;
                 do
                 {
                     List<AxisAlignedBB> list = p.world.getCollisionBoxes(p, p.getEntityBoundingBox().expand(offsetX, 0.0D, offsetZ));
@@ -716,8 +707,8 @@ public class SpinManager
                     {
                         if (!doCentrifugal)
                         {
-                            p.motionX += -offsetX;
-                            p.motionZ += -offsetZ;
+                            p.motionX -= offsetX;
+                            p.motionZ -= offsetZ;
                         }
                         offsetX /= 2D;
                         offsetZ /= 2D;
@@ -759,7 +750,7 @@ public class SpinManager
     @SideOnly(Side.CLIENT)
     public void applyCentrifugalForce(EntityPlayerSP p)
     {
-        int quadrant = 0;
+        int quadrant;
         double xd = p.posX - this.spinCentreX;
         double zd = p.posZ - this.spinCentreZ;
         double accel = Math.sqrt(xd * xd + zd * zd) * this.angularVelocityRadians * this.angularVelocityRadians * 4D;
@@ -807,7 +798,7 @@ public class SpinManager
      */
     public void sendPackets(EntityPlayerMP player)
     {
-        List<Object> objList = new ArrayList<Object>();
+        List<Object> objList = new ArrayList<>();
         objList.add(this.angularVelocityRadians);
         objList.add(this.thrustersFiring);
         if (player == null)
@@ -870,14 +861,8 @@ public class SpinManager
         this.angularVelocityAccel = nbt.getFloat("omegaAcc");
 
         NBTTagCompound oneBlock = (NBTTagCompound) nbt.getTag("oneBlock");
-        if (oneBlock != null)
-        {
-//            this.oneSSBlock = BlockVec3.readFromNBT(oneBlock);
-            this.oneSSBlock = new BlockPos(oneBlock.getInteger("x"), oneBlock.getInteger("y"), oneBlock.getInteger("z"));
-        } else
-        {
-            this.oneSSBlock = null;
-        }
+        //            this.oneSSBlock = BlockVec3.readFromNBT(oneBlock);
+        this.oneSSBlock = new BlockPos(oneBlock.getInteger("x"), oneBlock.getInteger("y"), oneBlock.getInteger("z"));
 
         // A lot of the data can be refreshed by refresh
         this.refresh(this.oneSSBlock, false);

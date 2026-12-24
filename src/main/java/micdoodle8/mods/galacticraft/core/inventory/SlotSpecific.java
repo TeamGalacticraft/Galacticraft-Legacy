@@ -31,8 +31,8 @@ public class SlotSpecific extends Slot
     public ItemStack[] validItemStacks = new ItemStack[0];
     public Class<?>[] validClasses = new Class[0];
 
-    public boolean isInverted = false;
-    public boolean isMetadataSensitive = false;
+    public boolean isInverted;
+    public boolean isMetadataSensitive;
 
     public SlotSpecific(IInventory inventory, int par3, int par4, int par5, ItemStack... itemStacks)
     {
@@ -52,20 +52,20 @@ public class SlotSpecific extends Slot
                 {
                     ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
                     existing.add(cofh.redstoneflux.api.IEnergyContainerItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
+                    validClasses = existing.toArray(new Class[0]);
                 }
                 if (EnergyConfigHandler.isIndustrialCraft2Loaded())
                 {
                     ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
                     existing.add(ic2.api.item.IElectricItem.class);
                     existing.add(ic2.api.item.ISpecialElectricItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
+                    validClasses = existing.toArray(new Class[0]);
                 }
                 if (EnergyConfigHandler.isMekanismLoaded())
                 {
                     ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
                     existing.add(mekanism.api.energy.IEnergizedItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
+                    validClasses = existing.toArray(new Class[0]);
                 }
             } catch (Exception e)
             {

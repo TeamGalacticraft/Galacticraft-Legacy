@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.recipe;
 
-import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 
 import net.minecraft.inventory.IInventory;
@@ -20,10 +20,10 @@ import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 public class NasaWorkbenchRecipe implements INasaWorkbenchRecipe
 {
 
-    private ItemStack output;
-    private HashMap<Integer, ItemStack> input;
+    private final ItemStack output;
+    private final Map<Integer, ItemStack> input;
 
-    public NasaWorkbenchRecipe(ItemStack output, HashMap<Integer, ItemStack> input)
+    public NasaWorkbenchRecipe(ItemStack output, Map<Integer, ItemStack> input)
     {
         this.output = output;
         this.input = input;
@@ -76,7 +76,7 @@ public class NasaWorkbenchRecipe implements INasaWorkbenchRecipe
     }
 
     @Override
-    public HashMap<Integer, ItemStack> getRecipeInput()
+    public Map<Integer, ItemStack> getRecipeInput()
     {
         return this.input;
     }

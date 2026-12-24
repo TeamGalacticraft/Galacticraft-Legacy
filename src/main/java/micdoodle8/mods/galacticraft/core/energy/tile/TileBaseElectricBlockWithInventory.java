@@ -8,11 +8,10 @@
 package micdoodle8.mods.galacticraft.core.energy.tile;
 
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 
-public abstract class TileBaseElectricBlockWithInventory extends TileBaseElectricBlock implements ISidedInventory, IInventoryDefaults
+public abstract class TileBaseElectricBlockWithInventory extends TileBaseElectricBlock implements IInventoryDefaults
 {
 
     public TileBaseElectricBlockWithInventory(String tileName)

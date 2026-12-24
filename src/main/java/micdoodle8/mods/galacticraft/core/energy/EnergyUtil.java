@@ -62,37 +62,37 @@ import mekanism.api.gas.ITubeConnection;
 public class EnergyUtil
 {
 
-    private static boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded();
-    private static boolean isRFLoaded = EnergyConfigHandler.isRFAPILoaded();
-    private static boolean isRF1Loaded = EnergyConfigHandler.isRFAPIv1Loaded();
-    private static boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded();
-    private static boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded();
-    private static boolean isIC2ClassicLoaded = CompatibilityManager.isIc2ClassicLoaded();
-    private static boolean isIC2TileLoaded = false;
-    private static boolean isBCReallyLoaded = EnergyConfigHandler.isBuildcraftLoaded();
+    private static final boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded();
+    private static final boolean isRFLoaded = EnergyConfigHandler.isRFAPILoaded();
+    private static final boolean isRF1Loaded = EnergyConfigHandler.isRFAPIv1Loaded();
+    private static final boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded();
+    private static final boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded();
+    private static final boolean isIC2ClassicLoaded = CompatibilityManager.isIc2ClassicLoaded();
+    private static boolean isIC2TileLoaded;
+    private static final boolean isBCReallyLoaded = EnergyConfigHandler.isBuildcraftLoaded();
 
-    public static boolean voltageParameterIC2 = false;
-    public static Method demandedEnergyIC2 = null;
-    public static Method injectEnergyIC2 = null;
-    public static Method offeredEnergyIC2 = null;
-    public static Method drawEnergyIC2 = null;
-    public static Class<?> clazzIC2EnergyTile = null;
-    public static Class<?> clazzIC2Cable = null;
-    public static Class<?> clazzMekCable = null;
-    public static Class<?> clazzEnderIOCable = null;
-    public static Class<?> clazzMFRRednetEnergyCable = null;
-    public static Class<?> clazzRailcraftEngine = null;
-    private static Class<?> clazzPipeTile = null;
-    private static Class<?> clazzPipeWood = null;
+    public static boolean voltageParameterIC2;
+    public static Method demandedEnergyIC2;
+    public static Method injectEnergyIC2;
+    public static Method offeredEnergyIC2;
+    public static Method drawEnergyIC2;
+    public static Class<?> clazzIC2EnergyTile;
+    public static Class<?> clazzIC2Cable;
+    public static Class<?> clazzMekCable;
+    public static Class<?> clazzEnderIOCable;
+    public static Class<?> clazzMFRRednetEnergyCable;
+    public static Class<?> clazzRailcraftEngine;
+    private static Class<?> clazzPipeTile;
+    private static Class<?> clazzPipeWood;
     public static boolean initialisedIC2Methods = EnergyUtil.initialiseIC2Methods();
-    private static Field fieldCableAcceptor = null;
-    public static Field fieldEnergyStorage = null;
-    public static Field fieldCableOutput = null;
-    private static Capability<IStrictEnergyAcceptor> mekCableAcceptor = null;
-    public static Capability<IStrictEnergyStorage> mekEnergyStorage = null;
-    public static Capability<IStrictEnergyOutputter> mekCableOutput = null;
-    public static Capability<ITubeConnection> mekTubeConnection = null;
-    public static Capability<IGasHandler> mekGasHandler = null;
+    private static Field fieldCableAcceptor;
+    public static Field fieldEnergyStorage;
+    public static Field fieldCableOutput;
+    private static Capability<IStrictEnergyAcceptor> mekCableAcceptor;
+    public static Capability<IStrictEnergyStorage> mekEnergyStorage;
+    public static Capability<IStrictEnergyOutputter> mekCableOutput;
+    public static Capability<ITubeConnection> mekTubeConnection;
+    public static Capability<IGasHandler> mekGasHandler;
     public static Class<?> mekCapabilities;
 
     public static TileEntity[] getAdjacentPowerConnections(TileEntity tile)
@@ -225,7 +225,7 @@ public class EnergyUtil
                 {
                     try
                     {
-                        Class clazz = tileEntity.getClass();
+                        Class<?> clazz = tileEntity.getClass();
                         if (clazz.getName().startsWith("ic2"))
                         {
                             // Special case: IC2's transformers don't seem to
@@ -309,9 +309,8 @@ public class EnergyUtil
      * @param conductor
      * @param connectedAcceptors
      * @param directions
-     * @throws Exception
      */
-    public static void setAdjacentPowerConnections(TileEntity conductor, List<Object> connectedAcceptors, List<EnumFacing> directions) throws Exception
+    public static void setAdjacentPowerConnections(TileEntity conductor, List<Object> connectedAcceptors, List<EnumFacing> directions)
     {
         final BlockVec3 thisVec = new BlockVec3(conductor);
         final World world = conductor.getWorld();
@@ -404,7 +403,7 @@ public class EnergyUtil
                 }
             }
 
-            if (!EnergyConfigHandler.disableRFOutput && (isRF2Loaded && tileEntity instanceof IEnergyReceiver) || (isRF1Loaded && tileEntity instanceof IEnergyHandler))
+            if (!EnergyConfigHandler.disableRFOutput && isRF2Loaded && tileEntity instanceof IEnergyReceiver || isRF1Loaded && tileEntity instanceof IEnergyHandler)
             {
                 if (clazzMFRRednetEnergyCable != null && clazzMFRRednetEnergyCable.isInstance(tileEntity))
                 {
@@ -434,7 +433,6 @@ public class EnergyUtil
                 }
             }
         }
-        return;
     }
 
     public static float otherModsEnergyTransfer(TileEntity tileAdj, EnumFacing inputAdj, float toSend, boolean simulate)
@@ -575,19 +573,16 @@ public class EnergyUtil
         {
             IMjPassiveProvider bcEmitter = getCapability(tileAdj, MjAPI.CAP_PASSIVE_PROVIDER, inputAdj);
             long toSendBC = (long) (toPull * EnergyConfigHandler.TO_BC_RATIO);
-            float sent = bcEmitter.extractPower(toSendBC, toSendBC, simulate) / EnergyConfigHandler.TO_BC_RATIO;
-            return sent;
+            return bcEmitter.extractPower(toSendBC, toSendBC, simulate) / EnergyConfigHandler.TO_BC_RATIO;
         } else if (isRF2Loaded && !EnergyConfigHandler.disableRFInput && tileAdj instanceof IEnergyProvider)
         {
-            float sent = ((IEnergyProvider) tileAdj).extractEnergy(inputAdj, (int) Math.floor(toPull * EnergyConfigHandler.TO_RF_RATIO), simulate) / EnergyConfigHandler.TO_RF_RATIO;
-            return sent;
+            return ((IEnergyProvider) tileAdj).extractEnergy(inputAdj, (int) Math.floor(toPull * EnergyConfigHandler.TO_RF_RATIO), simulate) / EnergyConfigHandler.TO_RF_RATIO;
         } else if (!EnergyConfigHandler.disableFEInput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj))
         {
             net.minecraftforge.energy.IEnergyStorage forgeEnergy = getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj);
             if (forgeEnergy != null && forgeEnergy.canExtract())
             {
-                float sent = forgeEnergy.extractEnergy((int) Math.floor(toPull * EnergyConfigHandler.TO_RF_RATIO), simulate) / EnergyConfigHandler.TO_RF_RATIO;
-                return sent;
+                return forgeEnergy.extractEnergy((int) Math.floor(toPull * EnergyConfigHandler.TO_RF_RATIO), simulate) / EnergyConfigHandler.TO_RF_RATIO;
             }
         }
 
@@ -625,7 +620,7 @@ public class EnergyUtil
             return ((IEnergyConnection) tileAdj).canConnectEnergy(inputAdj);
         } else if (hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj))
         {
-            return (getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj).canReceive());
+            return getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj).canReceive();
         }
 
         return false;
@@ -660,7 +655,7 @@ public class EnergyUtil
 
         if (hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, side))
         {
-            return (getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, side).canExtract());
+            return getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, side).canExtract();
         }
 
         return false;
@@ -668,7 +663,7 @@ public class EnergyUtil
 
     public static boolean initialiseIC2Methods()
     {
-        // Initialise a couple of non-IC2 classes
+        // Initialize a couple of non-IC2 classes
         try
         {
             clazzMekCable = Class.forName("mekanism.common.tile.transmitter.TileEntityUniversalCable");
@@ -802,8 +797,7 @@ public class EnergyUtil
         }
         if (EnergyConfigHandler.isMekanismLoaded())
         {
-            if (item instanceof IEnergizedItem)
-                return true;
+            return item instanceof IEnergizedItem;
         }
 
         return false;
@@ -895,12 +889,12 @@ public class EnergyUtil
 
     public static boolean hasCapability(ICapabilityProvider provider, Capability<?> capability, EnumFacing side)
     {
-        return (provider == null || capability == null) ? false : provider.hasCapability(capability, side);
+        return provider != null && capability != null && provider.hasCapability(capability, side);
     }
 
     public static <T> T getCapability(ICapabilityProvider provider, Capability<T> capability, EnumFacing side)
     {
-        return (provider == null || capability == null) ? null : provider.getCapability(capability, side);
+        return provider == null || capability == null ? null : provider.getCapability(capability, side);
     }
 
     public static void initialiseMekCapabilities()
@@ -910,27 +904,27 @@ public class EnergyUtil
             EnergyUtil.fieldCableAcceptor = mekCapabilities.getField("ENERGY_ACCEPTOR_CAPABILITY");
             if (EnergyUtil.fieldCableAcceptor != null)
             {
-                EnergyUtil.mekCableAcceptor = (Capability) fieldCableAcceptor.get(null);
+                EnergyUtil.mekCableAcceptor = (Capability<IStrictEnergyAcceptor>) fieldCableAcceptor.get(null);
             }
             EnergyUtil.fieldEnergyStorage = mekCapabilities.getField("ENERGY_STORAGE_CAPABILITY");
             if (EnergyUtil.fieldEnergyStorage != null)
             {
-                EnergyUtil.mekEnergyStorage = (Capability) fieldEnergyStorage.get(null);
+                EnergyUtil.mekEnergyStorage = (Capability<IStrictEnergyStorage>) fieldEnergyStorage.get(null);
             }
             Field gasHandlerCapability = mekCapabilities.getField("GAS_HANDLER_CAPABILITY");
             if (gasHandlerCapability != null)
             {
-                EnergyUtil.mekGasHandler = (Capability) gasHandlerCapability.get(null);
+                EnergyUtil.mekGasHandler = (Capability<IGasHandler>) gasHandlerCapability.get(null);
             }
             Field gasTubeConnection = mekCapabilities.getField("TUBE_CONNECTION_CAPABILITY");
             if (gasTubeConnection != null)
             {
-                EnergyUtil.mekTubeConnection = (Capability) gasTubeConnection.get(null);
+                EnergyUtil.mekTubeConnection = (Capability<ITubeConnection>) gasTubeConnection.get(null);
             }
             EnergyUtil.fieldCableOutput = mekCapabilities.getField("ENERGY_OUTPUTTER_CAPABILITY");
             if (EnergyUtil.fieldCableOutput != null)
             {
-                EnergyUtil.mekCableOutput = (Capability) fieldCableOutput.get(null);
+                EnergyUtil.mekCableOutput = (Capability<IStrictEnergyOutputter>) fieldCableOutput.get(null);
             }
         } catch (Exception e)
         {

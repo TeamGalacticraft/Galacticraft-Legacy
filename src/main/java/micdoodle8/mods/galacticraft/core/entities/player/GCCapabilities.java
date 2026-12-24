@@ -19,9 +19,9 @@ import net.minecraftforge.common.capabilities.CapabilityManager;
 public class GCCapabilities
 {
 
-    @CapabilityInject(GCPlayerStats.class) public static Capability<GCPlayerStats> GC_STATS_CAPABILITY = null;
+    @CapabilityInject(GCPlayerStats.class) public static Capability<GCPlayerStats> GC_STATS_CAPABILITY;
 
-    @CapabilityInject(GCPlayerStatsClient.class) public static Capability<GCPlayerStatsClient> GC_STATS_CLIENT_CAPABILITY = null;
+    @CapabilityInject(GCPlayerStatsClient.class) public static Capability<GCPlayerStatsClient> GC_STATS_CLIENT_CAPABILITY;
 
     public static final ResourceLocation GC_PLAYER_PROP = new ResourceLocation(Constants.ASSET_PREFIX, "player_stats");
     public static final ResourceLocation GC_PLAYER_CLIENT_PROP = new ResourceLocation(Constants.ASSET_PREFIX, "player_stats_client");

@@ -8,12 +8,7 @@
 package micdoodle8.mods.galacticraft.core.entities.player;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 import javax.annotation.Nullable;
 
@@ -41,8 +36,6 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerServer;
 
-import com.google.common.collect.Maps;
-
 public class StatsCapability extends GCPlayerStats
 {
 
@@ -66,7 +59,7 @@ public class StatsCapability extends GCPlayerStats
     public int fuelLevel;
     public Item rocketItem;
     public ItemStack launchpadStack;
-    public int astroMinerCount = 0;
+    public int astroMinerCount;
     private List<BlockVec3> activeAstroMinerChunks = new LinkedList<>();
 
     public boolean usingParachute;
@@ -104,14 +97,14 @@ public class StatsCapability extends GCPlayerStats
     public ItemStack shieldControllerInSlot = ItemStack.EMPTY;
     public ItemStack lastShieldControllerInSlot = ItemStack.EMPTY;
 
-    public int launchAttempts = 0;
+    public int launchAttempts;
 
     public int spaceRaceInviteTeamID;
 
     public boolean usingPlanetSelectionGui;
     public String savedPlanetList = "";
     public int openPlanetSelectionGuiCooldown;
-    public boolean hasOpenedPlanetSelectionGui = false;
+    public boolean hasOpenedPlanetSelectionGui;
 
     public int chestSpawnCooldown;
     public Vector3 chestSpawnVector;
@@ -126,7 +119,7 @@ public class StatsCapability extends GCPlayerStats
     public double coordsTeleportedFromX;
     public double coordsTeleportedFromZ;
 
-    public HashMap<Integer, Integer> spaceStationDimensionData = Maps.newHashMap();
+    public Map<Integer, Integer> spaceStationDimensionData = new HashMap<>();
 
     public boolean oxygenSetupValid;
     public boolean lastOxygenSetupValid;
@@ -143,14 +136,14 @@ public class StatsCapability extends GCPlayerStats
 
     public boolean receivedSoundWarning;
     public boolean receivedBedWarning;
-    public boolean openedSpaceRaceManager = false;
-    public boolean sentFlags = false;
+    public boolean openedSpaceRaceManager;
+    public boolean sentFlags;
     public boolean newInOrbit = true;
     public boolean newAdventureSpawn;
-    public int buildFlags = 0;
+    public int buildFlags;
 
-    public int incrementalDamage = 0;
-    private float savedSpeed = 0F; // used by titanium armor
+    public int incrementalDamage;
+    private float savedSpeed; // used by titanium armor
 
     public String startDimension = "";
     public int glassColor1 = -1;
@@ -164,7 +157,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public WeakReference<EntityPlayerMP> getPlayer()
     {
-        return player;
+        return this.player;
     }
 
     @Override
@@ -176,7 +169,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public InventoryExtended getExtendedInventory()
     {
-        return extendedInventory;
+        return this.extendedInventory;
     }
 
     @Override
@@ -188,7 +181,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getAirRemaining()
     {
-        return airRemaining;
+        return this.airRemaining;
     }
 
     @Override
@@ -200,7 +193,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getAirRemaining2()
     {
-        return airRemaining2;
+        return this.airRemaining2;
     }
 
     @Override
@@ -212,7 +205,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getThermalLevel()
     {
-        return thermalLevel;
+        return this.thermalLevel;
     }
 
     @Override
@@ -224,7 +217,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isThermalLevelNormalising()
     {
-        return thermalLevelNormalising;
+        return this.thermalLevelNormalising;
     }
 
     @Override
@@ -236,7 +229,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getDamageCounter()
     {
-        return damageCounter;
+        return this.damageCounter;
     }
 
     @Override
@@ -248,7 +241,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getSpaceshipTier()
     {
-        return spaceshipTier;
+        return this.spaceshipTier;
     }
 
     @Override
@@ -260,7 +253,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public NonNullList<ItemStack> getRocketStacks()
     {
-        return stacks;
+        return this.stacks;
     }
 
     @Override
@@ -272,7 +265,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getRocketType()
     {
-        return rocketType;
+        return this.rocketType;
     }
 
     @Override
@@ -284,7 +277,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getFuelLevel()
     {
-        return fuelLevel;
+        return this.fuelLevel;
     }
 
     @Override
@@ -296,7 +289,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public Item getRocketItem()
     {
-        return rocketItem;
+        return this.rocketItem;
     }
 
     @Override
@@ -309,7 +302,7 @@ public class StatsCapability extends GCPlayerStats
     @Nullable
     public ItemStack getLaunchpadStack()
     {
-        return launchpadStack;
+        return this.launchpadStack;
     }
 
     @Override
@@ -321,7 +314,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getAstroMinerCount()
     {
-        return astroMinerCount;
+        return this.astroMinerCount;
     }
 
     @Override
@@ -339,7 +332,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isUsingParachute()
     {
-        return usingParachute;
+        return this.usingParachute;
     }
 
     @Override
@@ -351,7 +344,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getParachuteInSlot()
     {
-        return parachuteInSlot;
+        return this.parachuteInSlot;
     }
 
     @Override
@@ -363,7 +356,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastParachuteInSlot()
     {
-        return lastParachuteInSlot;
+        return this.lastParachuteInSlot;
     }
 
     @Override
@@ -375,7 +368,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getFrequencyModuleInSlot()
     {
-        return frequencyModuleInSlot;
+        return this.frequencyModuleInSlot;
     }
 
     @Override
@@ -387,7 +380,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastFrequencyModuleInSlot()
     {
-        return lastFrequencyModuleInSlot;
+        return this.lastFrequencyModuleInSlot;
     }
 
     @Override
@@ -399,7 +392,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getMaskInSlot()
     {
-        return maskInSlot;
+        return this.maskInSlot;
     }
 
     @Override
@@ -411,7 +404,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastMaskInSlot()
     {
-        return lastMaskInSlot;
+        return this.lastMaskInSlot;
     }
 
     @Override
@@ -423,7 +416,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getGearInSlot()
     {
-        return gearInSlot;
+        return this.gearInSlot;
     }
 
     @Override
@@ -435,7 +428,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastGearInSlot()
     {
-        return lastGearInSlot;
+        return this.lastGearInSlot;
     }
 
     @Override
@@ -447,7 +440,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getTankInSlot1()
     {
-        return tankInSlot1;
+        return this.tankInSlot1;
     }
 
     @Override
@@ -459,7 +452,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastTankInSlot1()
     {
-        return lastTankInSlot1;
+        return this.lastTankInSlot1;
     }
 
     @Override
@@ -471,7 +464,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getTankInSlot2()
     {
-        return tankInSlot2;
+        return this.tankInSlot2;
     }
 
     @Override
@@ -483,7 +476,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastTankInSlot2()
     {
-        return lastTankInSlot2;
+        return this.lastTankInSlot2;
     }
 
     @Override
@@ -495,7 +488,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getThermalHelmetInSlot()
     {
-        return thermalHelmetInSlot;
+        return this.thermalHelmetInSlot;
     }
 
     @Override
@@ -507,7 +500,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastThermalHelmetInSlot()
     {
-        return lastThermalHelmetInSlot;
+        return this.lastThermalHelmetInSlot;
     }
 
     @Override
@@ -519,7 +512,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getThermalChestplateInSlot()
     {
-        return thermalChestplateInSlot;
+        return this.thermalChestplateInSlot;
     }
 
     @Override
@@ -531,7 +524,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastThermalChestplateInSlot()
     {
-        return lastThermalChestplateInSlot;
+        return this.lastThermalChestplateInSlot;
     }
 
     @Override
@@ -543,7 +536,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getThermalLeggingsInSlot()
     {
-        return thermalLeggingsInSlot;
+        return this.thermalLeggingsInSlot;
     }
 
     @Override
@@ -555,7 +548,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastThermalLeggingsInSlot()
     {
-        return lastThermalLeggingsInSlot;
+        return this.lastThermalLeggingsInSlot;
     }
 
     @Override
@@ -567,7 +560,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getThermalBootsInSlot()
     {
-        return thermalBootsInSlot;
+        return this.thermalBootsInSlot;
     }
 
     @Override
@@ -579,7 +572,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastThermalBootsInSlot()
     {
-        return lastThermalBootsInSlot;
+        return this.lastThermalBootsInSlot;
     }
 
     @Override
@@ -591,7 +584,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getShieldControllerInSlot()
     {
-        return shieldControllerInSlot;
+        return this.shieldControllerInSlot;
     }
 
     @Override
@@ -603,7 +596,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public ItemStack getLastShieldControllerInSlot()
     {
-        return lastShieldControllerInSlot;
+        return this.lastShieldControllerInSlot;
     }
 
     @Override
@@ -615,7 +608,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getLaunchAttempts()
     {
-        return launchAttempts;
+        return this.launchAttempts;
     }
 
     @Override
@@ -627,7 +620,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getSpaceRaceInviteTeamID()
     {
-        return spaceRaceInviteTeamID;
+        return this.spaceRaceInviteTeamID;
     }
 
     @Override
@@ -639,7 +632,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isUsingPlanetSelectionGui()
     {
-        return usingPlanetSelectionGui;
+        return this.usingPlanetSelectionGui;
     }
 
     @Override
@@ -651,7 +644,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public String getSavedPlanetList()
     {
-        return savedPlanetList;
+        return this.savedPlanetList;
     }
 
     @Override
@@ -663,7 +656,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getOpenPlanetSelectionGuiCooldown()
     {
-        return openPlanetSelectionGuiCooldown;
+        return this.openPlanetSelectionGuiCooldown;
     }
 
     @Override
@@ -675,7 +668,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasOpenedPlanetSelectionGui()
     {
-        return hasOpenedPlanetSelectionGui;
+        return this.hasOpenedPlanetSelectionGui;
     }
 
     @Override
@@ -687,7 +680,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getChestSpawnCooldown()
     {
-        return chestSpawnCooldown;
+        return this.chestSpawnCooldown;
     }
 
     @Override
@@ -699,7 +692,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public Vector3 getChestSpawnVector()
     {
-        return chestSpawnVector;
+        return this.chestSpawnVector;
     }
 
     @Override
@@ -711,7 +704,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getTeleportCooldown()
     {
-        return teleportCooldown;
+        return this.teleportCooldown;
     }
 
     @Override
@@ -723,7 +716,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getChatCooldown()
     {
-        return chatCooldown;
+        return this.chatCooldown;
     }
 
     @Override
@@ -735,7 +728,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public double getDistanceSinceLastStep()
     {
-        return distanceSinceLastStep;
+        return this.distanceSinceLastStep;
     }
 
     @Override
@@ -747,7 +740,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getLastStep()
     {
-        return lastStep;
+        return this.lastStep;
     }
 
     @Override
@@ -759,7 +752,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public double getCoordsTeleportedFromX()
     {
-        return coordsTeleportedFromX;
+        return this.coordsTeleportedFromX;
     }
 
     @Override
@@ -771,7 +764,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public double getCoordsTeleportedFromZ()
     {
-        return coordsTeleportedFromZ;
+        return this.coordsTeleportedFromZ;
     }
 
     @Override
@@ -781,13 +774,13 @@ public class StatsCapability extends GCPlayerStats
     }
 
     @Override
-    public HashMap<Integer, Integer> getSpaceStationDimensionData()
+    public Map<Integer, Integer> getSpaceStationDimensionData()
     {
-        return spaceStationDimensionData;
+        return this.spaceStationDimensionData;
     }
 
     @Override
-    public void setSpaceStationDimensionData(HashMap<Integer, Integer> spaceStationDimensionData)
+    public void setSpaceStationDimensionData(Map<Integer, Integer> spaceStationDimensionData)
     {
         this.spaceStationDimensionData = spaceStationDimensionData;
     }
@@ -795,7 +788,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isOxygenSetupValid()
     {
-        return oxygenSetupValid;
+        return this.oxygenSetupValid;
     }
 
     @Override
@@ -807,7 +800,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isLastOxygenSetupValid()
     {
-        return lastOxygenSetupValid;
+        return this.lastOxygenSetupValid;
     }
 
     @Override
@@ -819,7 +812,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isTouchedGround()
     {
-        return touchedGround;
+        return this.touchedGround;
     }
 
     @Override
@@ -831,7 +824,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isLastOnGround()
     {
-        return lastOnGround;
+        return this.lastOnGround;
     }
 
     @Override
@@ -843,7 +836,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isInLander()
     {
-        return inLander;
+        return this.inLander;
     }
 
     @Override
@@ -855,7 +848,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasJustLanded()
     {
-        return justLanded;
+        return this.justLanded;
     }
 
     @Override
@@ -867,7 +860,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public List<ISchematicPage> getUnlockedSchematics()
     {
-        return unlockedSchematics;
+        return this.unlockedSchematics;
     }
 
     @Override
@@ -879,7 +872,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public List<ISchematicPage> getLastUnlockedSchematics()
     {
-        return lastUnlockedSchematics;
+        return this.lastUnlockedSchematics;
     }
 
     @Override
@@ -891,7 +884,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getCryogenicChamberCooldown()
     {
-        return cryogenicChamberCooldown;
+        return this.cryogenicChamberCooldown;
     }
 
     @Override
@@ -903,7 +896,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasReceivedSoundWarning()
     {
-        return receivedSoundWarning;
+        return this.receivedSoundWarning;
     }
 
     @Override
@@ -915,7 +908,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasReceivedBedWarning()
     {
-        return receivedBedWarning;
+        return this.receivedBedWarning;
     }
 
     @Override
@@ -927,7 +920,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasOpenedSpaceRaceManager()
     {
-        return openedSpaceRaceManager;
+        return this.openedSpaceRaceManager;
     }
 
     @Override
@@ -939,7 +932,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean hasSentFlags()
     {
-        return sentFlags;
+        return this.sentFlags;
     }
 
     @Override
@@ -951,7 +944,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isNewInOrbit()
     {
-        return newInOrbit;
+        return this.newInOrbit;
     }
 
     @Override
@@ -963,7 +956,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public boolean isNewAdventureSpawn()
     {
-        return newAdventureSpawn;
+        return this.newAdventureSpawn;
     }
 
     @Override
@@ -975,7 +968,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getBuildFlags()
     {
-        return buildFlags;
+        return this.buildFlags;
     }
 
     @Override
@@ -987,7 +980,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getIncrementalDamage()
     {
-        return incrementalDamage;
+        return this.incrementalDamage;
     }
 
     @Override
@@ -999,7 +992,7 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public String getStartDimension()
     {
-        return startDimension;
+        return this.startDimension;
     }
 
     @Override
@@ -1024,7 +1017,7 @@ public class StatsCapability extends GCPlayerStats
         nbt.setString("spaceStationDimensionInfo", WorldUtil.spaceStationDataToString(this.spaceStationDimensionData));
         nbt.setInteger("thermalLevel", this.thermalLevel);
 
-        Collections.sort(this.unlockedSchematics);
+        this.unlockedSchematics.sort(null);
 
         Arrays.sort(new int[6]);
 
@@ -1202,7 +1195,7 @@ public class StatsCapability extends GCPlayerStats
                     NBTTagCompound nbttagcompound = nbttaglist1.getCompoundTagAt(i);
                     int j = nbttagcompound.getByte("Slot") & 255;
 
-                    if (j >= 0 && j < this.stacks.size())
+                    if (j < this.stacks.size())
                     {
                         this.stacks.set(j, new ItemStack(nbttagcompound));
                     }
@@ -1223,7 +1216,7 @@ public class StatsCapability extends GCPlayerStats
                 }
             }
 
-            Collections.sort(this.unlockedSchematics);
+            this.unlockedSchematics.sort(null);
 
             this.cryogenicChamberCooldown = nbt.getInteger("CryogenicChamberCooldown");
 
@@ -1290,7 +1283,7 @@ public class StatsCapability extends GCPlayerStats
                         break;
                     final NBTTagCompound stateNBT = panels.getCompoundTagAt(i);
                     IBlockState bs = TileEntityPanelLight.readBlockState(stateNBT);
-                    this.panelLightingBases[i] = (bs.getBlock() == Blocks.AIR) ? null : bs;
+                    this.panelLightingBases[i] = bs.getBlock() == Blocks.AIR ? null : bs;
                 }
             }
 
@@ -1299,16 +1292,16 @@ public class StatsCapability extends GCPlayerStats
                 this.panelLightingColor = nbt.getInteger("PanCo");
             }
 
-            GalacticraftCore.logger.debug("Loading GC player data for " + PlayerUtil.getName(player.get()) + " : " + this.buildFlags);
+            GalacticraftCore.logger.debug("Loading GC player data for " + PlayerUtil.getName(this.player.get()) + " : " + this.buildFlags);
 
             this.sentFlags = false;
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Found error in saved Galacticraft player data for " + PlayerUtil.getName(player.get()) + " - this should fix itself next relog.");
+            GalacticraftCore.logger.error("Found error in saved Galacticraft player data for " + PlayerUtil.getName(this.player.get()) + " - this should fix itself next relog.");
             e.printStackTrace();
         }
 
-        GalacticraftCore.logger.debug("Finished loading GC player data for " + PlayerUtil.getName(player.get()) + " : " + this.buildFlags);
+        GalacticraftCore.logger.debug("Finished loading GC player data for " + PlayerUtil.getName(this.player.get()) + " : " + this.buildFlags);
     }
 
     @Override
@@ -1362,37 +1355,37 @@ public class StatsCapability extends GCPlayerStats
     @Override
     public int getGlassColor1()
     {
-        return glassColor1;
+        return this.glassColor1;
     }
 
     @Override
     public int getGlassColor2()
     {
-        return glassColor2;
+        return this.glassColor2;
     }
 
     @Override
     public int getGlassColor3()
     {
-        return glassColor3;
+        return this.glassColor3;
     }
 
     @Override
     public IBlockState[] getPanelLightingBases()
     {
-        return panelLightingBases;
+        return this.panelLightingBases;
     }
 
     @Override
     public int getPanelLightingColor()
     {
-        return panelLightingColor;
+        return this.panelLightingColor;
     }
 
     @Override
     public void setPanelLightingColor(int color)
     {
-        panelLightingColor = color;
+        this.panelLightingColor = color;
     }
 
     @Override

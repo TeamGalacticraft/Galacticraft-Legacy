@@ -82,8 +82,8 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
     public float colorGreen;
     public float colorBlue;
     public long ticksAlive;
-    public int age = 0;
-    public final int MAX_AGE = 100000;
+    public int age;
+    public static final int MAX_AGE = 100000;
     public String slimelingName = GCCoreUtil.translate("gui.message.unnamed.name");
     public int favFoodID = 1;
     public float attackDamage = 0.05F;
@@ -106,7 +106,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
         this.targetTasks.addTask(1, new EntityAIOwnerHurtByTarget(this));
         this.targetTasks.addTask(2, new EntityAIOwnerHurtTarget(this));
         this.targetTasks.addTask(3, new EntityAIHurtByTarget(this, true));
-        this.targetTasks.addTask(4, new EntityAITargetNonTamed(this, EntitySludgeling.class, false, p_apply_1_ -> p_apply_1_ instanceof EntitySludgeling));
+        this.targetTasks.addTask(4, new EntityAITargetNonTamed<>(this, EntitySludgeling.class, false, EntitySludgeling.class::isInstance));
         this.setTamed(false);
 
         switch (this.rand.nextInt(3))
@@ -132,7 +132,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
         EntityLivingBase owner = super.getOwner();
         if (owner == null)
         {
-            String ownerName = getOwnerUsername();
+            String ownerName = this.getOwnerUsername();
             if (ownerName != null)
             {
                 return this.world.getPlayerEntityByName(ownerName);
@@ -167,7 +167,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
     @Override
     public boolean isChild()
     {
-        return this.getAge() / (float) this.MAX_AGE < 0.33F;
+        return this.getAge() / (float) MAX_AGE < 0.33F;
     }
 
     private void setRandomFavFood()
@@ -222,12 +222,6 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.30000001192092896D);
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(this.getMaxHealthSlimeling());
     }
-
-//    @Override
-//    public boolean isAIEnabled()
-//    {
-//        return true;
-//    }
 
     @Override
     protected void updateAITasks()
@@ -328,12 +322,12 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
 
             if (this.ticksAlive % 2 == 0)
             {
-                if (this.age < this.MAX_AGE)
+                if (this.age < MAX_AGE)
                 {
                     this.age++;
                 }
 
-                this.setAge(Math.min(this.age, this.MAX_AGE));
+                this.setAge(Math.min(this.age, MAX_AGE));
             }
 
             this.setFavoriteFood(this.favFoodID);
@@ -362,7 +356,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
     {
         if (this.isTamed())
         {
-            return 20.001D + 30.0 * ((double) this.age / (double) this.MAX_AGE);
+            return 20.001D + 30.0 * ((double) this.age / (double) MAX_AGE);
         } else
         {
             return 8.0D;
@@ -517,7 +511,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
     public String getOwnerUsername()
     {
         String s = this.dataManager.get(OWNER_USERNAME);
-        return s == null || s.length() == 0 ? "" : s;
+        return s.isEmpty() ? "" : s;
     }
 
     public void setOwnerUsername(String username)
@@ -696,23 +690,18 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
 
     public float getScale()
     {
-        return this.getAge() / (float) this.MAX_AGE * 0.5F + 0.5F;
-    }
-
-    public EntityAISit getAiSit()
-    {
-        return this.aiSit;
+        return this.getAge() / (float) MAX_AGE * 0.5F + 0.5F;
     }
 
     @Override
-    public void onDeath(DamageSource p_70645_1_)
+    public void onDeath(DamageSource damageSource)
     {
-        super.onDeath(p_70645_1_);
+        super.onDeath(damageSource);
 
         if (!this.world.isRemote)
         {
             ItemStack bag = this.slimelingInventory.getStackInSlot(1);
-            if (bag != null && bag.getItem() == MarsItems.marsItemBasic && bag.getItemDamage() == 4)
+            if (bag.getItem() == MarsItems.marsItemBasic && bag.getItemDamage() == 4)
             {
                 this.slimelingInventory.decrStackSize(1, 64);
                 this.entityDropItem(bag, 0.5F);
@@ -723,7 +712,7 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
     public static class EntityAISitGC extends EntityAISit
     {
 
-        private EntityTameable theEntity;
+        private final EntityTameable theEntity;
         private boolean isSitting;
 
         public EntityAISitGC(EntityTameable theEntity)
@@ -744,11 +733,10 @@ public class EntitySlimeling extends EntityTameable implements IEntityBreathable
                 return false;
             } else
             {
-                Entity e = this.theEntity.getOwner();
-                if (e instanceof EntityLivingBase)
+                EntityLivingBase living = this.theEntity.getOwner();
+                if (living instanceof EntityLivingBase)
                 {
-                    EntityLivingBase living = (EntityLivingBase) e;
-                    return living == null ? true : (this.theEntity.getDistanceSq(living) < 144.0D && living.getRevengeTarget() != null ? false : this.isSitting);
+                    return (this.theEntity.getDistanceSq(living) >= 144.0D || living.getRevengeTarget() == null) && this.isSitting;
                 }
                 return false;
             }

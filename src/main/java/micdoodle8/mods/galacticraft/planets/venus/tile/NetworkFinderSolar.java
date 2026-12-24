@@ -23,17 +23,17 @@ public class NetworkFinderSolar
 
     public World worldObj;
     public BlockVec3 start;
-    private BlockVec3 toIgnore;
+    private final BlockVec3 toIgnore;
 
-    private Set<BlockVec3> iterated = new HashSet<>();
+    private final Set<BlockVec3> iterated = new HashSet<>();
     public List<ITransmitter> found = new LinkedList<>();
 
     public NetworkFinderSolar(World world, BlockVec3 location, BlockVec3 ignore)
     {
-        worldObj = world;
-        start = location;
+        this.worldObj = world;
+        this.start = location;
 
-        toIgnore = ignore;
+        this.toIgnore = ignore;
     }
 
     private void loopAll(int x, int y, int z, int dirIn)
@@ -67,16 +67,16 @@ public class NetworkFinderSolar
                     break;
             }
 
-            if (!iterated.contains(obj))
+            if (!this.iterated.contains(obj))
             {
-                iterated.add(obj);
+                this.iterated.add(obj);
 
-                TileEntity tileEntity = worldObj.getTileEntity(new BlockPos(obj.x, obj.y, obj.z));
+                TileEntity tileEntity = this.worldObj.getTileEntity(new BlockPos(obj.x, obj.y, obj.z));
 
                 if (tileEntity instanceof ITransmitter && ((ITransmitter) tileEntity).getNetworkType() == NetworkType.SOLAR_MODULE)
                 {
-                    found.add((ITransmitter) tileEntity);
-                    loopAll(obj.x, obj.y, obj.z, dir ^ 1);
+                    this.found.add((ITransmitter) tileEntity);
+                    this.loopAll(obj.x, obj.y, obj.z, dir ^ 1);
                 }
             }
         }
@@ -84,15 +84,15 @@ public class NetworkFinderSolar
 
     public List<ITransmitter> exploreNetwork()
     {
-        TileEntity tile = start.getTileEntity(worldObj);
+        TileEntity tile = this.start.getTileEntity(this.worldObj);
         if (tile instanceof ITransmitter && ((ITransmitter) tile).getNetworkType() == NetworkType.SOLAR_MODULE)
         {
-            iterated.add(start);
-            iterated.add(toIgnore);
-            found.add((ITransmitter) tile);
-            loopAll(start.x, start.y, start.z, 6);
+            this.iterated.add(this.start);
+            this.iterated.add(this.toIgnore);
+            this.found.add((ITransmitter) tile);
+            this.loopAll(this.start.x, this.start.y, this.start.z, 6);
         }
 
-        return found;
+        return this.found;
     }
 }

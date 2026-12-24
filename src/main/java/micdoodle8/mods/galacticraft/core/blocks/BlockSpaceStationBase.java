@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import net.minecraft.block.BlockContainer;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
@@ -23,20 +22,13 @@ import net.minecraft.world.World;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySpaceStationBase;
 
-public class BlockSpaceStationBase extends BlockContainer implements ITileEntityProvider
+public class BlockSpaceStationBase extends BlockContainer
 {
-
     public BlockSpaceStationBase(String assetName)
     {
         super(Material.ROCK);
-        this.setHardness(-1);
+        this.setBlockUnbreakable();
         this.setTranslationKey(assetName);
-    }
-
-    @Override
-    public float getBlockHardness(IBlockState blockState, World worldIn, BlockPos pos)
-    {
-        return -1.0F;
     }
 
     @Override

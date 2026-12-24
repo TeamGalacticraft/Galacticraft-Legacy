@@ -22,7 +22,7 @@ import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 public class ContainerFuelLoader extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerFuelLoader(InventoryPlayer par1InventoryPlayer, TileEntityFuelLoader fuelLoader)
     {

@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.asteroids.client.render.entity;
 
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableList;
-import java.util.ArrayList;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -45,7 +44,7 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
     private static final float RETRACTIONSPEED = 0.02F;
     private float lastPartTime;
 
-    public static ResourceLocation scanTexture;
+    private static final ResourceLocation SCAN_TEXTURE = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/gradient.png");
     private OBJModel.OBJBakedModel mainModel;
     private OBJModel.OBJBakedModel hoverPadMain;
     private OBJModel.OBJBakedModel hoverPadGlow;
@@ -83,11 +82,6 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
                 throw new RuntimeException(e);
             }
         }
-    }
-
-    static
-    {
-        scanTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/gradient.png");
     }
 
     public RenderAstroMiner(RenderManager renderManager)
@@ -224,11 +218,11 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
             if (ais < EntityAstroMiner.AISTATE_DOCKING)
             {
                 // This is the scanning lasers:
-                FMLClientHandler.instance().getClient().renderEngine.bindTexture(scanTexture);
+                FMLClientHandler.instance().getClient().renderEngine.bindTexture(SCAN_TEXTURE);
                 final Tessellator tess = Tessellator.getInstance();
                 GlStateManager.color(0, 0.6F, 1.0F, 0.2F);
                 BufferBuilder worldRenderer = tess.getBuffer();
-                float scanProgress = (MathHelper.cos(partBlock * 0.012F * 6.283F)) * 0.747F;
+                float scanProgress = MathHelper.cos(partBlock * 0.012F * 6.283F) * 0.747F;
                 float scanAngle = 0.69866F - scanProgress * scanProgress;
                 float scanEndX = 38.77F * MathHelper.sin(scanAngle);
                 float scanEndY = 32F;
@@ -253,7 +247,7 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
                 GlStateManager.pushMatrix();
                 GlStateManager.translate((float) (x - astroMiner.posX), (float) (y - astroMiner.posY), (float) (z - astroMiner.posZ));
 
-                for (Integer blockTime : new ArrayList<Integer>(astroMiner.laserTimes))
+                for (Integer blockTime : astroMiner.laserTimes)
                 {
                     if (blockTime < astroMiner.ticksExisted - 19)
                     {
@@ -268,7 +262,7 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
                     astroMiner.removeLaserBlocks(removeCount);
                 }
                 int count = 0;
-                for (BlockVec3 blockLaser : new ArrayList<BlockVec3>(astroMiner.laserBlocks))
+                for (BlockVec3 blockLaser : astroMiner.laserBlocks)
                 {
                     if (count < afterglowCount)
                     {
@@ -433,9 +427,9 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
         float mainLaserY = cc + bb * MathHelper.sin(radiansPitch);
         float mainLaserZ = bb * MathHelper.cos(radiansYaw) * MathHelper.cos(radiansPitch);
 
-        mainLaserX += entity.posX - blockLaser.x;
-        mainLaserY += entity.posY - blockLaser.y;
-        mainLaserZ += entity.posZ - blockLaser.z;
+        mainLaserX = (float) (mainLaserX + (entity.posX - blockLaser.x));
+        mainLaserY = (float) (mainLaserY + (entity.posY - blockLaser.y));
+        mainLaserZ = (float) (mainLaserZ + (entity.posZ - blockLaser.z));
 
         float xD = mainLaserX - 0.5F;
         float yD = mainLaserY - 0.5F;
@@ -574,7 +568,7 @@ public class RenderAstroMiner extends Render<EntityAstroMiner>
         ClientUtil.drawBakedModel(this.modellaser1);
         if (yadjust == 0.938F)
         {
-            // Do not move laser centre into body
+            // Do not move laser center into body
             GlStateManager.translate(0F, 0F, -zadjust + 0.938F);
         }
         ClientUtil.drawBakedModel(this.modellaser3);

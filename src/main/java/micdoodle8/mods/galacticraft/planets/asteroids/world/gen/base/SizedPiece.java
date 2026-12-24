@@ -13,9 +13,14 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.TemplateManager;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
 public abstract class SizedPiece extends Piece
 {
 
+    @Setter
     protected EnumFacing direction;
     protected int sizeX;
     protected int sizeY;
@@ -32,16 +37,6 @@ public abstract class SizedPiece extends Piece
         this.sizeX = sizeX;
         this.sizeY = sizeY;
         this.sizeZ = sizeZ;
-    }
-
-    public EnumFacing getDirection()
-    {
-        return direction;
-    }
-
-    public void setDirection(EnumFacing direction)
-    {
-        this.direction = direction;
     }
 
     @Override
@@ -71,21 +66,6 @@ public abstract class SizedPiece extends Piece
         {
             this.direction = EnumFacing.NORTH;
         }
-    }
-
-    public int getSizeX()
-    {
-        return sizeX;
-    }
-
-    public int getSizeY()
-    {
-        return sizeY;
-    }
-
-    public int getSizeZ()
-    {
-        return sizeZ;
     }
 
     @Override
@@ -149,8 +129,8 @@ public abstract class SizedPiece extends Piece
         do
         {
             int randDir = rand.nextInt(4);
-            randomDir = EnumFacing.byHorizontalIndex((randDir == getDirection().getOpposite().getHorizontalIndex() ? randDir + 1 : randDir) % 4);
-            StructureBoundingBox extension = getExtension(randomDir, 1, 3);
+            randomDir = EnumFacing.byHorizontalIndex((randDir == this.getDirection().getOpposite().getHorizontalIndex() ? randDir + 1 : randDir) % 4);
+            StructureBoundingBox extension = this.getExtension(randomDir, 1, 3);
             blockX = extension.minX;
             blockZ = extension.minZ;
             sizeX = extension.maxX - extension.minX;
@@ -164,6 +144,6 @@ public abstract class SizedPiece extends Piece
             return null;
         }
 
-        return new BaseLinking(this.configuration, rand, blockX, this.boundingBox.minY, blockZ, sizeX, 3, sizeZ, randomDir);
+        return new BaseLinking(this.configuration, blockX, this.boundingBox.minY, blockZ, sizeX, 3, sizeZ, randomDir);
     }
 }

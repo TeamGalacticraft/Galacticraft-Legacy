@@ -18,6 +18,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
@@ -29,21 +31,29 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 
 public class SpaceRace
 {
-
     public static final String DEFAULT_NAME = "gui.space_race.unnamed";
-    private static int lastSpaceRaceID = 0;
+    private static int lastSpaceRaceID;
+    @Getter
+    @Setter
     private int spaceRaceID;
-    private List<String> playerNames = Lists.newArrayList();
+    @Setter
+    @Getter
+    private List<String> playerNames = new ArrayList<>();
+    @Setter
     public String teamName;
+    @Setter
+    @Getter
     private FlagData flagData;
+    @Setter
+    @Getter
     private Vector3 teamColor;
+    @Getter
     private int ticksSpent;
-    private Map<CelestialBody, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
-    private Map<String, List<ItemStack>> schematicsToUnlock = new HashMap<>(4, 1F);
+    private final Map<CelestialBody, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
+    private final Map<String, List<ItemStack>> schematicsToUnlock = new HashMap<>(4, 1F);
 
     public SpaceRace()
     {
@@ -97,12 +107,12 @@ public class SpaceRace
         {
             NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
             String name = tagAt.getString("Mem");
-            if (name != null && this.playerNames.contains(name))
+            if (this.playerNames.contains(name))
             {
                 final NBTTagList itemList = tagAt.getTagList("Sch", 10);
                 for (int j = 0; j < itemList.tagCount(); ++j)
                 {
-                    addNewSchematic(name, new ItemStack(itemList.getCompoundTagAt(j)));
+                    this.addNewSchematic(name, new ItemStack(itemList.getCompoundTagAt(j)));
                 }
             }
         }
@@ -188,51 +198,6 @@ public class SpaceRace
         return ret;
     }
 
-    public List<String> getPlayerNames()
-    {
-        return this.playerNames;
-    }
-
-    public FlagData getFlagData()
-    {
-        return this.flagData;
-    }
-
-    public void setFlagData(FlagData flagData)
-    {
-        this.flagData = flagData;
-    }
-
-    public Vector3 getTeamColor()
-    {
-        return this.teamColor;
-    }
-
-    public void setTeamColor(Vector3 teamColor)
-    {
-        this.teamColor = teamColor;
-    }
-
-    public void setTeamName(String teamName)
-    {
-        this.teamName = teamName;
-    }
-
-    public void setPlayerNames(List<String> playerNames)
-    {
-        this.playerNames = playerNames;
-    }
-
-    public void setSpaceRaceID(int raceID)
-    {
-        this.spaceRaceID = raceID;
-    }
-
-    public int getSpaceRaceID()
-    {
-        return this.spaceRaceID;
-    }
-
     public Map<CelestialBody, Integer> getCelestialBodyStatusList()
     {
         return ImmutableMap.copyOf(this.celestialBodyStatusList);
@@ -241,11 +206,6 @@ public class SpaceRace
     public void setCelestialBodyReached(CelestialBody body)
     {
         this.celestialBodyStatusList.put(body, this.ticksSpent);
-    }
-
-    public int getTicksSpent()
-    {
-        return this.ticksSpent;
     }
 
     @Override
@@ -271,12 +231,7 @@ public class SpaceRace
     public void addNewSchematic(String member, ItemStack stack)
     {
         List<ItemStack> list;
-        list = this.schematicsToUnlock.get(member);
-        if (list == null)
-        {
-            list = new ArrayList<>(1);
-            this.schematicsToUnlock.put(member, list);
-        }
+        list = this.schematicsToUnlock.computeIfAbsent(member, k -> new ArrayList<>(1));
         list.add(stack);
     }
 

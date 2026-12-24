@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.screen;
 
-import com.google.common.collect.Maps;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -31,15 +31,15 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
 {
 
     private static final ResourceLocation bookGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/checklist_book.png");
-    private int bookImageWidth = 192;
-    private int bookImageHeight = 192;
-    private List<List<String>> checklistKeys;
-    private int currPage = 0;
+    private final int bookImageWidth = 192;
+    private final int bookImageHeight = 192;
+    private final List<List<String>> checklistKeys;
+    private int currPage;
     private int bookTotalPages;
     private NextPageButton buttonNextPage;
     private NextPageButton buttonPreviousPage;
-    private NBTTagCompound tagCompound;
-    private Map<Integer, String> checkboxToKeyMap = Maps.newHashMap();
+    private final NBTTagCompound tagCompound;
+    private final Map<Integer, String> checkboxToKeyMap = new HashMap<>();
 
     public GuiPreLaunchChecklist(List<List<String>> checklistKeys, NBTTagCompound tagCompound)
     {
@@ -72,63 +72,43 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
             List<String> checkboxes = e.subList(1, e.size());
             GuiElementCheckboxPreLaunch element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCCoreUtil.translate(title), 0);
             int size = element.willFit(152 - yPos);
-            if (size >= 0)
-            {
-                if (page == this.currPage)
-                {
-                    this.buttonList.add(element);
-                    this.checkboxToKeyMap.put(element.id, title);
-                    index++;
-                }
-                yPos += size + mc.fontRenderer.FONT_HEIGHT / 2;
-            } else
+            if (size < 0)
             {
                 page++;
                 yPos = 25;
                 size = element.willFit(152 - yPos);
                 element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCCoreUtil.translate(title), 0);
-
-                if (page == this.currPage)
-                {
-                    this.buttonList.add(element);
-                    this.checkboxToKeyMap.put(element.id, title);
-                    index++;
-                }
-                yPos += size + mc.fontRenderer.FONT_HEIGHT / 2;
             }
+            if (page == this.currPage)
+            {
+                this.buttonList.add(element);
+                this.checkboxToKeyMap.put(element.id, title);
+                index++;
+            }
+            yPos += size + this.mc.fontRenderer.FONT_HEIGHT / 2;
 
             for (String checkbox : checkboxes)
             {
                 element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCCoreUtil.translate("checklist." + checkbox + ".key"), 0);
                 size = element.willFit(152 - yPos);
-                if (size >= 0)
-                {
-                    if (page == this.currPage)
-                    {
-                        this.buttonList.add(element);
-                        this.checkboxToKeyMap.put(element.id, title + "." + checkbox + ".key");
-                        index++;
-                    }
-                    yPos += size + mc.fontRenderer.FONT_HEIGHT / 2;
-                } else
+                if (size < 0)
                 {
                     page++;
                     yPos = 25;
                     size = element.willFit(152 - yPos);
                     element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCCoreUtil.translate("checklist." + checkbox + ".key"), 0);
-
-                    if (page == this.currPage)
-                    {
-                        this.buttonList.add(element);
-                        this.checkboxToKeyMap.put(element.id, title + "." + checkbox + ".key");
-                        index++;
-                    }
-                    yPos += size + mc.fontRenderer.FONT_HEIGHT / 2;
                 }
+                if (page == this.currPage)
+                {
+                    this.buttonList.add(element);
+                    this.checkboxToKeyMap.put(element.id, title + "." + checkbox + ".key");
+                    index++;
+                }
+                yPos += size + this.mc.fontRenderer.FONT_HEIGHT / 2;
             }
         }
 
-        bookTotalPages = page + 1;
+        this.bookTotalPages = page + 1;
         this.updateButtons();
     }
 
@@ -149,11 +129,11 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
         }
 
         // Send changed tag compound to server
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_UPDATE_CHECKLIST, GCCoreUtil.getDimensionID(mc.player.world), new Object[]
+        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_UPDATE_CHECKLIST, GCCoreUtil.getDimensionID(this.mc.player.world), new Object[]
         {this.tagCompound}));
 
         // Update client item
-        ItemStack stack = mc.player
+        ItemStack stack = this.mc.player
             .getHeldItem(EnumHand.MAIN_HAND /*
                                              * TODO Support off-hand use
                                              */);
@@ -178,12 +158,6 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
             this.currPage--;
             this.initGui();
         }
-    }
-
-    @Override
-    public void updateScreen()
-    {
-
     }
 
     @Override

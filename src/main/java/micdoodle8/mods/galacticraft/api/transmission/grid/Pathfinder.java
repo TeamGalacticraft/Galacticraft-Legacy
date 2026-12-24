@@ -12,8 +12,8 @@ import java.util.Set;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 
 /**
- * A class that allows flexible ai for different positions. Compared to AStar
- * ai, this version is faster but does not calculated the most optimal path.
+ * A class that allows flexible AI for different positions. Compared to AStar
+ * AI, this version is faster but does not calculate the most optimal path.
  *
  * @author Calclavia
  */
@@ -21,7 +21,7 @@ public class Pathfinder
 {
 
     /**
-     * A ai call back interface used to call back on paths.
+     * An AI call back interface used to call back on paths.
      */
     public IPathCallBack callBackCheck;
 
@@ -79,8 +79,8 @@ public class Pathfinder
 
     public Pathfinder reset()
     {
-        this.closedSet = new HashSet<BlockVec3>();
-        this.results = new HashSet<BlockVec3>();
+        this.closedSet = new HashSet<>();
+        this.results = new HashSet<>();
         return this;
     }
 }

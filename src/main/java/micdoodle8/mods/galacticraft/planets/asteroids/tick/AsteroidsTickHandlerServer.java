@@ -37,7 +37,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent;
 public class AsteroidsTickHandlerServer
 {
 
-    public static ShortRangeTelepadHandler spaceRaceData = null;
+    public static ShortRangeTelepadHandler spaceRaceData;
     public static List<EntityAstroMiner> activeMiners = new ArrayList<>();
     public static AtomicBoolean loadingSavedChunks = new AtomicBoolean();
 
@@ -219,7 +219,7 @@ public class AsteroidsTickHandlerServer
     {
         List<BlockVec3> copyList = new LinkedList<>(activeChunks);
         activeChunks.clear();
-        if (!(AsteroidsTickHandlerServer.loadingSavedChunks.getAndSet(true)))
+        if (!AsteroidsTickHandlerServer.loadingSavedChunks.getAndSet(true))
         {
             for (BlockVec3 data : copyList)
             {

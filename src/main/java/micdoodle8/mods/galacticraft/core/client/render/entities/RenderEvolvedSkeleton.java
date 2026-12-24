@@ -24,11 +24,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderEvolvedSkeleton extends RenderBiped<EntityEvolvedSkeleton>
 {
-
     private static final ResourceLocation skeletonTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/skeleton.png");
-    private static final ResourceLocation powerTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/power.png");
-
-    private final ModelEvolvedSkeleton model = new ModelEvolvedSkeleton(0.2F);
     private boolean texSwitch;
 
     public RenderEvolvedSkeleton(RenderManager manager)
@@ -50,14 +46,14 @@ public class RenderEvolvedSkeleton extends RenderBiped<EntityEvolvedSkeleton>
     @Override
     protected ResourceLocation getEntityTexture(EntityEvolvedSkeleton par1Entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedSkeleton.skeletonTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedSkeleton.skeletonTexture;
     }
 
     @Override
     protected void preRenderCallback(EntityEvolvedSkeleton par1EntityLiving, float par2)
     {
         GlStateManager.scale(1.2F, 1.2F, 1.2F);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }
@@ -69,9 +65,9 @@ public class RenderEvolvedSkeleton extends RenderBiped<EntityEvolvedSkeleton>
         super.doRender(entity, par2, par4, par6, par8, par9);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, par2, par4, par6, par8, par9);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }

@@ -29,15 +29,9 @@ public final class CelestialCollector
 {
     static final Set<Collector.Characteristics> CH_ID = from(IDENTITY_FINISH);
 
-    static final Set<Collector.Characteristics> from(Collector.Characteristics... arr)
+    static Set<Collector.Characteristics> from(Collector.Characteristics... arr)
     {
         return Collections.unmodifiableSet(EnumSet.of(arr[0], Arrays.copyOfRange(arr, 1, arr.length)));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <I, R> Function<I, R> castingIdentity()
-    {
-        return i -> (R) i;
     }
 
     //@noformat
@@ -69,27 +63,33 @@ public final class CelestialCollector
 
         @Override
         public BiConsumer<A, T> accumulator() {
-            return accumulator;
+            return this.accumulator;
         }
 
         @Override
         public Supplier<A> supplier() {
-            return supplier;
+            return this.supplier;
         }
 
         @Override
         public BinaryOperator<A> combiner() {
-            return combiner;
+            return this.combiner;
         }
 
         @Override
         public Function<A, R> finisher() {
-            return finisher;
+            return this.finisher;
         }
 
         @Override
         public Set<Characteristics> characteristics() {
-            return characteristics;
+            return this.characteristics;
+        }
+
+        @SuppressWarnings("unchecked")
+        private static <I, R> Function<I, R> castingIdentity()
+        {
+            return i -> (R) i;
         }
     }
     

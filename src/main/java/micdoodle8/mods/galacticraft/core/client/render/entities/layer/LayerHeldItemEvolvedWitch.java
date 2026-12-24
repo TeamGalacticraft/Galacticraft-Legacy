@@ -24,7 +24,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class LayerHeldItemEvolvedWitch implements LayerRenderer<EntityEvolvedWitch>
 {
 
-    private RenderEvolvedWitch witchRenderer;
+    private final RenderEvolvedWitch witchRenderer;
 
     public LayerHeldItemEvolvedWitch(RenderEvolvedWitch witchRenderer)
     {

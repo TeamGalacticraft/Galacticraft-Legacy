@@ -25,10 +25,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemAxeMars extends ItemTool implements ISortableItem, GCRarity
 {
-
-    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(new Block[]
-    {Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
-            Blocks.WOODEN_PRESSURE_PLATE});
+    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON, Blocks.WOODEN_PRESSURE_PLATE);
 
     public ItemAxeMars(ToolMaterial material)
     {

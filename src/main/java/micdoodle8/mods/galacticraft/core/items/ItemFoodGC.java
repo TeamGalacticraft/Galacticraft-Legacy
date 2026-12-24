@@ -16,6 +16,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
@@ -31,13 +32,12 @@ import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class ItemFood extends net.minecraft.item.ItemFood implements ISortableItem, GCRarity
+public class ItemFoodGC extends ItemFood implements ISortableItem, GCRarity
 {
-
-    public static final String[] names =
+    public static final String[] NAMES =
     {"dehydrated_apple", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato", "cheese_slice", "burger_bun", "beef_patty_raw", "beef_patty_cooked", "cheeseburger", "canned_beef"};
 
-    public ItemFood(String assetName)
+    public ItemFoodGC(String assetName)
     {
         super(2, 0.3F, false);
         this.setMaxDamage(0);
@@ -59,7 +59,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
             return "item.basic_item.canned_food";
         } else
         {
-            return "item.food." + ItemFood.names[itemStack.getItemDamage()];
+            return "item.food." + ItemFoodGC.NAMES[itemStack.getItemDamage()];
         }
     }
 
@@ -92,7 +92,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
     {
         if (par1ItemStack.getItemDamage() < 4)
         {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.basic_item." + ItemFood.names[par1ItemStack.getItemDamage()] + ".name"));
+            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.basic_item." + ItemFoodGC.NAMES[par1ItemStack.getItemDamage()] + ".name"));
         } else if (par1ItemStack.getItemDamage() == 8)
         {
             tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.food.cheeseburger.desc"));

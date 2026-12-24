@@ -74,8 +74,8 @@ public class GCPlayerBaseMP extends ServerPlayerBase
     }
 
     @Override
-    public void knockBack(Entity p_70653_1_, float p_70653_2_, double impulseX, double impulseZ)
+    public void knockBack(Entity entity, float strength, double impulseX, double impulseZ)
     {
-        this.getClientHandler().knockBack(this.player, p_70653_1_, p_70653_2_, impulseX, impulseZ);
+        this.getClientHandler().knockBack(this.player, entity, strength, impulseX, impulseZ);
     }
 }

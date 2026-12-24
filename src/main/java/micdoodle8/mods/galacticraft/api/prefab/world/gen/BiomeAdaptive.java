@@ -33,7 +33,7 @@ public class BiomeAdaptive extends BiomeGenBaseGC
 {
 
     public static BiomeAdaptive biomeDefault;
-    public static List<BiomeAdaptive> biomeList = new LinkedList<>();
+    public static final List<BiomeAdaptive> biomeList = new LinkedList<>();
     private Biome biomeTrue;
     private final int index;
     private boolean loggedConflict;
@@ -44,7 +44,7 @@ public class BiomeAdaptive extends BiomeGenBaseGC
         this.index = i;
         this.biomeTrue = biomeInitial;
         this.decorator = this.createBiomeDecorator();
-        if (index == 0)
+        if (this.index == 0)
         {
             biomeDefault = this;
         }
@@ -142,74 +142,74 @@ public class BiomeAdaptive extends BiomeGenBaseGC
     @Override
     public BiomeDecorator createBiomeDecorator()
     {
-        return biomeTrue == null ? null : biomeTrue.createBiomeDecorator();
+        return this.biomeTrue == null ? null : this.biomeTrue.createBiomeDecorator();
     }
 
     @Override
     public boolean isMutation()
     {
-        return biomeTrue.isMutation();
+        return this.biomeTrue.isMutation();
     }
 
     @Override
     public WorldGenAbstractTree getRandomTreeFeature(Random rand)
     {
-        return biomeTrue.getRandomTreeFeature(rand);
+        return this.biomeTrue.getRandomTreeFeature(rand);
     }
 
     @Override
     public WorldGenerator getRandomWorldGenForGrass(Random rand)
     {
-        return biomeTrue.getRandomWorldGenForGrass(rand);
+        return this.biomeTrue.getRandomWorldGenForGrass(rand);
     }
 
     @Override
     public BlockFlower.EnumFlowerType pickRandomFlower(Random rand, BlockPos pos)
     {
-        return biomeTrue.pickRandomFlower(rand, pos);
+        return this.biomeTrue.pickRandomFlower(rand, pos);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int getSkyColorByTemp(float currentTemperature)
     {
-        return biomeTrue.getSkyColorByTemp(currentTemperature);
+        return this.biomeTrue.getSkyColorByTemp(currentTemperature);
     }
 
     @Override
     public List<Biome.SpawnListEntry> getSpawnableList(EnumCreatureType creatureType)
     {
-        return biomeTrue.getSpawnableList(creatureType);
+        return this.biomeTrue.getSpawnableList(creatureType);
     }
 
     @Override
     public boolean getEnableSnow()
     {
-        return biomeTrue.getEnableSnow();
+        return this.biomeTrue.getEnableSnow();
     }
 
     @Override
     public boolean canRain()
     {
-        return biomeTrue.canRain();
+        return this.biomeTrue.canRain();
     }
 
     @Override
     public boolean isHighHumidity()
     {
-        return biomeTrue.isHighHumidity();
+        return this.biomeTrue.isHighHumidity();
     }
 
     @Override
     public float getSpawningChance()
     {
-        return biomeTrue.getSpawningChance();
+        return this.biomeTrue.getSpawningChance();
     }
 
     @Override
     public float getTemperature(BlockPos pos)
     {
-        return biomeTrue.getTemperature(pos);
+        return this.biomeTrue.getTemperature(pos);
     }
 
     @Override
@@ -220,9 +220,9 @@ public class BiomeAdaptive extends BiomeGenBaseGC
             this.setBodyInstance(((IGalacticraftWorldProvider) worldIn.provider).getCelestialBody());
         } else
         {
-            reportBiomeIDconflict();
+            this.reportBiomeIDconflict();
         }
-        biomeTrue.decorate(worldIn, rand, pos);
+        this.biomeTrue.decorate(worldIn, rand, pos);
     }
 
     @Override
@@ -233,16 +233,16 @@ public class BiomeAdaptive extends BiomeGenBaseGC
             this.setBodyInstance(((IGalacticraftWorldProvider) worldIn.provider).getCelestialBody());
         } else
         {
-            reportBiomeIDconflict();
+            this.reportBiomeIDconflict();
         }
-        biomeTrue.genTerrainBlocks(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
+        this.biomeTrue.genTerrainBlocks(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int getGrassColorAtPos(BlockPos pos)
     {
-        return biomeTrue.getGrassColorAtPos(pos);
+        return this.biomeTrue.getGrassColorAtPos(pos);
     }
 
     @Override
@@ -253,115 +253,115 @@ public class BiomeAdaptive extends BiomeGenBaseGC
             this.setBodyInstance(((IGalacticraftWorldProvider) worldIn.provider).getCelestialBody());
         } else
         {
-            reportBiomeIDconflict();
+            this.reportBiomeIDconflict();
         }
-        biomeTrue.generateBiomeTerrain(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
+        this.biomeTrue.generateBiomeTerrain(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int getFoliageColorAtPos(BlockPos pos)
     {
-        return biomeTrue.getFoliageColorAtPos(pos);
+        return this.biomeTrue.getFoliageColorAtPos(pos);
     }
 
     @Override
     public Class<? extends Biome> getBiomeClass()
     {
-        return biomeTrue.getBiomeClass();
+        return this.biomeTrue.getBiomeClass();
     }
 
     @Override
     public Biome.TempCategory getTempCategory()
     {
-        return biomeTrue.getTempCategory();
+        return this.biomeTrue.getTempCategory();
     }
 
     @Override
     public boolean ignorePlayerSpawnSuitability()
     {
-        return biomeTrue.ignorePlayerSpawnSuitability();
+        return this.biomeTrue.ignorePlayerSpawnSuitability();
     }
 
     @Override
     public float getBaseHeight()
     {
-        return biomeTrue == null ? 0.0F : biomeTrue.getBaseHeight();
+        return this.biomeTrue == null ? 0.0F : this.biomeTrue.getBaseHeight();
     }
 
     @Override
     public float getRainfall()
     {
-        return biomeTrue.getRainfall();
+        return this.biomeTrue.getRainfall();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public String getBiomeName()
     {
-        return biomeTrue.getBiomeName();
+        return this.biomeTrue.getBiomeName();
     }
 
     @Override
     public float getHeightVariation()
     {
-        return biomeTrue.getHeightVariation();
+        return this.biomeTrue.getHeightVariation();
     }
 
     @Override
     public float getDefaultTemperature()
     {
-        return biomeTrue.getDefaultTemperature();
+        return this.biomeTrue.getDefaultTemperature();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int getWaterColor()
     {
-        return biomeTrue.getWaterColor();
+        return this.biomeTrue.getWaterColor();
     }
 
     @Override
     public boolean isSnowyBiome()
     {
-        return biomeTrue.isSnowyBiome();
+        return this.biomeTrue.isSnowyBiome();
     }
 
     @Override
     public BiomeDecorator getModdedBiomeDecorator(BiomeDecorator original)
     {
-        return biomeTrue.getModdedBiomeDecorator(original);
+        return this.biomeTrue.getModdedBiomeDecorator(original);
     }
 
     @Override
     public int getWaterColorMultiplier()
     {
-        return biomeTrue.getWaterColorMultiplier();
+        return this.biomeTrue.getWaterColorMultiplier();
     }
 
     @Override
     public int getModdedBiomeGrassColor(int original)
     {
-        return biomeTrue.getModdedBiomeGrassColor(original);
+        return this.biomeTrue.getModdedBiomeGrassColor(original);
     }
 
     @Override
     public int getModdedBiomeFoliageColor(int original)
     {
-        return biomeTrue.getModdedBiomeFoliageColor(original);
+        return this.biomeTrue.getModdedBiomeFoliageColor(original);
     }
 
     @Override
     public void addDefaultFlowers()
     {
-        if (biomeTrue != null)
-            biomeTrue.addDefaultFlowers();
+        if (this.biomeTrue != null)
+            this.biomeTrue.addDefaultFlowers();
     }
 
     @Override
     public void addFlower(IBlockState state, int weight)
     {
-        biomeTrue.addFlower(state, weight);
+        this.biomeTrue.addFlower(state, weight);
     }
 
     @Override
@@ -372,9 +372,9 @@ public class BiomeAdaptive extends BiomeGenBaseGC
             this.setBodyInstance(((IGalacticraftWorldProvider) world.provider).getCelestialBody());
         } else
         {
-            reportBiomeIDconflict();
+            this.reportBiomeIDconflict();
         }
-        biomeTrue.plantFlower(world, rand, pos);
+        this.biomeTrue.plantFlower(world, rand, pos);
     }
 
     private void reportBiomeIDconflict()

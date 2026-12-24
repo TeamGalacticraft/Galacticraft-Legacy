@@ -65,7 +65,7 @@ public class RenderPlayerGC extends RenderPlayer
     public static ResourceLocation thermalPaddingTexture1;
     public static ResourceLocation thermalPaddingTexture1_T2;
     public static ResourceLocation heatShieldTexture;
-    public static boolean          flagThermalOverride = false;
+    public static boolean          flagThermalOverride;
 
     public RenderPlayerGC()
     {
@@ -96,7 +96,7 @@ public class RenderPlayerGC extends RenderPlayer
             }
             else if (layer instanceof LayerArmorBase)
 			{
-				((LayerArmorBase) layer).renderer = this;
+				((LayerArmorBase<?>) layer).renderer = this;
 			}
             else if (layer instanceof LayerCustomHead)
             {
@@ -183,7 +183,7 @@ public class RenderPlayerGC extends RenderPlayer
 				{
 					for (LayerRenderer<?> oldLayer : layers)
 					{
-						if (this.hasNoLayer(oldLayer.getClass()))
+						if (this.hasNoLayer((Class<? extends LayerRenderer<?>>) oldLayer.getClass()))
 						{
 							LayerRenderer<?> newInstance = null;
 
@@ -235,7 +235,7 @@ public class RenderPlayerGC extends RenderPlayer
         this.addGCLayers();
     }
 
-    private boolean hasNoLayer(Class<? extends LayerRenderer> test)
+    private boolean hasNoLayer(Class<? extends LayerRenderer<?>> test)
     {
         for (LayerRenderer<?> oldLayer : this.layerRenderers)
         {
@@ -352,8 +352,8 @@ public class RenderPlayerGC extends RenderPlayer
 
     public static class RotatePlayerEvent extends PlayerEvent
     {
-        public Boolean shouldRotate    = null;
-        public boolean vanillaOverride = false;
+        public Boolean shouldRotate;
+        public boolean vanillaOverride;
 
         public RotatePlayerEvent(AbstractClientPlayer player)
         {

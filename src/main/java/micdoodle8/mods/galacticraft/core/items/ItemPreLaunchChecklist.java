@@ -57,7 +57,7 @@ public class ItemPreLaunchChecklist extends Item implements ISortableItem, GCRar
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
     {
-        if (par1ItemStack != null && this == GCItems.heavyPlatingTier1)
+        if (this == GCItems.heavyPlatingTier1)
         {
             tooltip.add(GCCoreUtil.translate("item.tier1.desc"));
         }

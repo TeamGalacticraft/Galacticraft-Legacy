@@ -43,7 +43,6 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMapperBase;
-import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -67,17 +66,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class VenusModuleClient implements IPlanetsModuleClient
 {
-
-    private static ModelResourceLocation sulphuricAcidLocation = new ModelResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sulphuric_acid", "fluid");
+    private static final ModelResourceLocation sulphuricAcidLocation = new ModelResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sulphuric_acid", "fluid");
 
     @Override
     public void preInit(FMLPreInitializationEvent event)
     {
         MinecraftForge.EVENT_BUS.register(this);
-        RenderingRegistry.registerEntityRenderingHandler(EntityJuicer.class, (RenderManager manager) -> new RenderJuicer(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityEntryPodVenus.class, (RenderManager manager) -> new RenderEntryPodVenus(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntitySpiderQueen.class, (RenderManager manager) -> new RenderSpiderQueen(manager));
-        RenderingRegistry.registerEntityRenderingHandler(EntityWebShot.class, (RenderManager manager) -> new RenderWebShot(manager));
+        RenderingRegistry.registerEntityRenderingHandler(EntityJuicer.class, RenderJuicer::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEntryPodVenus.class, RenderEntryPodVenus::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntitySpiderQueen.class, RenderSpiderQueen::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityWebShot.class, RenderWebShot::new);
     }
 
     private void addPlanetVariants(String name, String... variants)
@@ -94,11 +92,11 @@ public class VenusModuleClient implements IPlanetsModuleClient
     @Override
     public void registerVariants()
     {
-        addPlanetVariants("venus", "venus_rock_0", "venus_rock_1", "venus_rock_2", "venus_rock_3", "dungeon_brick_venus_1", "dungeon_brick_venus_2", "venus_ore_aluminum", "venus_ore_copper",
+        this.addPlanetVariants("venus", "venus_rock_0", "venus_rock_1", "venus_rock_2", "venus_rock_3", "dungeon_brick_venus_1", "dungeon_brick_venus_2", "venus_ore_aluminum", "venus_ore_copper",
             "venus_ore_galena", "venus_ore_quartz", "venus_ore_silicon", "venus_ore_tin", "lead_block", "venus_ore_solar");
-        addPlanetVariants("thermal_padding_t2", "thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2");
-        addPlanetVariants("basic_item_venus", "shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer");
-        addPlanetVariants("web_torch", "web_torch_0", "web_torch_1");
+        this.addPlanetVariants("thermal_padding_t2", "thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2");
+        this.addPlanetVariants("basic_item_venus", "shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer");
+        this.addPlanetVariants("web_torch", "web_torch_0", "web_torch_1");
 
         Item sludge = Item.getItemFromBlock(VenusBlocks.sulphuricAcid);
         ModelBakery.registerItemVariants(sludge, new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "sulphuric_acid"));
@@ -125,11 +123,11 @@ public class VenusModuleClient implements IPlanetsModuleClient
     @SideOnly(Side.CLIENT)
     public void loadTextures(TextureStitchEvent.Pre event)
     {
-        registerTexture(event, "pod_flame");
-        registerTexture(event, "web");
-        registerTexture(event, "laser");
-        registerTexture(event, "laser_off");
-        registerTexture(event, "orb");
+        this.registerTexture(event, "pod_flame");
+        this.registerTexture(event, "web");
+        this.registerTexture(event, "laser");
+        this.registerTexture(event, "laser_off");
+        this.registerTexture(event, "orb");
     }
 
     private void registerTexture(TextureStitchEvent.Pre event, String texture)
@@ -192,13 +190,13 @@ public class VenusModuleClient implements IPlanetsModuleClient
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         if (side == Side.CLIENT)
         {
             TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
 
-            if (ID == GuiIdsPlanets.MACHINE_VENUS)
+            if (id == GuiIdsPlanets.MACHINE_VENUS)
             {
                 if (tile instanceof TileEntityGeothermalGenerator)
                 {

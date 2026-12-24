@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
-import net.minecraftforge.fml.client.FMLClientHandler;
 
 public class GuiSchematicBuggy extends GuiPositionedContainer implements ISchematicResultPage
 {
@@ -28,7 +27,7 @@ public class GuiSchematicBuggy extends GuiPositionedContainer implements ISchema
 
     public GuiSchematicBuggy(InventoryPlayer par1InventoryPlayer, BlockPos pos)
     {
-        super(new ContainerBuggyBench(par1InventoryPlayer, pos, FMLClientHandler.instance().getClient().player), pos);
+        super(new ContainerBuggyBench(par1InventoryPlayer, pos), pos);
         this.ySize = 221;
     }
 

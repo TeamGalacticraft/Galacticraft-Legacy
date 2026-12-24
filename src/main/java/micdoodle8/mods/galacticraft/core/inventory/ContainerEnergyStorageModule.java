@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityEnergyStorageModule;
 public class ContainerEnergyStorageModule extends Container
 {
 
-    private TileEntityEnergyStorageModule tileEntity;
+    private final TileEntityEnergyStorageModule tileEntity;
 
     public ContainerEnergyStorageModule(InventoryPlayer par1InventoryPlayer, TileEntityEnergyStorageModule batteryBox)
     {
@@ -61,7 +61,7 @@ public class ContainerEnergyStorageModule extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override

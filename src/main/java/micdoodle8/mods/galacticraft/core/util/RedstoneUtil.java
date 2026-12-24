@@ -19,7 +19,7 @@ public class RedstoneUtil
 
     /**
      * Returns true if the block is being directly powered with a redstone wire,
-     * lever, etc (generally only used by actual redstone components for onward
+     * lever, etc. (generally only used by actual redstone components for onward
      * transmission of redstone signal)
      */
     public static boolean isBlockReceivingDirectRedstone(World w, BlockPos pos)
@@ -74,12 +74,12 @@ public class RedstoneUtil
      * Returns true if the block is being INDIRECTLY powered e.g by redstone
      * passing through another block (similar to how a vanilla piston or
      * redstone lamp responds)
-     * 
+     * <p>
      * INEFFICIENT: (almost as bad as Vanilla!) examines redstone status of 30
      * nearby blocks if there is no redstone power
-     * 
+     * <p>
      * Note: if the calling block is itself a redstone emitter (!!) its redstone
-     * output to neighbours will be ignored
+     * output to neighbors will be ignored
      */
     public static boolean isBlockReceivingRedstone(World w, BlockPos pos)
     {

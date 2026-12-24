@@ -10,9 +10,7 @@ package micdoodle8.mods.galacticraft.core.items;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockMoon extends ItemBlockDesc implements GCRarity
+public class ItemBlockMoon extends ItemBlockDesc
 {
 
     public ItemBlockMoon(Block block)

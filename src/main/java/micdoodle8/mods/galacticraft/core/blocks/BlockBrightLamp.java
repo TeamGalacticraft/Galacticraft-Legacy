@@ -20,7 +20,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -91,10 +90,6 @@ public class BlockBrightLamp extends BlockAdvanced implements IShiftDescription,
         {
             return block.getLightValue(state);
         }
-        /**
-         * Gets the light value of the specified block coords. Args: x, y, z
-         */
-
         if (world instanceof World)
         {
             return RedstoneUtil.isBlockReceivingRedstone((World) world, pos) ? 0 : this.lightValue;
@@ -242,7 +237,7 @@ public class BlockBrightLamp extends BlockAdvanced implements IShiftDescription,
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getIndex();
+        return state.getValue(FACING).getIndex();
     }
 
     @Override
@@ -257,9 +252,4 @@ public class BlockBrightLamp extends BlockAdvanced implements IShiftDescription,
         return EnumSortCategoryBlock.MACHINE;
     }
 
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
 }

@@ -93,7 +93,6 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockWallGC;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockAirLock;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockAluminumWire;
-import micdoodle8.mods.galacticraft.core.items.ItemBlockArclamp;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockBase;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockCargoLoader;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockCheese;
@@ -110,7 +109,6 @@ import micdoodle8.mods.galacticraft.core.items.ItemBlockOxygenCompressor;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockPanel;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockSlabGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockSolar;
-import micdoodle8.mods.galacticraft.core.items.ItemBlockThruster;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockWallGC;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
@@ -118,8 +116,6 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.StackSorted;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.ObjectArrays;
 import com.google.common.collect.Ordering;
 
@@ -201,12 +197,12 @@ public class GCBlocks
 
     public static final Material                                machine              = new Material(MapColor.IRON);
 
-    public static ArrayList<Block>                              hiddenBlocks         = new ArrayList<>();
-    public static ArrayList<Block>                              otherModTorchesLit   = new ArrayList<>();
-    public static ArrayList<Block>                              otherModTorchesUnlit = new ArrayList<>();
+    public static List<Block>                              hiddenBlocks         = new ArrayList<>();
+    public static List<Block>                              otherModTorchesLit   = new ArrayList<>();
+    public static List<Block>                              otherModTorchesUnlit = new ArrayList<>();
 
-    public static Map<EnumSortCategoryBlock, List<StackSorted>> sortMapBlocks        = Maps.newHashMap();
-    public static HashMap<Block, Block>                         itemChanges          = new HashMap<>(4, 1.0F);
+    public static Map<EnumSortCategoryBlock, List<StackSorted>> sortMapBlocks        = new HashMap<>();
+    public static Map<Block, Block>                         itemChanges          = new HashMap<>(4, 1.0F);
 
     public static void initBlocks()
     {
@@ -241,7 +237,7 @@ public class GCBlocks
         GCBlocks.spaceGlassTinStrong = (BlockSpaceGlass) new BlockSpaceGlass("space_glass_strong_tin", GlassType.STRONG, GlassFrame.TIN_DECO, GCBlocks.spaceGlassStrong).setHardness(4F).setResistance(35F);
         GCBlocks.crafting = new BlockCrafting("magnetic_table");
         GCBlocks.refinery = new BlockRefinery("refinery");
-        GCBlocks.oxygenCompressor = new BlockOxygenCompressor(false, "oxygen_compressor");
+        GCBlocks.oxygenCompressor = new BlockOxygenCompressor("oxygen_compressor");
         GCBlocks.fuelLoader = new BlockFuelLoader("fuel_loader");
         GCBlocks.spaceStationBase = new BlockSpaceStationBase("space_station_base");
         GCBlocks.fakeBlock = new BlockMulti("block_multi");
@@ -326,7 +322,7 @@ public class GCBlocks
 
     public static void finalizeSort()
     {
-        List<StackSorted> itemOrderListBlocks = Lists.newArrayList();
+        List<StackSorted> itemOrderListBlocks = new ArrayList<>();
         for (EnumSortCategoryBlock type : EnumSortCategoryBlock.values())
         {
             if (type == EnumSortCategoryBlock.EGG)
@@ -411,7 +407,7 @@ public class GCBlocks
     {
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 5); // Copper ore
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 6); // Tin ore
-        setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 7); // Aluminium ore
+        setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 7); // Aluminum ore
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 2, 8); // Silicon ore
         setHarvestLevel(GCBlocks.fallenMeteor, "pickaxe", 3, 0);
         setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 1, 0); // Copper ore
@@ -471,7 +467,7 @@ public class GCBlocks
         {
             block.setRegistryName(resourceLocation);
         }
-        GCCoreUtil.registerGalacticraftBlock(key, block);
+        GCCoreUtil.registerGalacticraftBlock(block);
 
         if (itemClass != null)
         {
@@ -494,7 +490,7 @@ public class GCBlocks
 
             if (item != null)
             {
-                GCCoreUtil.registerGalacticraftItem(key, item);
+                GCCoreUtil.registerGalacticraftItem(item);
                 if (item.getRegistryName() == null)
                 {
                     item.setRegistryName(resourceLocation);
@@ -514,7 +510,7 @@ public class GCBlocks
         {
             block.setRegistryName(name);
         }
-        GCCoreUtil.registerGalacticraftBlock(name, block);
+        GCCoreUtil.registerGalacticraftBlock(block);
 
         if (itemClass != null)
         {
@@ -537,7 +533,7 @@ public class GCBlocks
 
             if (item != null)
             {
-                GCCoreUtil.registerGalacticraftItem(name, item);
+                GCCoreUtil.registerGalacticraftItem(item);
                 if (item.getRegistryName() == null)
                 {
                     item.setRegistryName(name);
@@ -560,7 +556,7 @@ public class GCBlocks
         BlockUnlitTorch.register((BlockUnlitTorch) GCBlocks.unlitTorch, (BlockUnlitTorch) GCBlocks.unlitTorchLit, Blocks.TORCH);
     }
 
-    public static boolean registeringSorted = false;
+    public static boolean registeringSorted;
 
     public static void registerSorted(Block block)
     {
@@ -649,10 +645,10 @@ public class GCBlocks
         registerBlock(GCBlocks.fallenMeteor, ItemBlockDesc.class);
         registerBlock(GCBlocks.blockMoon, ItemBlockMoon.class);
         registerBlock(GCBlocks.cheeseBlock, ItemBlockCheese.class);
-        registerBlock(GCBlocks.spinThruster, ItemBlockThruster.class);
+        registerBlock(GCBlocks.spinThruster, ItemBlockDesc.class);
         registerBlock(GCBlocks.screen, ItemBlockDesc.class);
         registerBlock(GCBlocks.telemetry, ItemBlockDesc.class);
-        registerBlock(GCBlocks.brightLamp, ItemBlockArclamp.class);
+        registerBlock(GCBlocks.brightLamp, ItemBlockDesc.class);
         registerBlock(GCBlocks.treasureChestTier1, ItemBlockDesc.class);
         registerBlock(GCBlocks.fluidTank, ItemBlockDesc.class);
         registerBlock(GCBlocks.bossSpawner, ItemBlockGC.class);

@@ -101,7 +101,7 @@ public class BlockTorchBase extends Block
 
     protected boolean checkForDrop(World worldIn, BlockPos pos, IBlockState state)
     {
-        if (state.getBlock() == this && this.canPlaceAt(worldIn, pos, (EnumFacing) state.getValue(FACING)))
+        if (state.getBlock() == this && this.canPlaceAt(worldIn, pos, state.getValue(FACING)))
         {
             return true;
         } else
@@ -148,7 +148,7 @@ public class BlockTorchBase extends Block
     {
         int i = 0;
 
-        switch ((EnumFacing) state.getValue(FACING))
+        switch (state.getValue(FACING))
         {
             case EAST:
                 i = i | 1;

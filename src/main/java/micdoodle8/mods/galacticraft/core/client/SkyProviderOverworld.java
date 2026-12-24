@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
-import java.lang.reflect.Method;
 import java.util.Random;
 
 import net.minecraft.client.Minecraft;
@@ -43,7 +42,7 @@ public class SkyProviderOverworld extends IRenderHandler
     private static final ResourceLocation moonTexture = new ResourceLocation("textures/environment/moon_phases.png");
     private static final ResourceLocation sunTexture = new ResourceLocation("textures/environment/sun.png");
 
-    private static boolean optifinePresent = false;
+    private static boolean optifinePresent;
 
     static
     {
@@ -55,9 +54,9 @@ public class SkyProviderOverworld extends IRenderHandler
         }
     }
 
-    private int starGLCallList = GLAllocation.generateDisplayLists(7);
-    private int glSkyList;
-    private int glSkyList2;
+    private final int starGLCallList = GLAllocation.generateDisplayLists(7);
+    private final int glSkyList;
+    private final int glSkyList2;
     private final ResourceLocation planetToRender = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
 
     public SkyProviderOverworld()
@@ -143,13 +142,11 @@ public class SkyProviderOverworld extends IRenderHandler
         double zoom = 0.0;
         double yaw = 0.0;
         double pitch = 0.0;
-        Method m = null;
 
         if (!optifinePresent)
         {
             try
             {
-                Class<?> c = mc.entityRenderer.getClass();
                 zoom = mc.entityRenderer.cameraZoom;
                 yaw = mc.entityRenderer.cameraYaw;
                 pitch = mc.entityRenderer.cameraPitch;
@@ -159,7 +156,7 @@ public class SkyProviderOverworld extends IRenderHandler
 
                 if (zoom != 1.0D)
                 {
-                    GlStateManager.translate((float) yaw, (float) (-pitch), 0.0F);
+                    GlStateManager.translate((float) yaw, (float) -pitch, 0.0F);
                     GlStateManager.scale(zoom, zoom, 1.0D);
                 }
 
@@ -174,7 +171,7 @@ public class SkyProviderOverworld extends IRenderHandler
             }
         }
 
-        float theta = MathHelper.sqrt(((float) (mc.player.posY) - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F);
+        float theta = MathHelper.sqrt(((float) mc.player.posY - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F);
         final float var21 = Math.max(1.0F - theta * 4.0F, 0.0F);
 
         GlStateManager.disableTexture2D();
@@ -315,8 +312,8 @@ public class SkyProviderOverworld extends IRenderHandler
         float sinphi = this.minecraft.world.getMoonPhase();
         final int cosphi = (int) (sinphi % 4);
         final int var29 = (int) (sinphi / 4 % 2);
-        final float yy = (cosphi) / 4.0F;
-        final float rand7 = (var29) / 2.0F;
+        final float yy = cosphi / 4.0F;
+        final float rand7 = var29 / 2.0F;
         final float zz = (cosphi + 1) / 4.0F;
         final float rand9 = (var29 + 1) / 2.0F;
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
@@ -351,10 +348,7 @@ public class SkyProviderOverworld extends IRenderHandler
             scale = Math.max(scale, 0.2F);
             GlStateManager.scale(scale, 1.0F, scale);
             GlStateManager.translate(0.0F, -(float) mc.player.posY, 0.0F);
-
-            {
-                this.minecraft.renderEngine.bindTexture(this.planetToRender);
-            }
+            this.minecraft.renderEngine.bindTexture(this.planetToRender);
 
             size = 1.0F;
 
@@ -387,7 +381,7 @@ public class SkyProviderOverworld extends IRenderHandler
 
                 if (zoom != 1.0D)
                 {
-                    GlStateManager.translate((float) yaw, (float) (-pitch), 0.0F);
+                    GlStateManager.translate((float) yaw, (float) -pitch, 0.0F);
                     GlStateManager.scale(zoom, zoom, 1.0D);
                 }
 

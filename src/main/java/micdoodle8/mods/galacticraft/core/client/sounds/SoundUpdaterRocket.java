@@ -12,7 +12,6 @@ import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase.EnumLa
 import micdoodle8.mods.galacticraft.core.Constants;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.audio.MovingSound;
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.SoundCategory;
 
@@ -23,17 +22,13 @@ import net.minecraft.util.SoundCategory;
  */
 public class SoundUpdaterRocket extends MovingSound
 {
-
-    private final EntityPlayerSP thePlayer;
     private final EntityAutoRocket theRocket;
-    private boolean soundStopped;
-    private boolean ignition = false;
+    private boolean ignition;
 
-    public SoundUpdaterRocket(EntityPlayerSP entityPlayerSP, EntityAutoRocket par2Entity)
+    public SoundUpdaterRocket(EntityAutoRocket par2Entity)
     {
         super(GCSounds.shuttle, SoundCategory.NEUTRAL);
         this.theRocket = par2Entity;
-        this.thePlayer = entityPlayerSP;
         this.attenuationType = ISound.AttenuationType.NONE;
         this.volume = 0.00001F; // If it's zero it won't start playing
         this.pitch = 0.0F; // pitch
@@ -52,10 +47,10 @@ public class SoundUpdaterRocket extends MovingSound
         {
             if (this.theRocket.launchPhase == EnumLaunchPhase.IGNITED.ordinal())
             {
-                if (!ignition)
+                if (!this.ignition)
                 {
                     this.pitch = 0.0F;
-                    ignition = true;
+                    this.ignition = true;
                 }
                 if (this.theRocket.timeUntilLaunch < this.theRocket.getPreLaunchWait())
                 {
@@ -102,7 +97,6 @@ public class SoundUpdaterRocket extends MovingSound
     public void stopRocketSound()
     {
         this.donePlaying = true;
-        this.soundStopped = true;
     }
 
     public void updateSoundLocation(Entity e)

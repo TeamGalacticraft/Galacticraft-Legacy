@@ -7,13 +7,12 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.tile;
 
-import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkProvider;
 import micdoodle8.mods.galacticraft.api.transmission.tile.ITransmitter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -27,7 +26,6 @@ import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockSolarArrayControll
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 import micdoodle8.mods.miccore.Annotations.NetworkedField;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -36,18 +34,17 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.Vec3i;
 import net.minecraftforge.fml.relauncher.Side;
 
-public class TileEntitySolarArrayController extends TileBaseUniversalElectricalSource implements IDisableableMachine, IInventoryDefaults, ISidedInventory, IConnector
+public class TileEntitySolarArrayController extends TileBaseUniversalElectricalSource implements IDisableableMachine, IInventoryDefaults
 {
-
-    private int solarStrength = 0;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean disabled = false;
-    @NetworkedField(targetSide = Side.CLIENT) public int disableCooldown = 0;
+    private int solarStrength;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean disabled;
+    @NetworkedField(targetSide = Side.CLIENT) public int disableCooldown;
     public static final int MAX_GENERATE_WATTS = 1000;
-    @NetworkedField(targetSide = Side.CLIENT) public int generateWatts = 0;
-    private Set<ITransmitter> solarArray = Sets.newHashSet();
-    @NetworkedField(targetSide = Side.CLIENT) public int connectedInfo = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int generateWatts;
+    private final Set<ITransmitter> solarArray = new HashSet<>();
+    @NetworkedField(targetSide = Side.CLIENT) public int connectedInfo;
 
-    private boolean initialised = false;
+    private boolean initialised;
 
     public TileEntitySolarArrayController()
     {
@@ -77,7 +74,7 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
             outputDirections.removeAll(this.getElectricalOutputDirections());
 
             BlockVec3 thisVec = new BlockVec3(this);
-            solarArray.clear();
+            this.solarArray.clear();
             for (EnumFacing direction : outputDirections)
             {
                 TileEntity tileAdj = thisVec.getTileEntityOnSide(this.world, direction);
@@ -92,14 +89,14 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
                             {
                                 if (((INetworkProvider) tileAdj).getNetwork() instanceof SolarModuleNetwork)
                                 {
-                                    solarArray.addAll(((SolarModuleNetwork) ((INetworkProvider) tileAdj).getNetwork()).getTransmitters());
+                                    this.solarArray.addAll(((SolarModuleNetwork) ((INetworkProvider) tileAdj).getNetwork()).getTransmitters());
                                 }
                             }
                         } else
                         {
                             if (((INetworkProvider) tileAdj).getNetwork() instanceof SolarModuleNetwork)
                             {
-                                solarArray.addAll(((SolarModuleNetwork) ((INetworkProvider) tileAdj).getNetwork()).getTransmitters());
+                                this.solarArray.addAll(((SolarModuleNetwork) ((INetworkProvider) tileAdj).getNetwork()).getTransmitters());
                             }
                         }
                     }
@@ -124,7 +121,7 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
                 int arraySizeWithinRange = 0;
                 if (this.world.isDaytime() && (this.world.provider instanceof IGalacticraftWorldProvider || !this.world.isRaining() && !this.world.isThundering()))
                 {
-                    for (ITransmitter transmitter : solarArray)
+                    for (ITransmitter transmitter : this.solarArray)
                     {
                         TileEntity tile = (TileEntity) transmitter;
                         Vec3i diff = tile.getPos().subtract(this.getPos());
@@ -155,18 +152,9 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
                     }
                 }
 
-                connectedInfo = solarStrength << 16 | arraySizeWithinRange;
+                this.connectedInfo = this.solarStrength << 16 | arraySizeWithinRange;
             }
         }
-
-        float angle = this.world.getCelestialAngle(1.0F) - 0.7845194F < 0 ? 1.0F - 0.7845194F : -0.7845194F;
-        float celestialAngle = (this.world.getCelestialAngle(1.0F) + angle) * 360.0F;
-        if (!(this.world.provider instanceof WorldProviderSpaceStation))
-            celestialAngle += 12.5F;
-        if (this.world.provider instanceof WorldProviderVenus)
-            celestialAngle = 180F - celestialAngle;
-        celestialAngle %= 360;
-        boolean isDaytime = this.world.isDaytime() && (celestialAngle < 180.5F || celestialAngle > 359.5F) || this.world.provider instanceof WorldProviderSpaceStation;
 
         if (!this.world.isRemote)
         {
@@ -190,7 +178,7 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
             return 0;
         }
 
-        return (int) Math.floor(solarStrength * 6.3F * this.getSolarBoost());
+        return (int) Math.floor(this.solarStrength * 6.3F * this.getSolarBoost());
     }
 
     public float getSolarBoost()
@@ -241,10 +229,6 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
         return nbt;
     }
 
-    /*
-     * @Override public float getRequest(EnumFacing direction) { return 0; }
-     */
-
     @Override
     public EnumSet<EnumFacing> getElectricalInputDirections()
     {
@@ -253,7 +237,7 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
 
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockSolarArrayController)
         {
             return state.getValue(BlockSolarArrayController.FACING);
@@ -264,19 +248,13 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
     @Override
     public EnumSet<EnumFacing> getElectricalOutputDirections()
     {
-        return EnumSet.of(byIndex());
+        return EnumSet.of(this.byIndex());
     }
 
     @Override
     public EnumFacing getElectricOutputDirection()
     {
         return this.byIndex();
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
     }
 
     @Override
@@ -334,11 +312,11 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
 
     public int getPossibleArraySize()
     {
-        return connectedInfo & 0xFFFF;
+        return this.connectedInfo & 0xFFFF;
     }
 
     public int getActualArraySize()
     {
-        return (connectedInfo >> 16) & 0xFFFF;
+        return this.connectedInfo >> 16 & 0xFFFF;
     }
 }

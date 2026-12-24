@@ -64,12 +64,12 @@ public class BlockMachineMarsT2 extends BlockMachineBase
             return this.meta;
         }
 
-        private final static EnumMachineType[] values = values();
+        private static final EnumMachineType[] values = values();
 
         @Override
         public EnumMachineType fromMetadata(int meta)
         {
-            return values[(meta / 4) % values.length];
+            return values[meta / 4 % values.length];
         }
 
         @Override
@@ -85,7 +85,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase
         }
 
         @FunctionalInterface
-        private static interface TileConstructor
+        private interface TileConstructor
         {
 
             TileEntity create();
@@ -117,7 +117,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase
     }
 
     /**
-     * Called when the block is right clicked by the player
+     * Called when the block is right-clicked by the player
      */
     @Override
     public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
@@ -180,14 +180,14 @@ public class BlockMachineMarsT2 extends BlockMachineBase
     public IBlockState getStateFromMeta(int meta)
     {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineType type = (EnumMachineType) typeBase.fromMetadata(meta);
+        EnumMachineType type = (EnumMachineType) this.typeBase.fromMetadata(meta);
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getHorizontalIndex() + ((EnumMachineType) state.getValue(TYPE)).getMetadata();
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
     }
 
     @Override

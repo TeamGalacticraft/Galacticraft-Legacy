@@ -137,12 +137,6 @@ public class BlockFluidTank extends Block implements IShiftDescription, ISortabl
     }
 
     @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState();
-    }
-
-    @Override
     public int getMetaFromState(IBlockState state)
     {
         return 0;

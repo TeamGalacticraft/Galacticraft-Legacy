@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -15,12 +14,10 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 public class CapabilityProviderStatsClient implements ICapabilityProvider
 {
 
-    private EntityPlayerSP owner;
-    private GCPlayerStatsClient statsCapability;
+    private final GCPlayerStatsClient statsCapability;
 
-    public CapabilityProviderStatsClient(EntityPlayerSP owner)
+    public CapabilityProviderStatsClient()
     {
-        this.owner = owner;
         this.statsCapability = GCCapabilities.GC_STATS_CLIENT_CAPABILITY.getDefaultInstance();
     }
 
@@ -35,7 +32,7 @@ public class CapabilityProviderStatsClient implements ICapabilityProvider
     {
         if (GCCapabilities.GC_STATS_CLIENT_CAPABILITY != null && capability == GCCapabilities.GC_STATS_CLIENT_CAPABILITY)
         {
-            return GCCapabilities.GC_STATS_CLIENT_CAPABILITY.cast(statsCapability);
+            return GCCapabilities.GC_STATS_CLIENT_CAPABILITY.cast(this.statsCapability);
         }
 
         return null;

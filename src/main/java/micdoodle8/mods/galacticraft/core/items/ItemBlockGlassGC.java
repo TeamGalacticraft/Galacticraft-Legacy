@@ -15,9 +15,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockGlassGC extends ItemBlockDesc implements GCRarity
+public class ItemBlockGlassGC extends ItemBlockDesc
 {
 
     public ItemBlockGlassGC(Block block)

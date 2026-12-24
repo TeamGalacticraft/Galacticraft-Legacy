@@ -74,7 +74,7 @@ public class AsteroidsItems
         AsteroidsItems.titaniumBoots = new ItemArmorAsteroids(EntityEquipmentSlot.FEET, "boots");
         AsteroidsItems.titaniumAxe = new ItemAxeAsteroids("titanium_axe");
         AsteroidsItems.titaniumPickaxe = new ItemPickaxeAsteroids("titanium_pickaxe");
-        AsteroidsItems.titaniumSpade = new ItemSpadeAsteroids("titanium_shovel");
+        AsteroidsItems.titaniumSpade = new ItemShovelAsteroids("titanium_shovel");
         AsteroidsItems.titaniumHoe = new ItemHoeAsteroids("titanium_hoe");
         AsteroidsItems.titaniumSword = new ItemSwordAsteroids("titanium_sword");
         AsteroidsItems.strangeSeed = new ItemStrangeSeed("strange_seed");
@@ -143,7 +143,7 @@ public class AsteroidsItems
     public static void registerItem(Item item)
     {
         String name = item.getTranslationKey().substring(5);
-        GCCoreUtil.registerGalacticraftItem(name, item);
+        GCCoreUtil.registerGalacticraftItem(item);
         GalacticraftCore.itemListTrue.add(item);
         item.setRegistryName(name);
         GalacticraftPlanets.proxy.postRegisterItem(item);

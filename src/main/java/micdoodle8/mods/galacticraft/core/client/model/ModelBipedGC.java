@@ -28,6 +28,7 @@ import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 
+@SuppressWarnings("unused")
 public class ModelBipedGC
 {
 
@@ -39,7 +40,7 @@ public class ModelBipedGC
         final ItemStack currentItemStack = player.inventory.getCurrentItem();
         final float floatPI = 3.1415927F;
 
-        if (!par7Entity.onGround && par7Entity.world.provider instanceof IGalacticraftWorldProvider && par7Entity.getRidingEntity() == null && ((currentItemStack == null) || !(currentItemStack.getItem() instanceof IHoldableItem)))
+        if (!par7Entity.onGround && par7Entity.world.provider instanceof IGalacticraftWorldProvider && par7Entity.getRidingEntity() == null && (currentItemStack == null || !(currentItemStack.getItem() instanceof IHoldableItem)))
         {
             float speedModifier = 0.1162F * 2;
 
@@ -74,7 +75,7 @@ public class ModelBipedGC
         for (EnumHand hand : EnumHand.values())
         {
             ItemStack item = player.getHeldItem(hand);
-            if (item != null && item.getItem() instanceof IHoldableItem)
+            if (item.getItem() instanceof IHoldableItem)
             {
                 heldItemStack = item;
             }

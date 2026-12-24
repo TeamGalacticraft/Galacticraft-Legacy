@@ -50,7 +50,7 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
 
     private float sizeXBase = -1.0F;
     private float sizeYBase;
-    private static final DataParameter<Boolean> IS_CHILD = EntityDataManager.<Boolean>createKey(EntityEvolvedCreeper.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> IS_CHILD = EntityDataManager.createKey(EntityEvolvedCreeper.class, DataSerializers.BOOLEAN);
     private static final UUID babySpeedBoostUUID = UUID.fromString("ef67a435-32a4-4efd-b218-e7431438b109");
     private static final AttributeModifier babySpeedBoostModifier = new AttributeModifier(babySpeedBoostUUID, "Baby speed boost evolved creeper", 0.5D, 1);
 
@@ -66,7 +66,7 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         this.tasks.addTask(6, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
-        this.targetTasks.addTask(2, new EntityAIHurtByTarget(this, false, new Class[0]));
+        this.targetTasks.addTask(2, new EntityAIHurtByTarget(this, false));
         this.setSize(0.7F, 2.2F);
     }
 
@@ -133,7 +133,6 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
     protected final void setCreeperScale(float scale)
     {
         super.setSize(this.sizeXBase * scale, this.sizeYBase * scale);
-        // GalacticraftCore.logger.info("" + this.sizeYBase + " " + scale);
     }
 
     @Override
@@ -143,14 +142,14 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
     }
 
     @Override
-    protected int getExperiencePoints(EntityPlayer p_70693_1_)
+    protected int getExperiencePoints(EntityPlayer player)
     {
         if (this.isChild())
         {
-            this.experienceValue = (this.experienceValue * 5) / 2;
+            this.experienceValue = this.experienceValue * 5 / 2;
         }
 
-        return super.getExperiencePoints(p_70693_1_);
+        return super.getExperiencePoints(player);
     }
 
     public void setChild(boolean isChild)

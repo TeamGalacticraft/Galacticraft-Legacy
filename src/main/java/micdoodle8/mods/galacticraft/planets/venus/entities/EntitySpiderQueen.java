@@ -7,14 +7,13 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.entities;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
 import micdoodle8.mods.galacticraft.core.entities.EntityBossBase;
-import micdoodle8.mods.galacticraft.core.entities.IBoss;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import net.minecraft.block.Block;
@@ -42,8 +41,6 @@ import net.minecraft.nbt.NBTTagLong;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.pathfinding.PathNavigate;
-import net.minecraft.pathfinding.PathNavigateGround;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.SoundEvent;
@@ -53,17 +50,16 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BossInfo;
 import net.minecraft.world.World;
 
-public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathable, IBoss, IRangedAttackMob
+public class EntitySpiderQueen extends EntityBossBase<EntitySpiderQueen> implements IEntityBreathable, IRangedAttackMob
 {
-
     private static final DataParameter<Byte> BURROWED_COUNT = EntityDataManager.createKey(EntitySpiderQueen.class, DataSerializers.BYTE);
     public boolean shouldEvade;
-    private List<EntityJuicer> juicersSpawned = Lists.newArrayList();
+    private final List<EntityJuicer> juicersSpawned = new ArrayList<>();
     private List<UUID> spawnedPreload;
 
     private int rangedAttackTime;
-    private int minRangedAttackTime;
-    private int maxRangedAttackTime;
+    private final int minRangedAttackTime;
+    private final int maxRangedAttackTime;
 
     public EntitySpiderQueen(World worldIn)
     {
@@ -89,13 +85,7 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
     @Override
     public double getMountedYOffset()
     {
-        return (double) (this.height * 0.5F);
-    }
-
-    @Override
-    protected PathNavigate createNavigator(World worldIn)
-    {
-        return new PathNavigateGround(this, worldIn);
+        return this.height * 0.5F;
     }
 
     @Override
@@ -143,12 +133,12 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
                         {
                             float f = MathHelper.sqrt(d0) / distance;
                             this.attackEntityWithRangedAttack(attackTarget, 0.0F);
-                            this.rangedAttackTime = MathHelper.floor(f * (float) (this.maxRangedAttackTime - this.minRangedAttackTime) + (float) this.minRangedAttackTime);
+                            this.rangedAttackTime = MathHelper.floor(f * (this.maxRangedAttackTime - this.minRangedAttackTime) + (float) this.minRangedAttackTime);
                         }
                     } else if (this.rangedAttackTime < 0)
                     {
                         float f2 = MathHelper.sqrt(d0) / distance;
-                        this.rangedAttackTime = MathHelper.floor(f2 * (float) (this.maxRangedAttackTime - this.minRangedAttackTime) + (float) this.minRangedAttackTime);
+                        this.rangedAttackTime = MathHelper.floor(f2 * (this.maxRangedAttackTime - this.minRangedAttackTime) + (float) this.minRangedAttackTime);
                     }
                 }
             }
@@ -190,7 +180,7 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
                 double dY = roomBounds.maxY - this.posY;
                 double dZ = tarZ - this.posZ;
 
-                double movespeed = 1.0 * this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
+                double movespeed = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue();
                 this.motionX = Math.min(Math.max(dX / 2.0F, -movespeed), movespeed);
                 this.motionZ = Math.min(Math.max(dZ / 2.0F, -movespeed), movespeed);
                 this.navigator.tryMoveToXYZ(tarX, this.posY, tarZ, movespeed);
@@ -237,6 +227,7 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
                     if (!juicer.isDead)
                     {
                         allDead = false;
+                        break;
                     }
                 }
                 if (allDead)
@@ -371,12 +362,9 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
 
         float thirdHealth = this.getMaxHealth() / 3.0F;
 
-        if (health < thirdHealth && healthLast >= thirdHealth)
+        if (health < thirdHealth && healthLast >= thirdHealth || health < 2 * thirdHealth && healthLast >= 2 * thirdHealth)
         {
-            shouldEvade = true;
-        } else if (health < 2 * thirdHealth && healthLast >= 2 * thirdHealth)
-        {
-            shouldEvade = true;
+            this.shouldEvade = true;
         }
     }
 
@@ -413,7 +401,7 @@ public class EntitySpiderQueen extends EntityBossBase implements IEntityBreathab
 
         if (tagCompound.hasKey("spawned_children"))
         {
-            this.spawnedPreload = Lists.newArrayList();
+            this.spawnedPreload = new ArrayList<>();
             NBTTagList list = tagCompound.getTagList("spawned_children", 4);
             for (int i = 0; i < list.tagCount(); i += 2)
             {

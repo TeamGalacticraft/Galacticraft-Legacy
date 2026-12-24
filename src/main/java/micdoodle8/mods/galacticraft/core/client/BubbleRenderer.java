@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -25,15 +26,13 @@ import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 
 import org.lwjgl.opengl.GL11;
 
 public class BubbleRenderer
 {
-
     private static IBakedModel sphere;
-    private static List<IBubbleProviderColored> bubbleProviders = Lists.newArrayList();
+    private static final List<IBubbleProviderColored> bubbleProviders = new ArrayList<>();
 
     public static void clearBubbles()
     {

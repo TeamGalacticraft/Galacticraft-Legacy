@@ -25,9 +25,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class TabRegistry
 {
 
-    private static ArrayList<AbstractTab> tabList = new ArrayList<AbstractTab>();
-    private static Class<?> clazzJEIConfig = null;
-    public static Class<?> clazzNEIConfig = null;
+    private static final List<AbstractTab> tabList = new ArrayList<>();
+    private static Class<?> clazzJEIConfig;
+    public static Class<?> clazzNEIConfig;
 
     static
     {
@@ -46,7 +46,7 @@ public class TabRegistry
             try
             {
                 clazzNEIConfig = Class.forName("codechicken.nei.NEIClientConfig");
-            } catch (Throwable ignore)
+            } catch (Exception ignore)
             {
                 // no log spam
             }
@@ -58,7 +58,7 @@ public class TabRegistry
         TabRegistry.tabList.add(tab);
     }
 
-    public static ArrayList<AbstractTab> getTabList()
+    public static List<AbstractTab> getTabList()
     {
         return TabRegistry.tabList;
     }
@@ -84,7 +84,7 @@ public class TabRegistry
         }
     }
 
-    private static Minecraft mc = FMLClientHandler.instance().getClient();
+    private static final Minecraft mc = FMLClientHandler.instance().getClient();
     private static boolean initWithPotion;
     public static int recipeBookOffset;
 

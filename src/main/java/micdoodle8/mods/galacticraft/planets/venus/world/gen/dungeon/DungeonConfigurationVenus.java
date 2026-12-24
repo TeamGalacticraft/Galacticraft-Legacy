@@ -7,14 +7,15 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.world.gen.dungeon;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.world.gen.dungeon.DungeonConfiguration;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 
+@Getter
 public class DungeonConfigurationVenus extends DungeonConfiguration
 {
-
     private IBlockState brickBlockFloor;
 
     public DungeonConfigurationVenus()
@@ -50,8 +51,4 @@ public class DungeonConfigurationVenus extends DungeonConfiguration
         super.readFromNBT(tagCompound);
     }
 
-    public IBlockState getBrickBlockFloor()
-    {
-        return brickBlockFloor;
-    }
 }

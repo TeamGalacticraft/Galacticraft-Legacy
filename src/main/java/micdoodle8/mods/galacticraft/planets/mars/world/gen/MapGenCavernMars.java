@@ -59,8 +59,8 @@ public class MapGenCavernMars extends MapGenBaseMeta
 
     protected void generateCaveNode(long par1, int origXChunkCoord, int origZChunkCoord, ChunkPrimer primer, double xPos, double yPos, double zPos, float par12, float par13, float par14, int par15, int par16, double heightMultiplier)
     {
-        final double var19 = origXChunkCoord * 16 + 8;
-        final double var21 = origZChunkCoord * 16 + 8;
+        final double var19 = origXChunkCoord * 16 + 8d;
+        final double var21 = origZChunkCoord * 16 + 8d;
         float var23 = 0.0F;
         float var24 = 0.0F;
         final Random var25 = new Random(par1);
@@ -167,8 +167,6 @@ public class MapGenCavernMars extends MapGenBaseMeta
                         {
                             for (int var44 = caveMaxY + 1; !isBlockWater && var44 >= caveMinY - 1; --var44)
                             {
-                                var45 = (var42 * 16 + var43) * 128 + var44;
-
                                 if (var44 >= 0 && var44 < 128)
                                 {
                                     if (var44 != caveMinY - 1 && var42 != caveMinX && var42 != caveMaxX - 1 && var43 != caveMinZ && var43 != caveMaxZ - 1)
@@ -242,16 +240,12 @@ public class MapGenCavernMars extends MapGenBaseMeta
                                                     while (Blocks.AIR == block && var50 + modifier > 0)
                                                     {
                                                         primer.setBlockState(var42, var50 + modifier, var45, MarsBlocks.vine.getStateFromMeta(Math.abs(modifier) % 3));
-//                                                        arrayOfIDs[coordsBelow] = MarsBlocks.vine;
-//                                                        arrayOfMeta[coordsBelow] = (byte) (Math.abs(modifier) % 3);
                                                         modifier--;
                                                         block = primer.getBlockState(var42, var50 + modifier, var45).getBlock();
                                                     }
                                                 } else if (blockBelow == MarsBlocks.marsBlock && this.rand.nextInt(200) == 0)
                                                 {
                                                     primer.setBlockState(var42, var50, var45, MarsBlocks.blockSludge.getStateFromMeta(0));
-//                                                    arrayOfIDs[coords] = MarsBlocks.blockSludge;
-//                                                    arrayOfMeta[coords] = 0;
                                                 }
                                             }
                                         }

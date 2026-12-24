@@ -7,19 +7,16 @@
 
 package micdoodle8.mods.galacticraft.api.galaxies;
 
-public class Star extends CelestialBody
+import lombok.Getter;
 
+@Getter
+public class Star extends CelestialBody
 {
-    protected SolarSystem parentSolarSystem = null;
+    protected SolarSystem parentSolarSystem;
 
     public Star(String planetName)
     {
         super(CelestialType.STAR, planetName);
-    }
-
-    public SolarSystem getParentSolarSystem()
-    {
-        return this.parentSolarSystem;
     }
 
     public Star setParentSolarSystem(SolarSystem galaxy)

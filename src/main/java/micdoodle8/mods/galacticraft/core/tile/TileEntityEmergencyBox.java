@@ -7,9 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -54,23 +54,23 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
 {
 
     private static final float SPEED = 4F;
-    public float angleA = 0F;
-    public float angleB = 0F;
-    public float angleC = 0F;
-    public float angleD = 0F;
-    public float lastAngleA = 0F;
-    public float lastAngleB = 0F;
-    public float lastAngleC = 0F;
-    public float lastAngleD = 0F;
+    public float angleA;
+    public float angleB;
+    public float angleC;
+    public float angleD;
+    public float lastAngleA;
+    public float lastAngleB;
+    public float lastAngleC;
+    public float lastAngleD;
 
-    private boolean openN = false;
-    private boolean openW = false;
-    private boolean openS = false;
-    private boolean openE = false;
-    private int cooldown = 0;
+    private boolean openN;
+    private boolean openW;
+    private boolean openS;
+    private boolean openE;
+    private int cooldown;
 
-    private HashSet<BlockVec3> airToRestore = new HashSet<>();
-    private boolean activated = false;
+    private final Set<BlockVec3> airToRestore = new HashSet<>();
+    private boolean activated;
     private Vec3d vec3Centre;
     private Vec3d thisVec3;
     private AxisAlignedBB mobsAABB;
@@ -273,7 +273,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
 
     private void scareMobs()
     {
-        List<Entity> moblist = this.world.getEntitiesInAABBexcluding(null, mobsAABB, IMob.MOB_SELECTOR);
+        List<Entity> moblist = this.world.getEntitiesInAABBexcluding(null, this.mobsAABB, IMob.MOB_SELECTOR);
         if (!moblist.isEmpty())
         {
             for (Entity entry : moblist)
@@ -284,20 +284,16 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
                 }
                 EntityCreature mob = (EntityCreature) entry;
                 PathNavigate nav = mob.getNavigator();
-                if (nav == null)
-                {
-                    continue;
-                }
 
-                Vec3d vecNewTarget = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 12, 5, vec3Centre);
+                Vec3d vecNewTarget = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 12, 5, this.vec3Centre);
                 if (vecNewTarget == null)
                 {
-                    vecNewTarget = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 14, 7, vec3Centre);
+                    vecNewTarget = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 14, 7, this.vec3Centre);
                     if (vecNewTarget == null)
                         continue;
                 }
-                double distanceNew = vecNewTarget.squareDistanceTo(thisVec3);
-                double distanceCurrent = thisVec3.squareDistanceTo(new Vec3d(mob.posX, mob.posY, mob.posZ));
+                double distanceNew = vecNewTarget.squareDistanceTo(this.thisVec3);
+                double distanceCurrent = this.thisVec3.squareDistanceTo(new Vec3d(mob.posX, mob.posY, mob.posZ));
                 if (distanceNew > distanceCurrent)
                 {
                     Vec3d vecOldTarget = null;
@@ -305,7 +301,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
                     {
                         vecOldTarget = nav.getPath().getPosition(mob);
                     }
-                    if (vecOldTarget == null || distanceCurrent > vecOldTarget.squareDistanceTo(thisVec3))
+                    if (vecOldTarget == null || distanceCurrent > vecOldTarget.squareDistanceTo(this.thisVec3))
                     {
                         nav.tryMoveToXYZ(vecNewTarget.x, vecNewTarget.y, vecNewTarget.z, 1.1D);
                     }
@@ -480,10 +476,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
                 for (int j = airBlocks.tagCount() - 1; j >= 0; j--)
                 {
                     NBTTagCompound tag1 = airBlocks.getCompoundTagAt(j);
-                    if (tag1 != null)
-                    {
-                        this.airToRestore.add(BlockVec3.readFromNBT(tag1));
-                    }
+                    this.airToRestore.add(BlockVec3.readFromNBT(tag1));
                 }
             }
         }
@@ -508,7 +501,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (this.world.isRemote)
         {
@@ -517,10 +510,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
 
         int data = (this.openN ? 1 : 0) + (this.openW ? 2 : 0) + (this.openS ? 4 : 0) + (this.openE ? 8 : 0);
         sendData.add((byte) data);
-        for (BlockVec3 vec : this.airToRestore)
-        {
-            sendData.add(vec);
-        }
+        sendData.addAll(this.airToRestore);
     }
 
     @Override
@@ -563,7 +553,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
     private void updateClients()
     {
         GalacticraftCore.packetPipeline.sendToAllAround(new PacketDynamic(this),
-            new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), 128));
+            new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), 128));
     }
 
     @Override
@@ -615,7 +605,6 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
         if (this.airToRestore.isEmpty())
             return;
 
-        int index = 0;
         for (BlockVec3 vec : this.airToRestore)
         {
             this.setDarkerAir(vec);

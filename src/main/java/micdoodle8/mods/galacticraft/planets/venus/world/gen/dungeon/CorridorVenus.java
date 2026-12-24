@@ -61,16 +61,16 @@ public class CorridorVenus extends SizedPieceVenus
                         {
                             this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i, j, k, this.boundingBox);
                         }
-                    } else if ((this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 1 || i == this.boundingBox.getXSize() - 2)) || j == 0 || j == this.boundingBox.getYSize() - 1
-                        || (this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 1 || k == this.boundingBox.getZSize() - 2)))
+                    } else if (this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 1 || i == this.boundingBox.getXSize() - 2) || j == 0 || j == this.boundingBox.getYSize() - 1
+                        || this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 1 || k == this.boundingBox.getZSize() - 2))
                     {
-                        DungeonConfigurationVenus venusConfig = (DungeonConfigurationVenus) this.configuration;
+                        DungeonConfigurationVenus venusConfig = this.configuration;
                         this.setBlockState(worldIn, j == 0 || j == this.boundingBox.getYSize() - 1 ? venusConfig.getBrickBlockFloor() : this.configuration.getBrickBlock(), i, j, k, this.boundingBox);
-                    } else if ((this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 0 || i == this.boundingBox.getXSize() - 1))
-                        || (this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 0 || k == this.boundingBox.getZSize() - 1)))
+                    } else if (this.getDirection().getAxis() == EnumFacing.Axis.Z && (i == 0 || i == this.boundingBox.getXSize() - 1)
+                        || this.getDirection().getAxis() == EnumFacing.Axis.X && (k == 0 || k == this.boundingBox.getZSize() - 1))
                     {
-                        DungeonConfigurationVenus venusConfig = (DungeonConfigurationVenus) this.configuration;
-                        this.setBlockState(worldIn, j == 0 || j == this.boundingBox.getYSize() - 1 ? venusConfig.getBrickBlockFloor() : this.configuration.getBrickBlock(), i, j, k, this.boundingBox);
+                        DungeonConfigurationVenus venusConfig = this.configuration;
+                        this.setBlockState(worldIn, j == this.boundingBox.getYSize() - 1 ? venusConfig.getBrickBlockFloor() : this.configuration.getBrickBlock(), i, j, k, this.boundingBox);
                     } else
                     {
                         this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i, j, k, this.boundingBox);
@@ -88,8 +88,7 @@ public class CorridorVenus extends SizedPieceVenus
         {
             Constructor<?> c0 = clazz.getConstructor(DungeonConfigurationVenus.class, Random.class, Integer.TYPE, Integer.TYPE, EnumFacing.class);
             T dummy = (T) c0.newInstance(this.configuration, rand, 0, 0, this.getDirection().getOpposite());
-            StructureBoundingBox extension = getExtension(this.getDirection(), getDirection().getAxis() == EnumFacing.Axis.X ? dummy.getSizeX() : dummy.getSizeZ(),
-                getDirection().getAxis() == EnumFacing.Axis.X ? dummy.getSizeZ() : dummy.getSizeX());
+            StructureBoundingBox extension = this.getExtension(this.getDirection(), this.getDirection().getAxis() == EnumFacing.Axis.X ? dummy.getSizeX() : dummy.getSizeZ(), this.getDirection().getAxis() == EnumFacing.Axis.X ? dummy.getSizeZ() : dummy.getSizeX());
             if (startPiece.checkIntersection(extension))
             {
                 return null;
@@ -117,7 +116,7 @@ public class CorridorVenus extends SizedPieceVenus
         {
             try
             {
-                return getRoom(this.configuration.getTreasureRoom(), startPiece, rand);
+                return this.getRoom(this.configuration.getTreasureRoom(), startPiece, rand);
             } catch (Exception e)
             {
                 e.printStackTrace();
@@ -125,12 +124,12 @@ public class CorridorVenus extends SizedPieceVenus
         } else
         {
             int bossRoomChance = Math.max((int) (20.0 / (pieceCount - 10)), 1);
-            boolean bossRoom = pieceCount > 25 || (pieceCount > 10 && rand.nextInt(bossRoomChance) == 0);
+            boolean bossRoom = pieceCount > 25 || pieceCount > 10 && rand.nextInt(bossRoomChance) == 0;
             if (bossRoom)
             {
                 try
                 {
-                    return getRoom(this.configuration.getBossRoom(), startPiece, rand);
+                    return this.getRoom(this.configuration.getBossRoom(), startPiece, rand);
                 } catch (Exception e)
                 {
                     e.printStackTrace();
@@ -138,7 +137,7 @@ public class CorridorVenus extends SizedPieceVenus
                 }
             } else
             {
-                StructureBoundingBox extension = getExtension(this.getDirection(), rand.nextInt(4) + 6, rand.nextInt(4) + 6);
+                StructureBoundingBox extension = this.getExtension(this.getDirection(), rand.nextInt(4) + 6, rand.nextInt(4) + 6);
 
                 if (startPiece.checkIntersection(extension))
                 {
@@ -147,16 +146,16 @@ public class CorridorVenus extends SizedPieceVenus
 
                 int sizeX = extension.maxX - extension.minX;
                 int sizeZ = extension.maxZ - extension.minZ;
-                int sizeY = configuration.getRoomHeight();
+                int sizeY = this.configuration.getRoomHeight();
                 int blockX = extension.minX;
                 int blockZ = extension.minZ;
 
-                if (Math.abs(startPiece.getBoundingBox().maxZ - boundingBox.minZ) > 200)
+                if (Math.abs(startPiece.getBoundingBox().maxZ - this.boundingBox.minZ) > 200)
                 {
                     return null;
                 }
 
-                if (Math.abs(startPiece.getBoundingBox().maxX - boundingBox.minX) > 200)
+                if (Math.abs(startPiece.getBoundingBox().maxX - this.boundingBox.minX) > 200)
                 {
                     return null;
                 }

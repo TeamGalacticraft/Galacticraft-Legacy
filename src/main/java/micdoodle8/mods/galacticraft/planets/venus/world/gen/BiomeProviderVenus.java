@@ -17,7 +17,6 @@ import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import micdoodle8.mods.galacticraft.planets.venus.world.gen.layer.GenLayerVenus;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeCache;
 import net.minecraft.world.biome.BiomeProvider;
@@ -31,19 +30,18 @@ public class BiomeProviderVenus extends BiomeProvider
 
     private GenLayer unzoomedBiomes;
     private GenLayer zoomedBiomes;
-    private BiomeCache biomeCache;
-    private List<Biome> biomesToSpawnIn;
-    private CelestialBody body;
+    private final BiomeCache biomeCache;
+    private final List<Biome> biomesToSpawnIn;
+    private final CelestialBody body;
 
     protected BiomeProviderVenus()
     {
-        body = VenusModule.planetVenus;
-        biomeCache = new BiomeCache(this);
-        biomesToSpawnIn = new ArrayList<>();
-//        biomesToSpawnIn.add()
+        this.body = VenusModule.planetVenus;
+        this.biomeCache = new BiomeCache(this);
+        this.biomesToSpawnIn = new ArrayList<>();
     }
 
-    public BiomeProviderVenus(long seed, WorldType type)
+    public BiomeProviderVenus(long seed)
     {
         this();
         GenLayer[] genLayers = GenLayerVenus.createWorld(seed);
@@ -53,7 +51,7 @@ public class BiomeProviderVenus extends BiomeProvider
 
     public BiomeProviderVenus(World world)
     {
-        this(world.getSeed(), world.getWorldInfo().getTerrainType());
+        this(world.getSeed());
     }
 
     @Override
@@ -65,7 +63,7 @@ public class BiomeProviderVenus extends BiomeProvider
     @Override
     public Biome getBiome(BlockPos pos, Biome defaultBiome)
     {
-        BiomeAdaptive.setBodyMultiBiome(body);
+        BiomeAdaptive.setBodyMultiBiome(this.body);
         return this.biomeCache.getBiome(pos.getX(), pos.getZ(), BiomeAdaptive.biomeDefault);
     }
 
@@ -80,14 +78,15 @@ public class BiomeProviderVenus extends BiomeProvider
     public Biome[] getBiomesForGeneration(Biome[] biomes, int x, int z, int length, int width)
     {
         IntCache.resetIntCache();
-        BiomeAdaptive.setBodyMultiBiome(body);
+        BiomeAdaptive.setBodyMultiBiome(this.body);
 
+        //noinspection ConstantValue
         if (biomes == null || biomes.length < length * width)
         {
             biomes = new Biome[length * width];
         }
 
-        int[] intArray = unzoomedBiomes.getInts(x, z, length, width);
+        int[] intArray = this.unzoomedBiomes.getInts(x, z, length, width);
 
         for (int i = 0; i < length * width; ++i)
         {
@@ -106,14 +105,14 @@ public class BiomeProviderVenus extends BiomeProvider
     @Override
     public Biome[] getBiomes(@Nullable Biome[] oldBiomeList, int x, int z, int width, int depth)
     {
-        return getBiomes(oldBiomeList, x, z, width, depth, true);
+        return this.getBiomes(oldBiomeList, x, z, width, depth, true);
     }
 
     @Override
     public Biome[] getBiomes(@Nullable Biome[] listToReuse, int x, int z, int width, int length, boolean cacheFlag)
     {
         IntCache.resetIntCache();
-        BiomeAdaptive.setBodyMultiBiome(body);
+        BiomeAdaptive.setBodyMultiBiome(this.body);
 
         if (listToReuse == null || listToReuse.length < length * width)
         {
@@ -127,7 +126,7 @@ public class BiomeProviderVenus extends BiomeProvider
             return listToReuse;
         }
 
-        int[] zoomed = zoomedBiomes.getInts(x, z, width, length);
+        int[] zoomed = this.zoomedBiomes.getInts(x, z, width, length);
 
         for (int i = 0; i < width * length; ++i)
         {
@@ -150,8 +149,8 @@ public class BiomeProviderVenus extends BiomeProvider
         int j = z - range >> 2;
         int k = x + range >> 2;
         int l = z + range >> 2;
-        int diffX = (k - i) + 1;
-        int diffZ = (l - j) + 1;
+        int diffX = k - i + 1;
+        int diffZ = l - j + 1;
         int[] unzoomed = this.unzoomedBiomes.getInts(i, j, diffX, diffZ);
 
         for (int a = 0; a < diffX * diffZ; ++a)
@@ -174,8 +173,8 @@ public class BiomeProviderVenus extends BiomeProvider
         int j = z - range >> 2;
         int k = x + range >> 2;
         int l = z + range >> 2;
-        int diffX = (k - i) + 1;
-        int diffZ = (l - j) + 1;
+        int diffX = k - i + 1;
+        int diffZ = l - j + 1;
         int[] unzoomed = this.unzoomedBiomes.getInts(i, j, diffX, diffZ);
         BlockPos blockPos = null;
         int count = 0;

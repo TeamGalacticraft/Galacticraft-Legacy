@@ -202,7 +202,7 @@ public class EntityTier2Rocket extends EntityTieredRocket
                 z1 *= modifier / 100.0D;
             }
 
-            final double y = this.prevPosY + (this.posY - this.prevPosY) + y1 - this.motionY + (!this.getLaunched() ? 2.5D : 1D);
+            final double y = this.prevPosY + (this.posY - this.prevPosY) + y1 - this.motionY + (this.getLaunched() ? 1D : 2.5D);
             final double x2 = this.posX + x1 - this.motionX;
             final double z2 = this.posZ + z1 - this.motionZ;
             final double x3 = x2 + x1 / 2D;
@@ -216,10 +216,8 @@ public class EntityTier2Rocket extends EntityTieredRocket
             String flame = this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle";
 
             EntityLivingBase riddenByEntity = this.getPassengers().isEmpty() || !(this.getPassengers().get(0) instanceof EntityLivingBase) ? null : (EntityLivingBase) this.getPassengers().get(0);
-            Object[] rider = new Object[]
-            {riddenByEntity};
-            Object[] none = new Object[]
-            {};
+            Object[] rider = {riddenByEntity};
+            Object[] none = {};
             Random random = this.rand;
             GalacticraftCore.proxy.spawnParticle(flame, new Vector3(x2 + 0.4 - random.nextDouble() / 10D, y, z2 + 0.4 - random.nextDouble() / 10D), motionVec, rider);
             GalacticraftCore.proxy.spawnParticle(flame, new Vector3(x2 - 0.4 + random.nextDouble() / 10D, y, z2 + 0.4 - random.nextDouble() / 10D), motionVec, rider);

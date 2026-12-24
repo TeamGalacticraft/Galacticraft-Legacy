@@ -7,10 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.minecraft.block.Block;
@@ -52,35 +52,34 @@ import io.netty.buffer.ByteBuf;
 //ITileClientUpdates for changing in facing;  IPacketReceiver for initial transfer of NBT Data (airToRestore)
 public class TileEntityArclamp extends TileEntity implements ITickable, ITileClientUpdates, IPacketReceiver
 {
-
     private static final int LIGHTRANGE = 14;
-    private int ticks = 0;
-    private int sideRear = 0;
-    public int facing = 0;
-    private HashSet<BlockVec3> airToRestore = new HashSet<>();
-    private intBucket[] buckets;
-    private static intBucket[] bucketsServer;
-    private static intBucket[] bucketsClient;
-    private static AtomicBoolean usingBucketsServer = new AtomicBoolean();
-    private static AtomicBoolean usingBucketsClient = new AtomicBoolean();
+    private int ticks;
+    private int sideRear;
+    public int facing;
+    private final Set<BlockVec3> airToRestore = new HashSet<>();
+    private IntBucket[] buckets;
+    private static final IntBucket[] bucketsServer;
+    private static final IntBucket[] bucketsClient;
+    private static final AtomicBoolean usingBucketsServer = new AtomicBoolean();
+    private static final AtomicBoolean usingBucketsClient = new AtomicBoolean();
     private AtomicBoolean usingBuckets;
     private static final int SIZELIST = 65536;
     private int[] lightUpdateBlockList;
-    private static int[] lightUpdateBlockListServer = null;
-    private static int[] lightUpdateBlockListClient = null;
-    private static AtomicBoolean usingLightListServer = new AtomicBoolean();
-    private static AtomicBoolean usingLightListClient = new AtomicBoolean();
+    private static int[] lightUpdateBlockListServer;
+    private static int[] lightUpdateBlockListClient;
+    private static final AtomicBoolean usingLightListServer = new AtomicBoolean();
+    private static final AtomicBoolean usingLightListClient = new AtomicBoolean();
     private AtomicBoolean usingLightList;
-    private boolean isActive = false;
+    private boolean isActive;
     private AxisAlignedBB thisAABB;
     private AxisAlignedBB renderAABB;
     private Vec3d thisPos;
-    private int facingSide = 0;
+    private int facingSide;
 
     static
     {
-        bucketsServer = new intBucket[256];
-        bucketsClient = new intBucket[256];
+        bucketsServer = new IntBucket[256];
+        bucketsClient = new IntBucket[256];
         checkedInit(bucketsServer);
         checkedInit(bucketsClient);
     }
@@ -152,7 +151,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                     default:
                 }
 
-                this.thisAABB = getAABBforSideAndFacing();
+                this.thisAABB = this.getAABBforSideAndFacing();
             }
 
             if (initialLight || this.ticks % 100 == 0)
@@ -181,11 +180,6 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                         // false) != null) continue;
 
                         PathNavigate nav = mob.getNavigator();
-                        if (nav == null)
-                        {
-                            continue;
-                        }
-
                         Vec3d vecNewTarget = RandomPositionGenerator.findRandomTargetBlockAwayFrom(mob, 28, 11, this.thisPos);
                         if (vecNewTarget == null)
                         {
@@ -219,10 +213,10 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         int x = this.pos.getX();
         int y = this.pos.getY();
         int z = this.pos.getZ();
-        int rangeForSide[] = new int[6];
+        int[] rangeForSide = new int[6];
         for (int i = 0; i < 6; i++)
         {
-            rangeForSide[i] = (i == this.sideRear) ? 2 : (i == (this.facingSide ^ 1)) ? 4 : 25;
+            rangeForSide[i] = i == this.sideRear ? 2 : i == (this.facingSide ^ 1) ? 4 : 25;
         }
         return new AxisAlignedBB(x - rangeForSide[4], y - rangeForSide[0], z - rangeForSide[2], x + rangeForSide[5], y + rangeForSide[1], z + rangeForSide[3]);
     }
@@ -299,14 +293,12 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         }
 //        long time1 = System.nanoTime();
         int index = 0;
-        Block air = Blocks.AIR;
         Block breatheableAirID = GCBlocks.breatheableAir;
         IBlockState brightAir = GCBlocks.brightAir.getDefaultState();
         IBlockState brightBreatheableAir = GCBlocks.brightBreatheableAir.getDefaultState();
         boolean dirty = false;
-        checkedClear();
-        HashSet<BlockVec3> airToRevert = new HashSet<>();
-        airToRevert.addAll(airToRestore);
+        this.checkedClear();
+        Set<BlockVec3> airToRevert = new HashSet<>(this.airToRestore);
         LinkedList<BlockVec3> airNew = new LinkedList<>();
         LinkedList<BlockVec3> currentLayer = new LinkedList<>();
         LinkedList<BlockVec3> nextLayer = new LinkedList<>();
@@ -423,13 +415,13 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 {
                     // Skip the side which this was entered from
                     // and never go 'backwards'
-                    if ((bits & (1 << side)) == 0)
+                    if ((bits & 1 << side) == 0)
                     {
                         BlockVec3 sideVec = vec.newVecSide(side);
                         boolean toAdd = false;
-                        if (!checkedContains(vec, side))
+                        if (!this.checkedContains(vec, side))
                         {
-                            checkedAdd(sideVec);
+                            this.checkedAdd(sideVec);
                             toAdd = true;
                         }
 
@@ -452,7 +444,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                             // Glass blocks go through to the next layer as well
                             if (side != sideskip1 && side != sideskip2)
                             {
-                                if (toAdd && b != null && b.getLightOpacity(bs, world, sideVec.toBlockPos()) == 0)
+                                if (toAdd && b.getLightOpacity(bs, world, sideVec.toBlockPos()) == 0)
                                 {
                                     nextLayer.add(sideVec);
                                 }
@@ -468,23 +460,23 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                     Block id = vec.getBlockStateSafe_noChunkLoad(world).getBlock();
                     if (Blocks.AIR == id)
                     {
-                        this.brightenAir(world, vec, brightAir);
+                        this.brightenAir(vec, brightAir);
                         index = this.checkLightPartA(EnumSkyBlock.BLOCK, vec.toBlockPos(), index);
                         dirty = true;
                     } else if (id == breatheableAirID)
                     {
-                        this.brightenAir(world, vec, brightBreatheableAir);
+                        this.brightenAir(vec, brightBreatheableAir);
                         index = this.checkLightPartA(EnumSkyBlock.BLOCK, vec.toBlockPos(), index);
                         dirty = true;
                     }
                 }
             }
-            if (nextLayer.size() == 0)
+            if (nextLayer.isEmpty())
             {
                 break;
             }
             currentLayer = nextLayer;
-            nextLayer = new LinkedList<BlockVec3>();
+            nextLayer = new LinkedList<>();
         }
 
         if (dirty)
@@ -495,12 +487,11 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         // Look for any holdover bright blocks which are no longer lit (e.g.
         // because the Arc Lamp became blocked in a tunnel)
-        airToRevert.removeAll(airNew);
+        airNew.forEach(airToRevert::remove);
         index = 0;
         dirty = false;
-        for (Object obj : airToRevert)
+        for (BlockVec3 vec : airToRevert)
         {
-            BlockVec3 vec = (BlockVec3) obj;
             this.setDarkerAir(vec);
             index = this.checkLightPartA(EnumSkyBlock.BLOCK, vec.toBlockPos(), index);
             this.airToRestore.remove(vec);
@@ -536,10 +527,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 for (int j = airBlocks.tagCount() - 1; j >= 0; j--)
                 {
                     NBTTagCompound tag1 = airBlocks.getCompoundTagAt(j);
-                    if (tag1 != null)
-                    {
-                        this.airToRestore.add(BlockVec3.readFromNBT(tag1));
-                    }
+                    this.airToRestore.add(BlockVec3.readFromNBT(tag1));
                 }
             }
         }
@@ -580,7 +568,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         this.ticks = 91;
     }
 
-    private void brightenAir(World world, BlockVec3 vec, IBlockState newState)
+    private void brightenAir(BlockVec3 vec, IBlockState newState)
     {
         BlockPos blockpos = vec.toBlockPos();
         Chunk chunk = this.world.getChunk(blockpos);
@@ -671,15 +659,15 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         if (rawLight > savedLight) // Light switched on
         {
-            lightUpdateBlockList[index++] = 133152; // 32, 32, 32 = the 0
+            this.lightUpdateBlockList[index++] = 133152; // 32, 32, 32 = the 0
                                                     // position
         } else if (rawLight < savedLight) // Light switched off ?
         {
-            lightUpdateBlockList[index++] = 133152 | savedLight << 18;
+            this.lightUpdateBlockList[index++] = 133152 | savedLight << 18;
 
             while (i < index) // This becomes CRAZY LARGE
             {
-                value = lightUpdateBlockList[i++];
+                value = this.lightUpdateBlockList[i++];
                 xx = (value & 63) + x;
                 yy = (value >> 6 & 63) + y;
                 zz = (value >> 12 & 63) + z;
@@ -722,7 +710,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                                 // / equality of light levels from 2 sources
                                 if (savedLight == arraylight - opacity && index < SIZELIST)
                                 {
-                                    lightUpdateBlockList[index++] = vec.getX() - x + (((savedLight << 6) + vec.getZ() - z << 6) + vec.getY() - y << 6);
+                                    this.lightUpdateBlockList[index++] = vec.getX() - x + (((savedLight << 6) + vec.getZ() - z << 6) + vec.getY() - y << 6);
                                 }
                             }
                         }
@@ -735,7 +723,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         while (i < index)
         {
-            value = lightUpdateBlockList[i++];
+            value = this.lightUpdateBlockList[i++];
             xx = (value & 63) + x;
             yy = (value >> 6 & 63) + y;
             zz = (value >> 12 & 63) + z;
@@ -775,12 +763,12 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                                 // list - this propagates each time we find a
                                 // light source block... including going back
                                 // over old positions
-                                lightUpdateBlockList[index++] = vec.getX() - x + ((vec.getZ() - z << 6) + vec.getY() - y << 6);
+                                this.lightUpdateBlockList[index++] = vec.getX() - x + ((vec.getZ() - z << 6) + vec.getY() - y << 6);
                             }
                         }
                     }
                 }
-            } else if (world.isRemote && savedLight != ((value >> 21) & 15))
+            } else if (world.isRemote && savedLight != (value >> 21 & 15))
             {
                 world.notifyLightSet(blockpos);
             }
@@ -797,9 +785,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         }
 
         World world = this.world;
-        BlockPos blockpos;
         int i = indexIn;
-        int iNextStart = 0;
         int index = indexIn;
         int savedLight = world.getLightFor(lightType, bp);
         int rawLight = this.getRawLight(bp, lightType);
@@ -811,20 +797,20 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         int testz = bp.getZ();
         int value, opacity, arraylight;
         int xx, yy, zz, range;
-        LinkedList<BlockPos> neighbours = new LinkedList<>();
+        List<BlockPos> neighbours = new LinkedList<>();
 
         if (rawLight > savedLight) // Light switched on
         {
-            lightUpdateBlockList[index++] = ((testz - z << 7) + testy - y << 7) + testx - x;
+            this.lightUpdateBlockList[index++] = ((testz - z << 7) + testy - y << 7) + testx - x;
         } else if (rawLight < savedLight) // Light switched off: savedLight
                                           // cannot be 0 here
         {
-            lightUpdateBlockList[index++] = ((testz - z << 7) + testy - y << 7) + testx - x | savedLight << 21;
+            this.lightUpdateBlockList[index++] = ((testz - z << 7) + testy - y << 7) + testx - x | savedLight << 21;
             this.setLightFor_preChecked(lightType, bp, 0);
 
             while (i < index)
             {
-                value = lightUpdateBlockList[i++];
+                value = this.lightUpdateBlockList[i++];
                 xx = (value & 127) + x;
                 yy = (value >> 7 & 127) + y;
                 zz = (value >> 14 & 127) + z;
@@ -849,7 +835,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                         // equality of light levels from 2 sources
                         if (savedLight == arraylight - opacity && index < SIZELIST)
                         {
-                            lightUpdateBlockList[index++] = vec.getX() - x + (((savedLight << 7) + vec.getZ() - z << 7) + vec.getY() - y << 7);
+                            this.lightUpdateBlockList[index++] = vec.getX() - x + (((savedLight << 7) + vec.getZ() - z << 7) + vec.getY() - y << 7);
                             this.setLightFor_preChecked(lightType, vec, 0); // darken
                                                                             // everything
                                                                             // ready
@@ -859,8 +845,6 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                     }
                 }
             }
-
-            i = indexIn;
         }
         return index;
     }
@@ -883,7 +867,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         while (i < index)
         {
-            value = lightUpdateBlockList[i++];
+            value = this.lightUpdateBlockList[i++];
             xx = (value & 127) + x;
             yy = (value >> 7 & 127) + y;
             zz = (value >> 14 & 127) + z;
@@ -923,12 +907,12 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                                 // list - this propagates each time we find a
                                 // light source block... including going back
                                 // over old positions
-                                lightUpdateBlockList[index++] = vec.getX() - x + ((vec.getZ() - z << 7) + vec.getY() - y << 7);
+                                this.lightUpdateBlockList[index++] = vec.getX() - x + ((vec.getZ() - z << 7) + vec.getY() - y << 7);
                             }
                         }
                     }
                 }
-            } else if (world.isRemote && savedLight != ((value >> 21) & 15))
+            } else if (world.isRemote && savedLight != (value >> 21 & 15))
             {
                 world.notifyLightSet(blockpos);
             }
@@ -1014,7 +998,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             return;
         if (dz < -8191 || dz > 8192)
             return;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = this.buckets[((dx & 15) << 4) + (dz & 15)];
         bucket.add(vec.y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
     }
 
@@ -1029,7 +1013,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             return true;
         if (dz < -8191 || dz > 8192)
             return true;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = this.buckets[((dx & 15) << 4) + (dz & 15)];
         return bucket.contains(vec.y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
     }
 
@@ -1066,15 +1050,15 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             return true;
         if (dz < -8191 || dz > 8192)
             return true;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = this.buckets[((dx & 15) << 4) + (dz & 15)];
         return bucket.contains(y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
     }
 
-    private static void checkedInit(intBucket[] buckets)
+    private static void checkedInit(IntBucket[] buckets)
     {
         for (int i = 0; i < 256; i++)
         {
-            buckets[i] = new intBucket();
+            buckets[i] = new IntBucket();
         }
     }
 
@@ -1086,34 +1070,34 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         }
     }
 
-    public static class intBucket
+    public static class IntBucket
     {
 
         private int maxSize = 12; // default size
-        private int size = 0;
-        private int[] table = new int[maxSize];
+        private int size;
+        private int[] table = new int[this.maxSize];
 
         public void add(int i)
         {
             if (this.contains(i))
                 return;
 
-            if (size >= maxSize)
+            if (this.size >= this.maxSize)
             {
-                int[] newTable = new int[maxSize + maxSize];
-                System.arraycopy(table, 0, newTable, 0, maxSize);
-                table = newTable;
-                maxSize += maxSize;
+                int[] newTable = new int[this.maxSize + this.maxSize];
+                System.arraycopy(this.table, 0, newTable, 0, this.maxSize);
+                this.table = newTable;
+                this.maxSize += this.maxSize;
             }
-            table[size] = i;
-            size++;
+            this.table[this.size] = i;
+            this.size++;
         }
 
         public boolean contains(int test)
         {
-            for (int i = size - 1; i >= 0; i--)
+            for (int i = this.size - 1; i >= 0; i--)
             {
-                if (table[i] == test)
+                if (this.table[i] == test)
                     return true;
             }
             return false;
@@ -1121,17 +1105,17 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
         public void clear()
         {
-            size = 0;
+            this.size = 0;
         }
 
         public int size()
         {
-            return size;
+            return this.size;
         }
 
         public int[] contents()
         {
-            return table;
+            return this.table;
         }
     }
 
@@ -1156,7 +1140,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 1, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 1, 1));
         }
         return this.renderAABB;
     }
@@ -1169,12 +1153,9 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
-        for (BlockVec3 vec : this.airToRestore)
-        {
-            sendData.add(vec);
-        }
+        sendData.addAll(this.airToRestore);
     }
 
     @Override

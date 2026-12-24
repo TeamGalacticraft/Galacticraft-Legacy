@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 public class ContainerParaChest extends Container
 {
 
-    private IInventory parachestInventory;
+    private final IInventory parachestInventory;
     public int numRows;
 
     public ContainerParaChest(IInventory par1IInventory, IInventory par2IInventory, EntityPlayer player)
@@ -36,8 +36,8 @@ public class ContainerParaChest extends Container
             }
         }
 
-        this.addSlotToContainer(new Slot(par2IInventory, par2IInventory.getSizeInventory() - 3, 125 + 0 * 18, (this.numRows == 0 ? 24 : 26) + this.numRows * 18));
-        this.addSlotToContainer(new Slot(par2IInventory, par2IInventory.getSizeInventory() - 2, 125 + 1 * 18, (this.numRows == 0 ? 24 : 26) + this.numRows * 18));
+        this.addSlotToContainer(new Slot(par2IInventory, par2IInventory.getSizeInventory() - 3, 125, (this.numRows == 0 ? 24 : 26) + this.numRows * 18));
+        this.addSlotToContainer(new Slot(par2IInventory, par2IInventory.getSizeInventory() - 2, 125 + 18, (this.numRows == 0 ? 24 : 26) + this.numRows * 18));
         this.addSlotToContainer(new Slot(par2IInventory, par2IInventory.getSizeInventory() - 1, 75, (this.numRows == 0 ? 24 : 26) + this.numRows * 18));
 
         for (j = 0; j < 3; ++j)
@@ -105,11 +105,4 @@ public class ContainerParaChest extends Container
         this.parachestInventory.closeInventory(entityPlayer);
     }
 
-    /**
-     * Return this chest container's lower chest inventory.
-     */
-    public IInventory getparachestInventory()
-    {
-        return this.parachestInventory;
-    }
 }

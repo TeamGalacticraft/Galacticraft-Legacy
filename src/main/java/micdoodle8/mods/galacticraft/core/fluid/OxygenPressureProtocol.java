@@ -37,47 +37,13 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 public class OxygenPressureProtocol
 {
+    public static final List<MultiBlockStateHolder>    newNonPermeableBlockStateList = new ArrayList<>();
+    public static final List<Block>                 nonPermeableBlockList         = new ArrayList<>();
 
-    //public final static Map<Block, ArrayList<Integer>> nonPermeableBlocks = new HashMap<>();
-    public final static List<MultiBlockStateHolder>    newNonPermeableBlockStateList = new ArrayList<>();
-    public final static List<Block>                 nonPermeableBlockList         = new ArrayList<>();
     static
     {
-        BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.sealableIDs)).forEach(mbsh -> newNonPermeableBlockStateList.add(mbsh));
+        newNonPermeableBlockStateList.addAll(BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.sealableIDs)));
         newNonPermeableBlockStateList.forEach(mbsh -> nonPermeableBlockList.add(mbsh.getBlock()));
-        //        for (final String s : ConfigManagerCore.sealableIDs)
-        //        {
-        //            try
-        //            {
-        //                BlockTuple bt = ConfigManagerCore.stringToBlock(s, "External Sealable IDs", true);
-        //                if (bt == null)
-        //                {
-        //                    continue;
-        //                }
-        //
-        //                int meta = bt.meta;
-        //
-        //                if (OxygenPressureProtocol.nonPermeableBlocks.containsKey(bt.block))
-        //                {
-        //                    final ArrayList<Integer> list = OxygenPressureProtocol.nonPermeableBlocks.get(bt.block);
-        //                    if (!list.contains(meta))
-        //                    {
-        //                        list.add(meta);
-        //                    } else
-        //                    {
-        //                        GalacticraftCore.logger.info("[config] External Sealable IDs: skipping duplicate entry '" + s + "'.");
-        //                    }
-        //                } else
-        //                {
-        //                    final ArrayList<Integer> list = new ArrayList<>();
-        //                    list.add(meta);
-        //                    OxygenPressureProtocol.nonPermeableBlocks.put(bt.block, list);
-        //                }
-        //            } catch (final Exception e)
-        //            {
-        //                GalacticraftCore.logger.error("[config] External Sealable IDs: error parsing '" + s + "'. Must be in the form Blockname or BlockName:metadata");
-        //            }
-        //        }
     }
 
     public static void updateSealerStatus(TileEntityOxygenSealer head)
@@ -108,10 +74,6 @@ public class OxygenPressureProtocol
     public static boolean canBlockPassAir(World world, IBlockState state, BlockPos pos, EnumFacing side)
     {
         Block block = state.getBlock();
-        if (block == null)
-        {
-            return true;
-        }
 
         if (block instanceof IPartialSealableBlock)
         {
@@ -162,10 +124,10 @@ public class OxygenPressureProtocol
         if (block instanceof BlockSlab)
         {
             int meta = state.getBlock().getMetaFromState(state);
-            return (((side != EnumFacing.DOWN) || ((meta & 8) != 8)) && ((side != EnumFacing.UP) || ((meta & 8) != 0)));
+            return (side != EnumFacing.DOWN || (meta & 8) != 8) && (side != EnumFacing.UP || (meta & 8) != 0);
         }
 
-        // Farmland etc only seals on the solid underside
+        // Farmland etc. only seals on the solid underside
         if (block instanceof BlockFarmland || block instanceof BlockEnchantmentTable || block instanceof BlockLiquid)
         {
             return side != EnumFacing.UP;

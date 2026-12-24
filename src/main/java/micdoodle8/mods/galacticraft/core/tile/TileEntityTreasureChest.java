@@ -7,24 +7,19 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.Container;
 import net.minecraft.inventory.ContainerChest;
 import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.inventory.InventoryLargeChest;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.ITickable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
@@ -36,6 +31,7 @@ import net.minecraft.world.storage.loot.LootTable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.miccore.Annotations;
 
 import micdoodle8.mods.galacticraft.api.item.IKeyable;
@@ -44,7 +40,7 @@ import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class TileEntityTreasureChest extends TileEntityAdvanced implements ITickable, IInventory, IKeyable, ISidedInventory
+public class TileEntityTreasureChest extends TileEntityAdvanced implements IKeyable
 {
 
     public boolean adjacentChestChecked;
@@ -54,11 +50,12 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
     private int ticksSinceSync;
     private AxisAlignedBB renderAABB;
 
+    @Getter
     protected ResourceLocation lootTable;
     protected long lootTableSeed;
 
     @Annotations.NetworkedField(targetSide = Side.CLIENT) public boolean locked = true;
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int tier = 1;
+    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int tier;
 
     public TileEntityTreasureChest()
     {
@@ -69,7 +66,7 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
     {
         super("container.treasurechest.name");
         this.tier = tier;
-        inventory = NonNullList.withSize(27, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(27, ItemStack.EMPTY);
     }
 
     @Override
@@ -79,7 +76,7 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
         this.locked = nbt.getBoolean("isLocked");
         this.tier = nbt.getInteger("tier");
 
-        checkLootAndRead(nbt);
+        this.checkLootAndRead(nbt);
     }
 
     @Override
@@ -89,7 +86,7 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
         nbt.setBoolean("isLocked", this.locked);
         nbt.setInteger("tier", this.tier);
 
-        checkLootAndWrite(nbt);
+        this.checkLootAndWrite(nbt);
 
         return nbt;
     }
@@ -128,14 +125,10 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
         {
             this.numPlayersUsing = 0;
             f = 5.0F;
-            List list = this.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB((double) ((float) i - f), (double) ((float) j - f), (double) ((float) k - f),
-                (double) ((float) (i + 1) + f), (double) ((float) (j + 1) + f), (double) ((float) (k + 1) + f)));
-            Iterator iterator = list.iterator();
+            List<EntityPlayer> list = this.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB((float) i - f, (float) j - f, (float) k - f, (i + 1) + f, (j + 1) + f, (k + 1) + f));
 
-            while (iterator.hasNext())
+            for (EntityPlayer entityplayer : list)
             {
-                EntityPlayer entityplayer = (EntityPlayer) iterator.next();
-
                 if (entityplayer.openContainer instanceof ContainerChest)
                 {
                     IInventory iinventory = ((ContainerChest) entityplayer.openContainer).getLowerChestInventory();
@@ -154,13 +147,13 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
 
         if (this.numPlayersUsing > 0 && this.lidAngle == 0.0F)
         {
-            double d1 = (double) i + 0.5D;
-            d2 = (double) k + 0.5D;
+            double d1 = i + 0.5D;
+            d2 = k + 0.5D;
 
-            this.world.playSound(null, d1, (double) j + 0.5D, d2, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(null, d1, j + 0.5D, d2, SoundEvents.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
         }
 
-        if (((this.numPlayersUsing == 0 || this.locked) && this.lidAngle > 0.0F) || this.numPlayersUsing > 0 && this.lidAngle < 1.0F)
+        if ((this.numPlayersUsing == 0 || this.locked) && this.lidAngle > 0.0F || this.numPlayersUsing > 0 && this.lidAngle < 1.0F)
         {
             float f1 = this.lidAngle;
 
@@ -181,10 +174,10 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
 
             if (this.lidAngle < f2 && f1 >= f2)
             {
-                d2 = (double) i + 0.5D;
-                double d0 = (double) k + 0.5D;
+                d2 = i + 0.5D;
+                double d0 = k + 0.5D;
 
-                this.world.playSound(null, d2, (double) j + 0.5D, d0, SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(null, d2, j + 0.5D, d0, SoundEvents.BLOCK_CHEST_CLOSE, SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.lidAngle < 0.0F)
@@ -226,18 +219,6 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
         }
     }
 
-    @Override
-    public void closeInventory(EntityPlayer player)
-    {
-        if (!player.isSpectator())
-        {
-//            --this.numPlayersUsing;
-//            this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.numPlayersUsing);
-//            this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType());
-//            this.world.notifyNeighborsOfStateChange(this.pos.down(), this.getBlockType());
-        }
-    }
-
     /**
      * Returns true if automation is allowed to insert the given stack (ignoring
      * stack size) into the given slot.
@@ -261,28 +242,6 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
     public String getGuiID()
     {
         return "minecraft:chest";
-    }
-
-    public Container createContainer(InventoryPlayer playerInventory, EntityPlayer playerIn)
-    {
-        return new ContainerChest(playerInventory, this, playerIn);
-    }
-
-    @Override
-    public int getField(int id)
-    {
-        return 0;
-    }
-
-    @Override
-    public void setField(int id, int value)
-    {
-    }
-
-    @Override
-    public int getFieldCount()
-    {
-        return 0;
     }
 
     @Override
@@ -442,11 +401,6 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
         }
     }
 
-    public ResourceLocation getLootTable()
-    {
-        return this.lootTable;
-    }
-
     public void setLootTable(ResourceLocation lootTable, long lootTableSeed)
     {
         this.lootTable = lootTable;
@@ -459,7 +413,7 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 2, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 2, 1));
         }
         return this.renderAABB;
     }

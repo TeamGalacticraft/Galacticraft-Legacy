@@ -81,9 +81,9 @@ public class RenderEvolvedCreeper extends RenderLiving<EntityEvolvedCreeper>
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }

@@ -48,7 +48,7 @@ public class RenderAlienVillager extends RenderLiving<EntityAlienVillager>
             this.shadowSize = 0.5F;
         }
 
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }
@@ -59,7 +59,7 @@ public class RenderAlienVillager extends RenderLiving<EntityAlienVillager>
     @Override
     protected ResourceLocation getEntityTexture(EntityAlienVillager par1Entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderAlienVillager.villagerTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderAlienVillager.villagerTexture;
     }
 
     @Override
@@ -68,9 +68,9 @@ public class RenderAlienVillager extends RenderLiving<EntityAlienVillager>
         super.doRender(villager, par2, par4, par6, par8, par9);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(villager, par2, par4, par6, par8, par9);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }

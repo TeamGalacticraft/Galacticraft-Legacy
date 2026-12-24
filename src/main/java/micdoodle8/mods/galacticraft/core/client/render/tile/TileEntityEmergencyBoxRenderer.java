@@ -25,7 +25,7 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
 
     private static final float MASKSCALE = 3F;
 
-    public class Flap extends ModelBase
+    public static class Flap extends ModelBase
     {
 
         ModelRenderer model;
@@ -52,12 +52,12 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
 
         public void render()
         {
-            this.setRotation(this.model, angle / Constants.RADIANS_TO_DEGREES, 0F, 0F);
+            this.setRotation(this.model, this.angle / Constants.RADIANS_TO_DEGREES, 0F, 0F);
             this.model.render(1F / 16F);
         }
     }
 
-    public class Plinth extends ModelBase
+    public static class Plinth extends ModelBase
     {
 
         ModelRenderer model;
@@ -80,7 +80,7 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
         }
     }
 
-    public class Mask extends ModelBase
+    public static class Mask extends ModelBase
     {
 
         ModelRenderer model;
@@ -103,7 +103,7 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
         }
     }
 
-    public class Tank extends ModelBase
+    public static class Tank extends ModelBase
     {
 
         ModelRenderer model;
@@ -127,7 +127,7 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
         }
     }
 
-    public class Pack extends ModelBase
+    public static class Pack extends ModelBase
     {
 
         ModelRenderer model;
@@ -156,14 +156,14 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
     private static final ResourceLocation packTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/parachute/red.png");
     private static final ResourceLocation oxygenMaskTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/oxygen.png");
     private static final ResourceLocation oxygenTankTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/player.png");
-    private Flap flapA = new Flap();
-    private Flap flapB = new Flap();
-    private Flap flapC = new Flap();
-    private Flap flapD = new Flap();
-    private Plinth plat = new Plinth();
-    private Mask mask = new Mask();
-    private Tank tank = new Tank();
-    private Pack pack = new Pack();
+    private final Flap flapA = new Flap();
+    private final Flap flapB = new Flap();
+    private final Flap flapC = new Flap();
+    private final Flap flapD = new Flap();
+    private final Plinth plat = new Plinth();
+    private final Mask mask = new Mask();
+    private final Tank tank = new Tank();
+    private final Pack pack = new Pack();
 
     @Override
     public void render(TileEntityEmergencyBox tileEntity, double d, double d1, double d2, float f, int par9, float alpha)
@@ -174,11 +174,11 @@ public class TileEntityEmergencyBoxRenderer extends TileEntitySpecialRenderer<Ti
         GlStateManager.pushMatrix();
         GlStateManager.translate((float) d + 0.5F, (float) d1 + 0.5F, (float) d2 + 0.5F);
 
-        flapA.angle = tileEntity.getAngleA(f);
-        flapB.angle = tileEntity.getAngleB(f);
-        flapC.angle = tileEntity.getAngleC(f);
-        flapD.angle = tileEntity.getAngleD(f);
-        float height = Math.max(Math.max(flapA.angle, flapB.angle), Math.max(flapC.angle, flapD.angle)) / 90F;
+        this.flapA.angle = tileEntity.getAngleA(f);
+        this.flapB.angle = tileEntity.getAngleB(f);
+        this.flapC.angle = tileEntity.getAngleC(f);
+        this.flapD.angle = tileEntity.getAngleD(f);
+        float height = Math.max(Math.max(this.flapA.angle, this.flapB.angle), Math.max(this.flapC.angle, this.flapD.angle)) / 90F;
 
         if (height > 0F && b.getValue(BlockEmergencyBox.KIT))
         {

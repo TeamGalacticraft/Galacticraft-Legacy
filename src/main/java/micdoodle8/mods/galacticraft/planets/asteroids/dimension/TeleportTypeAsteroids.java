@@ -93,7 +93,7 @@ public class TeleportTypeAsteroids implements ITeleportType
                 BlockVec3 bv3 = null;
                 if (world.provider instanceof WorldProviderAsteroids)
                 {
-                    bv3 = ((WorldProviderAsteroids) world.provider).getClosestAsteroidXZ(x, 0, z, true);
+                    bv3 = ((WorldProviderAsteroids) world.provider).getClosestAsteroidXZ(x, z, true);
                 }
 
                 if (bv3 != null)
@@ -107,28 +107,28 @@ public class TeleportTypeAsteroids implements ITeleportType
 
                     if (ConfigManagerCore.enableDebug)
                     {
-                        GalacticraftPlanets.logger.info("Testing asteroid at x" + (bv3.x) + " y" + (bv3.y) + " z" + bv3.z);
+                        GalacticraftPlanets.logger.info("Testing asteroid at x" + bv3.x + " y" + bv3.y + " z" + bv3.z);
                     }
                     this.loadChunksAround(bv3.x, bv3.z, 2, world.getChunkProvider());
                     this.loadChunksAround(bv3.x, bv3.z, -3, world.getChunkProvider());
 
-                    if (goodAsteroidEntry(world, bv3.x, bv3.y, bv3.z))
+                    if (this.goodAsteroidEntry(world, bv3.x, bv3.y, bv3.z))
                     {
                         return new Vector3(bv3.x, 310, bv3.z);
                     }
-                    if (goodAsteroidEntry(world, bv3.x + 2, bv3.y, bv3.z + 2))
+                    if (this.goodAsteroidEntry(world, bv3.x + 2, bv3.y, bv3.z + 2))
                     {
                         return new Vector3(bv3.x + 2, 310, bv3.z + 2);
                     }
-                    if (goodAsteroidEntry(world, bv3.x + 2, bv3.y, bv3.z - 2))
+                    if (this.goodAsteroidEntry(world, bv3.x + 2, bv3.y, bv3.z - 2))
                     {
                         return new Vector3(bv3.x + 2, 310, bv3.z - 2);
                     }
-                    if (goodAsteroidEntry(world, bv3.x - 2, bv3.y, bv3.z - 2))
+                    if (this.goodAsteroidEntry(world, bv3.x - 2, bv3.y, bv3.z - 2))
                     {
                         return new Vector3(bv3.x - 2, 310, bv3.z - 2);
                     }
-                    if (goodAsteroidEntry(world, bv3.x - 2, bv3.y, bv3.z + 2))
+                    if (this.goodAsteroidEntry(world, bv3.x - 2, bv3.y, bv3.z + 2))
                     {
                         return new Vector3(bv3.x - 2, 310, bv3.z + 2);
                     }
@@ -137,7 +137,7 @@ public class TeleportTypeAsteroids implements ITeleportType
                     // one there
                     if (ConfigManagerCore.enableDebug)
                     {
-                        GalacticraftPlanets.logger.info("Removing drilled out asteroid at x" + (bv3.x) + " z" + (bv3.z));
+                        GalacticraftPlanets.logger.info("Removing drilled out asteroid at x" + bv3.x + " z" + bv3.z);
                     }
                     ((WorldProviderAsteroids) world.provider).removeAsteroid(bv3.x, bv3.y, bv3.z);
                 }
@@ -187,7 +187,7 @@ public class TeleportTypeAsteroids implements ITeleportType
                 }
                 if (ConfigManagerCore.enableDebug)
                 {
-                    GalacticraftPlanets.logger.info("Found asteroid at x" + (x) + " z" + (z));
+                    GalacticraftPlanets.logger.info("Found asteroid at x" + x + " z" + z);
                 }
                 return true;
             }
@@ -224,23 +224,22 @@ public class TeleportTypeAsteroids implements ITeleportType
         }
 
         this.makePlatform(world, x, 48 + world.rand.nextInt(128), z);
-        return;
     }
 
     private void loadChunksAround(int x, int z, int i, ChunkProviderServer cp)
     {
         cp.loadChunk(x >> 4, z >> 4);
-        if ((x + i) >> 4 != x >> 4)
+        if (x + i >> 4 != x >> 4)
         {
-            cp.loadChunk((x + i) >> 4, z >> 4);
-            if ((z + i) >> 4 != z >> 4)
+            cp.loadChunk(x + i >> 4, z >> 4);
+            if (z + i >> 4 != z >> 4)
             {
-                cp.loadChunk(x >> 4, (z + i) >> 4);
-                cp.loadChunk((x + i) >> 4, (z + i) >> 4);
+                cp.loadChunk(x >> 4, z + i >> 4);
+                cp.loadChunk(x + i >> 4, z + i >> 4);
             }
-        } else if ((z + i) >> 4 != z >> 4)
+        } else if (z + i >> 4 != z >> 4)
         {
-            cp.loadChunk(x >> 4, (z + i) >> 4);
+            cp.loadChunk(x >> 4, z + i >> 4);
         }
     }
 
@@ -258,20 +257,20 @@ public class TeleportTypeAsteroids implements ITeleportType
                 {
                     continue;
                 }
-                doBlock(world, x + xx, y, z + zz);
+                this.doBlock(world, x + xx, y, z + zz);
             }
         }
         for (int xx = -2; xx < 2; xx++)
         {
             for (int zz = -2; zz < 2; zz++)
             {
-                doBlock(world, x + xx, y - 1, z + zz);
+                this.doBlock(world, x + xx, y - 1, z + zz);
             }
         }
-        doBlock(world, x - 1, y - 2, z - 1);
-        doBlock(world, x - 1, y - 2, z);
-        doBlock(world, x, y - 2, z);
-        doBlock(world, x, y - 2, z - 1);
+        this.doBlock(world, x - 1, y - 2, z - 1);
+        this.doBlock(world, x - 1, y - 2, z);
+        this.doBlock(world, x, y - 2, z);
+        this.doBlock(world, x, y - 2, z - 1);
     }
 
     private void doBlock(World world, int x, int y, int z)

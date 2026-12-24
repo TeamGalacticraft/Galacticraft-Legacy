@@ -11,7 +11,6 @@ import com.google.common.collect.Lists;
 import micdoodle8.mods.galacticraft.api.power.EnergySource;
 import micdoodle8.mods.galacticraft.api.power.EnergySource.EnergySourceAdjacent;
 import micdoodle8.mods.galacticraft.api.power.EnergySource.EnergySourceWireless;
-import micdoodle8.mods.galacticraft.api.power.IEnergyHandlerGC;
 import micdoodle8.mods.galacticraft.api.power.ILaserNode;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -32,26 +31,14 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEnergyHandlerGC, ILaserNode
+public class TileEntityBeamReceiver extends TileEntityBeamOutput
 {
 
-    @NetworkedField(targetSide = Side.CLIENT) public EnumFacing facing = null;
+    @NetworkedField(targetSide = Side.CLIENT) public EnumFacing facing;
     private int preLoadFacing = -1;
-    private float maxRate = 1500;
-    private EnergyStorage storage = new EnergyStorage(10 * maxRate, maxRate); // In
-                                                                              // broken
-                                                                              // circuits,
-                                                                              // Beam
-                                                                              // Receiver
-                                                                              // will
-                                                                              // accept
-                                                                              // energy
-                                                                              // for
-                                                                              // 0.5s
-                                                                              // (15000gJ
-                                                                              // max)
-                                                                              // then
-                                                                              // stop
+    private static final float MAX_RATE = 1500;
+    // In broken circuits, Beam Receiver will accept energy for 0.5s (15000gJ max) then stop
+    private final EnergyStorage storage = new EnergyStorage(10 * MAX_RATE, MAX_RATE);
     @NetworkedField(targetSide = Side.CLIENT) public int modeReceive = ReceiverMode.UNDEFINED.ordinal();
     public Vector3 color = new Vector3(0, 1, 0);
 
@@ -86,7 +73,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
                     {
                         EnergySourceAdjacent source = new EnergySourceAdjacent(EnumFacing.byIndex(this.facing.getIndex() ^ 1));
                         float toSend = Math.min(electricalTile.storage.getMaxExtract(), electricalTile.storage.getEnergyStoredGC());
-                        float transmitted = this.getTarget().receiveEnergyGC(new EnergySourceWireless(Lists.newArrayList((ILaserNode) this)), toSend, false);
+                        float transmitted = this.getTarget().receiveEnergyGC(new EnergySourceWireless(Lists.newArrayList(this)), toSend, false);
                         electricalTile.extractEnergyGC(source, transmitted, false);
                     }
                 } else if (!(tile instanceof EnergyStorageTile) && !(tile instanceof TileBaseConductor))
@@ -94,10 +81,10 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
                 // But don't use other mods methods to connect Beam Receivers to
                 // GC's own wires or machines
                 {
-                    float availableToSend = EnergyUtil.otherModsEnergyExtract(tile, this.facing, this.maxRate, true);
+                    float availableToSend = EnergyUtil.otherModsEnergyExtract(tile, this.facing, MAX_RATE, true);
                     if (availableToSend > 0F)
                     {
-                        float transmitted = this.getTarget().receiveEnergyGC(new EnergySourceWireless(Lists.newArrayList((ILaserNode) this)), availableToSend, false);
+                        float transmitted = this.getTarget().receiveEnergyGC(new EnergySourceWireless(Lists.newArrayList(this)), availableToSend, false);
                         EnergyUtil.otherModsEnergyExtract(tile, this.facing, transmitted, false);
                     }
                 }
@@ -105,7 +92,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
             {
                 // One Beam Receiver might be powered by multiple transmitters -
                 // allow for 5 at maximum transfer rate
-                float maxTransfer = Math.min(this.storage.getEnergyStoredGC(), maxRate * 5);
+                float maxTransfer = Math.min(this.storage.getEnergyStoredGC(), MAX_RATE * 5);
 
                 if (maxTransfer < 0.01F)
                 // Stop updating this when de minimis energy remains
@@ -121,7 +108,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
                         EnergySourceAdjacent source = new EnergySourceAdjacent(this.facing.getOpposite());
                         this.storage.extractEnergyGCnoMax(electricalTile.receiveEnergyGC(source, maxTransfer, false), false);
                     } else if (!(tileAdj instanceof EnergyStorageTile) && !(tileAdj instanceof TileBaseConductor))
-                    // Dont use other mods methods to connect Beam Receivers to
+                    // Don't use other mods methods to connect Beam Receivers to
                     // GC's own wires or machines
                     {
                         float otherModTransferred = EnergyUtil.otherModsEnergyTransfer(tileAdj, this.facing, maxTransfer, false);
@@ -177,12 +164,6 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
             headVec.z += this.facing.getZOffset() * 0.1F;
         }
         return headVec;
-    }
-
-    @Override
-    public TileEntity getTile()
-    {
-        return this;
     }
 
     public TileEntity getAttachedTile()
@@ -274,8 +255,6 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
     @Override
     public float getEnergyStoredGC(EnergySource from)
     {
-        TileEntity tile = this.getAttachedTile();
-
         if (this.facing == null)
         {
             return 0;
@@ -287,8 +266,6 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
     @Override
     public float getMaxEnergyStoredGC(EnergySource from)
     {
-        TileEntity tile = this.getAttachedTile();
-
         if (this.facing == null)
         {
             return 0;
@@ -300,10 +277,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
     @Override
     public boolean nodeAvailable(EnergySource from)
     {
-        TileEntity tile = this.getAttachedTile();
-
         return this.facing != null;
-
     }
 
     public void setFacing(EnumFacing newDirection)
@@ -406,7 +380,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 2, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 2, 1));
         }
         return this.renderAABB;
     }

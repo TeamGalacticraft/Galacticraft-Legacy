@@ -18,7 +18,7 @@ public interface IElectrical extends IConnector
 {
 
     /**
-     * Adds electricity to an block. Returns the quantity of electricity that
+     * Adds electricity to a block. Returns the quantity of electricity that
      * was accepted. This should always return 0 if the block cannot be
      * externally charged.
      *
@@ -32,7 +32,7 @@ public interface IElectrical extends IConnector
     float receiveElectricity(EnumFacing from, float receive, int tierProduced, boolean doReceive);
 
     /**
-     * Adds electricity to an block. Returns the ElectricityPack, the
+     * Adds electricity to a block. Returns the ElectricityPack, the
      * electricity provided. This should always return null if the block cannot
      * be externally discharged.
      *

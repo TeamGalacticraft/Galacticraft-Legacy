@@ -23,13 +23,13 @@ public class GuiElementCheckbox extends GuiButton
 
     protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
     public Boolean isSelected;
-    private ICheckBoxCallback parentGui;
-    private int textColor;
-    private int texWidth;
-    private int texHeight;
-    private int texX;
-    private int texY;
-    private boolean shiftOnHover;
+    private final ICheckBoxCallback parentGui;
+    private final int textColor;
+    private final int texWidth;
+    private final int texHeight;
+    private final int texX;
+    private final int texY;
+    private final boolean shiftOnHover;
 
     public GuiElementCheckbox(int id, ICheckBoxCallback parentGui, int x, int y, String text)
     {
@@ -74,7 +74,7 @@ public class GuiElementCheckbox extends GuiButton
             this.drawTexturedModalRect(this.x, this.y, this.isSelected ? this.texX + this.texWidth : this.texX, this.hovered ? this.shiftOnHover ? this.texY + this.texHeight : this.texY : this.texY,
                 this.width, this.height);
             this.mouseDragged(par1Minecraft, par2, par3);
-            par1Minecraft.fontRenderer.drawString(this.displayString, this.x + this.width + 3, this.y + (this.height - 6) / 2, this.textColor, false);
+            par1Minecraft.fontRenderer.drawString(this.displayString, this.x + this.width + 3, this.y + (this.height - 6) / 2f, this.textColor, false);
         }
     }
 
@@ -86,10 +86,10 @@ public class GuiElementCheckbox extends GuiButton
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldRenderer = tessellator.getBuffer();
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        worldRenderer.pos(par1 + 0, par2 + par6, this.zLevel).tex((par3 + 0) * f, (par4 + this.texHeight) * f1).endVertex();
+        worldRenderer.pos(par1, par2 + par6, this.zLevel).tex(par3 * f, (par4 + this.texHeight) * f1).endVertex();
         worldRenderer.pos(par1 + par5, par2 + par6, this.zLevel).tex((par3 + this.texWidth) * f, (par4 + this.texHeight) * f1).endVertex();
-        worldRenderer.pos(par1 + par5, par2 + 0, this.zLevel).tex((par3 + this.texWidth) * f, (par4 + 0) * f1).endVertex();
-        worldRenderer.pos(par1 + 0, par2 + 0, this.zLevel).tex((par3 + 0) * f, (par4 + 0) * f1).endVertex();
+        worldRenderer.pos(par1 + par5, par2, this.zLevel).tex((par3 + this.texWidth) * f, par4 * f1).endVertex();
+        worldRenderer.pos(par1, par2, this.zLevel).tex(par3 * f, par4 * f1).endVertex();
         tessellator.draw();
     }
 

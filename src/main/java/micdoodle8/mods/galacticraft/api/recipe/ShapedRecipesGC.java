@@ -12,10 +12,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 
-public class ShapedRecipesGC extends net.minecraftforge.registries.IForgeRegistryEntry.Impl<IRecipe> implements IRecipe
+public class ShapedRecipesGC extends IForgeRegistryEntry.Impl<IRecipe> implements IRecipe
 {
-
     public final int recipeWidth;
     public final int recipeHeight;
     public final ItemStack[] recipeItems;
@@ -71,7 +71,7 @@ public class ShapedRecipesGC extends net.minecraftforge.registries.IForgeRegistr
         return false;
     }
 
-    private boolean checkMatch(InventoryCrafting p_77573_1_, int p_77573_2_, int p_77573_3_, boolean p_77573_4_)
+    private boolean checkMatch(InventoryCrafting crafting, int p_77573_2_, int p_77573_3_, boolean p_77573_4_)
     {
         for (int i = 0; i < 3; ++i)
         {
@@ -92,7 +92,7 @@ public class ShapedRecipesGC extends net.minecraftforge.registries.IForgeRegistr
                     }
                 }
 
-                ItemStack itemstack1 = p_77573_1_.getStackInRowAndColumn(i, j);
+                ItemStack itemstack1 = crafting.getStackInRowAndColumn(i, j);
 
                 if (!itemstack1.isEmpty() || !itemstack.isEmpty())
                 {

@@ -7,24 +7,21 @@
 
 package micdoodle8.mods.galacticraft.core.advancement.criterion;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
 import micdoodle8.mods.galacticraft.core.Constants;
+
+import net.minecraft.advancements.ICriterionInstance;
 import net.minecraft.advancements.ICriterionTrigger;
 import net.minecraft.advancements.PlayerAdvancements;
 import net.minecraft.advancements.critereon.AbstractCriterionInstance;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ResourceLocation;
 
-public abstract class GenericTrigger implements ICriterionTrigger
+public abstract class GenericTrigger implements ICriterionTrigger<ICriterionInstance>
 {
-
     private final ResourceLocation id;
-    private final Map<PlayerAdvancements, Listeners> listeners = Maps.newHashMap();
+    private final Map<PlayerAdvancements, Listeners> listeners = new HashMap<>();
 
     public GenericTrigger(String id)
     {
@@ -35,11 +32,11 @@ public abstract class GenericTrigger implements ICriterionTrigger
     @Override
     public ResourceLocation getId()
     {
-        return id;
+        return this.id;
     }
 
     @Override
-    public void addListener(PlayerAdvancements playerAdvancements, ICriterionTrigger.Listener listener)
+    public void addListener(PlayerAdvancements playerAdvancements, ICriterionTrigger.Listener<ICriterionInstance> listener)
     {
         Listeners listeners = this.listeners.get(playerAdvancements);
 
@@ -53,7 +50,7 @@ public abstract class GenericTrigger implements ICriterionTrigger
     }
 
     @Override
-    public void removeListener(PlayerAdvancements advancements, ICriterionTrigger.Listener listener)
+    public void removeListener(PlayerAdvancements advancements, ICriterionTrigger.Listener<ICriterionInstance> listener)
     {
         Listeners listeners = this.listeners.get(advancements);
 
@@ -71,7 +68,7 @@ public abstract class GenericTrigger implements ICriterionTrigger
     @Override
     public void removeAllListeners(PlayerAdvancements advancements)
     {
-        listeners.remove(advancements);
+        this.listeners.remove(advancements);
     }
 
     /**
@@ -89,7 +86,7 @@ public abstract class GenericTrigger implements ICriterionTrigger
         }
     }
 
-    public static abstract class Instance extends AbstractCriterionInstance
+    public abstract static class Instance extends AbstractCriterionInstance
     {
 
         public Instance(ResourceLocation resourceLocation)
@@ -104,33 +101,33 @@ public abstract class GenericTrigger implements ICriterionTrigger
     {
 
         private final PlayerAdvancements playerAdvancements;
-        private final Set<ICriterionTrigger.Listener> listeners = Sets.newHashSet();
+        private final Set<ICriterionTrigger.Listener<ICriterionInstance>> listeners = new HashSet<>();
 
         public Listeners(PlayerAdvancements advancements)
         {
-            playerAdvancements = advancements;
+            this.playerAdvancements = advancements;
         }
 
         public boolean isEmpty()
         {
-            return listeners.isEmpty();
+            return this.listeners.isEmpty();
         }
 
-        public void add(ICriterionTrigger.Listener listener)
+        public void add(ICriterionTrigger.Listener<ICriterionInstance> listener)
         {
-            listeners.add(listener);
+            this.listeners.add(listener);
         }
 
-        public void remove(ICriterionTrigger.Listener listener)
+        public void remove(ICriterionTrigger.Listener<ICriterionInstance> listener)
         {
-            listeners.remove(listener);
+            this.listeners.remove(listener);
         }
 
         public void trigger(EntityPlayerMP player)
         {
-            ArrayList<ICriterionTrigger.Listener> list = null;
+            List<Listener<ICriterionInstance>> list = null;
 
-            for (ICriterionTrigger.Listener listener : listeners)
+            for (ICriterionTrigger.Listener<ICriterionInstance> listener : this.listeners)
             {
                 if (listener.getCriterionInstance() instanceof Instance)
                 {
@@ -138,7 +135,7 @@ public abstract class GenericTrigger implements ICriterionTrigger
                     {
                         if (list == null)
                         {
-                            list = Lists.newArrayList();
+                            list = new ArrayList<>();
                         }
 
                         list.add(listener);
@@ -148,9 +145,9 @@ public abstract class GenericTrigger implements ICriterionTrigger
 
             if (list != null)
             {
-                for (ICriterionTrigger.Listener listener1 : list)
+                for (ICriterionTrigger.Listener<ICriterionInstance> listener1 : list)
                 {
-                    listener1.grantCriterion(playerAdvancements);
+                    listener1.grantCriterion(this.playerAdvancements);
                 }
             }
         }

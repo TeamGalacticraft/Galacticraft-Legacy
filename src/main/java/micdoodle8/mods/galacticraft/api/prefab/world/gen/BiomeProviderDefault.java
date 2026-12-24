@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.api.prefab.world.gen;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import net.minecraft.util.math.BlockPos;
@@ -19,19 +18,18 @@ import net.minecraft.world.gen.layer.IntCache;
 /**
  * A Biome Provider for Galacticraft planets (and other bodies!) which only have
  * 1 biome
- * 
+ * <p>
  * Makes use of Galacticraft's BiomeAdaptive so that only one Biome is
  * registered in Forge (this BiomeProvider in combination with BiomeAdaptive
  * makes sure the correct actual biome is seen)
  */
 public class BiomeProviderDefault extends BiomeProviderSpace
 {
-
     private static final Biome[] biomeCache = new Biome[256];
     private final List<Biome> biomesToSpawnIn;
 
-    private BiomeGenBaseGC biomeTrue;
-    private CelestialBody body;
+    private final BiomeGenBaseGC biomeTrue;
+    private final CelestialBody body;
 
     static
     {
@@ -47,23 +45,23 @@ public class BiomeProviderDefault extends BiomeProviderSpace
 
     public BiomeProviderDefault(CelestialBody theBody)
     {
-        body = theBody;
-        biomeTrue = BiomeAdaptive.getDefaultBiomeFor(body);
-        this.biomesToSpawnIn = new ArrayList<Biome>();
+        this.body = theBody;
+        this.biomeTrue = BiomeAdaptive.getDefaultBiomeFor(this.body);
+        this.biomesToSpawnIn = new ArrayList<>();
         this.biomesToSpawnIn.add(this.getBiome());
     }
 
     @Override
     public Biome getBiome()
     {
-        if (body != null)
-            BiomeAdaptive.setBody(body);
+        if (this.body != null)
+            BiomeAdaptive.setBody(this.body);
         return BiomeAdaptive.biomeDefault;
     }
 
     public Biome getBiomeTrue()
     {
-        return biomeTrue;
+        return this.biomeTrue;
     }
 
     @Override
@@ -76,12 +74,6 @@ public class BiomeProviderDefault extends BiomeProviderSpace
     public Biome getBiome(BlockPos pos, Biome defaultBiome)
     {
         return this.getBiome();
-    }
-
-    @Override
-    public float getTemperatureAtHeight(float par1, int par2)
-    {
-        return par1;
     }
 
     @Override
@@ -99,7 +91,7 @@ public class BiomeProviderDefault extends BiomeProviderSpace
     @Override
     public Biome[] getBiomes(Biome[] listToReuse, int x, int z, int width, int length, boolean cacheFlag)
     {
-        BiomeAdaptive.setBody(body);
+        BiomeAdaptive.setBody(this.body);
         IntCache.resetIntCache();
         int size = width * length;
 
@@ -116,33 +108,17 @@ public class BiomeProviderDefault extends BiomeProviderSpace
             System.arraycopy(biomeCache, 0, listToReuse, 0, 256);
             for (int i = 256; i < size; i += i)
             {
-                System.arraycopy(listToReuse, 0, listToReuse, i, ((size - i) < i) ? (size - i) : i);
+                System.arraycopy(listToReuse, 0, listToReuse, i, Math.min(size - i, i));
             }
         }
 
         return listToReuse;
     }
 
-    @SuppressWarnings("rawtypes")
     @Override
-    public boolean areBiomesViable(int par1, int par2, int par3, List par4List)
+    public boolean areBiomesViable(int x, int z, int radius, List<Biome> allowed)
     {
-        return par4List.contains(this.getBiomeTrue());
-    }
-
-    @SuppressWarnings("rawtypes")
-    @Override
-    public BlockPos findBiomePosition(int par1, int par2, int par3, List par4List, Random par5Random)
-    {
-        final int var6 = par1 - par3 >> 2;
-        final int var7 = par2 - par3 >> 2;
-        final int var8 = par1 + par3 >> 2;
-        final int var10 = var8 - var6 + 1;
-
-        final int var16 = var6 + 0 % var10 << 2;
-        final int var17 = var7 + 0 / var10 << 2;
-
-        return new BlockPos(var16, 0, var17);
+        return allowed.contains(this.getBiomeTrue());
     }
 
     @Override

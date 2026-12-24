@@ -11,7 +11,6 @@ import java.util.Iterator;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -20,9 +19,7 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -43,7 +40,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityTreasureChest;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class BlockTier1TreasureChest extends BlockContainer implements ITileEntityProvider, IShiftDescription, ISortableBlock
+public class BlockTier1TreasureChest extends BlockContainer implements IShiftDescription, ISortableBlock
 {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
@@ -98,11 +95,9 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
     public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state)
     {
         this.checkForSurroundingChests(worldIn, pos, state);
-        Iterator iterator = EnumFacing.Plane.HORIZONTAL.iterator();
 
-        while (iterator.hasNext())
+        for (EnumFacing enumfacing : EnumFacing.Plane.HORIZONTAL)
         {
-            EnumFacing enumfacing = (EnumFacing) iterator.next();
             BlockPos blockpos1 = pos.offset(enumfacing);
             IBlockState iblockstate1 = worldIn.getBlockState(blockpos1);
 
@@ -161,18 +156,15 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
         }
     }
 
-    public IBlockState checkForSurroundingChests(World worldIn, BlockPos pos, IBlockState state)
+    public void checkForSurroundingChests(World worldIn, BlockPos pos, IBlockState state)
     {
-        if (worldIn.isRemote)
-        {
-            return state;
-        } else
+        if (!worldIn.isRemote)
         {
             IBlockState iblockstate1 = worldIn.getBlockState(pos.north());
             IBlockState iblockstate2 = worldIn.getBlockState(pos.south());
             IBlockState iblockstate3 = worldIn.getBlockState(pos.west());
             IBlockState iblockstate4 = worldIn.getBlockState(pos.east());
-            EnumFacing enumfacing = (EnumFacing) state.getValue(FACING);
+            EnumFacing enumfacing = state.getValue(FACING);
             Block block = iblockstate1.getBlock();
             Block block1 = iblockstate2.getBlock();
             Block block2 = iblockstate3.getBlock();
@@ -193,10 +185,11 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
 
                     if (block2 == this)
                     {
-                        enumfacing2 = (EnumFacing) iblockstate3.getValue(FACING);
-                    } else
+                        enumfacing2 = iblockstate3.getValue(FACING);
+                    }
+                    else
                     {
-                        enumfacing2 = (EnumFacing) iblockstate4.getValue(FACING);
+                        enumfacing2 = iblockstate4.getValue(FACING);
                     }
 
                     if (enumfacing2 == EnumFacing.NORTH)
@@ -217,7 +210,8 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
                         enumfacing = EnumFacing.NORTH;
                     }
                 }
-            } else
+            }
+            else
             {
                 BlockPos blockpos1 = block == this ? pos.north() : pos.south();
                 IBlockState iblockstate5 = worldIn.getBlockState(blockpos1.west());
@@ -227,10 +221,11 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
 
                 if (block == this)
                 {
-                    enumfacing1 = (EnumFacing) iblockstate1.getValue(FACING);
-                } else
+                    enumfacing1 = iblockstate1.getValue(FACING);
+                }
+                else
                 {
-                    enumfacing1 = (EnumFacing) iblockstate2.getValue(FACING);
+                    enumfacing1 = iblockstate2.getValue(FACING);
                 }
 
                 if (enumfacing1 == EnumFacing.WEST)
@@ -254,63 +249,6 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
 
             state = state.withProperty(FACING, enumfacing);
             worldIn.setBlockState(pos, state, 3);
-            return state;
-        }
-    }
-
-    public IBlockState correctFacing(World worldIn, BlockPos pos, IBlockState state)
-    {
-        EnumFacing enumfacing = null;
-        Iterator iterator = EnumFacing.Plane.HORIZONTAL.iterator();
-
-        while (iterator.hasNext())
-        {
-            EnumFacing enumfacing1 = (EnumFacing) iterator.next();
-            IBlockState iblockstate1 = worldIn.getBlockState(pos.offset(enumfacing1));
-
-            if (iblockstate1.getBlock() == this)
-            {
-                return state;
-            }
-
-            if (iblockstate1.getBlock().isFullBlock(iblockstate1))
-            {
-                if (enumfacing != null)
-                {
-                    enumfacing = null;
-                    break;
-                }
-
-                enumfacing = enumfacing1;
-            }
-        }
-
-        if (enumfacing != null)
-        {
-            return state.withProperty(FACING, enumfacing.getOpposite());
-        } else
-        {
-            EnumFacing enumfacing2 = (EnumFacing) state.getValue(FACING);
-            IBlockState state1 = worldIn.getBlockState(pos.offset(enumfacing2));
-
-            if (state1.getBlock().isFullBlock(state1))
-            {
-                enumfacing2 = enumfacing2.getOpposite();
-            }
-
-            state1 = worldIn.getBlockState(pos.offset(enumfacing2));
-            if (state1.getBlock().isFullBlock(state1))
-            {
-                enumfacing2 = enumfacing2.rotateY();
-            }
-
-            state1 = worldIn.getBlockState(pos.offset(enumfacing2));
-            if (state1.getBlock().isFullBlock(state1))
-            {
-                enumfacing2 = enumfacing2.getOpposite();
-            }
-
-            return state.withProperty(FACING, enumfacing2);
         }
     }
 
@@ -373,7 +311,7 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
             return false;
         } else
         {
-            Iterator iterator = EnumFacing.Plane.HORIZONTAL.iterator();
+            Iterator<EnumFacing> iterator = EnumFacing.Plane.HORIZONTAL.iterator();
             EnumFacing enumfacing;
 
             do
@@ -383,7 +321,7 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
                     return false;
                 }
 
-                enumfacing = (EnumFacing) iterator.next();
+                enumfacing = iterator.next();
             } while (worldIn.getBlockState(pos.offset(enumfacing)).getBlock() != this);
 
             return true;
@@ -419,75 +357,18 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
     {
-        if (worldIn.isRemote)
-        {
-            return true;
-        } else
+        if (!worldIn.isRemote)
         {
             TileEntity tile = worldIn.getTileEntity(pos);
             playerIn.displayGUIChest((IInventory) tile);
-            return true;
         }
+        return true;
     }
 
     @Override
     public TileEntity createNewTileEntity(World worldIn, int meta)
     {
         return new TileEntityTreasureChest();
-    }
-
-    public int isProvidingWeakPower(IBlockAccess worldIn, BlockPos pos, IBlockState state, EnumFacing side)
-    {
-        if (!this.canProvidePower(state))
-        {
-            return 0;
-        } else
-        {
-            int i = 0;
-            TileEntity tileentity = worldIn.getTileEntity(pos);
-
-            if (tileentity instanceof TileEntityTreasureChest)
-            {
-                i = ((TileEntityTreasureChest) tileentity).numPlayersUsing;
-            }
-
-            return MathHelper.clamp(i, 0, 15);
-        }
-    }
-
-    public int isProvidingStrongPower(IBlockAccess worldIn, BlockPos pos, IBlockState state, EnumFacing side)
-    {
-        return side == EnumFacing.UP ? this.isProvidingWeakPower(worldIn, pos, state, side) : 0;
-    }
-
-    private boolean isBlocked(World worldIn, BlockPos pos)
-    {
-        return this.isBelowSolidBlock(worldIn, pos) || this.isOcelotSittingOnChest(worldIn, pos);
-    }
-
-    private boolean isBelowSolidBlock(World worldIn, BlockPos pos)
-    {
-        return worldIn.isSideSolid(pos.up(), EnumFacing.DOWN, false);
-    }
-
-    private boolean isOcelotSittingOnChest(World worldIn, BlockPos pos)
-    {
-        Iterator iterator = worldIn.getEntitiesWithinAABB(EntityOcelot.class,
-            new AxisAlignedBB((double) pos.getX(), (double) (pos.getY() + 1), (double) pos.getZ(), (double) (pos.getX() + 1), (double) (pos.getY() + 2), (double) (pos.getZ() + 1))).iterator();
-        EntityOcelot entityocelot;
-
-        do
-        {
-            if (!iterator.hasNext())
-            {
-                return false;
-            }
-
-            Entity entity = (Entity) iterator.next();
-            entityocelot = (EntityOcelot) entity;
-        } while (!entityocelot.isSitting());
-
-        return true;
     }
 
     @Override
@@ -512,7 +393,7 @@ public class BlockTier1TreasureChest extends BlockContainer implements ITileEnti
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getIndex();
+        return state.getValue(FACING).getIndex();
     }
 
     @Override

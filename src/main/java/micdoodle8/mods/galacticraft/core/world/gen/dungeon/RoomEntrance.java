@@ -40,11 +40,11 @@ public class RoomEntrance extends SizedPiece
                 {
                     if (i == 0 || i == this.sizeX || j == 0 /*|| j == this.sizeY*/ || k == 0 || k == this.sizeZ)
                     {
-                        this.setBlockState(worldIn, this.configuration.getBrickBlock(), i, j, k, boundingBox);
+                        this.setBlockState(worldIn, this.configuration.getBrickBlock(), i, j, k, this.boundingBox);
                     }
                     else
                     {
-                        this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i, j, k, boundingBox);
+                        this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), i, j, k, this.boundingBox);
                     }
                 }
             }
@@ -56,6 +56,6 @@ public class RoomEntrance extends SizedPiece
     @Override
     public Piece getNextPiece(DungeonStart startPiece, Random rand)
     {
-        return getCorridor(rand, startPiece, 10, false);
+        return this.getCorridor(rand, startPiece, 10, false);
     }
 }

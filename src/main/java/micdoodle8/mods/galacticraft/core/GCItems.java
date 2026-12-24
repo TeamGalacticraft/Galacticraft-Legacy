@@ -43,7 +43,7 @@ import micdoodle8.mods.galacticraft.core.items.ItemCanisterOxygenInfinite;
 import micdoodle8.mods.galacticraft.core.items.ItemCheese;
 import micdoodle8.mods.galacticraft.core.items.ItemEmergencyKit;
 import micdoodle8.mods.galacticraft.core.items.ItemFlag;
-import micdoodle8.mods.galacticraft.core.items.ItemFood;
+import micdoodle8.mods.galacticraft.core.items.ItemFoodGC;
 import micdoodle8.mods.galacticraft.core.items.ItemFuelCanister;
 import micdoodle8.mods.galacticraft.core.items.ItemHoeGC;
 import micdoodle8.mods.galacticraft.core.items.ItemIC2Compat;
@@ -61,7 +61,7 @@ import micdoodle8.mods.galacticraft.core.items.ItemPreLaunchChecklist;
 import micdoodle8.mods.galacticraft.core.items.ItemRocketEngineGC;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
 import micdoodle8.mods.galacticraft.core.items.ItemSensorGlasses;
-import micdoodle8.mods.galacticraft.core.items.ItemSpadeGC;
+import micdoodle8.mods.galacticraft.core.items.ItemShovelGC;
 import micdoodle8.mods.galacticraft.core.items.ItemSwordGC;
 import micdoodle8.mods.galacticraft.core.items.ItemTier1Rocket;
 import micdoodle8.mods.galacticraft.core.items.ItemUniversalWrench;
@@ -72,8 +72,6 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.StackSorted;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 
 import mezz.jei.api.ingredients.IIngredientBlacklist;
@@ -138,10 +136,10 @@ public class GCItems
     public static ArmorMaterial                                ARMOR_STEEL          = EnumHelper.addArmorMaterial("steel", "", 30, new int[] {3, 6, 8, 3}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 1.0F);
     public static ToolMaterial                                 TOOL_STEEL           = EnumHelper.addToolMaterial("steel", 3, 768, 5.0F, 2, 8);
 
-    public static ArrayList<Item>                              hiddenItems          = new ArrayList<>();
-    public static LinkedList<ItemCanisterGeneric>              canisterTypes        = new LinkedList<>();
-    public static Map<EnumSortCategoryItem, List<StackSorted>> sortMapItems         = Maps.newHashMap();
-    public static HashMap<ItemStack, ItemStack>                itemChanges          = new HashMap<>(4, 1.0F);
+    public static List<Item>                              hiddenItems          = new ArrayList<>();
+    public static List<ItemCanisterGeneric>              canisterTypes        = new LinkedList<>();
+    public static Map<EnumSortCategoryItem, List<StackSorted>> sortMapItems         = new HashMap<>();
+    public static Map<ItemStack, ItemStack>                itemChanges          = new HashMap<>(4, 1.0F);
 
     public static void initItems()
     {
@@ -154,7 +152,7 @@ public class GCItems
         GCItems.steelPickaxe = new ItemPickaxeGC("steel_pickaxe");
         GCItems.steelAxe = new ItemAxeGC("steel_axe");
         GCItems.steelHoe = new ItemHoeGC("steel_hoe");
-        GCItems.steelSpade = new ItemSpadeGC("steel_shovel");
+        GCItems.steelSpade = new ItemShovelGC("steel_shovel");
         GCItems.steelSword = new ItemSwordGC("steel_sword");
         GCItems.steelHelmet = new ItemArmorGC(EntityEquipmentSlot.HEAD, "helmet");
         GCItems.steelChestplate = new ItemArmorGC(EntityEquipmentSlot.CHEST, "chestplate");
@@ -182,7 +180,7 @@ public class GCItems
         GCItems.key = new ItemKey("key");
         GCItems.partBuggy = new ItemBuggyMaterial("buggymat");
         GCItems.basicItem = new ItemBasic("basic_item");
-        GCItems.foodItem = new ItemFood("food");
+        GCItems.foodItem = new ItemFoodGC("food");
         GCItems.battery = new ItemBattery("battery");
         GCItems.infiniteBatery = new ItemBatteryInfinite("infinite_battery");
         GCItems.meteorChunk = new ItemMeteorChunk("meteor_chunk");
@@ -215,15 +213,15 @@ public class GCItems
 
     public static void oreDictRegistrations()
     {
-        for (int i = 0; i < ItemBasic.names.length; i++)
+        for (int i = 0; i < ItemBasic.NAMES.length; i++)
         {
-            if (ItemBasic.names[i].contains("ingot") || ItemBasic.names[i].contains("compressed") || ItemBasic.names[i].contains("wafer"))
+            if (ItemBasic.NAMES[i].contains("ingot") || ItemBasic.NAMES[i].contains("compressed") || ItemBasic.NAMES[i].contains("wafer"))
             {
-                String name = ItemBasic.names[i];
+                String name = ItemBasic.NAMES[i];
                 while (name.contains("_"))
                 {
                     int loc = name.indexOf("_");
-                    name = name.substring(0, loc) + name.substring(loc + 1, loc + 2).toUpperCase() + name.substring(loc + 2, name.length());
+                    name = name.substring(0, loc) + name.substring(loc + 1, loc + 2).toUpperCase() + name.substring(loc + 2);
                 }
                 OreDictionary.registerOre(name, new ItemStack(GCItems.basicItem, 1, i));
             }
@@ -282,7 +280,7 @@ public class GCItems
 
     public static void finalizeSort()
     {
-        List<StackSorted> itemOrderListItems = Lists.newArrayList();
+        List<StackSorted> itemOrderListItems = new ArrayList<>();
         for (EnumSortCategoryItem type : EnumSortCategoryItem.values())
         {
             List<StackSorted> stackSorteds = sortMapItems.get(type);
@@ -397,7 +395,7 @@ public class GCItems
         {
             item.setRegistryName(name);
         }
-        GCCoreUtil.registerGalacticraftItem(name, item);
+        GCCoreUtil.registerGalacticraftItem(item);
         GalacticraftCore.itemListTrue.add(item);
         GalacticraftCore.proxy.postRegisterItem(item);
     }

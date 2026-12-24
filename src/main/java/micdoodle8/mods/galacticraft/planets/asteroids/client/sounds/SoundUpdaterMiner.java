@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.asteroids.client.sounds;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import net.minecraft.client.audio.MovingSound;
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.SoundCategory;
 
@@ -22,17 +21,14 @@ import net.minecraft.util.SoundCategory;
 public class SoundUpdaterMiner extends MovingSound
 {
 
-    private final EntityPlayerSP thePlayer;
     private final EntityAstroMiner theRocket;
-    private boolean soundStopped;
     private float targetVolume;
     private float targetPitch;
 
-    public SoundUpdaterMiner(EntityPlayerSP entityPlayerSP, EntityAstroMiner par2Entity)
+    public SoundUpdaterMiner(EntityAstroMiner par2Entity)
     {
         super(GCSounds.astroMiner, SoundCategory.AMBIENT);
         this.theRocket = par2Entity;
-        this.thePlayer = entityPlayerSP;
         this.volume = 0.00001F; // If it's zero it won't start playing
         this.targetVolume = 0.6F;
         this.targetPitch = 1.0F;
@@ -99,7 +95,6 @@ public class SoundUpdaterMiner extends MovingSound
     public void stopRocketSound()
     {
         this.donePlaying = true;
-        this.soundStopped = true;
     }
 
     public void updateSoundLocation(Entity e)

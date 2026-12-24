@@ -26,11 +26,6 @@ public class ModelSolarPanel extends ModelBase
 
     public ModelSolarPanel()
     {
-        this(0.0F);
-    }
-
-    public ModelSolarPanel(float var1)
-    {
         this.textureWidth = 256;
         this.textureHeight = 128;
         this.panelMain = new ModelRenderer(this, 0, 0);

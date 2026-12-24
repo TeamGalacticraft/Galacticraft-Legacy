@@ -32,8 +32,8 @@ public class GameScreenBasic implements IGameScreen
     private float frameA;
     private float frameBx;
     private float frameBy;
-    private double textureAx = 0D;
-    private double textureAy = 0D;
+    private double textureAx;
+    private double textureAy;
     private double textureBx = 1.0D;
     private double textureBy = 1.0D;
 
@@ -43,7 +43,7 @@ public class GameScreenBasic implements IGameScreen
         // client-side only code on the server.
         if (GCCoreUtil.getEffectiveSide().isClient())
         {
-            renderEngine = FMLClientHandler.instance().getClient().renderEngine;
+            this.renderEngine = FMLClientHandler.instance().getClient().renderEngine;
         }
     }
 
@@ -56,39 +56,39 @@ public class GameScreenBasic implements IGameScreen
     @Override
     public void render(int type, float ticks, float scaleX, float scaleY, IScreenManager scr)
     {
-        frameBx = scaleX - frameA;
-        frameBy = scaleY - frameA;
+        this.frameBx = scaleX - this.frameA;
+        this.frameBy = scaleY - this.frameA;
 
         if (scaleX == scaleY)
         {
-            textureAx = 0D;
-            textureAy = 0D;
-            textureBx = 1.0D;
-            textureBy = 1.0D;
+            this.textureAx = 0D;
+            this.textureAy = 0D;
+            this.textureBx = 1.0D;
+            this.textureBy = 1.0D;
         } else if (scaleX < scaleY)
         {
-            textureAx = (1.0D - (scaleX / scaleY)) / 2D;
-            textureAy = 0D;
-            textureBx = 1.0D - textureAx;
-            textureBy = 1.0D;
+            this.textureAx = (1.0D - scaleX / scaleY) / 2D;
+            this.textureAy = 0D;
+            this.textureBx = 1.0D - this.textureAx;
+            this.textureBy = 1.0D;
         } else if (scaleY < scaleX)
         {
-            textureAx = 0D;
-            textureAy = (1.0D - (scaleY / scaleX)) / 2D;
-            textureBx = 1.0D;
-            textureBy = 1.0D - textureAy;
+            this.textureAx = 0D;
+            this.textureAy = (1.0D - scaleY / scaleX) / 2D;
+            this.textureBx = 1.0D;
+            this.textureBy = 1.0D - this.textureAy;
         }
 
         switch (type)
         {
             case 0:
-                drawBlackBackground(0.09F);
+                this.drawBlackBackground(0.09F);
                 break;
             case 1:
                 if (scr instanceof DrawGameScreen && ((DrawGameScreen) scr).mapDone)
                 {
                     GlStateManager.bindTexture(DrawGameScreen.reusableMap.getGlTextureId());
-                    draw2DTexture();
+                    this.draw2DTexture();
                 } else if (ClientProxyCore.overworldTexturesValid)
                 {
                     GlStateManager.pushMatrix();
@@ -108,7 +108,7 @@ public class GameScreenBasic implements IGameScreen
                         ClientProxyCore.overworldTextureRequestSent = true;
                     }
 //                  Overworld texture is 48x48 in a 64x64 .png file
-                    draw2DTexture();
+                    this.draw2DTexture();
                 }
                 break;
         }
@@ -121,10 +121,10 @@ public class GameScreenBasic implements IGameScreen
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
 
-        worldRenderer.pos(frameA, frameBy, 0F).tex(textureAx, textureBy).endVertex();
-        worldRenderer.pos(frameBx, frameBy, 0F).tex(textureBx, textureBy).endVertex();
-        worldRenderer.pos(frameBx, frameA, 0F).tex(textureBx, textureAy).endVertex();
-        worldRenderer.pos(frameA, frameA, 0F).tex(textureAx, textureAy).endVertex();
+        worldRenderer.pos(this.frameA, this.frameBy, 0F).tex(this.textureAx, this.textureBy).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameBy, 0F).tex(this.textureBx, this.textureBy).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameA, 0F).tex(this.textureBx, this.textureAy).endVertex();
+        worldRenderer.pos(this.frameA, this.frameA, 0F).tex(this.textureAx, this.textureAy).endVertex();
         tess.draw();
     }
 
@@ -138,10 +138,10 @@ public class GameScreenBasic implements IGameScreen
         GlStateManager.color(greyLevel, greyLevel, greyLevel, 1.0F);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        worldRenderer.pos(frameA, frameBy, 0.005F).endVertex();
-        worldRenderer.pos(frameBx, frameBy, 0.005F).endVertex();
-        worldRenderer.pos(frameBx, frameA, 0.005F).endVertex();
-        worldRenderer.pos(frameA, frameA, 0.005F).endVertex();
+        worldRenderer.pos(this.frameA, this.frameBy, 0.005F).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameBy, 0.005F).endVertex();
+        worldRenderer.pos(this.frameBx, this.frameA, 0.005F).endVertex();
+        worldRenderer.pos(this.frameA, this.frameA, 0.005F).endVertex();
         tess.draw();
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

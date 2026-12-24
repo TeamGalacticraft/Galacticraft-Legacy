@@ -13,6 +13,9 @@ import net.minecraft.item.Item;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+import lombok.Getter;
+
+@Getter
 public class StackSorted
 {
 
@@ -30,16 +33,6 @@ public class StackSorted
         this.meta = meta;
     }
 
-    public Item getItem()
-    {
-        return item;
-    }
-
-    public int getMeta()
-    {
-        return meta;
-    }
-
     @Override
     public boolean equals(Object obj)
     {
@@ -53,18 +46,18 @@ public class StackSorted
         }
 
         StackSorted other = (StackSorted) obj;
-        return new EqualsBuilder().append(item, other.item).append(meta, other.meta).isEquals();
+        return new EqualsBuilder().append(this.item, other.item).append(this.meta, other.meta).isEquals();
     }
 
     @Override
     public int hashCode()
     {
-        return new HashCodeBuilder().append(item).append(meta).toHashCode();
+        return new HashCodeBuilder().append(this.item).append(this.meta).toHashCode();
     }
 
     @Override
     public String toString()
     {
-        return "Item:(" + item + "),Meta:(" + meta + ")";
+        return "Item:(" + this.item + "),Meta:(" + this.meta + ")";
     }
 }

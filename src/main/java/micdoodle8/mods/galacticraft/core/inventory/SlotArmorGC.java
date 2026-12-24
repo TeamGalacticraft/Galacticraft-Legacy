@@ -21,9 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class SlotArmorGC extends Slot
 {
-
-    private static final EntityEquipmentSlot[] VALID_EQUIPMENT_SLOTS = new EntityEquipmentSlot[]
-    {EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET};
+    private static final EntityEquipmentSlot[] VALID_EQUIPMENT_SLOTS = {EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET};
     final int armorType;
     final EntityPlayer thePlayer;
 
@@ -42,7 +40,7 @@ public class SlotArmorGC extends Slot
 	
     @Override
     public boolean canTakeStack(EntityPlayer playerIn) {
-    	ItemStack item = this.inventory.getStackInSlot(getSlotIndex());
+    	ItemStack item = this.inventory.getStackInSlot(this.getSlotIndex());
     	if(EnchantmentHelper.hasBindingCurse(item)) {
     		return false;
         }

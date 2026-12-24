@@ -30,13 +30,13 @@ public class TileFixer extends AbstractFixableData
 
     protected void putFixEntry(String from)
     {
-        putFixEntry(from, from.replaceAll(" ", "_").toLowerCase());
+        this.putFixEntry(from, from.replace(" ", "_").toLowerCase());
     }
 
     protected void putFixEntry(String from, String to)
     {
-        String toLocation = modid + ":" + to;
-        tileEntityNames.put("minecraft:" + from.toLowerCase(), toLocation);
+        String toLocation = this.modid + ":" + to;
+        this.tileEntityNames.put("minecraft:" + from.toLowerCase(), toLocation);
     }
 
     @Override
@@ -44,10 +44,10 @@ public class TileFixer extends AbstractFixableData
     {
         String loc = nbt.getString("id");
 
-        if (tileEntityNames.containsKey(loc))
+        if (this.tileEntityNames.containsKey(loc))
         {
-            String id = tileEntityNames.get(loc);
-            nbt.setString("id", tileEntityNames.get(loc));
+            String id = this.tileEntityNames.get(loc);
+            nbt.setString("id", this.tileEntityNames.get(loc));
             if (ConfigManagerCore.enableDebug)
             {
                 BlockPos p = new BlockPos(nbt.getInteger("x"), nbt.getInteger("y"), nbt.getInteger("z"));

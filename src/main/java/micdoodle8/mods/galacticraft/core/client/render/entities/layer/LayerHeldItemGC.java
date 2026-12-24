@@ -49,7 +49,6 @@ public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
 
             if (this.livingEntityRenderer.getMainModel().isChild)
             {
-                float f = 0.5F;
                 GlStateManager.translate(0.0F, 0.75F, 0.0F);
                 GlStateManager.scale(0.5F, 0.5F, 0.5F);
             }
@@ -60,13 +59,13 @@ public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
         }
     }
 
-    private void renderHeldItem(EntityLivingBase p_188358_1_, ItemStack p_188358_2_, ItemCameraTransforms.TransformType p_188358_3_, EnumHandSide handSide)
+    private void renderHeldItem(EntityLivingBase livingBase, ItemStack itemStack, ItemCameraTransforms.TransformType transformType, EnumHandSide handSide)
     {
-        if (!p_188358_2_.isEmpty())
+        if (!itemStack.isEmpty())
         {
             GlStateManager.pushMatrix();
 
-            if (p_188358_1_.isSneaking())
+            if (livingBase.isSneaking())
             {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
@@ -77,7 +76,7 @@ public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             boolean flag = handSide == EnumHandSide.LEFT;
             GlStateManager.translate((float) (flag ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            Minecraft.getMinecraft().getItemRenderer().renderItemSide(p_188358_1_, p_188358_2_, p_188358_3_, flag);
+            Minecraft.getMinecraft().getItemRenderer().renderItemSide(livingBase, itemStack, transformType, flag);
             GlStateManager.popMatrix();
         }
     }

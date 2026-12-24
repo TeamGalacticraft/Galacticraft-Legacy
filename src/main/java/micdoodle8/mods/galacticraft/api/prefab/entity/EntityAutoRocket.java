@@ -7,9 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.audio.ISound;
@@ -41,6 +40,8 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.entity.IEntityNoisy;
 import micdoodle8.mods.galacticraft.api.entity.ILandable;
 import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
@@ -73,7 +74,6 @@ import io.netty.buffer.ByteBuf;
  */
 public abstract class EntityAutoRocket extends EntitySpaceshipBase implements ILandable, IInventory, IEntityNoisy
 {
-
     public int                       destinationFrequency = -1;
     public BlockPos                  targetVec;
     public int                       targetDimension;
@@ -90,10 +90,11 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     public boolean                   statusValid;
     protected double                 lastMotionY;
     protected double                 lastLastMotionY;
+    @Setter
     private boolean                  waitForPlayer;
     protected ITickable              rocketSoundUpdater;
-    private boolean                  rocketSoundToStop    = false;
-    private static Class<?>          controllerClass      = TileEntityLaunchController.class;
+    private boolean                  rocketSoundToStop;
+    private static final Class<?>          controllerClass      = TileEntityLaunchController.class;
 
     public EntityAutoRocket(World world)
     {
@@ -131,13 +132,13 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                 {
                     this.destinationFrequency = -1;
                     this.statusMessage = I18n.translateToLocal("gui.message.frequency.name") + "#" + I18n.translateToLocal("gui.message.not_set.name");
-                    this.statusColour = "\u00a7c";
+                    this.statusColour = "§c";
                     return false;
                 }
                 else
                 {
                     this.statusMessage = I18n.translateToLocal("gui.message.success.name");
-                    this.statusColour = "\u00a7a";
+                    this.statusColour = "§a";
                     return true;
                 }
             }
@@ -146,7 +147,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         {
             this.destinationFrequency = -1;
             this.statusMessage = I18n.translateToLocal("gui.message.not_enough.name") + "#" + I18n.translateToLocal("gui.message.fuel.name");
-            this.statusColour = "\u00a7c";
+            this.statusColour = "§c";
             return false;
         }
 
@@ -191,13 +192,11 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     protected boolean setTarget(boolean doSet, int destFreq)
     {
         WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
-        for (int i = 0; i < servers.length; i++)
+        for (WorldServer world : servers)
         {
-            WorldServer world = servers[i];
-
             try
             {
-                for (TileEntity tile : new ArrayList<>(world.loadedTileEntityList))
+                for (TileEntity tile : world.loadedTileEntityList)
                 {
                     if (!controllerClass.isInstance(tile))
                         continue;
@@ -212,7 +211,8 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                     {
                         boolean targetSet = false;
 
-                        blockLoop: for (int x = -2; x <= 2; x++)
+                        blockLoop:
+                        for (int x = -2; x <= 2; x++)
                         {
                             for (int z = -2; z <= 2; z++)
                             {
@@ -252,7 +252,8 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                         }
                     }
                 }
-            } catch (Exception e)
+            }
+            catch (Exception e)
             {
                 e.printStackTrace();
             }
@@ -333,7 +334,8 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                 // Some lateral motion in case not exactly on target (happens if
                 // rocket was moving laterally during launch)
                 double diff = this.posX - this.targetVec.getX() - 0.5D;
-                double motX, motZ;
+                double motX;
+                double motZ;
                 if (diff > 0D)
                 {
                     motX = Math.max(-0.1, diff / -100.0D);
@@ -480,7 +482,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                 this.stopRocketSound();
                 if (this.rocketSoundUpdater != null)
                 {
-                    FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) rocketSoundUpdater);
+                    FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) this.rocketSoundUpdater);
                 }
                 this.rocketSoundUpdater = null;
             }
@@ -526,7 +528,6 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             }
             this.autoLaunchSetting = null;
 
-            return;
         }
         else
         {
@@ -594,7 +595,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
 
     public void updateControllerSettings(IFuelDock dock)
     {
-        HashSet<ILandingPadAttachable> connectedTiles = dock.getConnectedTiles();
+        Set<ILandingPadAttachable> connectedTiles = dock.getConnectedTiles();
 
         try
         {
@@ -605,7 +606,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                     // This includes a check for whether it has enough energy to
                     // run (if it doesn't, then a launch would not go to the
                     // destination frequency and the rocket would be lost!)
-                    Boolean autoLaunchEnabled = controllerClass.getField("controlEnabled").getBoolean(updatedTile);
+                    boolean autoLaunchEnabled = controllerClass.getField("controlEnabled").getBoolean(updatedTile);
 
                     this.activeLaunchController = new BlockVec3((TileEntity) updatedTile);
 
@@ -666,7 +667,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         this.stopRocketSound();
         if (this.rocketSoundUpdater != null)
         {
-            FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) rocketSoundUpdater);
+            FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) this.rocketSoundUpdater);
         }
         this.rocketSoundUpdater = null; // Allow sound to be restarted again if
                                         // it relaunches
@@ -698,7 +699,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         if (!this.world.isRemote)
         {
             double clientPosY = buffer.readDouble();
-            if (clientPosY != Double.NaN && this.hasValidFuel())
+            if (!Double.isNaN(clientPosY) && this.hasValidFuel())
             {
                 if (this.launchPhase == EnumLaunchPhase.LAUNCHED.ordinal())
                 {
@@ -725,7 +726,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         {
             if (this.rocketSoundUpdater != null)
             {
-                FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) rocketSoundUpdater);
+                FMLClientHandler.instance().getClient().getSoundHandler().stopSound((ISound) this.rocketSoundUpdater);
             }
             this.rocketSoundUpdater = null; // Flag TickHandlerClient to restart
                                             // it
@@ -760,7 +761,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         this.setWaitForPlayer(buffer.readBoolean());
 
         this.statusMessage = ByteBufUtils.readUTF8String(buffer);
-        this.statusMessage = this.statusMessage.equals("") ? null : this.statusMessage;
+        this.statusMessage = this.statusMessage.isEmpty() ? null : this.statusMessage;
         this.statusMessageCooldown = buffer.readInt();
         this.lastStatusMessageCooldown = buffer.readInt();
         this.statusValid = buffer.readBoolean();
@@ -815,12 +816,12 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             }
         }
         this.statusColour = ByteBufUtils.readUTF8String(buffer);
-        if (this.statusColour.equals(""))
+        if (this.statusColour.isEmpty())
             this.statusColour = null;
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list)
+    public void getNetworkedData(List<Object> list)
     {
         if (this.world.isRemote)
         {
@@ -934,7 +935,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     {
         if (!this.world.isRemote && !this.getPassengers().isEmpty() && this.getPassengers().get(0) instanceof EntityPlayerMP)
         {
-            ((EntityPlayerMP) this.getPassengers().get(0)).sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.launchcontroller")));
+            this.getPassengers().get(0).sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.launchcontroller")));
         }
     }
 
@@ -942,14 +943,14 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     {
         if (!this.world.isRemote && !this.getPassengers().isEmpty() && this.getPassengers().get(0) instanceof EntityPlayerMP)
         {
-            ((EntityPlayerMP) this.getPassengers().get(0)).sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.fuelinsufficient")));
+            this.getPassengers().get(0).sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.fuelinsufficient")));
         }
     }
 
     @Override
     public void onLaunch()
     {
-        if (((this.world.provider.getDimension() != GalacticraftCore.planetOverworld.getDimensionID()) && !(this.world.provider instanceof IGalacticraftWorldProvider)))
+        if (this.world.provider.getDimension() != GalacticraftCore.planetOverworld.getDimensionID() && !(this.world.provider instanceof IGalacticraftWorldProvider))
         {
             if (ConfigManagerCore.disableRocketLaunchAllNonGC)
             {
@@ -1008,7 +1009,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                         BlockPos pos = new BlockPos(x, y, z);
                         final Block block = this.world.getBlockState(pos).getBlock();
 
-                        if (block != null && block instanceof BlockLandingPadFull)
+                        if (block instanceof BlockLandingPadFull)
                         {
                             if (amountRemoved < 9)
                             {
@@ -1124,7 +1125,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             // NOTE: setPad() is called also when a world or chunk is loaded -
             // if the rocket is Ignited (from NBT save data) do not change those
             // settings
-            if ((this.launchPhase != EnumLaunchPhase.IGNITED.ordinal()))
+            if (this.launchPhase != EnumLaunchPhase.IGNITED.ordinal())
             {
                 this.setLaunchPhase(EnumLaunchPhase.UNIGNITED);
                 this.targetVec = null;
@@ -1148,7 +1149,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     @Override
     public boolean isDockValid(IFuelDock dock)
     {
-        return (dock instanceof TileEntityLandingPad);
+        return dock instanceof TileEntityLandingPad;
     }
 
     @Override
@@ -1164,7 +1165,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             return EnumCargoLoadingState.NOINVENTORY;
         }
 
-        int count = 0;
+        int count;
 
         for (count = 0; count < this.stacks.size() - 2; count++)
         {
@@ -1417,28 +1418,19 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         return this.waitForPlayer;
     }
 
-    public void setWaitForPlayer(boolean waitForPlayer)
-    {
-        this.waitForPlayer = waitForPlayer;
-    }
-
-    public static enum EnumAutoLaunch
+    public enum EnumAutoLaunch
     {
 
         CARGO_IS_UNLOADED(0, "cargo_unloaded"), CARGO_IS_FULL(1, "cargo_full"), ROCKET_IS_FUELED(2, "fully_fueled"), INSTANT(3, "instant"), TIME_10_SECONDS(4, "ten_sec"), TIME_30_SECONDS(5, "thirty_sec"), TIME_1_MINUTE(6, "one_min"), REDSTONE_SIGNAL(7, "redstone_sig");
 
+        @Getter
         private final int index;
-        private String    title;
+        private final String    title;
 
-        private EnumAutoLaunch(int index, String title)
+        EnumAutoLaunch(int index, String title)
         {
             this.index = index;
             this.title = title;
-        }
-
-        public int getIndex()
-        {
-            return this.index;
         }
 
         public String getTitle()
@@ -1458,7 +1450,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     @SideOnly(Side.CLIENT)
     public ISound setSoundUpdater(EntityPlayerSP player)
     {
-        this.rocketSoundUpdater = new SoundUpdaterRocket(player, this);
+        this.rocketSoundUpdater = new SoundUpdaterRocket(this);
         return (ISound) this.rocketSoundUpdater;
     }
 

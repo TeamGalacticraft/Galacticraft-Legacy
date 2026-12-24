@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.util;
 
 import java.util.HashSet;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEnchantmentTable;
@@ -51,7 +52,6 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.fluid.OxygenPressureProtocol;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterOxygenInfinite;
@@ -64,7 +64,7 @@ import micdoodle8.mods.galacticraft.core.util.BlockUtil.MultiBlockStateHolder;
 public class OxygenUtil
 {
 
-    private static HashSet<BlockPos> checked;
+    private static Set<BlockPos> checked;
 
     @SideOnly(Side.CLIENT)
     public static boolean shouldDisplayTankGui(GuiScreen gui)
@@ -334,10 +334,10 @@ public class OxygenUtil
         {
             IBlockState state = world.getBlockState(vec);
             int meta = state.getBlock().getMetaFromState(state);
-            return (((side != EnumFacing.DOWN) || ((meta & 8) != 8)) && ((side != EnumFacing.UP) || ((meta & 8) != 0)));
+            return (side != EnumFacing.DOWN || (meta & 8) != 8) && (side != EnumFacing.UP || (meta & 8) != 0);
         }
 
-        // Farmland etc only seals on the solid underside
+        // Farmland etc. only seals on the solid underside
         if (block instanceof BlockFarmland || block instanceof BlockEnchantmentTable || block instanceof BlockLiquid)
         {
             return side != EnumFacing.UP;
@@ -496,8 +496,6 @@ public class OxygenUtil
             return adjacentConnections;
         }
 
-        boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded();
-
         BlockVec3 thisVec = new BlockVec3(tile);
         for (EnumFacing direction : EnumFacing.VALUES)
         {
@@ -530,7 +528,7 @@ public class OxygenUtil
     {
         if (provider instanceof IGalacticraftWorldProvider)
         {
-            return (!((IGalacticraftWorldProvider) provider).isGasPresent(EnumAtmosphericGas.OXYGEN) && !((IGalacticraftWorldProvider) provider).hasBreathableAtmosphere());
+            return !((IGalacticraftWorldProvider) provider).isGasPresent(EnumAtmosphericGas.OXYGEN) && !((IGalacticraftWorldProvider) provider).hasBreathableAtmosphere();
         }
 
         return false;

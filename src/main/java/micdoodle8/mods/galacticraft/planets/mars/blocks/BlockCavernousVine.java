@@ -10,6 +10,8 @@ package micdoodle8.mods.galacticraft.planets.mars.blocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -52,21 +54,17 @@ public class BlockCavernousVine extends Block implements IShearable, IShiftDescr
 
         VINE_0(0, "vine_0"), VINE_1(1, "vine_1"), VINE_2(2, "vine_2");
 
+        @Getter
         private final int meta;
         private final String name;
 
-        private EnumVineType(int meta, String name)
+        EnumVineType(int meta, String name)
         {
             this.meta = meta;
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumVineType[] values = values();
+        private static final EnumVineType[] values = values();
 
         public static EnumVineType byMetadata(int meta)
         {
@@ -110,7 +108,7 @@ public class BlockCavernousVine extends Block implements IShearable, IShiftDescr
     public boolean canBlockStay(World worldIn, BlockPos pos)
     {
         IBlockState stateAbove = worldIn.getBlockState(pos.up());
-        return (stateAbove.getBlock() == this || stateAbove.getMaterial().isSolid());
+        return stateAbove.getBlock() == this || stateAbove.getMaterial().isSolid();
     }
 
     @Override
@@ -271,7 +269,7 @@ public class BlockCavernousVine extends Block implements IShearable, IShiftDescr
     @Override
     public List<ItemStack> onSheared(ItemStack item, IBlockAccess world, BlockPos pos, int fortune)
     {
-        ArrayList<ItemStack> ret = new ArrayList<ItemStack>();
+        List<ItemStack> ret = new ArrayList<>();
         ret.add(new ItemStack(this, 1, 0));
         return ret;
     }
@@ -310,7 +308,7 @@ public class BlockCavernousVine extends Block implements IShearable, IShiftDescr
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumVineType) state.getValue(VINE_TYPE)).getMeta();
+        return state.getValue(VINE_TYPE).getMeta();
     }
 
     @Override

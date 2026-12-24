@@ -13,9 +13,13 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 import net.minecraft.world.gen.structure.template.TemplateManager;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Setter
+@Getter
 public abstract class DirectionalPiece extends Piece
 {
-
     private EnumFacing direction;
 
     public DirectionalPiece()
@@ -25,16 +29,6 @@ public abstract class DirectionalPiece extends Piece
     public DirectionalPiece(DungeonConfiguration configuration, EnumFacing direction)
     {
         super(configuration);
-        this.direction = direction;
-    }
-
-    public EnumFacing getDirection()
-    {
-        return direction;
-    }
-
-    public void setDirection(EnumFacing direction)
-    {
         this.direction = direction;
     }
 
@@ -72,9 +66,8 @@ public abstract class DirectionalPiece extends Piece
         int randDir = rand.nextInt(3);
         do
         {
-            randomDir = EnumFacing.byHorizontalIndex((getDirection().getOpposite().getHorizontalIndex() + 1 + randDir) % 4);
-            StructureBoundingBox extension =
-                getExtension(randomDir, this.configuration.getHallwayLengthMin() + rand.nextInt(this.configuration.getHallwayLengthMax() - this.configuration.getHallwayLengthMin()), 3);
+            randomDir = EnumFacing.byHorizontalIndex((this.getDirection().getOpposite().getHorizontalIndex() + 1 + randDir) % 4);
+            StructureBoundingBox extension = this.getExtension(randomDir, this.configuration.getHallwayLengthMin() + rand.nextInt(this.configuration.getHallwayLengthMax() - this.configuration.getHallwayLengthMin()), 3);
             blockX = extension.minX;
             blockZ = extension.minZ;
             sizeX = extension.maxX - extension.minX;
@@ -89,6 +82,6 @@ public abstract class DirectionalPiece extends Piece
             return null;
         }
 
-        return new Corridor(this.configuration, rand, blockX, blockZ, sizeX, small ? 3 : this.configuration.getHallwayHeight(), sizeZ, randomDir);
+        return new Corridor(this.configuration, blockX, blockZ, sizeX, small ? 3 : this.configuration.getHallwayHeight(), sizeZ, randomDir);
     }
 }

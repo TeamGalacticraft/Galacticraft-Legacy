@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityDeconstructor;
 public class ContainerDeconstructor extends Container
 {
 
-    private TileEntityDeconstructor tileEntity;
+    private final TileEntityDeconstructor tileEntity;
 
     public ContainerDeconstructor(InventoryPlayer par1InventoryPlayer, TileEntityDeconstructor tileEntity)
     {
@@ -70,14 +70,14 @@ public class ContainerDeconstructor extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1)
     {
         ItemStack var2 = ItemStack.EMPTY;
-        Slot var3 = (Slot) this.inventorySlots.get(par1);
+        Slot var3 = this.inventorySlots.get(par1);
 
         if (var3 != null && var3.getHasStack())
         {

@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 /**
  * A block for several types of UNPOWERED Galacticraft machine with a base
  * building purpose - e.g. Painter
- * 
+ * <p>
  * Note: does not implement IMachineSides
  *
  */
@@ -54,12 +54,12 @@ public class BlockMachine3 extends BlockMachineBase
             return this.meta;
         }
 
-        private final static EnumMachineBuildingType[] values = values();
+        private static final EnumMachineBuildingType[] values = values();
 
         @Override
         public EnumMachineBuildingType fromMetadata(int meta)
         {
-            return values[(meta / 4) % values.length];
+            return values[meta / 4 % values.length];
         }
 
         @Override
@@ -75,7 +75,7 @@ public class BlockMachine3 extends BlockMachineBase
         }
 
         @FunctionalInterface
-        private static interface TileConstructor
+        private interface TileConstructor
         {
 
             TileEntity create();
@@ -110,14 +110,14 @@ public class BlockMachine3 extends BlockMachineBase
     public IBlockState getStateFromMeta(int meta)
     {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineBuildingType type = (EnumMachineBuildingType) typeBase.fromMetadata(meta);
+        EnumMachineBuildingType type = (EnumMachineBuildingType) this.typeBase.fromMetadata(meta);
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return (state.getValue(FACING)).getHorizontalIndex() + ((EnumMachineBuildingType) state.getValue(TYPE)).getMetadata();
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
     }
 
     @Override

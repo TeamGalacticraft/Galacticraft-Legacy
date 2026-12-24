@@ -119,14 +119,14 @@ public class ContainerSchematicTier1Rocket extends Container
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override
     public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1)
     {
         ItemStack var2 = ItemStack.EMPTY;
-        final Slot var3 = (Slot) this.inventorySlots.get(par1);
+        final Slot var3 = this.inventorySlots.get(par1);
 
         if (var3 != null && var3.getHasStack())
         {
@@ -146,25 +146,25 @@ public class ContainerSchematicTier1Rocket extends Container
                 }
             } else if (var2.getItem() == GCItems.partNoseCone)
             {
-                if (!this.mergeOneItem(var4, 1, 2, false))
+                if (!this.mergeOneItem(var4, 1, 2))
                 {
                     return ItemStack.EMPTY;
                 }
             } else if (var2.getItem() == GCItems.heavyPlatingTier1)
             {
-                if (!this.mergeOneItem(var4, 2, 10, false))
+                if (!this.mergeOneItem(var4, 2, 10))
                 {
                     return ItemStack.EMPTY;
                 }
             } else if (var2.getItem() == GCItems.partFins)
             {
-                if (!this.mergeOneItem(var4, 10, 12, false) && !this.mergeOneItem(var4, 13, 15, false))
+                if (!this.mergeOneItem(var4, 10, 12) && !this.mergeOneItem(var4, 13, 15))
                 {
                     return ItemStack.EMPTY;
                 }
             } else if (var2.getItem() == GCItems.rocketEngine)
             {
-                if (!this.mergeOneItem(var4, 12, 13, false))
+                if (!this.mergeOneItem(var4, 12, 13))
                 {
                     return ItemStack.EMPTY;
                 }
@@ -181,17 +181,17 @@ public class ContainerSchematicTier1Rocket extends Container
                 }
                 if (foundChest)
                 {
-                    if (!this.mergeOneItem(var4, 15, 18, false))
+                    if (!this.mergeOneItem(var4, 15, 18))
                     {
                         return ItemStack.EMPTY;
                     }
-                } else if (par1 >= 18 && par1 < 45)
+                } else if (par1 < 45)
                 {
                     if (!this.mergeItemStack(var4, 45, 54, false))
                     {
                         return ItemStack.EMPTY;
                     }
-                } else if (par1 >= 45 && par1 < 54)
+                } else if (par1 < 54)
                 {
                     if (!this.mergeItemStack(var4, 18, 45, false))
                     {
@@ -225,7 +225,7 @@ public class ContainerSchematicTier1Rocket extends Container
         return var2;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (par1ItemStack.getCount() > 0)

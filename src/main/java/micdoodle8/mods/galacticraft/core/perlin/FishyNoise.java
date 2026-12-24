@@ -17,8 +17,7 @@ public class FishyNoise
     int[] perm = new int[512];
 
     //@noformat
-    public double[][] grad2d = new double[][]
-    { 
+    public double[][] grad2d = {
         { 1.0D, 0.0D },
         { 0.9239000082015991D, 0.38269999623298645D },
         { 0.7071070075035095D, 0.7071070075035095D },
@@ -37,8 +36,7 @@ public class FishyNoise
         { 0.9239000082015991D, -0.38269999623298645D } 
     };
         
-    private float[][] grad2f = new float[][]
-    {
+    private final float[][] grad2f = {
             {1, 0},
             {.9239F, .3827F},
             {.707107F, 0.707107F},
@@ -56,8 +54,7 @@ public class FishyNoise
             {.707107F, -0.707107F},
             {.9239F, -.3827F}};
 
-    private int[][] grad3i = new int[][]
-    {
+    private final int[][] grad3i = {
             {1, 1, 0},
             {-1, 1, 0},
             {1, -1, 0},
@@ -98,8 +95,8 @@ public class FishyNoise
 
     public double eval(double x, double y)
     {
-        int largeX = (x > 0.0D) ? (int) x : ((int) x - 1);
-        int largeY = (y > 0.0D) ? (int) y : ((int) y - 1);
+        int largeX = x > 0.0D ? (int) x : (int) x - 1;
+        int largeY = y > 0.0D ? (int) y : (int) y - 1;
         x -= largeX;
         y -= largeY;
         largeX &= 0xFF;
@@ -122,9 +119,9 @@ public class FishyNoise
 
     public double eval(double x, double y, double z)
     {
-        int unitX = (x > 0.0D) ? (int) x : ((int) x - 1);
-        int unitY = (y > 0.0D) ? (int) y : ((int) y - 1);
-        int unitZ = (z > 0.0D) ? (int) z : ((int) z - 1);
+        int unitX = x > 0.0D ? (int) x : (int) x - 1;
+        int unitY = y > 0.0D ? (int) y : (int) y - 1;
+        int unitZ = z > 0.0D ? (int) z : (int) z - 1;
         x -= unitX;
         y -= unitY;
         z -= unitZ;

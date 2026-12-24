@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -23,18 +24,19 @@ public class GuiElementTextBox extends GuiButton
     public String text;
     public boolean numericOnly;
     public boolean centered;
-    private int maxLength;
+    @Getter
+    private final int maxLength;
 
     public long timeBackspacePressed;
     public int cursorPulse;
     public int backspacePressed;
-    public boolean isTextFocused = false;
+    public boolean isTextFocused;
     public int incorrectUseTimer;
     public boolean resetOnClick = true;
 
-    private ITextBoxCallback parentGui;
+    private final ITextBoxCallback parentGui;
 
-    private Minecraft mc = FMLClientHandler.instance().getClient();
+    private final Minecraft mc = FMLClientHandler.instance().getClient();
 
     public GuiElementTextBox(int id, ITextBoxCallback parentGui, int x, int y, int width, int height, String initialText, boolean numericOnly, int maxLength, boolean centered)
     {
@@ -54,7 +56,7 @@ public class GuiElementTextBox extends GuiButton
         {
             if (keyID == Keyboard.KEY_BACK)
             {
-                if (this.text.length() > 0)
+                if (!this.text.isEmpty())
                 {
                     if (this.parentGui.canPlayerEdit(this, this.mc.player))
                     {
@@ -78,17 +80,12 @@ public class GuiElementTextBox extends GuiButton
             {
                 String pastestring = GuiScreen.getClipboardString();
 
-                if (pastestring == null)
-                {
-                    pastestring = "";
-                }
-
                 if (this.isValid(this.text + pastestring))
                 {
                     if (this.parentGui.canPlayerEdit(this, this.mc.player))
                     {
                         this.text = this.text + pastestring;
-                        this.text = this.text.substring(0, Math.min(String.valueOf(this.text).length(), this.maxLength));
+                        this.text = this.text.substring(0, Math.min(this.text.length(), this.maxLength));
                     } else
                     {
                         this.incorrectUseTimer = 10;
@@ -133,7 +130,7 @@ public class GuiElementTextBox extends GuiButton
 
             if (this.timeBackspacePressed > 0)
             {
-                if (Keyboard.isKeyDown(Keyboard.KEY_BACK) && this.text.length() > 0)
+                if (Keyboard.isKeyDown(Keyboard.KEY_BACK) && !this.text.isEmpty())
                 {
                     if (System.currentTimeMillis() - this.timeBackspacePressed > 200 / (1 + this.backspacePressed * 0.3F) && this.parentGui.canPlayerEdit(this, this.mc.player))
                     {
@@ -183,7 +180,7 @@ public class GuiElementTextBox extends GuiButton
     {
         try
         {
-            return Integer.parseInt(this.text.equals("") ? "0" : this.text);
+            return Integer.parseInt(this.text.isEmpty() ? "0" : this.text);
         } catch (Exception e)
         {
             return -1;
@@ -194,7 +191,7 @@ public class GuiElementTextBox extends GuiButton
     {
         if (this.numericOnly)
         {
-            if (string.length() > 0 && ChatAllowedCharacters.isAllowedCharacter(string.charAt(string.length() - 1)))
+            if (!string.isEmpty() && ChatAllowedCharacters.isAllowedCharacter(string.charAt(string.length() - 1)))
             {
                 try
                 {
@@ -210,7 +207,7 @@ public class GuiElementTextBox extends GuiButton
             }
         } else
         {
-            if (string.length() <= 0)
+            if (string.isEmpty())
             {
                 return false;
             }
@@ -226,7 +223,7 @@ public class GuiElementTextBox extends GuiButton
         {
             Gui.drawRect(this.x, this.y, this.x + this.width, this.y + this.height, 0xffA0A0A0);
             this.isTextFocused = true;
-            if (resetOnClick)
+            if (this.resetOnClick)
             {
                 this.text = this.parentGui.getInitialText(this);
             }
@@ -237,11 +234,6 @@ public class GuiElementTextBox extends GuiButton
             this.isTextFocused = false;
             return false;
         }
-    }
-
-    public int getMaxLength()
-    {
-        return maxLength;
     }
 
     public interface ITextBoxCallback

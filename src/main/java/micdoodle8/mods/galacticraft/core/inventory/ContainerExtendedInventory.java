@@ -91,9 +91,9 @@ public class ContainerExtendedInventory extends Container
                 boolean flag = false;
                 for (int j = 36; j < 40; j++)
                 {
-                    if (((SlotArmorGC) this.inventorySlots.get(j)).isItemValid(stack))
+                    if (this.inventorySlots.get(j).isItemValid(stack))
                     {
-                        if (!this.mergeOneItem(stack, j, j + 1, false))
+                        if (!this.mergeOneItem(stack, j, j + 1))
                         {
                             return ItemStack.EMPTY;
                         }
@@ -106,7 +106,7 @@ public class ContainerExtendedInventory extends Container
                 {
                     if (stack.getItem() instanceof ItemOxygenTank || stack.getItem() instanceof ItemCanisterOxygenInfinite)
                     {
-                        if (!this.mergeOneItem(stack, 42, 44, false))
+                        if (!this.mergeOneItem(stack, 42, 44))
                         {
                             return ItemStack.EMPTY;
                         }
@@ -115,9 +115,9 @@ public class ContainerExtendedInventory extends Container
                     {
                         for (int j = 40; j < 51; j++)
                         {
-                            if (((SlotExtendedInventory) this.inventorySlots.get(j)).isItemValid(stack))
+                            if (this.inventorySlots.get(j).isItemValid(stack))
                             {
-                                if (!this.mergeOneItem(stack, j, j + 1, false))
+                                if (!this.mergeOneItem(stack, j, j + 1))
                                 {
                                     return ItemStack.EMPTY;
                                 }
@@ -162,7 +162,7 @@ public class ContainerExtendedInventory extends Container
         return var2;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (par1ItemStack.getCount() > 0)

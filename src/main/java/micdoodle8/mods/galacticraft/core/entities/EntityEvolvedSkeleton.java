@@ -34,8 +34,8 @@ public class EntityEvolvedSkeleton extends EntitySkeleton implements IEntityBrea
 {
 
     private static final DataParameter<Float> SPIN_PITCH = EntityDataManager.createKey(EntityEvolvedSkeleton.class, DataSerializers.FLOAT);
-    private float tumbling = 0F;
-    private float tumbleAngle = 0F;
+    private float tumbling;
+    private float tumbleAngle;
 
     public EntityEvolvedSkeleton(World worldIn)
     {
@@ -142,7 +142,7 @@ public class EntityEvolvedSkeleton extends EntitySkeleton implements IEntityBrea
             this.dropItem(Items.BONE, 1);
 
         // Drop lapis as semi-rare drop if player hit and if dropping bones
-        if (wasRecentlyHit && (ConfigManagerCore.challengeMobDropsAndSpawning) && j > 1 && this.rand.nextInt(12) <= lootingModifier)
+        if (wasRecentlyHit && ConfigManagerCore.challengeMobDropsAndSpawning && j > 1 && this.rand.nextInt(12) <= lootingModifier)
             this.entityDropItem(new ItemStack(Items.DYE, 1, 4), 0.0F);
 
         if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.02F)

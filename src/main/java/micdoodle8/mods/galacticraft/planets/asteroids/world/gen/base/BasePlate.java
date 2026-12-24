@@ -31,7 +31,7 @@ public class BasePlate extends SizedPiece
     public boolean addComponentParts(World worldIn, Random random, StructureBoundingBox boundingBox)
     {
         IBlockState blockWall = this.configuration.getWallBlock();
-        boolean axisEW = getDirection().getAxis() == EnumFacing.Axis.X;
+        boolean axisEW = this.getDirection().getAxis() == EnumFacing.Axis.X;
         int maxX = axisEW ? this.sizeZ : this.sizeX;
         int maxZ = axisEW ? this.sizeX : this.sizeZ;
         for (int xx = 0; xx <= maxX; xx++)

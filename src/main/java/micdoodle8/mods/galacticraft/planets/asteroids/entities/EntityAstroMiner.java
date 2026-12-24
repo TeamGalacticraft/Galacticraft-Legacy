@@ -52,6 +52,7 @@ import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.item.Item;
@@ -106,50 +107,46 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     public static final int FAIL_RETURNPATHBLOCKED = 5;
     public static final int FAIL_ANOTHERWASLINKED = 8;
 
-    private boolean TEMPDEBUG = false;
-    private boolean TEMPFAST = false;
+    private final boolean TEMPDEBUG = false;
+    private final boolean TEMPFAST = false;
 
-    public boolean serverTick = false;
+    public boolean serverTick;
     public int serverTickSave;
     public NonNullList<ItemStack> stacks;
 
     public int energyLevel;
-    public int mineCount = 0;
+    public int mineCount;
     public float targetYaw;
     public float targetPitch;
 
     public int AIstate;
-    public int timeInCurrentState = 0;
-    public EntityPlayerMP playerMP = null;
+    public EntityPlayerMP playerMP;
     private UUID playerUUID;
     private BlockVec3 posTarget;
     private BlockVec3 posBase;
     private BlockVec3 waypointBase;
-    private LinkedList<BlockVec3> wayPoints = new LinkedList<>();
-    private LinkedList<BlockVec3> minePoints = new LinkedList<>();
-    private BlockVec3 minePointCurrent = null;
+    private final LinkedList<BlockVec3> wayPoints = new LinkedList<>();
+    private final LinkedList<BlockVec3> minePoints = new LinkedList<>();
+    private BlockVec3 minePointCurrent;
     private EnumFacing baseFacing;
     public EnumFacing facing;
     private EnumFacing facingAI;
     private EnumFacing lastFacing;
-    private static BlockVec3[] headings =
+    private static final BlockVec3[] headings =
     {new BlockVec3(0, -1, 0), new BlockVec3(0, 1, 0), new BlockVec3(0, 0, -1), new BlockVec3(0, 0, 1), new BlockVec3(-1, 0, 0), new BlockVec3(1, 0, 0)};
-    private static BlockVec3[] headings2 =
+    private static final BlockVec3[] headings2 =
     {new BlockVec3(0, -3, 0), new BlockVec3(0, 2, 0), new BlockVec3(0, 0, -3), new BlockVec3(0, 0, 2), new BlockVec3(-3, 0, 0), new BlockVec3(2, 0, 0)};
 
-    private final int baseSafeRadius = 32;
-    private final double speedbase = TEMPFAST ? 0.16D : 0.022D;
-    private double speed = speedbase;
-    private final float rotSpeedBase = TEMPFAST ? 8F : 1.5F;
-    private float rotSpeed = rotSpeedBase;
+    private final double speedbase = this.TEMPFAST ? 0.16D : 0.022D;
+    private double speed = this.speedbase;
+    private final float rotSpeedBase = this.TEMPFAST ? 8F : 1.5F;
+    private float rotSpeed = this.rotSpeedBase;
     private double speedup = SPEEDUP;
-    private boolean noSpeedup = false; // This stops the miner getting stuck at
+    private boolean noSpeedup; // This stops the miner getting stuck at
                                        // turning points
     public float shipDamage;
-    public int currentDamage;
-    public int timeSinceHit;
-    private boolean flagLink = false;
-    private boolean flagCheckPlayer = false;
+    private boolean flagLink;
+    private boolean flagCheckPlayer;
     private boolean toAddToServer = AsteroidsTickHandlerServer.loadingSavedChunks.get();
 
     // To do:
@@ -159,8 +156,6 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     private double minecartX;
     private double minecartY;
     private double minecartZ;
-    private double minecartYaw;
-    private double minecartPitch;
     @SideOnly(Side.CLIENT) private double velocityX;
     @SideOnly(Side.CLIENT) private double velocityY;
     @SideOnly(Side.CLIENT) private double velocityZ;
@@ -169,18 +164,17 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     private int inventoryDrops;
     public boolean stopForTurn;
 
-    private static ArrayList<Block> noMineList = new ArrayList<>();
+    private static final List<Block> noMineList = new ArrayList<>();
     public static BlockTuple blockingBlock = new BlockTuple(Blocks.AIR, 0);
-    private int givenFailMessage = 0;
-    private BlockVec3 mineLast = null;
-    private int mineCountDown = 0;
-    private int pathBlockedCount = 0;
+    private int givenFailMessage;
+    private BlockVec3 mineLast;
+    private int mineCountDown;
+    private int pathBlockedCount;
     public LinkedList<BlockVec3> laserBlocks = new LinkedList<>();
     public LinkedList<Integer> laserTimes = new LinkedList<>();
     public float retraction = 1F;
     protected ITickable soundUpdater;
-    private boolean soundToStop = false;
-    private boolean spawnedInCreative = false;
+    private boolean spawnedInCreative;
     private int serverIndex;
 
     static
@@ -229,7 +223,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 //        this.dataManager.addObject(this.timeSinceHit, new Integer(0));
         this.noClip = true;
 
-        if (world != null && world.isRemote)
+        if (world.isRemote)
         {
             GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
         }
@@ -390,7 +384,6 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     private boolean emptyInventory(TileEntityMinerBase minerBase)
     {
-        boolean doneOne = false;
         for (int i = 0; i < this.stacks.size(); i++)
         {
             ItemStack stack = this.stacks.get(i);
@@ -432,7 +425,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             this.setDamage(this.getDamage() - 1.0F);
         }
 
-        stopForTurn = !this.checkRotation();
+        this.stopForTurn = !this.checkRotation();
         this.facing = this.getFacingFromRotation();
         this.setBoundingBoxForFacing();
 
@@ -480,11 +473,11 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             this.posX += this.motionX;
             this.posY += this.motionY;
             this.posZ += this.motionZ;
-            setEntityBoundingBox(getEntityBoundingBox().offset(this.motionX, this.motionY, this.motionZ));
+            this.setEntityBoundingBox(this.getEntityBoundingBox().offset(this.motionX, this.motionY, this.motionZ));
             this.setRotation(this.rotationYaw, this.rotationPitch);
             if (this.AIstate == AISTATE_MINING && this.ticksExisted % 2 == 0)
             {
-                this.prepareMoveClient(TEMPFAST ? 8 : 1, 2);
+                this.prepareMoveClient(this.TEMPFAST ? 8 : 1, 2);
             }
 
             // Sound updates on client
@@ -506,9 +499,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         {
             this.flagLink = false;
             this.checkPlayer();
-            if (posBase.blockExists(this.world))
+            if (this.posBase.blockExists(this.world))
             {
-                TileEntity tileEntity = posBase.getTileEntity(this.world);
+                TileEntity tileEntity = this.posBase.getTileEntity(this.world);
                 if (tileEntity instanceof TileEntityMinerBase && ((TileEntityMinerBase) tileEntity).isMaster && !tileEntity.isInvalid())
                 {
                     // Create link with base on loading the EntityAstroMiner
@@ -529,10 +522,10 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                     }
                 } else
                 {
-                    if (this.playerMP != null && (this.givenFailMessage & (1 << FAIL_BASEDESTROYED)) == 0)
+                    if (this.playerMP != null && (this.givenFailMessage & 1 << FAIL_BASEDESTROYED) == 0)
                     {
                         this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner" + FAIL_BASEDESTROYED + ".fail")));
-                        this.givenFailMessage += (1 << FAIL_BASEDESTROYED);
+                        this.givenFailMessage += 1 << FAIL_BASEDESTROYED;
                         // Continue mining even though base was destroyed -
                         // maybe it will be replaced
                     }
@@ -617,33 +610,33 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             case AISTATE_TRAVELLING:
                 if (!this.moveToTarget())
                 {
-                    this.prepareMove(TEMPFAST ? 8 : 2, 2);
+                    this.prepareMove(this.TEMPFAST ? 8 : 2, 2);
                 }
                 break;
             case AISTATE_MINING:
                 if (!this.doMining() && this.ticksExisted % 2 == 0)
                 {
                     this.energyLevel--;
-                    this.prepareMove(TEMPFAST ? 8 : 1, 2);
+                    this.prepareMove(this.TEMPFAST ? 8 : 1, 2);
                 }
                 break;
             case AISTATE_RETURNING:
                 this.moveToBase();
-                this.prepareMove(TEMPFAST ? 8 : 4, 1);
+                this.prepareMove(this.TEMPFAST ? 8 : 4, 1);
                 break;
             case AISTATE_DOCKING:
                 if (this.waypointBase != null)
                 {
-                    this.speed = speedbase / 1.6;
-                    this.rotSpeed = rotSpeedBase / 1.6F;
+                    this.speed = this.speedbase / 1.6;
+                    this.rotSpeed = this.rotSpeedBase / 1.6F;
                     if (this.moveToPos(this.waypointBase, true))
                     {
                         this.AIstate = AISTATE_ATBASE;
                         this.motionX = 0;
                         this.motionY = 0;
                         this.motionZ = 0;
-                        this.speed = speedbase;
-                        this.rotSpeed = rotSpeedBase;
+                        this.speed = this.speedbase;
+                        this.rotSpeed = this.rotSpeedBase;
                     }
                 } else
                 {
@@ -658,7 +651,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         this.posX += this.motionX;
         this.posY += this.motionY;
         this.posZ += this.motionZ;
-        setEntityBoundingBox(getEntityBoundingBox().offset(this.motionX, this.motionY, this.motionZ));
+        this.setEntityBoundingBox(this.getEntityBoundingBox().offset(this.motionX, this.motionY, this.motionZ));
 
         /*
          * if (this.dataManager.get(this.timeSinceHit) > 0) {
@@ -693,10 +686,10 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         this.motionX = 0;
         this.motionY = 0;
         this.motionZ = 0;
-        if (this.playerMP != null && (this.givenFailMessage & (1 << i)) == 0)
+        if (this.playerMP != null && (this.givenFailMessage & 1 << i) == 0)
         {
             this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner" + i + ".fail")));
-            this.givenFailMessage += (1 << i);
+            this.givenFailMessage += 1 << i;
         }
     }
 
@@ -725,7 +718,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list)
+    public void getNetworkedData(List<Object> list)
     {
         if (this.world.isRemote)
         {
@@ -743,9 +736,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     public void recall()
     {
-        if (this.AIstate > this.AISTATE_ATBASE && this.AIstate < this.AISTATE_RETURNING)
+        if (this.AIstate > AISTATE_ATBASE && this.AIstate < AISTATE_RETURNING)
         {
-            AIstate = AISTATE_RETURNING;
+            this.AIstate = AISTATE_RETURNING;
             this.pathBlockedCount = 0;
         }
     }
@@ -779,7 +772,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     private void atBase()
     {
-        TileEntity tileEntity = posBase.getTileEntity(this.world);
+        TileEntity tileEntity = this.posBase.getTileEntity(this.world);
 
         if (!(tileEntity instanceof TileEntityMinerBase) || tileEntity.isInvalid() || !((TileEntityMinerBase) tileEntity).isMaster)
         {
@@ -846,7 +839,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         if (!this.minePoints.isEmpty() && this.pathBlockedCount < 2)
         {
             this.posTarget = this.minePoints.getFirst().clone();
-            GalacticraftPlanets.logger.debug("Still mining at: " + posTarget.toString() + " Remaining shafts: " + this.minePoints.size());
+            GalacticraftPlanets.logger.debug("Still mining at: " + this.posTarget + " Remaining shafts: " + this.minePoints.size());
             return true;
         }
 
@@ -860,7 +853,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             return false;
         }
 
-        GalacticraftPlanets.logger.debug("Miner target: " + posTarget.toString());
+        GalacticraftPlanets.logger.debug("Miner target: " + this.posTarget);
 
         return true;
     }
@@ -870,9 +863,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
      */
     private boolean moveToTarget()
     {
-        if (this.energyLevel < this.RETURNENERGY || this.inventoryDrops > this.RETURNDROPS)
+        if (this.energyLevel < RETURNENERGY || this.inventoryDrops > RETURNDROPS)
         {
-            AIstate = AISTATE_RETURNING;
+            this.AIstate = AISTATE_RETURNING;
             this.pathBlockedCount = 0;
             return true;
         }
@@ -880,14 +873,14 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         if (this.posTarget == null)
         {
             GalacticraftPlanets.logger.error("AstroMiner missing target: this is a bug.");
-            AIstate = AISTATE_STUCK;
+            this.AIstate = AISTATE_STUCK;
             return true;
         }
 
         if (this.moveToPos(this.posTarget, false))
         {
-            AIstate = AISTATE_MINING;
-            wayPoints.add(this.posTarget.clone());
+            this.AIstate = AISTATE_MINING;
+            this.wayPoints.add(this.posTarget.clone());
             this.setMinePoints();
             return true;
         }
@@ -897,10 +890,10 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     private void moveToBase()
     {
-        if (this.wayPoints.size() == 0)
+        if (this.wayPoints.isEmpty())
         {
             // When it gets there: stop and reverse in!
-            AIstate = AISTATE_DOCKING;
+            this.AIstate = AISTATE_DOCKING;
             if (this.waypointBase != null)
             {
                 // Teleport back to base in case of any serious problem
@@ -920,13 +913,13 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     {
         // Still some areas left to mine from last visit (maybe it was full or
         // out of power?)
-        if (this.minePoints.size() > 0)
+        if (!this.minePoints.isEmpty())
         {
             return;
         }
 
         BlockVec3 inFront = new BlockVec3(MathHelper.floor(this.posX + 0.5D), MathHelper.floor(this.posY + 1.5D), MathHelper.floor(this.posZ + 0.5D));
-        int otherEnd = (this.world.provider instanceof WorldProviderAsteroids) ? this.MINE_LENGTH_AST : this.MINE_LENGTH;
+        int otherEnd = this.world.provider instanceof WorldProviderAsteroids ? MINE_LENGTH_AST : MINE_LENGTH;
         if (this.baseFacing == EnumFacing.NORTH || this.baseFacing == EnumFacing.WEST)
         {
             otherEnd = -otherEnd;
@@ -975,13 +968,13 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
      */
     private boolean doMining()
     {
-        if (this.energyLevel < this.RETURNENERGY || this.inventoryDrops > this.RETURNDROPS || this.minePoints.size() == 0)
+        if (this.energyLevel < RETURNENERGY || this.inventoryDrops > RETURNDROPS || this.minePoints.isEmpty())
         {
-            if (this.minePoints.size() > 0 && this.minePointCurrent != null)
+            if (!this.minePoints.isEmpty() && this.minePointCurrent != null)
             {
                 this.minePoints.addFirst(this.minePointCurrent);
             }
-            AIstate = AISTATE_RETURNING;
+            this.AIstate = AISTATE_RETURNING;
             this.pathBlockedCount = 0;
             GalacticraftPlanets.logger.debug("Miner going home: " + this.posBase.toString() + " " + this.minePoints.size() + " shafts still to be mined");
             return true;
@@ -1064,7 +1057,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         int z = inFront.z;
 
         // Test not trying to mine own dock!
-        if (y == this.waypointBase.y && x == this.waypointBase.x - ((this.baseFacing == EnumFacing.EAST) ? 1 : 0) && z == this.waypointBase.z - ((this.baseFacing == EnumFacing.SOUTH) ? 1 : 0))
+        if (y == this.waypointBase.y && x == this.waypointBase.x - (this.baseFacing == EnumFacing.EAST ? 1 : 0) && z == this.waypointBase.z - (this.baseFacing == EnumFacing.SOUTH ? 1 : 0))
         {
             this.tryBackIn();
             return false;
@@ -1082,151 +1075,151 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         switch (EnumFacing.byIndex(this.facingAI.getIndex() & 6))
         {
             case DOWN:
-                if (tryMineBlock(pos))
+                if (this.tryMineBlock(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(1, 0, 0)))
+                if (this.tryMineBlock(pos.add(1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(1, 0, -1)))
+                if (this.tryMineBlock(pos.add(1, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, -1)))
+                if (this.tryMineBlock(pos.add(0, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, -2)))
+                if (this.tryMineBlock(pos.add(0, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 0, -2)))
+                if (this.tryMineBlock(pos.add(-1, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 0, -1)))
+                if (this.tryMineBlock(pos.add(-1, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-2, 0, -1)))
+                if (this.tryMineBlock(pos.add(-2, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-2, 0, 0)))
+                if (this.tryMineBlock(pos.add(-2, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 0, 0)))
+                if (this.tryMineBlock(pos.add(-1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 0, 1)))
+                if (this.tryMineBlock(pos.add(-1, 0, 1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, 1)))
+                if (this.tryMineBlock(pos.add(0, 0, 1)))
                 {
                     wayBarred = true;
                 }
                 break;
             case NORTH:
-                if (tryMineBlock(pos.add(0, -2, 0)))
+                if (this.tryMineBlock(pos.add(0, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, -2, 0)))
+                if (this.tryMineBlock(pos.add(-1, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -1, 0)))
+                if (this.tryMineBlock(pos.add(0, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, -1, 0)))
+                if (this.tryMineBlock(pos.add(-1, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(1, -1, 0)))
+                if (this.tryMineBlock(pos.add(1, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-2, -1, 0)))
+                if (this.tryMineBlock(pos.add(-2, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(1, 0, 0)))
+                if (this.tryMineBlock(pos.add(1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-2, 0, 0)))
+                if (this.tryMineBlock(pos.add(-2, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos))
+                if (this.tryMineBlock(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 0, 0)))
+                if (this.tryMineBlock(pos.add(-1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 1, 0)))
+                if (this.tryMineBlock(pos.add(0, 1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(-1, 1, 0)))
+                if (this.tryMineBlock(pos.add(-1, 1, 0)))
                 {
                     wayBarred = true;
                 }
                 break;
             case WEST:
-                if (tryMineBlock(pos.add(0, -2, -1)))
+                if (this.tryMineBlock(pos.add(0, -2, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -1, 0)))
+                if (this.tryMineBlock(pos.add(0, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -1, -1)))
+                if (this.tryMineBlock(pos.add(0, -1, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -1, +1)))
+                if (this.tryMineBlock(pos.add(0, -1, +1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -1, -2)))
+                if (this.tryMineBlock(pos.add(0, -1, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, 1)))
+                if (this.tryMineBlock(pos.add(0, 0, 1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, -2)))
+                if (this.tryMineBlock(pos.add(0, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 0, -1)))
+                if (this.tryMineBlock(pos.add(0, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, -2, 0)))
+                if (this.tryMineBlock(pos.add(0, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 1, -1)))
+                if (this.tryMineBlock(pos.add(0, 1, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos))
+                if (this.tryMineBlock(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryMineBlock(pos.add(0, 1, 0)))
+                if (this.tryMineBlock(pos.add(0, 1, 0)))
                 {
                     wayBarred = true;
                 }
@@ -1254,7 +1247,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             if (this.AIstate == AISTATE_TRAVELLING)
             {
                 this.AIstate = AISTATE_RETURNING;
-            } else if (AIstate == AISTATE_MINING)
+            } else if (this.AIstate == AISTATE_MINING)
             {
                 this.pathBlockedCount++;
                 this.AIstate = AISTATE_RETURNING;
@@ -1317,151 +1310,151 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         switch (EnumFacing.byIndex(this.facing.getIndex() & 6))
         {
             case DOWN:
-                if (tryBlockClient(pos))
+                if (this.tryBlockClient(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(1, 0, 0)))
+                if (this.tryBlockClient(pos.add(1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(1, 0, -1)))
+                if (this.tryBlockClient(pos.add(1, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, -1)))
+                if (this.tryBlockClient(pos.add(0, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, -2)))
+                if (this.tryBlockClient(pos.add(0, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 0, -2)))
+                if (this.tryBlockClient(pos.add(-1, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 0, -1)))
+                if (this.tryBlockClient(pos.add(-1, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-2, 0, -1)))
+                if (this.tryBlockClient(pos.add(-2, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-2, 0, 0)))
+                if (this.tryBlockClient(pos.add(-2, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 0, 0)))
+                if (this.tryBlockClient(pos.add(-1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 0, 1)))
+                if (this.tryBlockClient(pos.add(-1, 0, 1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, 1)))
+                if (this.tryBlockClient(pos.add(0, 0, 1)))
                 {
                     wayBarred = true;
                 }
                 break;
             case NORTH:
-                if (tryBlockClient(pos.add(0, -2, 0)))
+                if (this.tryBlockClient(pos.add(0, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, -2, 0)))
+                if (this.tryBlockClient(pos.add(-1, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -1, 0)))
+                if (this.tryBlockClient(pos.add(0, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, -1, 0)))
+                if (this.tryBlockClient(pos.add(-1, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(1, -1, 0)))
+                if (this.tryBlockClient(pos.add(1, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-2, -1, 0)))
+                if (this.tryBlockClient(pos.add(-2, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(1, 0, 0)))
+                if (this.tryBlockClient(pos.add(1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-2, 0, 0)))
+                if (this.tryBlockClient(pos.add(-2, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos))
+                if (this.tryBlockClient(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 0, 0)))
+                if (this.tryBlockClient(pos.add(-1, 0, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 1, 0)))
+                if (this.tryBlockClient(pos.add(0, 1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(-1, 1, 0)))
+                if (this.tryBlockClient(pos.add(-1, 1, 0)))
                 {
                     wayBarred = true;
                 }
                 break;
             case WEST:
-                if (tryBlockClient(pos.add(0, -2, -1)))
+                if (this.tryBlockClient(pos.add(0, -2, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -1, 0)))
+                if (this.tryBlockClient(pos.add(0, -1, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -1, -1)))
+                if (this.tryBlockClient(pos.add(0, -1, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -1, +1)))
+                if (this.tryBlockClient(pos.add(0, -1, +1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -1, -2)))
+                if (this.tryBlockClient(pos.add(0, -1, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, 1)))
+                if (this.tryBlockClient(pos.add(0, 0, 1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, -2)))
+                if (this.tryBlockClient(pos.add(0, 0, -2)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 0, -1)))
+                if (this.tryBlockClient(pos.add(0, 0, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, -2, 0)))
+                if (this.tryBlockClient(pos.add(0, -2, 0)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 1, -1)))
+                if (this.tryBlockClient(pos.add(0, 1, -1)))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos))
+                if (this.tryBlockClient(pos))
                 {
                     wayBarred = true;
                 }
-                if (tryBlockClient(pos.add(0, 1, 0)))
+                if (this.tryBlockClient(pos.add(0, 1, 0)))
                 {
                     wayBarred = true;
                 }
@@ -1533,7 +1526,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             }
             if (b.hasTileEntity(state))
             {
-                if (CompatibilityManager.isGTLoaded() && gregTechCheck(b))
+                if (CompatibilityManager.isGTLoaded() && this.gregTechCheck(b))
                 {
                     gtFlag = true;
                 } else
@@ -1561,13 +1554,13 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
         // Collect the mined block - unless it's a plant or leaves in which case
         // just break it
-        if (!((b instanceof IPlantable && !(b instanceof BlockReed)) || b instanceof BlockLeaves))
+        if (!(b instanceof IPlantable && !(b instanceof BlockReed) || b instanceof BlockLeaves))
         {
-            ItemStack drops = gtFlag ? getGTDrops(this.world, pos, b) : getPickBlock(this.world, pos, b);
+            ItemStack drops = gtFlag ? this.getGTDrops(this.world, pos, b) : this.getPickBlock(this.world, pos, b);
             if (drops != null && !this.addToInventory(drops))
             {
                 // drop itemstack if AstroMiner can't hold it
-                dropStack(pos, drops);
+                this.dropStack(pos, drops);
             }
         }
 
@@ -1589,14 +1582,14 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     private boolean gregTechCheck(Block b)
     {
-        Class clazz = CompatibilityManager.classGTOre;
+        Class<?> clazz = CompatibilityManager.classGTOre;
         return clazz != null && clazz.isInstance(b);
     }
 
     private ItemStack getGTDrops(World w, BlockPos pos, Block b)
     {
         List<ItemStack> array = b.getDrops(w, pos, b.getDefaultState(), 1);
-        if (array != null && array.size() > 0)
+        if (!array.isEmpty())
         {
             return array.get(0);
         }
@@ -1673,7 +1666,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         int i = 0;
         Item item = Item.getItemFromBlock(b);
 
-        if (item == null)
+        if (item == Items.AIR)
         {
             GalacticraftPlanets.logger.info("AstroMiner was unable to mine anything from: " + b.getTranslationKey());
             return null;
@@ -1762,31 +1755,31 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     {
         this.noSpeedup = false;
 
-        if (reverse != (this.baseFacing.getIndex() < 4))
+        if (reverse != this.baseFacing.getIndex() < 4)
         {
             if (this.posZ > pos.z + 0.0001D || this.posZ < pos.z - 0.0001D)
             {
-                this.moveToPosZ(pos.z, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosZ(pos.z, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving Z to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving Z to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else if (this.posY > pos.y - 0.9999D || this.posY < pos.y - 1.0001D)
             {
-                this.moveToPosY(pos.y - 1, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosY(pos.y - 1, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving Y to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving Y to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else if (this.posX > pos.x + 0.0001D || this.posX < pos.x - 0.0001D)
             {
-                this.moveToPosX(pos.x, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosX(pos.x, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving X to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving X to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else
             {
@@ -1797,27 +1790,27 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         {
             if (this.posX > pos.x + 0.0001D || this.posX < pos.x - 0.0001D)
             {
-                this.moveToPosX(pos.x, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosX(pos.x, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving X to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving X to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else if (this.posY > pos.y - 0.9999D || this.posY < pos.y - 1.0001D)
             {
-                this.moveToPosY(pos.y - 1, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosY(pos.y - 1, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving Y to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving Y to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else if (this.posZ > pos.z + 0.0001D || this.posZ < pos.z - 0.0001D)
             {
-                this.moveToPosZ(pos.z, stopForTurn);
-                if (TEMPDEBUG)
+                this.moveToPosZ(pos.z, this.stopForTurn);
+                if (this.TEMPDEBUG)
                 {
-                    GalacticraftPlanets.logger.debug("At " + posX + "," + posY + "," + posZ + "Moving Z to " + pos.toString()
-                        + (stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
+                    GalacticraftPlanets.logger.debug("At " + this.posX + "," + this.posY + "," + this.posZ + "Moving Z to " + pos
+                        + (this.stopForTurn ? " : Stop for turn " + this.rotationPitch + "," + this.rotationYaw + " | " + this.targetPitch + "," + this.targetYaw : ""));
                 }
             } else
             {
@@ -1841,7 +1834,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             }
             this.motionX = -this.speed;
             // TODO some acceleration and deceleration
-            if (this.motionX * speedup <= x - this.posX)
+            if (this.motionX * this.speedup <= x - this.posX)
             {
                 this.motionX = x - this.posX;
                 this.noSpeedup = true;
@@ -1854,7 +1847,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 this.targetYaw = 90;
             }
             this.motionX = this.speed;
-            if (this.motionX * speedup >= x - this.posX)
+            if (this.motionX * this.speedup >= x - this.posX)
             {
                 this.motionX = x - this.posX;
                 this.noSpeedup = true;
@@ -1877,7 +1870,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         {
             this.targetPitch = -90;
             this.motionY = -this.speed;
-            if (this.motionY * speedup <= y - this.posY)
+            if (this.motionY * this.speedup <= y - this.posY)
             {
                 this.motionY = y - this.posY;
                 this.noSpeedup = true;
@@ -1887,7 +1880,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         {
             this.targetPitch = 90;
             this.motionY = this.speed;
-            if (this.motionY * speedup >= y - this.posY)
+            if (this.motionY * this.speedup >= y - this.posY)
             {
                 this.motionY = y - this.posY;
                 this.noSpeedup = true;
@@ -1916,7 +1909,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             }
             this.motionZ = -this.speed;
             // TODO some acceleration and deceleration
-            if (this.motionZ * speedup <= z - this.posZ)
+            if (this.motionZ * this.speedup <= z - this.posZ)
             {
                 this.motionZ = z - this.posZ;
                 this.noSpeedup = true;
@@ -1929,7 +1922,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 this.targetYaw = 0;
             }
             this.motionZ = this.speed;
-            if (this.motionZ * speedup >= z - this.posZ)
+            if (this.motionZ * this.speedup >= z - this.posZ)
             {
                 this.motionZ = z - this.posZ;
                 this.noSpeedup = true;
@@ -2062,7 +2055,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         miner.posBase = base;
 
         // Increase motion speed when moving in empty space between asteroids
-        miner.speedup = (world.provider instanceof WorldProviderAsteroids) ? SPEEDUP * 2.2D : SPEEDUP;
+        miner.speedup = world.provider instanceof WorldProviderAsteroids ? SPEEDUP * 2.2D : SPEEDUP;
 
         // Clear blocks, and test to see if its movement area in front of the
         // base is blocked
@@ -2139,14 +2132,14 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             {
                 if (this.playerMP == null && !this.spawnedInCreative)
                 {
-                    ((EntityPlayer) e).sendMessage(new TextComponentString("WARNING: that Astro Miner belonged to an offline player, cannot reset player's Astro Miner count."));
+                    e.sendMessage(new TextComponentString("WARNING: that Astro Miner belonged to an offline player, cannot reset player's Astro Miner count."));
                 }
                 this.setDead();
                 return true;
             }
 
             // Invulnerable to mobs
-            if (this.isEntityInvulnerable() || (e instanceof EntityLivingBase && !(e instanceof EntityPlayer)))
+            if (this.isEntityInvulnerable() || e instanceof EntityLivingBase && !(e instanceof EntityPlayer))
             {
                 return false;
             } else
@@ -2190,12 +2183,6 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     }
 
     @Override
-    public boolean canBePushed()
-    {
-        return false;
-    }
-
-    @Override
     public boolean canBeCollidedWith()
     {
         return !this.isDead;
@@ -2213,9 +2200,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         return this.dataManager.get(DAMAGE);
     }
 
-    public void setDamage(float p_70492_1_)
+    public void setDamage(float damage)
     {
-        this.dataManager.set(DAMAGE, Float.valueOf(p_70492_1_));
+        this.dataManager.set(DAMAGE, damage);
     }
 
     @Override
@@ -2234,8 +2221,6 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         this.minecartX = x;
         this.minecartY = y;
         this.minecartZ = z;
-        this.minecartYaw = y;
-        this.minecartPitch = pitch;
         this.turnProgress = 0;
         this.motionX = this.velocityX;
         this.motionY = this.velocityY;
@@ -2244,27 +2229,27 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void setVelocity(double p_70016_1_, double p_70016_3_, double p_70016_5_)
+    public void setVelocity(double x, double y, double z)
     {
-        this.velocityX = this.motionX = p_70016_1_;
-        this.velocityY = this.motionY = p_70016_3_;
-        this.velocityZ = this.motionZ = p_70016_5_;
+        this.velocityX = this.motionX = x;
+        this.velocityY = this.motionY = y;
+        this.velocityZ = this.motionZ = z;
         this.turnProgress = 0;
     }
 
     @Override
-    protected void setSize(float p_70105_1_, float p_70105_2_)
+    protected void setSize(float width, float height)
     {
         this.setBoundingBoxForFacing();
     }
 
     @Override
-    public void setPosition(double p_70107_1_, double p_70107_3_, double p_70107_5_)
+    public void setPosition(double x, double y, double z)
     {
-        this.setEntityBoundingBox(this.getEntityBoundingBox().offset(p_70107_1_ - this.posX, p_70107_3_ - this.posY, p_70107_5_ - this.posZ));
-        this.posX = p_70107_1_;
-        this.posY = p_70107_3_;
-        this.posZ = p_70107_5_;
+        this.setEntityBoundingBox(this.getEntityBoundingBox().offset(x - this.posX, y - this.posY, z - this.posZ));
+        this.posX = x;
+        this.posY = y;
+        this.posZ = z;
     }
 
     @Override
@@ -2285,9 +2270,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         }
 
         super.setDead();
-        if (posBase != null)
+        if (this.posBase != null)
         {
-            TileEntity tileEntity = posBase.getTileEntity(this.world);
+            TileEntity tileEntity = this.posBase.getTileEntity(this.world);
             if (tileEntity instanceof TileEntityMinerBase)
             {
                 ((TileEntityMinerBase) tileEntity).unlinkMiner();
@@ -2329,13 +2314,13 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             return;
         }
 
-        for (final ItemStack item : this.getItemsDropped(new ArrayList<ItemStack>()))
+        for (final ItemStack item : this.getItemsDropped(new ArrayList<>()))
         {
             EntityItem entityItem = this.entityDropItem(item, 0);
 
             if (item.hasTagCompound())
             {
-                entityItem.getItem().setTagCompound((NBTTagCompound) item.getTagCompound().copy());
+                entityItem.getItem().setTagCompound(item.getTagCompound().copy());
             }
         }
     }
@@ -2351,7 +2336,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     @SideOnly(Side.CLIENT)
     public ISound setSoundUpdater(EntityPlayerSP player)
     {
-        this.soundUpdater = new SoundUpdaterMiner(player, this);
+        this.soundUpdater = new SoundUpdaterMiner(this);
         return (ISound) this.soundUpdater;
     }
 
@@ -2361,15 +2346,14 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         {
             ((SoundUpdaterMiner) this.soundUpdater).stopRocketSound();
         }
-        this.soundToStop = false;
     }
 
     @Override
     public void transmitData(int[] data)
     {
-        data[0] = (int) (this.posX);
-        data[1] = (int) (this.posY);
-        data[2] = (int) (this.posZ);
+        data[0] = (int) this.posX;
+        data[1] = (int) this.posY;
+        data[2] = (int) this.posZ;
         data[3] = this.energyLevel;
         data[4] = this.AIstate;
     }
@@ -2519,7 +2503,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
             this.speedup = nbt.getDouble("speedup");
         } else
         {
-            this.speedup = (WorldUtil.getProviderForDimensionServer(this.dimension) instanceof WorldProviderAsteroids) ? SPEEDUP * 1.6D : SPEEDUP;
+            this.speedup = WorldUtil.getProviderForDimensionServer(this.dimension) instanceof WorldProviderAsteroids ? SPEEDUP * 1.6D : SPEEDUP;
         }
 
         this.pathBlockedCount = nbt.getInteger("pathBlockedCount");
@@ -2530,7 +2514,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt)
     {
-        if (world.isRemote)
+        if (this.world.isRemote)
             return;
         final NBTTagList var2 = new NBTTagList();
 
@@ -2560,21 +2544,21 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         nbt.setInteger("BaseFacing", this.baseFacing.getIndex());
         nbt.setInteger("AIState", this.AIstate);
         nbt.setInteger("Facing", this.facingAI.getIndex());
-        if (this.wayPoints.size() > 0)
+        if (!this.wayPoints.isEmpty())
         {
             NBTTagList wpList = new NBTTagList();
-            for (int j = 0; j < this.wayPoints.size(); j++)
+            for (BlockVec3 wayPoint : this.wayPoints)
             {
-                wpList.appendTag(this.wayPoints.get(j).writeToNBT(new NBTTagCompound()));
+                wpList.appendTag(wayPoint.writeToNBT(new NBTTagCompound()));
             }
             nbt.setTag("WayPoints", wpList);
         }
-        if (this.minePoints.size() > 0)
+        if (!this.minePoints.isEmpty())
         {
             NBTTagList mpList = new NBTTagList();
-            for (int j = 0; j < this.minePoints.size(); j++)
+            for (BlockVec3 minePoint : this.minePoints)
             {
-                mpList.appendTag(this.minePoints.get(j).writeToNBT(new NBTTagCompound()));
+                mpList.appendTag(minePoint.writeToNBT(new NBTTagCompound()));
             }
             nbt.setTag("MinePoints", mpList);
         }

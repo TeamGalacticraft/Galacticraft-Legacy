@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.inventory;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.inventory.ItemStackHelper;
@@ -19,11 +18,10 @@ import net.minecraft.util.text.ITextComponent;
 
 public class PersistantInventoryCrafting extends InventoryCrafting
 {
-
     public NonNullList<ItemStack> stacks;
 
-    private int inventoryWidth;
-    private int inventoryHeight;
+    private final int inventoryWidth;
+    private final int inventoryHeight;
 
     public Container eventHandler;
 
@@ -119,69 +117,6 @@ public class PersistantInventoryCrafting extends InventoryCrafting
         }
 
         return true;
-    }
-
-    @Override
-    public String getName()
-    {
-        return "container.crafting";
-    }
-
-    @Override
-    public boolean hasCustomName()
-    {
-        return false;
-    }
-
-    @Override
-    public int getInventoryStackLimit()
-    {
-        return 64;
-    }
-
-    @Override
-    public void markDirty()
-    {
-    }
-
-    @Override
-    public boolean isUsableByPlayer(EntityPlayer entityPlayer)
-    {
-        return true;
-    }
-
-    @Override
-    public void openInventory(EntityPlayer player)
-    {
-    }
-
-    @Override
-    public void closeInventory(EntityPlayer player)
-    {
-    }
-
-    @Override
-    public boolean isItemValidForSlot(int par1, ItemStack par2ItemStack)
-    {
-        return true;
-    }
-
-    @Override
-    public int getField(int id)
-    {
-        return 0;
-    }
-
-    @Override
-    public void setField(int id, int value)
-    {
-
-    }
-
-    @Override
-    public int getFieldCount()
-    {
-        return 0;
     }
 
     @Override

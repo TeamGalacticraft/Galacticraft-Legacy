@@ -15,7 +15,6 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBreakable;
 import net.minecraft.block.SoundType;
-import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
@@ -38,6 +37,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
@@ -75,7 +75,7 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
 
         if (this.canSilkHarvest(worldIn, pos, state, player) && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0)
         {
-            ArrayList<ItemStack> items = new ArrayList<ItemStack>();
+            List<ItemStack> items = new ArrayList<>();
             items.add(this.getSilkTouchDrop(state));
 
             ForgeEventFactory.fireBlockHarvesting(items, worldIn, pos, state, 0, 1.0f, true, player);
@@ -92,9 +92,9 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
             }
 
             int i1 = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
-            harvesters.set(player);
+            this.harvesters.set(player);
             this.dropBlockAsItem(worldIn, pos, state, i1);
-            harvesters.set(null);
+            this.harvesters.remove();
             IBlockState state1 = worldIn.getBlockState(pos.down());
             Material material = state1.getMaterial();
 
@@ -125,12 +125,6 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
             this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockState(pos, Blocks.WATER.getDefaultState());
         }
-    }
-
-    @Override
-    public EnumPushReaction getPushReaction(IBlockState state)
-    {
-        return EnumPushReaction.NORMAL;
     }
 
     @Override

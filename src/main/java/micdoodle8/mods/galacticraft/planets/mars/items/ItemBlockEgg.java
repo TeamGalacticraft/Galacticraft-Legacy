@@ -7,13 +7,12 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.items;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockSlimelingEgg;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-public class ItemBlockEgg extends ItemBlockDesc implements GCRarity
+public class ItemBlockEgg extends ItemBlockDesc
 {
 
     public ItemBlockEgg(Block block)

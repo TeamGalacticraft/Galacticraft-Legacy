@@ -31,7 +31,6 @@ public class WorldGenLakesVenus extends WorldGenerator
     {
         for (position = position.add(-8, 0, -8); position.getY() > 5 && worldIn.isAirBlock(position); position = position.down())
         {
-            ;
         }
 
         if (position.getY() <= 4)
@@ -58,9 +57,9 @@ public class WorldGenLakesVenus extends WorldGenerator
                     {
                         for (int j1 = 1; j1 < 7; ++j1)
                         {
-                            double d6 = ((double) l - d3) / (d0 / 2.0D);
-                            double d7 = ((double) j1 - d4) / (d1 / 2.0D);
-                            double d8 = ((double) i1 - d5) / (d2 / 2.0D);
+                            double d6 = (l - d3) / (d0 / 2.0D);
+                            double d7 = (j1 - d4) / (d1 / 2.0D);
+                            double d8 = (i1 - d5) / (d2 / 2.0D);
                             double d9 = d6 * d6 + d7 * d7 + d8 * d8;
 
                             if (d9 < 1.0D)
@@ -78,9 +77,10 @@ public class WorldGenLakesVenus extends WorldGenerator
                 {
                     for (int k = 0; k < 8; ++k)
                     {
-                        boolean flag = !aboolean[(k1 * 16 + l2) * 8 + k]
+                        int i1 = (k1 * 16 + l2) * 8 + k;
+                        boolean flag = !aboolean[i1]
                             && (k1 < 15 && aboolean[((k1 + 1) * 16 + l2) * 8 + k] || k1 > 0 && aboolean[((k1 - 1) * 16 + l2) * 8 + k] || l2 < 15 && aboolean[(k1 * 16 + l2 + 1) * 8 + k]
-                                || l2 > 0 && aboolean[(k1 * 16 + (l2 - 1)) * 8 + k] || k < 7 && aboolean[(k1 * 16 + l2) * 8 + k + 1] || k > 0 && aboolean[(k1 * 16 + l2) * 8 + (k - 1)]);
+                                || l2 > 0 && aboolean[(k1 * 16 + l2 - 1) * 8 + k] || k < 7 && aboolean[(k1 * 16 + l2) * 8 + k + 1] || k > 0 && aboolean[i1 - 1]);
 
                         if (flag)
                         {
@@ -148,9 +148,10 @@ public class WorldGenLakesVenus extends WorldGenerator
                 {
                     for (int k4 = 0; k4 < 8; ++k4)
                     {
-                        boolean flag1 = !aboolean[(j2 * 16 + k3) * 8 + k4]
+                        int i1 = (j2 * 16 + k3) * 8 + k4;
+                        boolean flag1 = !aboolean[i1]
                             && (j2 < 15 && aboolean[((j2 + 1) * 16 + k3) * 8 + k4] || j2 > 0 && aboolean[((j2 - 1) * 16 + k3) * 8 + k4] || k3 < 15 && aboolean[(j2 * 16 + k3 + 1) * 8 + k4]
-                                || k3 > 0 && aboolean[(j2 * 16 + (k3 - 1)) * 8 + k4] || k4 < 7 && aboolean[(j2 * 16 + k3) * 8 + k4 + 1] || k4 > 0 && aboolean[(j2 * 16 + k3) * 8 + (k4 - 1)]);
+                                || k3 > 0 && aboolean[(j2 * 16 + k3 - 1) * 8 + k4] || k4 < 7 && aboolean[(j2 * 16 + k3) * 8 + k4 + 1] || k4 > 0 && aboolean[i1 - 1]);
 
                         IBlockState state = worldIn.getBlockState(position.add(j2, k4, k3));
                         if (flag1 && (k4 < 4 || rand.nextInt(2) != 0) && state.getMaterial().isSolid())

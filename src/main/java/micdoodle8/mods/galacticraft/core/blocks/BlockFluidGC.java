@@ -41,13 +41,11 @@ public class BlockFluidGC extends BlockFluidClassic
 {
 
     private final String fluidName;
-    private final Fluid fluid;
 
     public BlockFluidGC(Fluid fluid, String assetName)
     {
-        super(fluid, (assetName.startsWith("oil") || assetName.startsWith("fuel")) ? GCFluids.materialOil : Material.WATER);
+        super(fluid, assetName.startsWith("oil") || assetName.startsWith("fuel") ? GCFluids.materialOil : Material.WATER);
         this.fluidName = assetName;
-        this.fluid = fluid;
 
         if (assetName.startsWith("oil"))
         {
@@ -127,7 +125,7 @@ public class BlockFluidGC extends BlockFluidClassic
             ((World) world).createExplosion(null, pos.getX(), pos.getY(), pos.getZ(), 6.0F, true);
             return true;
         }
-        return (this.fluidName.startsWith("oil"));
+        return this.fluidName.startsWith("oil");
     }
 
     @Override

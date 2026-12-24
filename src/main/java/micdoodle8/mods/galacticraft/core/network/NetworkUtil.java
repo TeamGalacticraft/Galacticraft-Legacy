@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.entity.Entity;
@@ -144,33 +145,33 @@ public class NetworkUtil
                 Integer[] array = (Integer[]) dataValue;
                 buffer.writeInt(array.length);
 
-                for (int i = 0; i < array.length; i++)
+                for (Integer integer : array)
                 {
-                    buffer.writeInt(array[i]);
+                    buffer.writeInt(integer);
                 }
             } else if (dataValue instanceof String[])
             {
                 String[] array = (String[]) dataValue;
                 buffer.writeInt(array.length);
 
-                for (int i = 0; i < array.length; i++)
+                for (String s : array)
                 {
-                    ByteBufUtils.writeUTF8String(buffer, array[i]);
+                    ByteBufUtils.writeUTF8String(buffer, s);
                 }
             } else if (dataValue instanceof Footprint[])
             {
                 Footprint[] array = (Footprint[]) dataValue;
                 buffer.writeInt(array.length);
 
-                for (int i = 0; i < array.length; i++)
+                for (Footprint footprint : array)
                 {
-                    buffer.writeInt(array[i].dimension);
-                    buffer.writeFloat((float) array[i].position.x);
-                    buffer.writeFloat((float) array[i].position.y + 1);
-                    buffer.writeFloat((float) array[i].position.z);
-                    buffer.writeFloat(array[i].rotation);
-                    buffer.writeShort(array[i].age);
-                    ByteBufUtils.writeUTF8String(buffer, array[i].owner);
+                    buffer.writeInt(footprint.dimension);
+                    buffer.writeFloat((float) footprint.position.x);
+                    buffer.writeFloat((float) footprint.position.y + 1);
+                    buffer.writeFloat((float) footprint.position.z);
+                    buffer.writeFloat(footprint.rotation);
+                    buffer.writeShort(footprint.age);
+                    ByteBufUtils.writeUTF8String(buffer, footprint.owner);
                 }
             } else if (dataValue instanceof EnumFacing)
             {
@@ -195,11 +196,11 @@ public class NetworkUtil
         }
     }
 
-    public static ArrayList<Object> decodeData(Class<?>[] types, ByteBuf buffer)
+    public static List<Object> decodeData(Class<?>[] types, ByteBuf buffer)
     {
-        ArrayList<Object> objList = new ArrayList<Object>();
+        List<Object> objList = new ArrayList<>();
 
-        for (Class clazz : types)
+        for (Class<?> clazz : types)
         {
             if (clazz.equals(Integer.class))
             {
@@ -458,7 +459,7 @@ public class NetworkUtil
         }
     }
 
-    public static void writeNBTTagCompound(NBTTagCompound nbt, ByteBuf buffer) throws IOException
+    public static void writeNBTTagCompound(NBTTagCompound nbt, ByteBuf buffer)
     {
         try
         {
@@ -473,7 +474,7 @@ public class NetworkUtil
         }
     }
 
-    public static void writeFluidTank(FluidTank fluidTank, ByteBuf buffer) throws IOException
+    public static void writeFluidTank(FluidTank fluidTank, ByteBuf buffer)
     {
         if (fluidTank == null)
         {
@@ -488,7 +489,7 @@ public class NetworkUtil
         }
     }
 
-    public static FluidTankGC readFluidTankGC(ByteBuf buffer, World world) throws IOException
+    public static FluidTankGC readFluidTankGC(ByteBuf buffer, World world)
     {
         BlockPos pos = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
         TileEntity tile = world.getTileEntity(pos);
@@ -497,7 +498,7 @@ public class NetworkUtil
         FluidTankGC fluidTank = new FluidTankGC(capacity, tile);
         int amount = buffer.readInt();
 
-        if (fluidName.equals(""))
+        if (fluidName.isEmpty())
         {
             fluidTank.setFluid(null);
         } else
@@ -516,7 +517,7 @@ public class NetworkUtil
         FluidTank fluidTank = new FluidTank(capacity);
         int amount = buffer.readInt();
 
-        if (fluidName.equals(""))
+        if (fluidName.isEmpty())
         {
             fluidTank.setFluid(null);
         } else
@@ -586,15 +587,13 @@ public class NetworkUtil
         } else if (a instanceof FluidTankGC)
         {
             FluidTankGC prevTank = (FluidTankGC) a;
-            FluidTankGC tank = new FluidTankGC(prevTank.getFluid(), prevTank.getCapacity(), prevTank.getTile());
-            return tank;
+            return new FluidTankGC(prevTank.getFluid(), prevTank.getCapacity(), prevTank.getTile());
         } else if (a instanceof FluidTank)
         {
             FluidTank prevTank = (FluidTank) a;
             FluidStack prevFluid = prevTank.getFluid();
             prevFluid = prevFluid == null ? null : prevFluid.copy();
-            FluidTank tank = new FluidTank(prevFluid, prevTank.getCapacity());
-            return tank;
+            return new FluidTank(prevFluid, prevTank.getCapacity());
         } else
         {
             return a;

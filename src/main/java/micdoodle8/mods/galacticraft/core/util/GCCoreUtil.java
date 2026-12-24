@@ -21,7 +21,6 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.launchwrapper.Launch;
@@ -39,6 +38,7 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -61,10 +61,9 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 public class GCCoreUtil
 {
 
-    public static int nextID = 0;
+    public static int nextID;
+    @Getter
     private static boolean deobfuscated;
-    private static String lastLang = "";
-    public static boolean langDisable;
     private static MinecraftServer serverCached;
 
     static
@@ -76,11 +75,6 @@ public class GCCoreUtil
         {
             e.printStackTrace();
         }
-    }
-
-    public static boolean isDeobfuscated()
-    {
-        return deobfuscated;
     }
 
     public static void openBuggyInv(EntityPlayerMP player, EntityBuggy buggy, int type)
@@ -155,22 +149,22 @@ public class GCCoreUtil
         EntityRegistry.registerModEntity(registryName, var0, var1, nextInternalID(), GalacticraftCore.instance, trackingDistance, updateFreq, sendVel);
     }
 
-    public static void registerGalacticraftItem(String key, Item item)
+    public static void registerGalacticraftItem(Item item)
     {
-        registerGalacticraftItem(key, new ItemStack(item));
+        registerGalacticraftItem(new ItemStack(item));
     }
 
-    public static void registerGalacticraftItem(String key, Item item, int metadata)
+    public static void registerGalacticraftItem(Item item, int metadata)
     {
-        registerGalacticraftItem(key, new ItemStack(item, 1, metadata));
+        registerGalacticraftItem(new ItemStack(item, 1, metadata));
     }
 
-    public static void registerGalacticraftItem(String key, ItemStack stack)
+    public static void registerGalacticraftItem(ItemStack stack)
     {
         GalacticraftCore.itemList.add(stack);
     }
 
-    public static void registerGalacticraftBlock(String key, Block block)
+    public static void registerGalacticraftBlock(Block block)
     {
         GalacticraftCore.blocksList.add(block);
     }
@@ -179,10 +173,10 @@ public class GCCoreUtil
     {
         String result = I18n.translateToLocal(key);
         int comment = result.indexOf('#');
-        String ret = (comment > 0) ? result.substring(0, comment).trim() : result;
+        String ret = comment > 0 ? result.substring(0, comment).trim() : result;
         for (int i = 0; i < key.length(); ++i)
         {
-            Character c = key.charAt(i);
+            char c = key.charAt(i);
             if (Character.isUpperCase(c))
             {
                 System.err.println(ret);
@@ -195,7 +189,7 @@ public class GCCoreUtil
     {
         String translated = translate(key);
         int comment = translated.indexOf('#');
-        translated = (comment > 0) ? translated.substring(0, comment).trim() : translated;
+        translated = comment > 0 ? translated.substring(0, comment).trim() : translated;
         return Arrays.asList(translated.split("\\$"));
     }
 
@@ -203,10 +197,10 @@ public class GCCoreUtil
     {
         String result = I18n.translateToLocalFormatted(key, values);
         int comment = result.indexOf('#');
-        String ret = (comment > 0) ? result.substring(0, comment).trim() : result;
+        String ret = comment > 0 ? result.substring(0, comment).trim() : result;
         for (int i = 0; i < key.length(); ++i)
         {
-            Character c = key.charAt(i);
+            char c = key.charAt(i);
             if (Character.isUpperCase(c))
             {
                 System.err.println(ret);
@@ -264,7 +258,7 @@ public class GCCoreUtil
     {
         if (world instanceof WorldServer)
         {
-            return ((WorldServer) world).getMinecraftServer().worlds;
+            return world.getMinecraftServer().worlds;
         }
         return GCCoreUtil.getWorldServerList();
     }
@@ -306,7 +300,7 @@ public class GCCoreUtil
      */
     public static Random getRandom(BlockPos pos)
     {
-        long blockSeed = ((pos.getY() << 28) + pos.getX() + 30000000 << 28) + pos.getZ() + 30000000;
+        long blockSeed = (((long) pos.getY() << 28) + pos.getX() + 30000000 << 28) + pos.getZ() + 30000000;
         return new Random(blockSeed);
     }
 
@@ -351,12 +345,12 @@ public class GCCoreUtil
     public static ItemStack getMatchingItemEitherHand(EntityPlayer player, Item item)
     {
         ItemStack stack = player.inventory.getStackInSlot(player.inventory.currentItem);
-        if (stack != null && stack.getItem() == item)
+        if (stack.getItem() == item)
         {
             return stack;
         }
         stack = player.inventory.offHandInventory.get(0);
-        if (stack != null && stack.getItem() == item)
+        if (stack.getItem() == item)
         {
             return stack;
         }

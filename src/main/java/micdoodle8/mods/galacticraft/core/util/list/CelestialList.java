@@ -52,22 +52,23 @@ public class CelestialList<T extends CelestialObject> extends ArrayList<T>
 
     private T mapPut(String name, T t)
     {//@noformat
-        if (celestialListMap.containsKey(name)) { return celestialListMap.get(name); }
-        return celestialListMap.put(name, t);
+        if (this.celestialListMap.containsKey(name)) { return this.celestialListMap.get(name); }
+        return this.celestialListMap.put(name, t);
     }
 
     @Override
     public boolean add(T e)
     {//@noformat
         if (this.contains(e)) { return false; }
-        mapPut(e.getName(), e);
+        this.mapPut(e.getName(), e);
         return super.add(e);
     }
 
     @Override
     public boolean addAll(Collection<? extends T> c)
     {//@noformat
-        for (T t : c) { add(t); }
+        for (T t : c) {
+            this.add(t); }
         return true;
     }
 

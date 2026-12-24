@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.world.gen;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import micdoodle8.mods.galacticraft.api.prefab.core.BlockMetaPair;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
@@ -35,9 +35,9 @@ public class ChunkProviderMars extends ChunkProviderSpace
         new MapGenDungeonMars(new DungeonConfiguration(MarsBlocks.marsBlock.getDefaultState().withProperty(BlockBasicMars.BASIC_TYPE, BlockBasicMars.EnumBlockBasic.DUNGEON_BRICK), 30, 8, 16, 7, 7,
             RoomBossMars.class, RoomTreasureMars.class));
 
-    public ChunkProviderMars(World par1World, long seed, boolean mapFeaturesEnabled)
+    public ChunkProviderMars(World world, long seed)
     {
-        super(par1World, seed, mapFeaturesEnabled);
+        super(world, seed);
     }
 
     @Override
@@ -62,7 +62,7 @@ public class ChunkProviderMars extends ChunkProviderSpace
     @Override
     protected List<MapGenBaseMeta> getWorldGenerators()
     {
-        List<MapGenBaseMeta> generators = Lists.newArrayList();
+        List<MapGenBaseMeta> generators = new ArrayList<>();
         generators.add(this.caveGenerator);
         generators.add(this.cavernGenerator);
         return generators;

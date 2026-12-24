@@ -28,12 +28,6 @@ public class CommandKeepDim extends CommandBase
     }
 
     @Override
-    public int getRequiredPermissionLevel()
-    {
-        return 4;
-    }
-
-    @Override
     public String getName()
     {
         return "gckeeploaded";
@@ -46,7 +40,7 @@ public class CommandKeepDim extends CommandBase
 
         if (args.length > 1)
         {
-            throw new WrongUsageException("Too many command arguments! Usage: " + this.getUsage(sender), new Object[0]);
+            throw new WrongUsageException("Too many command arguments! Usage: " + this.getUsage(sender));
         } else
         {
             try
@@ -67,7 +61,7 @@ public class CommandKeepDim extends CommandBase
                             dimID = CommandBase.parseInt(args[0]);
                         } catch (Exception e)
                         {
-                            throw new WrongUsageException("Needs a dimension number! Usage: " + this.getUsage(sender), new Object[0]);
+                            throw new WrongUsageException("Needs a dimension number! Usage: " + this.getUsage(sender));
                         }
                     }
 
@@ -87,7 +81,7 @@ public class CommandKeepDim extends CommandBase
                 }
             } catch (final Exception var6)
             {
-                throw new CommandException(var6.getMessage(), new Object[0]);
+                throw new CommandException(var6.getMessage());
             }
         }
     }

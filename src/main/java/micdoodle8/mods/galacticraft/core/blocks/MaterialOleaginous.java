@@ -18,10 +18,9 @@ import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 //This avoids water and oil mixing, by being a different material
 public class MaterialOleaginous extends MaterialLiquid
 {
-
-    private Class blockLiquidName = BlockLiquid.class;
-    private Class blockLiquidStaticName = BlockStaticLiquid.class;
-    private Class blockLiquidDynamicName = BlockDynamicLiquid.class;
+    private static final Class<?> blockLiquidName = BlockLiquid.class;
+    private static final Class<?> blockLiquidStaticName = BlockStaticLiquid.class;
+    private static final Class<?> blockLiquidDynamicName = BlockDynamicLiquid.class;
 
     public MaterialOleaginous(MapColor color)
     {

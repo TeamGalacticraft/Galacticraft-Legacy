@@ -7,9 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.overlay;
 
-import micdoodle8.mods.galacticraft.core.entities.EntityLander;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
-import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
@@ -28,7 +26,7 @@ public class OverlayLander extends Overlay
      */
     public static void renderLanderOverlay(Minecraft mc, long ticks)
     {
-        final ScaledResolution scaledresolution = ClientUtil.getScaledRes(mc, mc.displayWidth, mc.displayHeight);
+        final ScaledResolution scaledresolution = new ScaledResolution(mc);
         final int width = scaledresolution.getScaledWidth();
         final int height = scaledresolution.getScaledHeight();
         mc.entityRenderer.setupOverlayRendering();
@@ -52,7 +50,7 @@ public class OverlayLander extends Overlay
 
         if (mc.player.getRidingEntity().motionY != 0.0D)
         {
-            String string = GCCoreUtil.translate("gui.lander.velocity") + ": " + Math.round(((EntityLander) mc.player.getRidingEntity()).motionY * 1000) / 100.0D + " "
+            String string = GCCoreUtil.translate("gui.lander.velocity") + ": " + Math.round(mc.player.getRidingEntity().motionY * 1000) / 100.0D + " "
                 + GCCoreUtil.translate("gui.lander.velocityu");
             int color =
                 ColorUtil.to32BitColor(255, (int) Math.floor(Math.abs(mc.player.getRidingEntity().motionY) * 51.0D), 255 - (int) Math.floor(Math.abs(mc.player.getRidingEntity().motionY) * 51.0D), 0);

@@ -9,10 +9,13 @@ package micdoodle8.mods.galacticraft.api.galaxies;
 
 import net.minecraft.world.WorldProvider;
 
+import lombok.Getter;
+
 public class Satellite extends CelestialBody implements IChildBody
 {
-    protected Planet parentCelestialBody = null;
-    protected int dimensionIdStatic = 0;
+    protected Planet parentCelestialBody;
+    @Getter
+    protected int dimensionIdStatic;
 
     public Satellite(String satelliteName)
     {
@@ -35,11 +38,6 @@ public class Satellite extends CelestialBody implements IChildBody
     {
         this.dimensionIdStatic = providerIdStatic;
         return super.setDimensionInfo(providerIdDynamic, providerClass, false);
-    }
-
-    public int getDimensionIdStatic()
-    {
-        return dimensionIdStatic;
     }
 
     @Override

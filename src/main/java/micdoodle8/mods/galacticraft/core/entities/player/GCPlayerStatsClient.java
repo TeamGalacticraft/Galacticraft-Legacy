@@ -7,7 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import java.util.ArrayList;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPlatform;
 import net.minecraft.entity.Entity;
@@ -143,9 +144,9 @@ public abstract class GCPlayerStatsClient
 
     public abstract void setFreefallHandler(FreefallHandler freefallHandler);
 
-    public abstract ArrayList<ISchematicPage> getUnlockedSchematics();
+    public abstract List<ISchematicPage> getUnlockedSchematics();
 
-    public abstract void setUnlockedSchematics(ArrayList<ISchematicPage> unlockedSchematics);
+    public abstract void setUnlockedSchematics(List<ISchematicPage> unlockedSchematics);
 
     public abstract int getMaxLandingticks();
 

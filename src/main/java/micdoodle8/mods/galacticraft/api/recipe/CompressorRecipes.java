@@ -10,6 +10,8 @@ package micdoodle8.mods.galacticraft.api.recipe;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.GalacticraftConfigAccess;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import net.minecraft.block.Block;
@@ -22,13 +24,10 @@ import net.minecraft.world.World;
 
 public class CompressorRecipes
 {
-
-    private static List<IRecipe> recipes = new ArrayList<>();
-    private static List<IRecipe> recipesAdventure = new ArrayList<>();
-    private static boolean adventureOnly = false;
-    //private static Field adventureFlag;
-    //private static boolean flagNotCached = true;
-    public static boolean steelIngotsPresent = false;
+    private static final List<IRecipe> recipes = new ArrayList<>();
+    private static final List<IRecipe> recipesAdventure = new ArrayList<>();
+    private static boolean adventureOnly;
+    public static boolean steelIngotsPresent;
     public static List<ItemStack> steelRecipeGC;
 
     public static ShapedRecipesGC addRecipe(ItemStack output, Object... inputList)
@@ -59,7 +58,7 @@ public class CompressorRecipes
             }
         }
 
-        HashMap<Character, ItemStack> hashmap = new HashMap<>(inputList.length / 2, 1.0F);
+        Map<Character, ItemStack> hashmap = new HashMap<>(inputList.length / 2, 1.0F);
 
         for (; i < inputList.length; i += 2)
         {
@@ -104,7 +103,7 @@ public class CompressorRecipes
 
     public static void addShapelessRecipe(ItemStack itemStack, Object... objs)
     {
-        ArrayList<Object> arraylist = new ArrayList<>();
+        List<Object> arraylist = new ArrayList<>();
 
         for (Object object1 : objs)
         {
@@ -134,12 +133,11 @@ public class CompressorRecipes
         CompressorRecipes.recipesAdventure.add(toAdd);
     }
 
-    public static ShapedRecipesGC addRecipeAdventure(ItemStack output, Object... inputList)
+    public static void addRecipeAdventure(ItemStack output, Object... inputList)
     {
         adventureOnly = true;
-        ShapedRecipesGC returnValue = CompressorRecipes.addRecipe(output, inputList);
+        CompressorRecipes.addRecipe(output, inputList);
         adventureOnly = false;
-        return returnValue;
     }
 
     public static void addShapelessAdventure(ItemStack par1ItemStack, Object... par2ArrayOfObj)
@@ -215,7 +213,7 @@ public class CompressorRecipes
     {
         List<IRecipe> result = new ArrayList<>(CompressorRecipes.recipesAdventure);
         List<IRecipe> endList = getRecipeListHidden(true, true);
-        result.removeIf(irecipe -> endList.contains(irecipe));
+        result.removeIf(endList::contains);
         IRecipe ice = null;
         Item iceItem = new ItemStack(Blocks.ICE).getItem();
         for (IRecipe test : result)
@@ -238,18 +236,16 @@ public class CompressorRecipes
     public static List<IRecipe> getRecipeListHidden(boolean hideSteel, boolean hideAdventure)
     {
         if (!hideAdventure)
-            return new ArrayList<IRecipe>(0);
+            return new ArrayList<>(0);
 
         List<IRecipe> result = new ArrayList<>(CompressorRecipes.recipesAdventure);
-        result.removeIf(irecipe -> CompressorRecipes.recipes.contains(irecipe));
+        result.removeIf(CompressorRecipes.recipes::contains);
         if (steelIngotsPresent && hideSteel)
         {
             List<IRecipe> resultSteelless = new ArrayList<>(result.size());
             for (IRecipe recipe : result)
             {
                 ItemStack output = recipe.getRecipeOutput();
-                if (output == null)
-                    continue; // Intentional ItemStack null check
                 if (output.getItemDamage() == 9 && output.getItem() == GCItems.basicItem && recipe instanceof ShapelessOreRecipeGC)
                 {
                     if (((ShapelessOreRecipeGC) recipe).matches(steelRecipeGC))
@@ -276,8 +272,6 @@ public class CompressorRecipes
             for (IRecipe recipe : CompressorRecipes.recipes)
             {
                 ItemStack output = recipe.getRecipeOutput();
-                if (output == null)
-                    continue; // Intentional ItemStack null check
                 if (output.getItemDamage() == 9 && output.getItem() == GCItems.basicItem && recipe instanceof ShapelessOreRecipeGC)
                 {
                     if (((ShapelessOreRecipeGC) recipe).matches(steelRecipeGC))
@@ -295,7 +289,7 @@ public class CompressorRecipes
 
     public static List<IRecipe> getRecipes(ItemStack match)
     {
-        List<IRecipe> result = new ArrayList<IRecipe>(CompressorRecipes.getRecipeList());
+        List<IRecipe> result = new ArrayList<>(CompressorRecipes.getRecipeList());
         result.removeIf(irecipe -> !ItemStack.areItemStacksEqual(match, irecipe.getRecipeOutput()));
         return result;
     }

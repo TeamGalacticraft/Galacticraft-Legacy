@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.dimension;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -19,6 +20,8 @@ import net.minecraft.world.storage.WorldSavedData;
 
 import net.minecraftforge.common.DimensionManager;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.Satellite;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -31,12 +34,21 @@ import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 public class SpaceStationWorldData extends WorldSavedData
 {
 
+    @Setter
+    @Getter
     private String spaceStationName = "NoName";
+    @Getter
     private String owner = "NoOwner";
-    private ArrayList<String> allowedPlayers;
+    @Getter
+    private final List<String> allowedPlayers;
     private boolean allowAllPlayers;
+    @Getter
     private int homePlanet;
+    @Setter
+    @Getter
     private int dimensionIdDynamic;
+    @Setter
+    @Getter
     private int dimensionIdStatic;
     private NBTTagCompound dataCompound;
 
@@ -69,11 +81,6 @@ public class SpaceStationWorldData extends WorldSavedData
         };
     }
 
-    public ArrayList<String> getAllowedPlayers()
-    {
-        return this.allowedPlayers;
-    }
-
     public boolean getAllowedAll()
     {
         return this.allowAllPlayers;
@@ -85,50 +92,10 @@ public class SpaceStationWorldData extends WorldSavedData
         this.markDirty();
     }
 
-    public String getOwner()
-    {
-        return this.owner;
-    }
-
     public void setOwner(String name)
     {
         this.owner = name.replace(".", "");
         this.markDirty();
-    }
-
-    public String getSpaceStationName()
-    {
-        return this.spaceStationName;
-    }
-
-    public int getHomePlanet()
-    {
-        return homePlanet;
-    }
-
-    public void setSpaceStationName(String string)
-    {
-        this.spaceStationName = string;
-    }
-
-    public int getDimensionIdStatic()
-    {
-        return dimensionIdStatic;
-    }
-
-    public void setDimensionIdStatic(int dimensionIdStatic)
-    {
-        this.dimensionIdStatic = dimensionIdStatic;
-    }
-
-    public int getDimensionIdDynamic()
-    {
-        return dimensionIdDynamic;
-    }
-
-    public void setDimensionIdDynamic(int dimensionIdDynamic)
-    {
-        this.dimensionIdDynamic = dimensionIdDynamic;
     }
 
     @Override
@@ -202,10 +169,8 @@ public class SpaceStationWorldData extends WorldSavedData
 
         final NBTTagList var2 = new NBTTagList();
 
-        for (int var3 = 0; var3 < this.allowedPlayers.size(); ++var3)
+        for (String player : this.allowedPlayers)
         {
-            final String player = this.allowedPlayers.get(var3);
-
             if (player != null)
             {
                 final NBTTagCompound var4 = new NBTTagCompound();
@@ -356,7 +321,7 @@ public class SpaceStationWorldData extends WorldSavedData
         return "spacestation_" + dimID;
     }
 
-    public static void updateSSOwnership(EntityPlayerMP player, String playerName, GCPlayerStats stats, int stationID, SpaceStationWorldData stationData)
+    public static void updateSSOwnership(String playerName, GCPlayerStats stats, int stationID, SpaceStationWorldData stationData)
     {
         if (stationData == null)
         {
@@ -367,7 +332,7 @@ public class SpaceStationWorldData extends WorldSavedData
         {
             // This player is the owner of the station - ensure stats data
             // matches
-            if (!(stats.getSpaceStationDimensionData().values().contains(stationID)))
+            if (!stats.getSpaceStationDimensionData().containsValue(stationID))
             {
                 GalacticraftCore.logger.debug("Player owns station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
                 stats.getSpaceStationDimensionData().put(stationData.getHomePlanet(), stationID);
@@ -389,7 +354,7 @@ public class SpaceStationWorldData extends WorldSavedData
         String name = PlayerUtil.getName(thePlayer).replace(".", "");
         for (int id : WorldUtil.registeredSpaceStations.keySet())
         {
-            SpaceStationWorldData.updateSSOwnership(thePlayer, name, stats, id, null);
+            SpaceStationWorldData.updateSSOwnership(name, stats, id, null);
         }
     }
 }

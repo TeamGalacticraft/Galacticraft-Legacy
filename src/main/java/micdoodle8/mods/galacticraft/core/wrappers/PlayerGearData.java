@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.wrappers;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,14 +17,29 @@ import net.minecraft.util.ResourceLocation;
 public class PlayerGearData
 {
 
+    @Getter
     private final EntityPlayer player;
+    @Setter
+    @Getter
     private int mask;
+    @Setter
+    @Getter
     private int gear;
+    @Setter
+    @Getter
     private int leftTank;
+    @Setter
+    @Getter
     private int rightTank;
-    private int[] thermalPadding;
+    private final int[] thermalPadding;
+    @Setter
+    @Getter
     private ResourceLocation parachute;
+    @Setter
+    @Getter
     private int frequencyModule;
+    @Setter
+    @Getter
     private int shieldController;
 
     public PlayerGearData(EntityPlayer player)
@@ -42,71 +59,6 @@ public class PlayerGearData
         this.thermalPadding = thermalPadding;
     }
 
-    public int getMask()
-    {
-        return this.mask;
-    }
-
-    public void setMask(int mask)
-    {
-        this.mask = mask;
-    }
-
-    public int getGear()
-    {
-        return this.gear;
-    }
-
-    public void setGear(int gear)
-    {
-        this.gear = gear;
-    }
-
-    public int getLeftTank()
-    {
-        return this.leftTank;
-    }
-
-    public void setLeftTank(int leftTank)
-    {
-        this.leftTank = leftTank;
-    }
-
-    public int getRightTank()
-    {
-        return this.rightTank;
-    }
-
-    public void setRightTank(int rightTank)
-    {
-        this.rightTank = rightTank;
-    }
-
-    public EntityPlayer getPlayer()
-    {
-        return this.player;
-    }
-
-    public ResourceLocation getParachute()
-    {
-        return this.parachute;
-    }
-
-    public void setParachute(ResourceLocation parachute)
-    {
-        this.parachute = parachute;
-    }
-
-    public int getFrequencyModule()
-    {
-        return this.frequencyModule;
-    }
-
-    public void setFrequencyModule(int frequencyModule)
-    {
-        this.frequencyModule = frequencyModule;
-    }
-
     public int getThermalPadding(int slot)
     {
         if (slot >= 0 && slot < this.thermalPadding.length)
@@ -123,16 +75,6 @@ public class PlayerGearData
         {
             this.thermalPadding[slot] = thermalPadding;
         }
-    }
-
-    public int getShieldController()
-    {
-        return shieldController;
-    }
-
-    public void setShieldController(int shieldController)
-    {
-        this.shieldController = shieldController;
     }
 
     @Override

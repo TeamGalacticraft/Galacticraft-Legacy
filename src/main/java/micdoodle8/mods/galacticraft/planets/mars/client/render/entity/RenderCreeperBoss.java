@@ -7,11 +7,9 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.render.entity;
 
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.mars.client.model.ModelCreeperBoss;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCreeperBoss;
-import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -21,8 +19,6 @@ public class RenderCreeperBoss extends RenderLiving<EntityCreeperBoss>
 {
 
     private static final ResourceLocation creeperTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/model/creeper.png");
-    private static final ResourceLocation powerTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/power.png");
-    private final ModelBase creeperModel = new ModelCreeperBoss(2.0F);
 
     public RenderCreeperBoss(RenderManager renderManager)
     {
@@ -34,42 +30,6 @@ public class RenderCreeperBoss extends RenderLiving<EntityCreeperBoss>
     {
         return RenderCreeperBoss.creeperTexture;
     }
-
-//    protected int func_27006_a(EntityCreeperBoss par1EntityCreeper, int par2, float par3)
-//    {
-//        if (par1EntityCreeper.headsRemaining == 1)
-//        {
-//            if (par2 == 1)
-//            {
-//                final float var4 = par1EntityCreeper.ticksExisted + par3;
-//                this.bindTexture(RenderCreeperBoss.powerTexture);
-//                GlStateManager.matrixMode(GL11.GL_TEXTURE);
-//                GlStateManager.loadIdentity();
-//                final float var5 = var4 * 0.01F;
-//                final float var6 = var4 * 0.01F;
-//                GlStateManager.translate(var5, var6, 0.0F);
-//                this.setRenderPassModel(this.creeperModel);
-//                GlStateManager.matrixMode(GL11.GL_MODELVIEW);
-//                GlStateManager.enableBlend();
-//                final float var7 = 0.5F;
-//                GlStateManager.color(var7, var7, var7, 1.0F);
-//                GlStateManager.disableLighting();
-//                GL11.glBlendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-//                return 1;
-//            }
-//
-//            if (par2 == 2)
-//            {
-//                GlStateManager.matrixMode(GL11.GL_TEXTURE);
-//                GlStateManager.loadIdentity();
-//                GlStateManager.matrixMode(GL11.GL_MODELVIEW);
-//                GlStateManager.enableLighting();
-//                GlStateManager.disableBlend();
-//            }
-//        }
-//
-//        return -1;
-//    }
 
     @Override
     protected void preRenderCallback(EntityCreeperBoss par1EntityLiving, float par2)
@@ -84,16 +44,4 @@ public class RenderCreeperBoss extends RenderLiving<EntityCreeperBoss>
     {
         return super.getColorMultiplier(par1EntityLivingBase, par2, par3);
     }
-
-//    @Override
-//    protected int shouldRenderPass(EntityLivingBase par1EntityLivingBase, int par2, float par3)
-//    {
-//        return this.func_27006_a((EntityCreeperBoss) par1EntityLivingBase, par2, par3);
-//    }
-//
-//    @Override
-//    protected int inheritRenderPass(EntityLivingBase par1EntityLivingBase, int par2, float par3)
-//    {
-//        return -1;
-//    }
 }

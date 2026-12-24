@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.util.list;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.ListIterator;
@@ -21,11 +20,10 @@ import com.google.common.collect.ObjectArrays;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkPositionIndex;
 
-abstract class Immutable<E> extends ArrayList<E> implements Serializable
+abstract class Immutable<E> extends ArrayList<E>
 {
 
     private static final long serialVersionUID            = -3175142460104260006L;
-    static final int      SPLITERATOR_CHARACTERISTICS = Spliterator.IMMUTABLE | Spliterator.NONNULL | Spliterator.ORDERED;
     static final Object[] EMPTY_ARRAY                 = new Object[0];
 
     public Immutable()
@@ -45,19 +43,19 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable
     @Override
     public Spliterator<E> spliterator()
     {
-        return Spliterators.spliterator(this, SPLITERATOR_CHARACTERISTICS);
+        return Spliterators.spliterator(this, Spliterator.ORDERED | Spliterator.NONNULL | Spliterator.IMMUTABLE);
     }
 
     @Override
     public final Object[] toArray()
     {
-        int size = size();
+        int size = this.size();
         if (size == 0)
         {
             return EMPTY_ARRAY;
         }
         Object[] result = new Object[size];
-        copyIntoArray(result, 0);
+        this.copyIntoArray(result, 0);
         return result;
     }
 
@@ -65,7 +63,7 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable
     public final <T> T[] toArray(T[] other)
     {
         checkNotNull(other);
-        int size = size();
+        int size = this.size();
         if (other.length < size)
         {
             other = ObjectArrays.newArray(other, size);
@@ -74,7 +72,7 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable
         {
             other[size] = null;
         }
-        copyIntoArray(other, 0);
+        this.copyIntoArray(other, 0);
         return other;
     }
 
@@ -171,7 +169,7 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable
         throw new UnsupportedOperationException();
     }
 
-    public static abstract class Iterator<E> implements ListIterator<E>
+    public abstract static class Iterator<E> implements ListIterator<E>
     {
 
         private final int size;
@@ -204,45 +202,45 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable
         @Override
         public final boolean hasNext()
         {
-            return position < size;
+            return this.position < this.size;
         }
 
         @Override
         public final E next()
         {
-            if (!hasNext())
+            if (!this.hasNext())
             {
                 throw new NoSuchElementException();
             }
-            return get(position++);
+            return this.get(this.position++);
         }
 
         @Override
         public final int nextIndex()
         {
-            return position;
+            return this.position;
         }
 
         @Override
         public final boolean hasPrevious()
         {
-            return position > 0;
+            return this.position > 0;
         }
 
         @Override
         public final E previous()
         {
-            if (!hasPrevious())
+            if (!this.hasPrevious())
             {
                 throw new NoSuchElementException();
             }
-            return get(--position);
+            return this.get(--this.position);
         }
 
         @Override
         public final int previousIndex()
         {
-            return position - 1;
+            return this.position - 1;
         }
 
         /**

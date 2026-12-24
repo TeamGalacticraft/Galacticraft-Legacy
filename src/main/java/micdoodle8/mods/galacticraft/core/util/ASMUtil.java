@@ -12,6 +12,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import javax.annotation.Nonnull;
@@ -32,7 +33,7 @@ import org.apache.commons.lang3.StringUtils;
 
 public class ASMUtil {
 
-    private static HashMap<String, Field> sFieldCache = new HashMap<>();
+    private static final Map<String, Field> sFieldCache = new HashMap<>();
 
     /**
      * Creates a new instance with the provided constructor and arguments.
@@ -160,7 +161,7 @@ public class ASMUtil {
      * Returns the value of a private static field for a class.
      *
      * @param clazz      The class for which the field value is to be extracted.
-     * @param fieldName A list of field names for which the value should be extracted.
+     * @param fieldName The name of the field for which the value should be extracted.
      * @return The value of the provided field name.
      */
     @SuppressWarnings("unchecked")
@@ -326,14 +327,10 @@ public class ASMUtil {
     }
 
     private static String genFieldFullName(Class<?> clazz, String fieldName) {
-        StringBuilder name = new StringBuilder();
-        name.append(clazz.getName());
-        name.append(":");
-        name.append(fieldName);
-        return name.toString();
+        return clazz.getName() + ":" + fieldName;
     }
 
-    public static <E> String getBiomeName(BiomeProperties instance) {
+    public static String getBiomeName(BiomeProperties instance) {
         return ASMUtil.getPrivateValue(Biome.BiomeProperties.class, instance, "biomeName", "field_185412_a");
     }
 

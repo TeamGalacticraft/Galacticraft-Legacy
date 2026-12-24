@@ -24,7 +24,7 @@ public class InventorySlimeling implements IInventory
 {
 
     private NonNullList<ItemStack> stacks = NonNullList.withSize(30, ItemStack.EMPTY);
-    private EntitySlimeling slimeling;
+    private final EntitySlimeling slimeling;
     public Container currentContainer;
 
     public InventorySlimeling(EntitySlimeling slimeling)
@@ -99,8 +99,6 @@ public class InventorySlimeling implements IInventory
                 this.removeInventoryBagContents();
                 var3 = this.stacks.get(par1);
                 this.stacks.set(par1, ItemStack.EMPTY);
-                this.markDirty();
-                return var3;
             } else
             // Normal case of decrStackSize for a slot
             {
@@ -117,9 +115,9 @@ public class InventorySlimeling implements IInventory
                     this.stacks.set(par1, ItemStack.EMPTY);
                 }
 
-                this.markDirty();
-                return var3;
             }
+            this.markDirty();
+            return var3;
         } else
         {
             return ItemStack.EMPTY;
@@ -259,6 +257,6 @@ public class InventorySlimeling implements IInventory
     @Override
     public ITextComponent getDisplayName()
     {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

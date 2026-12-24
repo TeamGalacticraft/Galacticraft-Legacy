@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 //import lombok.Setter;
 import net.minecraft.util.text.translation.I18n;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public abstract class CelestialObject implements ICelestial
@@ -20,6 +21,7 @@ public abstract class CelestialObject implements ICelestial
     protected final String bodyName;
     @Setter
     private CelestialType type;
+    @Getter
     @Setter
     public String ownerId;
 
@@ -42,18 +44,13 @@ public abstract class CelestialObject implements ICelestial
 
     public String getTranslationKey()
     {
-        return this.getCelestialType().toString() + "." + bodyName;
+        return this.getCelestialType().toString() + "." + this.bodyName;
     }
 
     @Override
     public CelestialType getCelestialType()
     {
         return this.type;
-    }
-
-    public String getOwnerId()
-    {
-        return this.ownerId;
     }
 
     public String getTranslatedName()
@@ -63,19 +60,11 @@ public abstract class CelestialObject implements ICelestial
 
     public boolean isEqualTo(CelestialType celestialType, String name)
     {
-        return type.equals(celestialType) && bodyName.equalsIgnoreCase(name);
+        return this.type.equals(celestialType) && this.bodyName.equalsIgnoreCase(name);
     }
 
     public static Predicate<CelestialObject> filter(String modId)
     {
-        return new Predicate<CelestialObject>()
-        {
-
-            @Override
-            public boolean test(CelestialObject celestialObject)
-            {
-                return celestialObject.getOwnerId().equals(modId);
-            }
-        };
+        return celestialObject -> celestialObject.getOwnerId().equals(modId);
     }
 }

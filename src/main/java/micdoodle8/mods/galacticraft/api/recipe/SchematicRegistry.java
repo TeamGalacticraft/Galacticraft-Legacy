@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.api.recipe;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.FlipPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.Unlock;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -23,9 +25,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class SchematicRegistry
 {
 
-    public static ArrayList<ISchematicPage> schematicRecipes = new ArrayList<ISchematicPage>();
-    public static ArrayList<ItemStack> schematicItems = new ArrayList<>();
-    public static ArrayList<ResourceLocation> textures = new ArrayList<>();
+    public static final List<ISchematicPage> schematicRecipes = new ArrayList<>();
+    public static final List<ItemStack> schematicItems = new ArrayList<>();
+    public static final List<ResourceLocation> textures = new ArrayList<>();
 
     /**
      * Register a new schematic page

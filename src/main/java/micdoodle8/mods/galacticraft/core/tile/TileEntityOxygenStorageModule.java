@@ -12,7 +12,6 @@ import java.util.HashSet;
 import java.util.Set;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -30,7 +29,7 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 
-public class TileEntityOxygenStorageModule extends TileEntityOxygen implements IInventoryDefaults, ISidedInventory, IMachineSides
+public class TileEntityOxygenStorageModule extends TileEntityOxygen implements IInventoryDefaults, IMachineSides
 {
 
     public final Set<EntityPlayer> playersUsing = new HashSet<>();
@@ -45,7 +44,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
         super("tile.machine2.6.name", OXYGEN_CAPACITY, 40);
         this.storage.setCapacity(0);
         this.storage.setMaxExtract(0);
-        inventory = NonNullList.withSize(1, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(1, ItemStack.EMPTY);
     }
 
     @Override
@@ -54,11 +53,11 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
         if (!this.world.isRemote)
         {
             ItemStack oxygenItemStack = this.getStackInSlot(0);
-            if (oxygenItemStack != null && oxygenItemStack.getItem() instanceof IItemOxygenSupply)
+            if (oxygenItemStack.getItem() instanceof IItemOxygenSupply)
             {
                 IItemOxygenSupply oxygenItem = (IItemOxygenSupply) oxygenItemStack.getItem();
                 int oxygenDraw = (int) Math.floor(Math.min(this.oxygenPerTick * 2.5F, this.getMaxOxygenStored() - this.getOxygenStored()));
-                this.setOxygenStored(getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
+                this.setOxygenStored(this.getOxygenStored() + oxygenItem.discharge(oxygenItemStack, oxygenDraw));
                 if (this.getOxygenStored() > this.getMaxOxygenStored())
                 {
                     this.setOxygenStored(this.getOxygenStored());
@@ -77,7 +76,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
 
         this.lastScaledOxygenLevel = this.scaledOxygenLevel;
 
-        this.produceOxygen(byIndex().rotateY().getOpposite());
+        this.produceOxygen(this.byIndex().rotateY().getOpposite());
 
         this.lastScaledOxygenLevel = this.scaledOxygenLevel;
     }
@@ -100,12 +99,6 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
 
     @Override
     public EnumSet<EnumFacing> getElectricalInputDirections()
-    {
-        return EnumSet.noneOf(EnumFacing.class);
-    }
-
-    @Override
-    public EnumSet<EnumFacing> getElectricalOutputDirections()
     {
         return EnumSet.noneOf(EnumFacing.class);
     }
@@ -149,13 +142,13 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
     @Override
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
     {
-        return slotID == 0 && itemstack != null && itemstack.getItem() instanceof IItemOxygenSupply;
+        return slotID == 0 && itemstack.getItem() instanceof IItemOxygenSupply;
     }
 
     // ISidedInventory
@@ -252,7 +245,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case REAR:
-                dir = byIndex().getOpposite();
+                dir = this.byIndex().getOpposite();
                 break;
             case TOP:
                 dir = EnumFacing.UP;
@@ -261,11 +254,11 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
                 dir = EnumFacing.DOWN;
                 break;
             case RIGHT:
-                dir = byIndex().rotateYCCW();
+                dir = this.byIndex().rotateYCCW();
                 break;
             case LEFT:
             default:
-                dir = byIndex().rotateY();
+                dir = this.byIndex().rotateY();
         }
         return EnumSet.of(dir);
     }
@@ -277,7 +270,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
         switch (this.getSide(MachineSide.PIPE_OUT))
         {
             case REAR:
-                dir = byIndex().getOpposite();
+                dir = this.byIndex().getOpposite();
                 break;
             case TOP:
                 dir = EnumFacing.UP;
@@ -286,11 +279,11 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
                 dir = EnumFacing.DOWN;
                 break;
             case LEFT:
-                dir = byIndex().rotateY();
+                dir = this.byIndex().rotateY();
                 break;
             case RIGHT:
             default:
-                dir = byIndex().rotateYCCW();
+                dir = this.byIndex().rotateYCCW();
         }
         return EnumSet.of(dir);
     }

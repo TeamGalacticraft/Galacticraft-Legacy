@@ -8,12 +8,14 @@
 package micdoodle8.mods.galacticraft.planets.venus.tile;
 
 import com.google.common.collect.ComparisonChain;
-import com.google.common.collect.Lists;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
+
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
@@ -36,7 +38,6 @@ import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
-import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockLaserTurret;
 import micdoodle8.mods.miccore.Annotations.NetworkedField;
 import net.minecraft.block.state.IBlockState;
@@ -45,7 +46,6 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -59,52 +59,48 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory implements IMultiBlock, ISidedInventory, IMachineSides
+public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory implements IMultiBlock, IMachineSides
 {
-
-    private final float RANGE = 15.0F;
-    private final float METEOR_RANGE = 90.0F;
-    private List<Entity> tracked = Lists.newArrayList();
-    private List<String> players = Lists.newArrayList(); // Can be whitelist or
-                                                         // blacklist
-    private List<ResourceLocation> entities = Lists.newArrayList(); // Can be
-                                                                    // whitelist
-                                                                    // or
-                                                                    // blacklist
-    private boolean initialisedMulti = false;
+    private static final float RANGE = 15.0F;
+    private static final float METEOR_RANGE = 90.0F;
+    private final List<Entity> tracked = new ArrayList<>();
+    @Getter
+    private final List<String> players = new ArrayList<>(); // Can be whitelisted or blacklist
+    @Getter
+    private final List<ResourceLocation> entities = new ArrayList<>(); // Can be whitelisted or blacklist
+    private boolean initialisedMulti;
     private AxisAlignedBB renderAABB;
 
-    @NetworkedField(targetSide = Side.CLIENT) public boolean active = false;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean active;
     @NetworkedField(targetSide = Side.CLIENT) public int targettedEntity = -1;
-    @NetworkedField(targetSide = Side.CLIENT) public int chargeLevel = 0;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean blacklistMode = false;
+    @NetworkedField(targetSide = Side.CLIENT) public int chargeLevel;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean blacklistMode;
     @NetworkedField(targetSide = Side.CLIENT) public boolean targetMeteors = true;
     @NetworkedField(targetSide = Side.CLIENT) public boolean alwaysIgnoreSpaceRace = true;
     @NetworkedField(targetSide = Side.CLIENT) public int priorityClosest = 1;
     @NetworkedField(targetSide = Side.CLIENT) public int priorityLowestHealth = 2;
     @NetworkedField(targetSide = Side.CLIENT) public int priorityHighestHealth = 3;
 
-    private UUID ownerUUID = null;
-    private String ownerName = null;
-    private SpaceRace ownerSpaceRace = null;
+    @Getter
+    private UUID ownerUUID;
+    private String ownerName;
+    @Setter
+    private SpaceRace ownerSpaceRace;
 
     @SideOnly(Side.CLIENT) public float pitch;
     @SideOnly(Side.CLIENT) public float yaw;
     @SideOnly(Side.CLIENT) public float targetPitch;
     @SideOnly(Side.CLIENT) public float targetYaw;
-    public int timeSinceShot = -1; // Cannot initialise client-only fields
-                                   // (causes a server crash on constructing the
-                                   // object)
+    public int timeSinceShot = -1; // Cannot initialize client-only fields (causes a server crash on constructing the object)
 
     public TileEntityLaserTurret()
     {
         super("tile.laser_turret.name");
-        inventory = NonNullList.withSize(1, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(1, ItemStack.EMPTY);
     }
 
     @Override
@@ -115,28 +111,23 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
         this.setOwnerUUID(this.ownerUUID);
     }
 
-    public void setOwnerSpaceRace(SpaceRace spaceRace)
-    {
-        this.ownerSpaceRace = spaceRace;
-    }
-
     @Override
     public void addExtraNetworkedData(List<Object> networkedList)
     {
         if (!this.world.isRemote)
         {
-            networkedList.add(players.size());
-            networkedList.addAll(players);
-            networkedList.add(entities.size());
-            for (ResourceLocation res : entities)
+            networkedList.add(this.players.size());
+            networkedList.addAll(this.players);
+            networkedList.add(this.entities.size());
+            for (ResourceLocation res : this.entities)
             {
                 networkedList.add(res.toString());
             }
-            networkedList.add(ownerUUID != null);
-            if (ownerUUID != null)
+            networkedList.add(this.ownerUUID != null);
+            if (this.ownerUUID != null)
             {
-                networkedList.add(ownerUUID.getMostSignificantBits());
-                networkedList.add(ownerUUID.getLeastSignificantBits());
+                networkedList.add(this.ownerUUID.getMostSignificantBits());
+                networkedList.add(this.ownerUUID.getLeastSignificantBits());
             }
         }
     }
@@ -146,65 +137,55 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     {
         if (this.world.isRemote)
         {
-            players.clear();
+            this.players.clear();
             int playerSize = dataStream.readInt();
             for (int i = 0; i < playerSize; ++i)
             {
-                players.add(ByteBufUtils.readUTF8String(dataStream));
+                this.players.add(ByteBufUtils.readUTF8String(dataStream));
             }
-            entities.clear();
+            this.entities.clear();
             int entitySize = dataStream.readInt();
             for (int i = 0; i < entitySize; ++i)
             {
-                entities.add(new ResourceLocation(ByteBufUtils.readUTF8String(dataStream)));
+                this.entities.add(new ResourceLocation(ByteBufUtils.readUTF8String(dataStream)));
             }
             if (dataStream.readBoolean())
             {
-                ownerUUID = new UUID(dataStream.readLong(), dataStream.readLong());
+                this.ownerUUID = new UUID(dataStream.readLong(), dataStream.readLong());
             }
         }
     }
 
     public void addPlayer(String player)
     {
-        players.add(player);
+        this.players.add(player);
     }
 
     public void addEntity(ResourceLocation entity)
     {
-        entities.add(entity);
+        this.entities.add(entity);
     }
 
     public void removePlayer(String player)
     {
-        for (int i = 0; i < players.size(); ++i)
+        for (int i = 0; i < this.players.size(); ++i)
         {
-            if (players.get(i).equals(player))
+            if (this.players.get(i).equals(player))
             {
-                players.remove(i--);
+                this.players.remove(i--);
             }
         }
     }
 
     public void removeEntity(ResourceLocation entity)
     {
-        for (int i = 0; i < entities.size(); ++i)
+        for (int i = 0; i < this.entities.size(); ++i)
         {
-            if (entities.get(i).equals(entity))
+            if (this.entities.get(i).equals(entity))
             {
-                entities.remove(i--);
+                this.entities.remove(i--);
             }
         }
-    }
-
-    public List<String> getPlayers()
-    {
-        return players;
-    }
-
-    public List<ResourceLocation> getEntities()
-    {
-        return entities;
     }
 
     @Override
@@ -215,21 +196,21 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
 
     public void trackEntity(Entity entity)
     {
-        if (!tracked.contains(entity))
-            tracked.add(entity);
+        if (!this.tracked.contains(entity))
+            this.tracked.add(entity);
     }
 
     private Entity updateTarget()
     {
-        List<EntityEntrySortable> list = Lists.newArrayList();
-        if (storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
+        List<EntityEntrySortable> list = new ArrayList<>();
+        if (this.storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
         {
-            for (int i = 0; i < tracked.size(); ++i)
+            for (int i = 0; i < this.tracked.size(); ++i)
             {
-                Entity e = tracked.get(i);
+                Entity e = this.tracked.get(i);
                 if (e.isDead)
                 {
-                    tracked.remove(i--);
+                    this.tracked.remove(i--);
                 } else
                 {
                     boolean shouldTarget = !this.blacklistMode;
@@ -242,7 +223,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                             shouldTarget = false;
                         } else
                         {
-                            for (String player : players)
+                            for (String player : this.players)
                             {
                                 if (player.equalsIgnoreCase(e.getName()))
                                 {
@@ -252,8 +233,8 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                         }
                     } else if (e instanceof EntityTameable && ((EntityTameable) e).getOwnerId() != null)
                     {
-                        if ((((EntityTameable) e).getOwnerId().equals(this.ownerUUID)) || (this.alwaysIgnoreSpaceRace && this.ownerSpaceRace != null && ((EntityTameable) e).getOwner() != null
-                            && this.ownerSpaceRace.getPlayerNames().contains(((EntityTameable) e).getOwner().getName())))
+                        if (((EntityTameable) e).getOwnerId().equals(this.ownerUUID) || this.alwaysIgnoreSpaceRace && this.ownerSpaceRace != null && ((EntityTameable) e).getOwner() != null
+                            && this.ownerSpaceRace.getPlayerNames().contains(((EntityTameable) e).getOwner().getName()))
                         {
                             shouldTarget = false;
                         }
@@ -262,7 +243,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                         ResourceLocation location = EntityList.getKey(e.getClass());
                         if (location != null)
                         {
-                            for (ResourceLocation entity : entities)
+                            for (ResourceLocation entity : this.entities)
                             {
                                 if (location.equals(entity))
                                 {
@@ -274,18 +255,18 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                     if (shouldTarget)
                     {
                         Vector3 vec = new Vector3(e.posX, e.posY + e.getEyeHeight(), e.posZ);
-                        vec.translate(new Vector3(-(pos.getX() + 0.5F), -(pos.getY() + 1.78F), -(pos.getZ() + 0.5F)));
+                        vec.translate(new Vector3(-(this.pos.getX() + 0.5F), -(this.pos.getY() + 1.78F), -(this.pos.getZ() + 0.5F)));
                         Vector3 vecNoHeight = vec.clone();
                         vecNoHeight.y = 0;
                         // Make sure target is within range and not directly
                         // below turret:
-                        if ((vec.getMagnitudeSquared() < RANGE * RANGE || (targetMeteors && e instanceof EntityMeteor && vecNoHeight.getMagnitudeSquared() < METEOR_RANGE * METEOR_RANGE))
+                        if ((vec.getMagnitudeSquared() < RANGE * RANGE || this.targetMeteors && e instanceof EntityMeteor && vecNoHeight.getMagnitudeSquared() < METEOR_RANGE * METEOR_RANGE)
                             && Math.asin(vec.clone().normalize().y) > -Math.PI / 3.0)
                         {
                             if (e instanceof EntityLivingBase)
                             {
                                 list.add(new EntityEntrySortable((EntityLivingBase) e, vec.getMagnitude()));
-                            } else if (targetMeteors && e instanceof EntityMeteor)
+                            } else if (this.targetMeteors && e instanceof EntityMeteor)
                             {
                                 return e;
                             }
@@ -297,19 +278,19 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
 
         list.sort((o1, o2) ->
         {
-            if (priorityClosest < priorityHighestHealth && priorityClosest < priorityLowestHealth)
+            if (this.priorityClosest < this.priorityHighestHealth && this.priorityClosest < this.priorityLowestHealth)
             {
-                if (priorityLowestHealth < priorityHighestHealth)
+                if (this.priorityLowestHealth < this.priorityHighestHealth)
                 {
                     return ComparisonChain.start().compare(o1.distance, o2.distance).compare(o1.entity.getHealth(), o2.entity.getHealth()).result();
                 } else
                 {
                     return ComparisonChain.start().compare(o1.distance, o2.distance).compare(o2.entity.getHealth(), o1.entity.getHealth()).result();
                 }
-            } else if (priorityHighestHealth < priorityLowestHealth && priorityHighestHealth < priorityClosest)
+            } else if (this.priorityHighestHealth < this.priorityLowestHealth && this.priorityHighestHealth < this.priorityClosest)
             {
                 return ComparisonChain.start().compare(o2.entity.getHealth(), o1.entity.getHealth()).compare(o1.distance, o2.distance).result();
-            } else if (priorityLowestHealth < priorityHighestHealth && priorityLowestHealth < priorityClosest)
+            } else if (this.priorityLowestHealth < this.priorityHighestHealth && this.priorityLowestHealth < this.priorityClosest)
             {
                 return ComparisonChain.start().compare(o1.entity.getHealth(), o2.entity.getHealth()).compare(o1.distance, o2.distance).result();
             }
@@ -319,7 +300,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
         for (EntityEntrySortable entry : list)
         {
             Entity entity = entry.entity;
-            Vec3d start = new Vec3d(pos.getX() + 0.5F, pos.getY() + 1.78F, pos.getZ() + 0.5F);
+            Vec3d start = new Vec3d(this.pos.getX() + 0.5F, this.pos.getY() + 1.78F, this.pos.getZ() + 0.5F);
             Vec3d end = new Vec3d(entity.posX, entity.posY + entity.getEyeHeight(), entity.posZ);
             start = start.add(end.add(start.scale(-1)).normalize()); // Start at
                                                                      // block in
@@ -348,24 +329,24 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
             this.initialisedMulti = this.initialiseMultiTiles(this.getPos(), this.world);
         }
 
-        if (!world.isRemote)
+        if (!this.world.isRemote)
         {
-            if (storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
+            if (this.storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
             {
-                if (chargeLevel < 60)
+                if (this.chargeLevel < 60)
                 {
-                    chargeLevel++;
+                    this.chargeLevel++;
                 }
             } else
             {
                 this.chargeLevel = 0;
             }
 
-            if (ticks % 20 == 0)
+            if (this.ticks % 20 == 0)
             {
-                if (storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
+                if (this.storage.getEnergyStoredGC() > 1000 && !this.getDisabled(0) && !RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos()))
                 {
-                    for (Entity e : world.loadedEntityList)
+                    for (Entity e : this.world.loadedEntityList)
                     {
                         if (e instanceof EntityLivingBase || e instanceof ILaserTrackableFast)
                         {
@@ -377,20 +358,20 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                     this.tracked.clear();
                 }
 
-                Entity toTarget = updateTarget();
+                Entity toTarget = this.updateTarget();
 
                 if (toTarget != null && this.chargeLevel > 0)
                 {
-                    active = true;
-                    targettedEntity = toTarget.getEntityId();
+                    this.active = true;
+                    this.targettedEntity = toTarget.getEntityId();
                 } else
                 {
-                    active = false;
-                    targettedEntity = -1;
+                    this.active = false;
+                    this.targettedEntity = -1;
                 }
             }
 
-            if (chargeLevel >= 60 && targettedEntity != -1)
+            if (this.chargeLevel >= 60 && this.targettedEntity != -1)
             {
                 Entity toTarget = this.world.getEntityByID(this.targettedEntity);
                 if (toTarget != null)
@@ -403,93 +384,93 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                     {
                         toTarget.setDead();
                     }
-                    this.world.playSound(null, getPos().up(), GCSounds.laserShoot, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    storage.setEnergyStored(storage.getEnergyStoredGC() - 1000);
-                    chargeLevel = 0;
+                    this.world.playSound(null, this.getPos().up(), GCSounds.laserShoot, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    this.storage.setEnergyStored(this.storage.getEnergyStoredGC() - 1000);
+                    this.chargeLevel = 0;
                 }
-            } else if (chargeLevel == 22)
+            } else if (this.chargeLevel == 22)
             {
-                this.world.playSound(null, getPos().up(), GCSounds.laserCharge, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                this.world.playSound(null, this.getPos().up(), GCSounds.laserCharge, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
         } else
         {
             // Client side only
-            if (chargeLevel > 0 && chargeLevel < 60)
+            if (this.chargeLevel > 0 && this.chargeLevel < 60)
             {
-                chargeLevel++;
+                this.chargeLevel++;
             }
 
-            if (chargeLevel < 5)
+            if (this.chargeLevel < 5)
             {
-                timeSinceShot = 0;
+                this.timeSinceShot = 0;
             }
 
-            timeSinceShot++;
+            this.timeSinceShot++;
 
-            if (active && targettedEntity != -1)
+            if (this.active && this.targettedEntity != -1)
             {
-                Entity entity = world.getEntityByID(targettedEntity);
+                Entity entity = this.world.getEntityByID(this.targettedEntity);
                 if (entity != null && !entity.isDead)
                 {
                     Vector3 vec = new Vector3(entity.posX, entity.posY + entity.getEyeHeight(), entity.posZ);
-                    vec.translate(new Vector3(-(pos.getX() + 0.5F), -(pos.getY() + 1.78F), -(pos.getZ() + 0.5F))).normalize();
-                    targetPitch = (float) (Math.asin(vec.y) * (180.0F / Math.PI));
-                    targetYaw = (float) (Math.atan2(vec.x, vec.z) * (180.0F / Math.PI)) + 90.0F;
+                    vec.translate(new Vector3(-(this.pos.getX() + 0.5F), -(this.pos.getY() + 1.78F), -(this.pos.getZ() + 0.5F))).normalize();
+                    this.targetPitch = (float) (Math.asin(vec.y) * (180.0F / Math.PI));
+                    this.targetYaw = (float) (Math.atan2(vec.x, vec.z) * (180.0F / Math.PI)) + 90.0F;
 
-                    while (targetYaw > 360.0F)
+                    while (this.targetYaw > 360.0F)
                     {
-                        targetYaw -= 360.0F;
+                        this.targetYaw -= 360.0F;
                     }
 
-                    while (targetYaw < 0.0F)
+                    while (this.targetYaw < 0.0F)
                     {
-                        targetYaw += 360.0F;
+                        this.targetYaw += 360.0F;
                     }
 
-                    if (targetPitch > 90.0F)
+                    if (this.targetPitch > 90.0F)
                     {
-                        targetPitch = 90.0F;
-                    } else if (targetPitch < -60.0F)
+                        this.targetPitch = 90.0F;
+                    } else if (this.targetPitch < -60.0F)
                     {
-                        targetPitch = -60.0F;
+                        this.targetPitch = -60.0F;
                     }
                 }
             } else
             {
-                targetPitch = -45.0F;
+                this.targetPitch = -45.0F;
             }
 
-            float diffY = targetYaw - yaw;
-            if (targetYaw > 270.0F && yaw < 90.0F)
+            float diffY = this.targetYaw - this.yaw;
+            if (this.targetYaw > 270.0F && this.yaw < 90.0F)
             {
-                yaw = yaw + (targetYaw - (yaw + 360.0F)) / 3.0F;
-            } else if (targetYaw < 90.0F && yaw > 270.0F)
+                this.yaw = this.yaw + (this.targetYaw - (this.yaw + 360.0F)) / 3.0F;
+            } else if (this.targetYaw < 90.0F && this.yaw > 270.0F)
             {
-                yaw = yaw + ((targetYaw + 360.0F) - yaw) / 3.0F;
+                this.yaw = this.yaw + (this.targetYaw + 360.0F - this.yaw) / 3.0F;
             } else
             {
-                yaw = yaw + diffY / 10.0F;
+                this.yaw = this.yaw + diffY / 10.0F;
             }
 
-            float diffP = targetPitch - pitch;
-            pitch += diffP / 3.0F;
+            float diffP = this.targetPitch - this.pitch;
+            this.pitch += diffP / 3.0F;
 
-            while (yaw > 360.0F)
+            while (this.yaw > 360.0F)
             {
-                yaw -= 360.0F;
+                this.yaw -= 360.0F;
             }
 
-            while (yaw < 0.0F)
+            while (this.yaw < 0.0F)
             {
-                yaw += 360.0F;
+                this.yaw += 360.0F;
             }
 
-            if (pitch > 90.0F)
+            if (this.pitch > 90.0F)
             {
-                pitch = 90.0F;
-            } else if (pitch < -60.0F)
+                this.pitch = 90.0F;
+            } else if (this.pitch < -60.0F)
             {
-                pitch = -60.0F;
+                this.pitch = -60.0F;
             }
         }
     }
@@ -579,7 +560,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(getPos().getX(), getPos().getY(), getPos().getZ(), getPos().getX() + 1, getPos().getY() + 2, getPos().getZ() + 1);
+            this.renderAABB = new AxisAlignedBB(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPos().getX() + 1, this.getPos().getY() + 2, this.getPos().getZ() + 1);
         }
         return this.renderAABB;
     }
@@ -631,7 +612,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockLaserTurret)
         {
             return state.getValue(BlockLaserTurret.FACING);
@@ -645,16 +626,16 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 
@@ -678,15 +659,10 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
         }
     }
 
-    public UUID getOwnerUUID()
-    {
-        return this.ownerUUID;
-    }
-
     @Override
     public boolean onActivated(EntityPlayer entityPlayer)
     {
-        entityPlayer.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_VENUS, world, pos.getX(), pos.getY(), pos.getZ());
+        entityPlayer.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_VENUS, this.world, this.pos.getX(), this.pos.getY(), this.pos.getZ());
         return true;
     }
 
@@ -701,7 +677,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     @Override
     public void onDestroy(TileEntity callingBlock, boolean isCreative)
     {
-        BlockPos thisBlock = getPos();
+        BlockPos thisBlock = this.getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
@@ -719,7 +695,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
             }
         }
 
-        this.world.destroyBlock(getPos(), !isCreative);
+        this.world.destroyBlock(this.getPos(), !isCreative);
     }
 
     @Override
@@ -786,18 +762,18 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     @Override
     public synchronized MachineSidePack[] getAllMachineSides()
     {
-        if (machineSides == null)
+        if (this.machineSides == null)
         {
             this.initialiseSides();
         }
 
-        return machineSides;
+        return this.machineSides;
     }
 
     @Override
     public void setupMachineSides(int length)
     {
-        machineSides = new MachineSidePack[length];
+        this.machineSides = new MachineSidePack[length];
     }
 
     @Override
@@ -813,35 +789,16 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     }
     // ------------------END OF IMachineSides implementation
 
-    private class EntityEntrySortable
+    @Setter
+    @Getter
+    private static class EntityEntrySortable
     {
-
         private EntityLivingBase entity;
         private double distance;
 
         public EntityEntrySortable(EntityLivingBase entity, double distance)
         {
             this.entity = entity;
-            this.distance = distance;
-        }
-
-        public EntityLivingBase getEntity()
-        {
-            return entity;
-        }
-
-        public void setEntity(EntityLivingBase entity)
-        {
-            this.entity = entity;
-        }
-
-        public double getDistance()
-        {
-            return distance;
-        }
-
-        public void setDistance(double distance)
-        {
             this.distance = distance;
         }
     }

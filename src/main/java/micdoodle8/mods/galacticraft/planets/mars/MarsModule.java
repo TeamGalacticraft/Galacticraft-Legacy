@@ -234,15 +234,15 @@ public class MarsModule implements IPlanetsModule
 
     public void registerTileEntities()
     {
-        register(TileEntitySlimelingEgg.class, "gc_slimeling_egg");
-        register(TileEntityTreasureChestMars.class, "gc_tier_2_treasure_chest");
-        register(TileEntityTerraformer.class, "gc_planet_terraformer");
-        register(TileEntityCryogenicChamber.class, "gc_cryogenic_chamber");
-        register(TileEntityGasLiquefier.class, "gc_gas_liquefier");
-        register(TileEntityMethaneSynthesizer.class, "gc_methane_synthesizer");
-        register(TileEntityElectrolyzer.class, "gc_water_electrolyzer");
-        register(TileEntityDungeonSpawnerMars.class, "gc_mars_dungeon_spawner");
-        register(TileEntityLaunchController.class, "gc_launch_controller");
+        this.register(TileEntitySlimelingEgg.class, "gc_slimeling_egg");
+        this.register(TileEntityTreasureChestMars.class, "gc_tier_2_treasure_chest");
+        this.register(TileEntityTerraformer.class, "gc_planet_terraformer");
+        this.register(TileEntityCryogenicChamber.class, "gc_cryogenic_chamber");
+        this.register(TileEntityGasLiquefier.class, "gc_gas_liquefier");
+        this.register(TileEntityMethaneSynthesizer.class, "gc_methane_synthesizer");
+        this.register(TileEntityElectrolyzer.class, "gc_water_electrolyzer");
+        this.register(TileEntityDungeonSpawnerMars.class, "gc_mars_dungeon_spawner");
+        this.register(TileEntityLaunchController.class, "gc_launch_controller");
     }
 
     public void registerCreatures()
@@ -267,9 +267,6 @@ public class MarsModule implements IPlanetsModule
         if (nextEggID < 65536)
         {
             ResourceLocation resourcelocation = new ResourceLocation(Constants.MOD_ID_PLANETS, name);
-            //            name = Constants.MOD_ID_PLANETS + "." + name;
-            //            net.minecraftforge.fml.common.registry.EntityEntry entry = new net.minecraftforge.fml.common.registry.EntityEntry(clazz, name);
-            //            net.minecraftforge.fml.common.registry.GameData.getEntityRegistry().register(nextEggID, resourcelocation, entry);
             EntityList.ENTITY_EGGS.put(resourcelocation, new EntityList.EntityEggInfo(resourcelocation, back, fore));
         }
     }
@@ -287,14 +284,14 @@ public class MarsModule implements IPlanetsModule
     }
 
     @Override
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z)
+    public Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z)
     {
         if (side == Side.SERVER)
         {
             BlockPos pos = new BlockPos(x, y, z);
             TileEntity tile = world.getTileEntity(pos);
 
-            if (ID == GuiIdsPlanets.MACHINE_MARS)
+            if (id == GuiIdsPlanets.MACHINE_MARS)
             {
                 if (tile instanceof TileEntityTerraformer)
                 {

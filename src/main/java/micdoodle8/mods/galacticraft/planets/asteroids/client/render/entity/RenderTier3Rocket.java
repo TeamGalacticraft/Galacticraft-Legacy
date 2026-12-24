@@ -88,7 +88,7 @@ public class RenderTier3Rocket extends Render<EntityTier3Rocket>
 
         if (rollAmplitude > 0.0F)
         {
-            final float i = entity.getLaunched() ? (5 - MathHelper.floor(entity.timeUntilLaunch / 85)) / 10F : 0.3F;
+            final float i = entity.getLaunched() ? (5 - MathHelper.floor(entity.timeUntilLaunch / 85f)) / 10F : 0.3F;
             GlStateManager.rotate(MathHelper.sin(rollAmplitude) * rollAmplitude * i * partialTicks, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(MathHelper.sin(rollAmplitude) * rollAmplitude * i * partialTicks, 1.0F, 0.0F, 1.0F);
         }
@@ -114,10 +114,10 @@ public class RenderTier3Rocket extends Render<EntityTier3Rocket>
         {
             int color = ColorUtil.to32BitColor(255, (int) (teamColor.floatZ() * 255), (int) (teamColor.floatY() * 255), (int) (teamColor.floatX() * 255));
             GlStateManager.disableTexture2D();
-            ClientUtil.drawBakedModelColored(coneModel, color);
+            ClientUtil.drawBakedModelColored(this.coneModel, color);
         } else
         {
-            ClientUtil.drawBakedModel(coneModel);
+            ClientUtil.drawBakedModel(this.coneModel);
             GlStateManager.disableTexture2D();
         }
 
@@ -125,7 +125,7 @@ public class RenderTier3Rocket extends Render<EntityTier3Rocket>
 
         boolean red = FMLClientHandler.instance().getClient().player.ticksExisted / 10 % 2 < 1;
         int color = ColorUtil.to32BitColor(255, 0, red ? 0 : 255, red ? 255 : 0);
-        ClientUtil.drawBakedModelColored(cubeModel, color);
+        ClientUtil.drawBakedModelColored(this.cubeModel, color);
 
         GlStateManager.enableTexture2D();
         GlStateManager.enableLighting();

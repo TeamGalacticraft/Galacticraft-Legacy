@@ -39,7 +39,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 public class ItemBasic extends Item implements ISortableItem, GCRarity
 {
 
-    public static final String[] names =
+    public static final String[] NAMES =
     {"solar_module_0", "solar_module_1", "raw_silicon", "ingot_copper", "ingot_tin", "ingot_aluminum", "compressed_copper", "compressed_tin", "compressed_aluminum", "compressed_steel",
             "compressed_bronze", "compressed_iron", "wafer_solar", "wafer_basic", "wafer_advanced", "dehydrated_apple", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato",
             "frequency_module", "ambient_thermal_controller"};
@@ -68,7 +68,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity
             return this.getTranslationKey() + ".canned_food";
         }
 
-        return this.getTranslationKey() + "." + ItemBasic.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + ItemBasic.NAMES[itemStack.getItemDamage()];
     }
 
     @Override
@@ -80,7 +80,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity
             {
                 list.add(new ItemStack(this, 1, i));
             }
-            for (int i = 19; i < ItemBasic.names.length; i++)
+            for (int i = 19; i < ItemBasic.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -99,7 +99,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity
     {
         if (par1ItemStack.getItemDamage() > 14 && par1ItemStack.getItemDamage() < 19)
         {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate(this.getTranslationKey() + "." + ItemBasic.names[par1ItemStack.getItemDamage()] + ".name"));
+            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate(this.getTranslationKey() + "." + ItemBasic.NAMES[par1ItemStack.getItemDamage()] + ".name"));
         } else if (par1ItemStack.getItemDamage() == 19)
         {
             tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("gui.frequency_module.desc.0"));
@@ -138,7 +138,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity
         }
 
         // Frequency module
-        if (!player.world.isRemote && entity != null && !(entity instanceof EntityPlayer))
+        if (!player.world.isRemote && !(entity instanceof EntityPlayer))
         {
             if (itemStack.getTagCompound() == null)
             {

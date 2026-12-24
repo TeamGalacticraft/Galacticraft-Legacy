@@ -14,7 +14,6 @@ import java.util.List;
 import com.google.common.collect.ImmutableList;
 
 import lombok.Getter;
-//import lombok.Getter;
 import org.apache.commons.lang3.SystemUtils;
 import org.apache.commons.lang3.text.WordUtils;
 import org.apache.logging.log4j.Level;
@@ -41,7 +40,7 @@ public class GalacticLog
     {
         if (ConfigManagerCore.enableDebug || GCCoreUtil.isDeobfuscated())
         {
-            this.logger.info("[GCDebug] " + msg, params);
+            this.logger.info("[GCDebug] {}", msg, params);
         }
     }
 
@@ -88,17 +87,17 @@ public class GalacticLog
 
     public void noticableWarning(String... strings)
     {
-        noticableWarning(true, ImmutableList.copyOf(strings));
+        this.noticableWarning(true, ImmutableList.copyOf(strings));
     }
     
     public void noticableWarning(Throwable t, String... strings)
     {
-        noticableWarning(true, ImmutableList.copyOf(strings), t.getStackTrace());
+        this.noticableWarning(true, ImmutableList.copyOf(strings), t.getStackTrace());
     }
 
     public void noticableWarningNoTrace(String... strings)
     {
-        noticableWarning(false, ImmutableList.copyOf(strings));
+        this.noticableWarning(false, ImmutableList.copyOf(strings));
     }
 
     private void noticableWarning(boolean trace, List<String> lines)
@@ -118,10 +117,9 @@ public class GalacticLog
         }
         if (trace)
         {
-            final StackTraceElement[] stackTrace = elements;
-            for (int i = 2; i < 8 && i < stackTrace.length; i++)
+            for (int i = 2; i < 8 && i < elements.length; i++)
             {
-                this.warn("*  at {}{}", stackTrace[i].toString(), i == 7 ? "..." : "");
+                this.warn("*  at {}{}", elements[i].toString(), i == 7 ? "..." : "");
             }
         }
         this.error("********************************************************************************");
@@ -129,7 +127,7 @@ public class GalacticLog
 
     private static List<String> wrapString(String string, int lnLength, boolean wrapLongWords, List<String> list)
     {
-        final String lines[] = WordUtils.wrap(string, lnLength, null, wrapLongWords).split(SystemUtils.LINE_SEPARATOR);
+        final String[] lines = WordUtils.wrap(string, lnLength, null, wrapLongWords).split(SystemUtils.LINE_SEPARATOR);
         Collections.addAll(list, lines);
         return list;
     }

@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -90,7 +90,7 @@ public class EntityParachest extends Entity implements IPacketReceiver
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt)
     {
-        if (world.isRemote)
+        if (this.world.isRemote)
             return;
         nbt.setInteger("CargoLength", this.cargo.size());
         ItemStackHelper.saveAllItems(nbt, this.cargo);
@@ -113,7 +113,7 @@ public class EntityParachest extends Entity implements IPacketReceiver
                     final int y = MathHelper.floor(this.posY);
                     final int z = MathHelper.floor(this.posZ);
 
-                    if (tryPlaceAtPos(new BlockPos(x, y + i, z)))
+                    if (this.tryPlaceAtPos(new BlockPos(x, y + i, z)))
                     {
                         return;
                     }
@@ -131,7 +131,7 @@ public class EntityParachest extends Entity implements IPacketReceiver
                                 final int y = MathHelper.floor(this.posY) + yOff;
                                 final int z = MathHelper.floor(this.posZ) + zOff;
 
-                                if (tryPlaceAtPos(new BlockPos(x, y, z)))
+                                if (this.tryPlaceAtPos(new BlockPos(x, y, z)))
                                 {
                                     return;
                                 }
@@ -216,7 +216,7 @@ public class EntityParachest extends Entity implements IPacketReceiver
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
         if (!this.world.isRemote)
         {

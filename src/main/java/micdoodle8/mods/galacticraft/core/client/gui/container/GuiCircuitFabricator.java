@@ -28,9 +28,9 @@ public class GuiCircuitFabricator extends GuiContainerGC
 {
 
     private static final ResourceLocation circuitFabricatorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/circuit_fabricator.png");
-    private TileEntityCircuitFabricator tileEntity;
-    private GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 56, 9, null, 0, 0, this);
-    private GuiElementInfoRegion processInfoRegion = new GuiElementInfoRegion(0, 0, 53, 12, null, 0, 0, this);
+    private final TileEntityCircuitFabricator tileEntity;
+    private final GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 56, 9, null, 0, 0, this);
+    private final GuiElementInfoRegion processInfoRegion = new GuiElementInfoRegion(0, 0, 53, 12, null, 0, 0, this);
 
     public GuiCircuitFabricator(InventoryPlayer par1InventoryPlayer, TileEntityCircuitFabricator tileEntity)
     {
@@ -43,17 +43,17 @@ public class GuiCircuitFabricator extends GuiContainerGC
     public void initGui()
     {
         super.initGui();
-        this.electricInfoRegion.tooltipStrings = new ArrayList<String>();
+        this.electricInfoRegion.tooltipStrings = new ArrayList<>();
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 17;
         this.electricInfoRegion.yPosition = (this.height - this.ySize) / 2 + 88;
         this.electricInfoRegion.parentWidth = this.width;
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
-        List<String> batterySlotDesc = new ArrayList<String>();
+        List<String> batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 5, (this.height - this.ySize) / 2 + 68, 18, 18, batterySlotDesc, this.width, this.height, this));
-        this.processInfoRegion.tooltipStrings = new ArrayList<String>();
+        this.processInfoRegion.tooltipStrings = new ArrayList<>();
         this.processInfoRegion.xPosition = (this.width - this.xSize) / 2 + 87;
         this.processInfoRegion.yPosition = (this.height - this.ySize) / 2 + 19;
         this.processInfoRegion.parentWidth = this.width;
@@ -80,10 +80,6 @@ public class GuiCircuitFabricator extends GuiContainerGC
         displayText = this.tileEntity.getGUIstatus(displayText, null, true);
         this.fontRenderer.drawString(displayText, 115 - this.fontRenderer.getStringWidth(displayText) / 2, 90, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 93, 4210752);
-//		str = "" + this.tileEntity.storage.getMaxExtract();
-//		this.fontRenderer.drawString(str, 5, 42, 4210752);
-//		//		str = ElectricityDisplay.getDisplay(this.tileEntity.getVoltage(), ElectricUnit.VOLTAGE);
-//		this.fontRenderer.drawString(str, 5, 52, 4210752);
     }
 
     @Override
@@ -100,27 +96,26 @@ public class GuiCircuitFabricator extends GuiContainerGC
         this.drawTexturedModalRect(containerWidth + 17, containerHeight + 88, 176, 65, 56, 9);
         int scale;
 
-        List<String> electricityDesc = new ArrayList<String>();
+        List<String> electricityDesc = new ArrayList<>();
         electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.tileEntity.getEnergyStoredGC(), this.tileEntity.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
         if (this.tileEntity.processTicks > 0)
         {
-            scale = (this.tileEntity.processTicks * 100) / this.tileEntity.getProcessTimeRequired();
+            scale = this.tileEntity.processTicks * 100 / this.tileEntity.getProcessTimeRequired();
         } else
         {
             scale = 0;
         }
 
-        List<String> processDesc = new ArrayList<String>();
-        processDesc.clear();
+        List<String> processDesc = new ArrayList<>();
         processDesc.add(GCCoreUtil.translate("gui.electric_compressor.desc.0") + ": " + scale + "%");
         this.processInfoRegion.tooltipStrings = processDesc;
 
         if (this.tileEntity.processTicks > 0)
         {
-            scale = (this.tileEntity.processTicks * 51) / this.tileEntity.getProcessTimeRequired();
+            scale = this.tileEntity.processTicks * 51 / this.tileEntity.getProcessTimeRequired();
             this.drawTexturedModalRect(containerWidth + 88, containerHeight + 20, 176, 17 + this.tileEntity.processTicks % 9 / 3 * 10, scale, 10);
         }
 

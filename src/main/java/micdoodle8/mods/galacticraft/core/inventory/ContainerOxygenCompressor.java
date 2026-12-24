@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCompressor;
 public class ContainerOxygenCompressor extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerOxygenCompressor(InventoryPlayer par1InventoryPlayer, TileEntityOxygenCompressor compressor, EntityPlayer player)
     {

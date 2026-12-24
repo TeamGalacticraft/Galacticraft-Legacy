@@ -7,10 +7,8 @@
 
 package micdoodle8.mods.miccore;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
+
 import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
@@ -32,17 +30,15 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-@IFMLLoadingPlugin.TransformerExclusions(value =
-{"micdoodle8.mods.miccore"})
+@IFMLLoadingPlugin.TransformerExclusions(value = {"micdoodle8.mods.miccore"})
 public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassTransformer
 {
-
-    HashMap<String, ObfuscationEntry> nodemap = new HashMap<>();
+    Map<String, ObfuscationEntry> nodemap = new HashMap<>();
     private boolean deobfuscated = true;
     private boolean optifinePresent;
     private boolean isServer;
     private boolean playerApiActive;
-    private String mcVersion;
+    private final String mcVersion;
 
     private String nameForgeHooksClient;
     private String namePlayerList;
@@ -169,8 +165,8 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
     private static final String CLASS_IFORGEARMOR = "net/minecraftforge/common/ISpecialArmor$ArmorProperties";
     private static final String CLASS_MODEL_BIPED_GC = "micdoodle8/mods/galacticraft/core/client/model/ModelBipedGC";
 
-    private static int operationCount = 0;
-    private static int injectionCount = 0;
+    private static int operationCount;
+    private static int injectionCount;
 
     public MicdoodleTransformer()
     {
@@ -178,9 +174,9 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
 
         try
         {
-            deobfuscated = Launch.classLoader.getClassBytes("net.minecraft.world.World") != null;
-            optifinePresent = Launch.classLoader.getClassBytes("optifine.OptiFineClassTransformer") != null;
-            playerApiActive = Launch.classLoader.getClassBytes("api.player.forge.PlayerAPITransformer") != null && !deobfuscated;
+            this.deobfuscated = Launch.classLoader.getClassBytes("net.minecraft.world.World") != null;
+            this.optifinePresent = Launch.classLoader.getClassBytes("optifine.OptiFineClassTransformer") != null;
+            this.playerApiActive = Launch.classLoader.getClassBytes("api.player.forge.PlayerAPITransformer") != null && !this.deobfuscated;
         } catch (final Exception e)
         {
         }
@@ -308,7 +304,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
 
         try
         {
-            isServer = Launch.classLoader.getClassBytes(this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_RENDER_GLOBAL)) == null;
+            this.isServer = Launch.classLoader.getClassBytes(this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_RENDER_GLOBAL)) == null;
         } catch (Exception e)
         {
             e.printStackTrace();
@@ -1065,7 +1061,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
                 if (test.getOpcode() == Opcodes.IOR)
                 {
                     InsnList toAdd = new InsnList();
-                    toAdd.add(new VarInsnNode(Opcodes.ALOAD, optifinePresent ? 19 : 16));
+                    toAdd.add(new VarInsnNode(Opcodes.ALOAD, this.optifinePresent ? 19 : 16));
                     toAdd.add(
                         new MethodInsnNode(Opcodes.INVOKESTATIC, MicdoodleTransformer.CLASS_TRANSFORMER_HOOKS, "isGrating", "(ZL" + this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_BLOCK) + ";)Z", false));
                     method.instructions.insertBefore(test, toAdd);
@@ -1116,10 +1112,8 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
     {
         ClassNode node = this.startInjection(bytes);
         MicdoodleTransformer.operationCount = 2;
-        final Iterator<MethodNode> methods = node.methods.iterator();
-        while (methods.hasNext())
+        for (MethodNode method : node.methods)
         {
-            MethodNode method = methods.next();
             if (method.name.equals("applyArmor"))
             {
                 int count = 0;
@@ -1134,8 +1128,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
                         {
                             InsnList toAdd = new InsnList();
                             toAdd.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                            toAdd.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MicdoodleTransformer.CLASS_TRANSFORMER_HOOKS, "armorDamageHook",
-                                "(L" + this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_ENTITY_LIVING) + ";)D", false));
+                            toAdd.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MicdoodleTransformer.CLASS_TRANSFORMER_HOOKS, "armorDamageHook", "(L" + this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_ENTITY_LIVING) + ";)D", false));
                             toAdd.add(new InsnNode(Opcodes.DMUL));
                             method.instructions.insert(target, toAdd);
                             MicdoodleTransformer.injectionCount++;
@@ -1155,8 +1148,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
                         {
                             InsnList toAdd = new InsnList();
                             toAdd.add(new VarInsnNode(Opcodes.ALOAD, 0));
-                            toAdd.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MicdoodleTransformer.CLASS_TRANSFORMER_HOOKS, "armorDamageHook",
-                                "(L" + this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_ENTITY_LIVING) + ";)D", false));
+                            toAdd.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MicdoodleTransformer.CLASS_TRANSFORMER_HOOKS, "armorDamageHook", "(L" + this.getNameDynamic(MicdoodleTransformer.KEY_CLASS_ENTITY_LIVING) + ";)D", false));
                             toAdd.add(new InsnNode(Opcodes.DMUL));
                             method.instructions.insertBefore(target, toAdd);
                             MicdoodleTransformer.injectionCount++;
@@ -1234,7 +1226,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
         {
             MethodNode methodnode = methods.next();
 
-            methodLabel: if (methodnode.visibleAnnotations != null && methodnode.visibleAnnotations.size() > 0)
+            methodLabel: if (methodnode.visibleAnnotations != null && !methodnode.visibleAnnotations.isEmpty())
             {
                 for (AnnotationNode annotation : methodnode.visibleAnnotations)
                 {
@@ -1299,7 +1291,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
                                         node.interfaces.add(inter);
                                         MicdoodleTransformer.injectionCount++;
 
-                                        if (!deobfName.isEmpty() && !deobfuscated)
+                                        if (!deobfName.isEmpty() && !this.deobfuscated)
                                         {
                                             String nameBefore = methodnode.name;
                                             methodnode.name = deobfName;
@@ -1367,7 +1359,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
             {
                 final AbstractInsnNode glEnable = renderOverlaysMethod.instructions.get(count);
 
-                if (glEnable instanceof MethodInsnNode && ((MethodInsnNode) glEnable).name.equals(getNameDynamic(MicdoodleTransformer.KEY_METHOD_ENABLE_ALPHA)))
+                if (glEnable instanceof MethodInsnNode && ((MethodInsnNode) glEnable).name.equals(this.getNameDynamic(MicdoodleTransformer.KEY_METHOD_ENABLE_ALPHA)))
                 {
                     InsnList toAdd = new InsnList();
 
@@ -1470,7 +1462,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
 
     public byte[] transformEntityClass(byte[] bytes)
     {
-        if (isServer)
+        if (this.isServer)
             return bytes;
 
         ClassNode node = this.startInjection(bytes);
@@ -1828,7 +1820,7 @@ public class MicdoodleTransformer implements net.minecraft.launchwrapper.IClassT
 
     private boolean isPlayerApiActive()
     {
-        return playerApiActive;
+        return this.playerApiActive;
     }
 
     private boolean mcVersionMatches(String testVersion)

@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
+import java.util.Collections;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ItemStackHelper;
@@ -142,10 +144,7 @@ public abstract class InventoryEntity extends NetworkedEntity implements IInvent
     @Override
     public void clear()
     {
-        for (int i = 0; i < this.stacks.size(); ++i)
-        {
-            this.stacks.set(i, ItemStack.EMPTY);
-        }
+        Collections.fill(this.stacks, ItemStack.EMPTY);
     }
 
     @Override
@@ -157,6 +156,6 @@ public abstract class InventoryEntity extends NetworkedEntity implements IInvent
     @Override
     public ITextComponent getDisplayName()
     {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

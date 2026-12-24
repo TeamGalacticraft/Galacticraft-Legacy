@@ -11,7 +11,6 @@ import java.util.EnumSet;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,13 +22,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import micdoodle8.mods.miccore.Annotations.NetworkedField;
 
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectricalSource;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.util.ItemUtil;
 
-public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource implements IInventoryDefaults, ISidedInventory, IConnector
+public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource implements IInventoryDefaults
 {
     private final int dustCoalCookTime  = 220;
     private final int itemCoalCookTime  = 320;
@@ -52,11 +50,10 @@ public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource i
     public static final int    MAX_GENERATE_GJ_PER_TICK = 150;
     public static final int    MIN_GENERATE_GJ_PER_TICK = 30;
     private static final float BASE_ACCELERATION        = 0.3f;
-    public float               prevGenerateWatts        = 0;
     @NetworkedField(targetSide = Side.CLIENT)
-    public float               heatGJperTick            = 0;
+    public float               heatGJperTick;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int                 itemCookTime             = 0;
+    public int                 itemCookTime;
 
     public TileEntityCoalGenerator()
     {
@@ -70,7 +67,7 @@ public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource i
     {
         if (!this.world.isRemote && this.heatGJperTick - TileEntityCoalGenerator.MIN_GENERATE_GJ_PER_TICK > 0)
         {
-            this.receiveEnergyGC(null, (this.heatGJperTick - TileEntityCoalGenerator.MIN_GENERATE_GJ_PER_TICK), false);
+            this.receiveEnergyGC(null, this.heatGJperTick - TileEntityCoalGenerator.MIN_GENERATE_GJ_PER_TICK, false);
         }
         super.update();
         if (!this.world.isRemote)
@@ -89,25 +86,25 @@ public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource i
                     {
                         if (ItemUtil.isBlock(stack))
                         {
-                            this.handleFuel(blockCharcoalCookTime);
+                            this.handleFuel(this.blockCharcoalCookTime);
                         } else if (ItemUtil.isDust(stack))
                         {
-                            this.handleFuel(dustCharcoalCookTime);
+                            this.handleFuel(this.dustCharcoalCookTime);
                         } else
                         {
-                            this.handleFuel(itemCharcoalCookTime);
+                            this.handleFuel(this.itemCharcoalCookTime);
                         }
                     } else if (ItemUtil.hasOreDictSuffix(stack, "coal"))
                     {
                         if (ItemUtil.isBlock(stack))
                         {
-                            this.handleFuel(blockCoalCookTime);
+                            this.handleFuel(this.blockCoalCookTime);
                         } else if (ItemUtil.isDust(stack))
                         {
-                            this.handleFuel(dustCoalCookTime);
+                            this.handleFuel(this.dustCoalCookTime);
                         } else
                         {
-                            this.handleFuel(itemCoalCookTime);
+                            this.handleFuel(this.itemCoalCookTime);
                         }
                     } else
                     {
@@ -200,13 +197,13 @@ public class TileEntityCoalGenerator extends TileBaseUniversalElectricalSource i
 
     public EnumFacing byIndex()
     {
-        return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+        return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
     }
 
     @Override
     public EnumFacing getElectricOutputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override

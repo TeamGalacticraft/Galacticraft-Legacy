@@ -12,7 +12,6 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockAdvancedTile;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityTelepadFake;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDirectional;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockFaceShape;
@@ -36,7 +35,7 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
-public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityProvider
+public class BlockTelepadFake extends BlockAdvancedTile
 {
 
     public static final PropertyBool TOP = PropertyBool.create("top");

@@ -7,12 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.tick;
 
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -101,9 +97,6 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.BlockMetaList;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import org.lwjgl.input.Mouse;
@@ -111,17 +104,15 @@ import org.lwjgl.opengl.GL11;
 
 public class TickHandlerClient
 {
-
     public static int airRemaining;
     public static int airRemaining2;
-    private static boolean lastInvKeyPressed;
     private static long tickCount;
-    public static boolean spaceRaceGuiScheduled = false;
-    private static List<GalacticraftPacketHandler> packetHandlers = Lists.newCopyOnWriteArrayList();
-    private static Set<FluidNetwork> fluidNetworks = Sets.newHashSet();
+    public static boolean spaceRaceGuiScheduled;
+    private static final List<GalacticraftPacketHandler> packetHandlers = new CopyOnWriteArrayList<>();
+    private static final Set<FluidNetwork> fluidNetworks = new HashSet<>();
     public static GuiTeleporting teleportingGui;
     public static volatile boolean menuReset = true;
-    public static volatile boolean updateJEIhiding = false;
+    public static volatile boolean updateJEIhiding;
 
     public static void resetClient()
     {
@@ -170,7 +161,7 @@ public class TickHandlerClient
         }
     }
 
-    public static HashSet<TileEntityScreen> screenConnectionsUpdateList = new HashSet<>();
+    public static final HashSet<TileEntityScreen> screenConnectionsUpdateList = new HashSet<>();
 
     static
     {
@@ -185,10 +176,6 @@ public class TickHandlerClient
         {
             //BlockTuple bt = ConfigManagerCore.stringToBlock(s, "External Detectable IDs", logging);
             BlockTuple bt = BlockUtil.getBlockTupleFromString(s);
-            if (bt == null)
-            {
-                continue;
-            }
 
             int meta = bt.meta;
             if (meta == -1)
@@ -212,7 +199,7 @@ public class TickHandlerClient
 
             if (!flag)
             {
-                List<Integer> metaList = Lists.newArrayList();
+                List<Integer> metaList = new ArrayList<>();
                 metaList.add(meta);
                 ClientProxyCore.detectableBlocks.add(new BlockMetaList(bt.block, metaList));
             }
@@ -299,16 +286,14 @@ public class TickHandlerClient
                 }
             }
 
-            if (player.world.provider instanceof IGalacticraftWorldProvider && OxygenUtil.shouldDisplayTankGui(minecraft.currentScreen) && OxygenUtil.noAtmosphericCombustion(player.world.provider)
-                && (!playerBaseClient.isCreative() && !playerBaseClient.isSpectator()) && !minecraft.gameSettings.showDebugInfo)
+            if (player.world.provider instanceof IGalacticraftWorldProvider && OxygenUtil.shouldDisplayTankGui(minecraft.currentScreen) && OxygenUtil.noAtmosphericCombustion(player.world.provider) && !playerBaseClient.isCreative() && !playerBaseClient.isSpectator() && !minecraft.gameSettings.showDebugInfo)
             {
                 int thermalLevel = stats.getThermalLevel() + 22;
                 OverlayOxygenTanks.renderOxygenTankIndicator(minecraft, thermalLevel, TickHandlerClient.airRemaining, TickHandlerClient.airRemaining2, !ConfigManagerCore.oxygenIndicatorLeft, !ConfigManagerCore.oxygenIndicatorBottom,
                     Math.abs(thermalLevel - 22) >= 10 && !stats.isThermalLevelNormalising());
             }
 
-            if (playerBaseClient != null && player.world.provider instanceof IGalacticraftWorldProvider && !stats.isOxygenSetupValid() && OxygenUtil.noAtmosphericCombustion(player.world.provider)
-                && minecraft.currentScreen == null && !minecraft.gameSettings.hideGUI && (!playerBaseClient.isCreative() && !playerBaseClient.isSpectator()))
+            if (player.world.provider instanceof IGalacticraftWorldProvider && !stats.isOxygenSetupValid() && OxygenUtil.noAtmosphericCombustion(player.world.provider) && minecraft.currentScreen == null && !minecraft.gameSettings.hideGUI && !playerBaseClient.isCreative() && !playerBaseClient.isSpectator())
             {
                 OverlayOxygenWarning.renderOxygenWarningOverlay(minecraft, TickHandlerClient.tickCount);
             }
@@ -327,8 +312,7 @@ public class TickHandlerClient
             {
                 // Remove "Press shift to dismount" message when shift-exiting
                 // is disabled (not ideal, but the only option)
-                String str = I18n.format("mount.onboard", new Object[]
-                {GameSettings.getKeyDisplayString(minecraft.gameSettings.keyBindSneak.getKeyCode())});
+                String str = I18n.format("mount.onboard", GameSettings.getKeyDisplayString(minecraft.gameSettings.keyBindSneak.getKeyCode()));
                 if (minecraft.ingameGUI.overlayMessage.equals(str))
                 {
                     minecraft.ingameGUI.overlayMessage = "";
@@ -361,7 +345,7 @@ public class TickHandlerClient
 
         if (event.phase == Phase.START && player != null)
         {
-            if (ClientProxyCore.playerHead == null && player.getGameProfile() != null)
+            if (ClientProxyCore.playerHead == null)
             {
                 Map<Type, MinecraftProfileTexture> map = minecraft.getSkinManager().loadSkinFromCache(player.getGameProfile());
 
@@ -383,7 +367,7 @@ public class TickHandlerClient
                 {
                     FluidNetwork network = it.next();
 
-                    if (network.getTransmitters().size() == 0)
+                    if (network.getTransmitters().isEmpty())
                     {
                         it.remove();
                     } else
@@ -463,7 +447,7 @@ public class TickHandlerClient
                                         }
                                     }
 
-                                    if (isDetectable || (block instanceof IDetectableResource && ((IDetectableResource) block).isValueable(state)))
+                                    if (isDetectable || block instanceof IDetectableResource && ((IDetectableResource) block).isValueable(state))
                                     {
                                         ClientProxyCore.valueableBlocks.add(new BlockVec3(x, y, z));
                                     }
@@ -631,9 +615,9 @@ public class TickHandlerClient
                 ClientProxyCore.lastSpacebarDown = true;
             }
 
-            if (!(TickHandlerClient.screenConnectionsUpdateList.isEmpty()))
+            if (!TickHandlerClient.screenConnectionsUpdateList.isEmpty())
             {
-                HashSet<TileEntityScreen> updateListCopy = (HashSet<TileEntityScreen>) screenConnectionsUpdateList.clone();
+                Set<TileEntityScreen> updateListCopy = (HashSet<TileEntityScreen>) screenConnectionsUpdateList.clone();
                 screenConnectionsUpdateList.clear();
                 for (TileEntityScreen te : updateListCopy)
                 {
@@ -682,11 +666,6 @@ public class TickHandlerClient
             GalacticraftCore.proxy.spawnParticle("oxygen", curr.midPoint().add(rnd), mot, new Object[]
             {new Vector3(0.7D, 0.7D, 1.0D)});
         }
-    }
-
-    private boolean alreadyContainsBlock(int x1, int y1, int z1)
-    {
-        return ClientProxyCore.valueableBlocks.contains(new BlockVec3(x1, y1, z1));
     }
 
     public static void zoom(float value)

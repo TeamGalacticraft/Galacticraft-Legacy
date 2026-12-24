@@ -25,7 +25,7 @@ public class BlockCheese extends BlockCake implements IShiftDescription, ISortab
     {
         super();
         this.setTickRandomly(true);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(BITES, Integer.valueOf(0)));
+        this.setDefaultState(this.blockState.getBaseState().withProperty(BITES, 0));
         this.setSoundType(SoundType.CLOTH);
         this.setTranslationKey(assetName);
     }

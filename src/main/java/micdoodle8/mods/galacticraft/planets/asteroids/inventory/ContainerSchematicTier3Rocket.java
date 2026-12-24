@@ -129,7 +129,6 @@ public class ContainerSchematicTier3Rocket extends Container
             final ItemStack var4 = var3.getStack();
             var2 = var4.copy();
 
-            boolean done = false;
             if (par1 <= 21)
             {
                 if (!this.mergeItemStack(var4, 22, 58, false))
@@ -152,7 +151,7 @@ public class ContainerSchematicTier3Rocket extends Container
                 }
                 if (valid)
                 {
-                    if (!this.mergeOneItemTestValid(var4, 1, 19, false))
+                    if (!this.mergeOneItemTestValid(var4, 1, 19))
                     {
                         return ItemStack.EMPTY;
                     }
@@ -169,17 +168,17 @@ public class ContainerSchematicTier3Rocket extends Container
                     }
                     if (foundChest)
                     {
-                        if (!this.mergeOneItemTestValid(var4, 19, 22, false))
+                        if (!this.mergeOneItemTestValid(var4, 19, 22))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (par1 >= 22 && par1 < 49)
+                    } else if (par1 < 49)
                     {
                         if (!this.mergeItemStack(var4, 49, 58, false))
                         {
                             return ItemStack.EMPTY;
                         }
-                    } else if (par1 >= 49 && par1 < 58)
+                    } else if (par1 < 58)
                     {
                         if (!this.mergeItemStack(var4, 22, 49, false))
                         {
@@ -211,7 +210,7 @@ public class ContainerSchematicTier3Rocket extends Container
         return var2;
     }
 
-    protected boolean mergeOneItemTestValid(ItemStack par1ItemStack, int par2, int par3, boolean par4)
+    protected boolean mergeOneItemTestValid(ItemStack par1ItemStack, int par2, int par3)
     {
         boolean flag1 = false;
         if (!par1ItemStack.isEmpty())

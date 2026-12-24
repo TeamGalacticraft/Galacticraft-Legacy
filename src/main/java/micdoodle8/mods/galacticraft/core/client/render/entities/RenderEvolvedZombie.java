@@ -11,14 +11,12 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlaySensorGlasses;
 import micdoodle8.mods.galacticraft.core.client.model.ModelEvolvedZombie;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
-import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelZombie;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderBiped;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.layers.LayerBipedArmor;
 import net.minecraft.client.renderer.entity.layers.LayerHeldItem;
-import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -26,21 +24,15 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public class RenderEvolvedZombie extends RenderBiped<EntityEvolvedZombie>
 {
-
     private static final ResourceLocation zombieTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/zombie.png");
-    private static final ResourceLocation powerTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/power.png");
-
-    private final ModelBase model = new ModelEvolvedZombie(0.2F, false, true);
     private boolean texSwitch;
 
     public RenderEvolvedZombie(RenderManager manager)
     {
         super(manager, new ModelEvolvedZombie(true), 0.5F);
-        LayerRenderer layerrenderer = (LayerRenderer) this.layerRenderers.get(0);
         this.addLayer(new LayerHeldItem(this));
         LayerBipedArmor layerbipedarmor = new LayerBipedArmor(this)
         {
-
             @Override
             protected void initArmor()
             {
@@ -54,14 +46,14 @@ public class RenderEvolvedZombie extends RenderBiped<EntityEvolvedZombie>
     @Override
     protected ResourceLocation getEntityTexture(EntityEvolvedZombie par1Entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedZombie.zombieTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedZombie.zombieTexture;
     }
 
     @Override
     protected void preRenderCallback(EntityEvolvedZombie zombie, float par2)
     {
         GlStateManager.scale(1.2F, 1.2F, 1.2F);
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }
@@ -73,9 +65,9 @@ public class RenderEvolvedZombie extends RenderBiped<EntityEvolvedZombie>
         super.doRender(entity, par2, par4, par6, par8, par9);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, par2, par4, par6, par8, par9);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }

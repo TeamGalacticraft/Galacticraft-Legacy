@@ -23,6 +23,7 @@ import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 
 import com.google.gson.JsonObject;
 
+@SuppressWarnings("unused")
 public class IngredientAdvancedMetal implements IIngredientFactory
 {
 
@@ -31,33 +32,23 @@ public class IngredientAdvancedMetal implements IIngredientFactory
     public Ingredient parse(JsonContext context, JsonObject json)
     {
         String metal = JsonUtils.getString(json, "metal");
-        if (metal.equals("meteoric_iron_ingot"))
+
+        switch (metal)
         {
-            return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 0));
-        }
-        if (metal.equals("meteoric_iron_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 1));
-        }
-        if (metal.equals("desh_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 2));
-        }
-        if (metal.equals("desh_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 5));
-        }
-        if (metal.equals("titanium_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 0));
-        }
-        if (metal.equals("titanium_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 6));
-        }
-        if (metal.equals("lead_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(VenusItems.basicItem, 1, 1));
+            case "meteoric_iron_ingot":
+                return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 0));
+            case "meteoric_iron_plate":
+                return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 1));
+            case "desh_ingot":
+                return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 2));
+            case "desh_plate":
+                return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 5));
+            case "titanium_ingot":
+                return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 0));
+            case "titanium_plate":
+                return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 6));
+            case "lead_ingot":
+                return Ingredient.fromStacks(new ItemStack(VenusItems.basicItem, 1, 1));
         }
         return Ingredient.fromItem(GCItems.infiniteBatery);
     }

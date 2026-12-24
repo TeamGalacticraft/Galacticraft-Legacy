@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedList;
+import java.util.List;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
@@ -67,7 +68,6 @@ import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialType;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.Moon;
@@ -212,10 +212,9 @@ import api.player.server.ServerPlayerAPI;
 //@noformat
 @Mod(
 	modid = Constants.MOD_ID_CORE,
-	name = GalacticraftCore.NAME,
-	version = Constants.VERSION,
-	dependencies = Constants.DEPENDENCIES_FORGE + Constants.DEPENDENCIES_MICCORE,
-	useMetadata = false,
+	name = GalacticraftCore.NAME, 
+	version = Constants.VERSION, 
+	dependencies = Constants.DEPENDENCIES_FORGE + Constants.DEPENDENCIES_MICCORE, 
 	acceptedMinecraftVersions = "[1.12, 1.13)",
 	guiFactory = "micdoodle8.mods.galacticraft.core.client.gui.screen.ConfigGuiFactoryCore"
 )
@@ -223,8 +222,6 @@ public class GalacticraftCore
 {
 	public static final String NAME = "Galacticraft Core";
 	//@format
-
-    private File                             GCCoreSource;
 
     @SidedProxy(clientSide = "micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore", serverSide = "micdoodle8.mods.galacticraft.core.proxy.CommonProxyCore")
     public static CommonProxyCore            proxy;
@@ -259,14 +256,14 @@ public class GalacticraftCore
     public static Moon                       moonMoon;
     public static Satellite                  satelliteSpaceStation;
 
-    public static LinkedList<ItemStack>      itemList        = new LinkedList<>();
-    public static LinkedList<Item>           itemListTrue    = new LinkedList<>();
-    public static LinkedList<Block>          blocksList      = new LinkedList<>();
-    public static LinkedList<BiomeGenBaseGC> biomesList      = new LinkedList<>();
+    public static List<ItemStack> itemList        = new LinkedList<>();
+    public static List<Item>           itemListTrue    = new LinkedList<>();
+    public static List<Block>          blocksList      = new LinkedList<>();
+    public static List<BiomeGenBaseGC> biomesList      = new LinkedList<>();
 
     public static ImageWriter                jpgWriter;
     public static ImageWriteParam            writeParam;
-    public static boolean                    enableJPEG      = false;
+    public static boolean                    enableJPEG;
 
     public static GalacticLog                logger;
 
@@ -283,7 +280,6 @@ public class GalacticraftCore
     @EventHandler
     public void preInit(FMLPreInitializationEvent event)
     {
-        GCCoreSource = event.getSourceFile();
         this.initModInfo(event.getModMetadata());
         GCCapabilities.register();
 
@@ -324,8 +320,8 @@ public class GalacticraftCore
 
         GCFluids.registerFluids();
 
-        // Force initialisation of GC biome types in preinit (after config load)
-        // - this helps BiomeTweaker by initialising mod biomes in a fixed order
+        // Force initialization of GC biome types in preinit (after config load)
+        // - this helps BiomeTweaker by initializing mod biomes in a fixed order
         // during mod loading
         GalacticraftCore.satelliteSpaceStation.setBiomeInfo(GCBiomes.space);
         GalacticraftCore.moonMoon.setBiomeInfo(GCBiomes.moonFlat);
@@ -430,7 +426,7 @@ public class GalacticraftCore
             GameRegistry.registerWorldGenerator(new OverworldGenerator(GCBlocks.basicBlock, 8, 3, 0, 25, 7), 4);
         }
 
-        FMLInterModComms.sendMessage("OpenBlocks", "donateUrl", "http://www.patreon.com/micdoodle8");
+        FMLInterModComms.sendMessage("OpenBlocks", "donateUrl", "https://www.patreon.com/micdoodle8");
         registerCoreGameScreens();
 
         GCFluids.registerLegacyFluids();
@@ -462,37 +458,37 @@ public class GalacticraftCore
     @EventHandler
     public void postInit(FMLPostInitializationEvent event)
     {
-        GalacticraftCore.planetMercury = makeDummyPlanet("mercury", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetMercury = this.makeDummyPlanet("mercury", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetMercury != null)
         {
             GalacticraftCore.planetMercury.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.45F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.5F, 0.5F)).setRelativeOrbitTime(0.24096385542168674698795180722892F);
         }
-        GalacticraftCore.planetVenus = makeDummyPlanet("venus", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetVenus = this.makeDummyPlanet("venus", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetVenus != null)
         {
             GalacticraftCore.planetVenus.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(2.0F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.75F, 0.75F)).setRelativeOrbitTime(0.61527929901423877327491785323111F);
         }
-        GalacticraftCore.planetMars = makeDummyPlanet("mars", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetMars = this.makeDummyPlanet("mars", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetMars != null)
         {
             GalacticraftCore.planetMars.setRingColorRGB(0.67F, 0.1F, 0.1F).setPhaseShift(0.1667F).setRelativeSize(0.5319F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.25F, 1.25F)).setRelativeOrbitTime(1.8811610076670317634173055859803F);
         }
-        GalacticraftCore.planetJupiter = makeDummyPlanet("jupiter", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetJupiter = this.makeDummyPlanet("jupiter", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetJupiter != null)
         {
             GalacticraftCore.planetJupiter.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift((float) Math.PI).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.5F, 1.5F)).setRelativeOrbitTime(11.861993428258488499452354874042F);
         }
-        GalacticraftCore.planetSaturn = makeDummyPlanet("saturn", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetSaturn = this.makeDummyPlanet("saturn", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetSaturn != null)
         {
             GalacticraftCore.planetSaturn.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(5.45F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.75F, 1.75F)).setRelativeOrbitTime(29.463307776560788608981380065717F);
         }
-        GalacticraftCore.planetUranus = makeDummyPlanet("uranus", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetUranus = this.makeDummyPlanet("uranus", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetUranus != null)
         {
             GalacticraftCore.planetUranus.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.38F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(2.0F, 2.0F)).setRelativeOrbitTime(84.063526834611171960569550930997F);
         }
-        GalacticraftCore.planetNeptune = makeDummyPlanet("neptune", GalacticraftCore.solarSystemSol);
+        GalacticraftCore.planetNeptune = this.makeDummyPlanet("neptune", GalacticraftCore.solarSystemSol);
         if (GalacticraftCore.planetNeptune != null)
         {
             GalacticraftCore.planetNeptune.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.0F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(2.25F, 2.25F)).setRelativeOrbitTime(164.84118291347207009857612267251F);
@@ -502,9 +498,9 @@ public class GalacticraftCore
 
         GalacticraftCore.proxy.postInit(event);
 
-        ArrayList<CelestialBody> cBodyList = new ArrayList<>();
-        cBodyList.addAll(GalaxyRegistry.getPlanets());
-        cBodyList.addAll(GalaxyRegistry.getMoons());
+        List<CelestialBody> cBodyList = new ArrayList<>();
+        cBodyList.addAll(GalaxyRegistry.getRegisteredPlanets().values());
+        cBodyList.addAll(GalaxyRegistry.getRegisteredMoons().values());
 
         for (CelestialBody body : cBodyList)
         {
@@ -557,7 +553,7 @@ public class GalacticraftCore
             enableJPEG = true;
         } catch (UnsatisfiedLinkError e)
         {
-            GalacticraftCore.logger.error("Error initialising JPEG compressor - this is likely caused by OpenJDK - see https://wiki.micdoodle8.com/wiki/Compatibility#For_clients_running_OpenJDK");
+            GalacticraftCore.logger.error("Error initializing JPEG compressor - this is likely caused by OpenJDK - see https://wiki.micdoodle8.com/wiki/Compatibility#For_clients_running_OpenJDK");
             e.printStackTrace();
         }
     }
@@ -579,7 +575,7 @@ public class GalacticraftCore
     {
         GCCoreUtil.notifyStarted(event.getServer());
         File worldFolder = DimensionManager.getCurrentSaveRootDirectory();
-        moveLegacyGCFileLocations(worldFolder);
+        this.moveLegacyGCFileLocations(worldFolder);
 
         event.registerServerCommand(new CommandSpaceStationAddOwner());
         event.registerServerCommand(new CommandSpaceStationChangeOwner());
@@ -596,9 +592,9 @@ public class GalacticraftCore
         WorldUtil.initialiseDimensionNames();
         WorldUtil.registerSpaceStations(event.getServer(), new File(worldFolder, "galacticraft"));
 
-        ArrayList<CelestialBody> cBodyList = new ArrayList<>();
-        cBodyList.addAll(GalaxyRegistry.getPlanets());
-        cBodyList.addAll(GalaxyRegistry.getMoons());
+        List<CelestialBody> cBodyList = new ArrayList<>();
+        cBodyList.addAll(GalaxyRegistry.getRegisteredPlanets().values());
+        cBodyList.addAll(GalaxyRegistry.getRegisteredMoons().values());
 
         for (CelestialBody body : cBodyList)
         {
@@ -654,16 +650,16 @@ public class GalacticraftCore
         if (!dataFolder.exists())
             return;
 
-        moveGCFile(new File(dataFolder, "GCAsteroidData.dat"), destFolder);
-        moveGCFile(new File(dataFolder, "GCSpaceRaceData.dat"), destFolder);
-        moveGCFile(new File(dataFolder, "GCSpinData.dat"), destFolder);
-        moveGCFile(new File(dataFolder, "GCInv_savefile.dat"), destFolder);
+        this.moveGCFile(new File(dataFolder, "GCAsteroidData.dat"), destFolder);
+        this.moveGCFile(new File(dataFolder, "GCSpaceRaceData.dat"), destFolder);
+        this.moveGCFile(new File(dataFolder, "GCSpinData.dat"), destFolder);
+        this.moveGCFile(new File(dataFolder, "GCInv_savefile.dat"), destFolder);
         String[] names = dataFolder.list();
         for (String name : names)
         {
             if (name.startsWith("spacestation_") && name.endsWith(".dat"))
             {
-                moveGCFile(new File(dataFolder, name), destFolder);
+                this.moveGCFile(new File(dataFolder, name), destFolder);
             }
         }
     }
@@ -729,58 +725,58 @@ public class GalacticraftCore
 
     private void registerTileEntities()
     {
-        register(TileEntityTreasureChest.class, "gc_treasure_chest");
-        register(TileEntityOxygenDistributor.class, "gc_air_distributor");
-        register(TileEntityOxygenCollector.class, "gc_air_collector");
-        register(TileEntityFluidPipe.class, "gc_oxygen_pipe");
-        register(TileEntityAirLock.class, "gc_air_lock_frame");
-        register(TileEntityRefinery.class, "gc_refinery");
-        register(TileEntityNasaWorkbench.class, "gc_nasa_workbench");
-        register(TileEntityCompactNasaWorkbench.class, "gc_nasa_workbench_compact");
-        register(TileEntityDeconstructor.class, "gc_deconstructor");
-        register(TileEntityOxygenCompressor.class, "gc_air_compressor");
-        register(TileEntityFuelLoader.class, "gc_fuel_loader");
-        register(TileEntityLandingPadSingle.class, "gc_landing_pad");
-        register(TileEntityLandingPad.class, "gc_landing_pad_full");
-        register(TileEntitySpaceStationBase.class, "gc_space_station");
-        register(TileEntityMulti.class, "gc_dummy_block");
-        register(TileEntityOxygenSealer.class, "gc_air_sealer");
-        register(TileEntityDungeonSpawner.class, "gc_dungeon_boss_spawner");
-        register(TileEntityOxygenDetector.class, "gc_oxygen_detector");
-        register(TileEntityBuggyFueler.class, "gc_buggy_fueler");
-        register(TileEntityBuggyFuelerSingle.class, "gc_buggy_fueler_single");
-        register(TileEntityCargoLoader.class, "gc_cargo_loader");
-        register(TileEntityCargoUnloader.class, "gc_cargo_unloader");
-        register(TileEntityParaChest.class, "gc_parachest_tile");
-        register(TileEntitySolar.class, "gc_solar_panel");
-        register(TileEntityDish.class, "gc_radio_telescope");
-        register(TileEntityCrafting.class, "gc_magnetic_crafting_table");
-        register(TileEntityEnergyStorageModule.class, "gc_energy_storage_module");
-        register(TileEntityCoalGenerator.class, "gc_coal_generator");
-        register(TileEntityElectricFurnace.class, "gc_electric_furnace");
-        register(TileEntityAluminumWire.class, "gc_aluminum_wire");
-        register(TileEntityAluminumWireSwitch.class, "gc_switchable_aluminum_wire");
-        register(TileEntityFallenMeteor.class, "gc_fallen_meteor");
-        register(TileEntityIngotCompressor.class, "gc_ingot_compressor");
-        register(TileEntityElectricIngotCompressor.class, "gc_electric_ingot_compressor");
-        register(TileEntityCircuitFabricator.class, "gc_circuit_fabricator");
-        register(TileEntityAirLockController.class, "gc_air_lock_controller");
-        register(TileEntityOxygenStorageModule.class, "gc_oxygen_storage_module");
-        register(TileEntityOxygenDecompressor.class, "gc_oxygen_decompressor");
-        register(TileEntityThruster.class, "gc_space_station_thruster");
-        register(TileEntityArclamp.class, "gc_arc_lamp");
-        register(TileEntityScreen.class, "gc_view_screen");
-        register(TileEntityPanelLight.class, "gc_panel_lighting");
-        register(TileEntityTelemetry.class, "gc_telemetry_unit");
-        register(TileEntityPainter.class, "gc_painter");
-        register(TileEntityFluidTank.class, "gc_fluid_tank");
-        register(TileEntityPlayerDetector.class, "gc_player_detector");
-        register(TileEntityPlatform.class, "gc_platform");
-        register(TileEntityEmergencyBox.class, "gc_emergency_post");
-        register(TileEntityNull.class, "gc_null_tile");
+        this.register(TileEntityTreasureChest.class, "gc_treasure_chest");
+        this.register(TileEntityOxygenDistributor.class, "gc_air_distributor");
+        this.register(TileEntityOxygenCollector.class, "gc_air_collector");
+        this.register(TileEntityFluidPipe.class, "gc_oxygen_pipe");
+        this.register(TileEntityAirLock.class, "gc_air_lock_frame");
+        this.register(TileEntityRefinery.class, "gc_refinery");
+        this.register(TileEntityNasaWorkbench.class, "gc_nasa_workbench");
+        this.register(TileEntityCompactNasaWorkbench.class, "gc_nasa_workbench_compact");
+        this.register(TileEntityDeconstructor.class, "gc_deconstructor");
+        this.register(TileEntityOxygenCompressor.class, "gc_air_compressor");
+        this.register(TileEntityFuelLoader.class, "gc_fuel_loader");
+        this.register(TileEntityLandingPadSingle.class, "gc_landing_pad");
+        this.register(TileEntityLandingPad.class, "gc_landing_pad_full");
+        this.register(TileEntitySpaceStationBase.class, "gc_space_station");
+        this.register(TileEntityMulti.class, "gc_dummy_block");
+        this.register(TileEntityOxygenSealer.class, "gc_air_sealer");
+        this.register(TileEntityDungeonSpawner.class, "gc_dungeon_boss_spawner");
+        this.register(TileEntityOxygenDetector.class, "gc_oxygen_detector");
+        this.register(TileEntityBuggyFueler.class, "gc_buggy_fueler");
+        this.register(TileEntityBuggyFuelerSingle.class, "gc_buggy_fueler_single");
+        this.register(TileEntityCargoLoader.class, "gc_cargo_loader");
+        this.register(TileEntityCargoUnloader.class, "gc_cargo_unloader");
+        this.register(TileEntityParaChest.class, "gc_parachest_tile");
+        this.register(TileEntitySolar.class, "gc_solar_panel");
+        this.register(TileEntityDish.class, "gc_radio_telescope");
+        this.register(TileEntityCrafting.class, "gc_magnetic_crafting_table");
+        this.register(TileEntityEnergyStorageModule.class, "gc_energy_storage_module");
+        this.register(TileEntityCoalGenerator.class, "gc_coal_generator");
+        this.register(TileEntityElectricFurnace.class, "gc_electric_furnace");
+        this.register(TileEntityAluminumWire.class, "gc_aluminum_wire");
+        this.register(TileEntityAluminumWireSwitch.class, "gc_switchable_aluminum_wire");
+        this.register(TileEntityFallenMeteor.class, "gc_fallen_meteor");
+        this.register(TileEntityIngotCompressor.class, "gc_ingot_compressor");
+        this.register(TileEntityElectricIngotCompressor.class, "gc_electric_ingot_compressor");
+        this.register(TileEntityCircuitFabricator.class, "gc_circuit_fabricator");
+        this.register(TileEntityAirLockController.class, "gc_air_lock_controller");
+        this.register(TileEntityOxygenStorageModule.class, "gc_oxygen_storage_module");
+        this.register(TileEntityOxygenDecompressor.class, "gc_oxygen_decompressor");
+        this.register(TileEntityThruster.class, "gc_space_station_thruster");
+        this.register(TileEntityArclamp.class, "gc_arc_lamp");
+        this.register(TileEntityScreen.class, "gc_view_screen");
+        this.register(TileEntityPanelLight.class, "gc_panel_lighting");
+        this.register(TileEntityTelemetry.class, "gc_telemetry_unit");
+        this.register(TileEntityPainter.class, "gc_painter");
+        this.register(TileEntityFluidTank.class, "gc_fluid_tank");
+        this.register(TileEntityPlayerDetector.class, "gc_player_detector");
+        this.register(TileEntityPlatform.class, "gc_platform");
+        this.register(TileEntityEmergencyBox.class, "gc_emergency_post");
+        this.register(TileEntityNull.class, "gc_null_tile");
         if (CompatibilityManager.isIc2Loaded())
         {
-            register(TileCableIC2Sealed.class, "gc_sealed_ic2_cable");
+            this.register(TileCableIC2Sealed.class, "gc_sealed_ic2_cable");
         }
 
         new GCCoreDataFixers().registerAll();
@@ -820,11 +816,11 @@ public class GalacticraftCore
     {
         // Loop through all planets to make sure it's not registered as a
         // reachable dimension first
-        for (CelestialObject body : new ArrayList<>(GalaxyRegistry.getPlanets()))
+        for (Planet planet : GalaxyRegistry.getRegisteredPlanets().values())
         {
-            if (body.isEqualTo(CelestialType.PLANET, name))
+            if (planet.isEqualTo(CelestialType.PLANET, name))
             {
-                if (((Planet) body).getParentSolarSystem() == system)
+                if (planet.getParentSolarSystem() == system)
                 {
                     return null;
                 }

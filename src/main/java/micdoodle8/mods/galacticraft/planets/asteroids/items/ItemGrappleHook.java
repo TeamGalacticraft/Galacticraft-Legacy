@@ -19,7 +19,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Enchantments;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemStack;
@@ -37,7 +36,7 @@ import net.minecraftforge.oredict.OreDictionary;
 public class ItemGrappleHook extends ItemBow implements ISortableItem, GCRarity
 {
 
-    private static NonNullList<ItemStack> stringEntries = null;
+    private static NonNullList<ItemStack> stringEntries;
 
     public ItemGrappleHook(String assetName)
     {
@@ -112,18 +111,6 @@ public class ItemGrappleHook extends ItemBow implements ISortableItem, GCRarity
         {
             player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.grapple.fail")));
         }
-    }
-
-    @Override
-    public int getMaxItemUseDuration(ItemStack par1ItemStack)
-    {
-        return 72000;
-    }
-
-    @Override
-    public EnumAction getItemUseAction(ItemStack par1ItemStack)
-    {
-        return EnumAction.BOW;
     }
 
     @Override

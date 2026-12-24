@@ -21,7 +21,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCollector;
 public class ContainerOxygenCollector extends Container
 {
 
-    private TileBaseElectricBlock tileEntity;
+    private final TileBaseElectricBlock tileEntity;
 
     public ContainerOxygenCollector(InventoryPlayer par1InventoryPlayer, TileEntityOxygenCollector collector)
     {

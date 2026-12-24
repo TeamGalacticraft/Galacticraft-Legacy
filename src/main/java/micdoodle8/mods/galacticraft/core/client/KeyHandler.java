@@ -100,7 +100,7 @@ public abstract class KeyHandler
             {
                 if (state)
                 {
-                    this.keyDown(type, keyBinding, tickEnd, state != this.keyDown[i]);
+                    this.keyDown(type, keyBinding, tickEnd, !this.keyDown[i]);
                 } else
                 {
                     this.keyUp(type, keyBinding, tickEnd);
@@ -131,7 +131,7 @@ public abstract class KeyHandler
             {
                 if (state)
                 {
-                    this.keyDown(type, keyBinding, tickEnd, state != this.keyDown[i + this.keyBindings.length]);
+                    this.keyDown(type, keyBinding, tickEnd, !this.keyDown[i + this.keyBindings.length]);
                 } else
                 {
                     this.keyUp(type, keyBinding, tickEnd);

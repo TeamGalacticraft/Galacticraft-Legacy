@@ -37,8 +37,7 @@ public class EntityMoveHelperCeiling extends EntityMoveHelper
 
             if (d3 >= 2.500000277905201E-7D)
             {
-                float f = (float) MathHelper.atan2(d1, d0) * Constants.RADIANS_TO_DEGREES - 90.0F;
-                this.entity.rotationYaw = f;
+                this.entity.rotationYaw = (float) MathHelper.atan2(d1, d0) * Constants.RADIANS_TO_DEGREES - 90.0F;
                 this.entity.setAIMoveSpeed((float) (this.speed * this.entity.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getAttributeValue()));
 
                 if (d2 > 0.0D && d0 * d0 + d1 * d1 < 1.0D)

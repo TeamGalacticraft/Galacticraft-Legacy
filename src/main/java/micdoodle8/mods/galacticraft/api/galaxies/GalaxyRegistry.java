@@ -62,7 +62,7 @@ public class GalaxyRegistry
             list.add(satellite);
             satelliteList.put(celestialBody, list);
         }
-        for (Planet planet : getPlanets())
+        for (Planet planet : getRegisteredPlanets().values())
         {
             SolarSystem solarSystem = planet.getParentSolarSystem();
             CelestialList<Planet> list = solarSystemList.get(solarSystem);
@@ -97,7 +97,7 @@ public class GalaxyRegistry
     /**
      * Returns the CelestialBody of the given DimensionID. Iterates through, Planets, Moons &amp; Satellites only
      *
-     * @param  dimensionID the DIM Id of the CelestialBody
+     * @param  dimensionID the dimension ID of the CelestialBody
      *
      * @return             CelestialBody with the DimensionID provided
      */
@@ -290,7 +290,7 @@ public class GalaxyRegistry
 
     public static String[] getAllTransltionKeys()
     {
-        return objects.stream().map(key -> key.getTranslationKey()).collect(Collectors.toList()).toArray(new String[objects.size()]);
+        return objects.stream().map(CelestialObject::getTranslationKey).collect(Collectors.toList()).toArray(new String[objects.size()]);
     }
 
     // -- DEPRECIATED METHODS -- //

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen.dungeon;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -18,8 +18,8 @@ import net.minecraft.world.gen.structure.StructureComponent;
 public class DungeonStart extends EntranceCrater
 {
 
-    public List<StructureComponent> attachedComponents = Lists.newArrayList();
-    public List<StructureBoundingBox> componentBounds = Lists.newArrayList();
+    public List<StructureComponent> attachedComponents = new ArrayList<>();
+    public List<StructureBoundingBox> componentBounds = new ArrayList<>();
 
     public DungeonStart()
     {
@@ -27,7 +27,7 @@ public class DungeonStart extends EntranceCrater
 
     public DungeonStart(World world, DungeonConfiguration configuration, Random rand, int blockPosX, int blockPosZ)
     {
-        super(world, configuration, rand, blockPosX, blockPosZ);
+        super(configuration, rand, blockPosX, blockPosZ);
     }
 
     @Override
@@ -38,22 +38,22 @@ public class DungeonStart extends EntranceCrater
         int attempts = 0;
         while (!validAttempt && attempts < maxAttempts)
         {
-            attachedComponents.clear();
-            componentBounds.clear();
-            componentBounds.add(this.boundingBox);
+            this.attachedComponents.clear();
+            this.componentBounds.clear();
+            this.componentBounds.add(this.boundingBox);
             listIn.clear();
             listIn.add(this);
-            Piece next = getNextPiece(this, rand);
+            Piece next = this.getNextPiece(this, rand);
             while (next != null)
             {
                 listIn.add(next);
-                attachedComponents.add(next);
-                componentBounds.add(next.getBoundingBox());
+                this.attachedComponents.add(next);
+                this.componentBounds.add(next.getBoundingBox());
 
                 next = next.getNextPiece(this, rand);
             }
-            if (attachedComponents.size() >= 3 && attachedComponents.get(attachedComponents.size() - 1) instanceof RoomTreasure
-                && attachedComponents.get(attachedComponents.size() - 3) instanceof RoomBoss)
+            if (this.attachedComponents.size() >= 3 && this.attachedComponents.get(this.attachedComponents.size() - 1) instanceof RoomTreasure
+                && this.attachedComponents.get(this.attachedComponents.size() - 3) instanceof RoomBoss)
             {
                 validAttempt = true;
             }
@@ -79,9 +79,9 @@ public class DungeonStart extends EntranceCrater
 
     public boolean checkIntersection(StructureBoundingBox bounds)
     {
-        for (int i = 0; i < componentBounds.size() - 1; ++i)
+        for (int i = 0; i < this.componentBounds.size() - 1; ++i)
         {
-            StructureBoundingBox boundingBox = componentBounds.get(i);
+            StructureBoundingBox boundingBox = this.componentBounds.get(i);
             if (boundingBox.intersectsWith(bounds))
             {
                 return true;

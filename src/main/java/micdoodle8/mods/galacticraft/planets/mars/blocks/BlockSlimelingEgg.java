@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
 import javax.annotation.Nullable;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -46,8 +48,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class BlockSlimelingEgg extends Block implements ITileEntityProvider, IShiftDescription, ISortableBlock
 {
-
-    // private IIcon[] icons;
     public static final PropertyEnum<EnumEggColor> EGG_COLOR = PropertyEnum.create("eggcolor", EnumEggColor.class);
     public static final PropertyBool BROKEN = PropertyBool.create("broken");
     protected static final AxisAlignedBB AABB = new AxisAlignedBB(0.25, 0.0, 0.25, 0.75, 0.625, 0.75);
@@ -57,18 +57,14 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
 
         RED(0, "red"), BLUE(1, "blue"), YELLOW(2, "yellow");
 
+        @Getter
         private final int meta;
         private final String name;
 
-        private EnumEggColor(int meta, String name)
+        EnumEggColor(int meta, String name)
         {
             this.meta = meta;
             this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return this.meta;
         }
 
         @Override
@@ -81,7 +77,6 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
     public BlockSlimelingEgg(String assetName)
     {
         super(Material.ROCK);
-//        this.setBlockBounds(0.25F, 0.0F, 0.25F, 0.75F, 0.625F, 0.75F);
         this.setTranslationKey(assetName);
         this.setDefaultState(this.blockState.getBaseState().withProperty(EGG_COLOR, EnumEggColor.RED).withProperty(BROKEN, false));
     }
@@ -103,19 +98,6 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
     {
         return BlockFaceShape.UNDEFINED;
     }
-
-    @Override
-    public boolean canPlaceBlockAt(World worldIn, BlockPos pos)
-    {
-        return worldIn.getBlockState(pos).getBlock().isReplaceable(worldIn, pos);
-    }
-
-//    @Override
-//    public boolean canBlockStay(World par1World, int par2, int par3, int par4)
-//    {
-//        Block block = par1World.getBlock(par2, par3 - 1, par4);
-//        return block.isSideSolid(par1World, par2, par3, par4, ForgeDirection.UP);
-//    }
 
     private boolean beginHatch(World world, BlockPos pos, EntityPlayer player, int time)
     {
@@ -149,7 +131,7 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
     public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest)
     {
         ItemStack currentStack = player.getHeldItemMainhand();
-        if (currentStack != null && currentStack.getItem() instanceof ItemPickaxe)
+        if (currentStack.getItem() instanceof ItemPickaxe)
         {
             return world.setBlockToAir(pos);
         } else if (player.capabilities.isCreativeMode)
@@ -157,7 +139,7 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
             return world.setBlockToAir(pos);
         } else
         {
-            beginHatch(world, pos, player, 0);
+            this.beginHatch(world, pos, player, 0);
             return false;
         }
     }
@@ -165,7 +147,7 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
     {
-        return beginHatch(worldIn, pos, playerIn, 20);
+        return this.beginHatch(worldIn, pos, playerIn, 20);
     }
 
     @Override
@@ -188,12 +170,6 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
         }
     }
 
-    /*
-     * @Override
-     * @SideOnly(Side.CLIENT) public IIcon getIcon(int side, int metadata) {
-     * return this.icons[metadata % 6]; }
-     */
-
     @SideOnly(Side.CLIENT)
     @Override
     public CreativeTabs getCreativeTab()
@@ -207,23 +183,11 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
         return false;
     }
 
-//    @Override
-//    public Item getItemDropped(int meta, Random random, int par3)
-//    {
-//        return Item.getItemFromBlock(this);
-//    }
-
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
-
-//    @Override
-//    public int quantityDropped(int meta, int fortune, Random random)
-//    {
-//        return 1;
-//    }
 
     @Override
     public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
@@ -281,7 +245,7 @@ public class BlockSlimelingEgg extends Block implements ITileEntityProvider, ISh
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumEggColor) state.getValue(EGG_COLOR)).getMeta() + (state.getValue(BROKEN) ? 3 : 0);
+        return state.getValue(EGG_COLOR).getMeta() + (state.getValue(BROKEN) ? 3 : 0);
     }
 
     @Override

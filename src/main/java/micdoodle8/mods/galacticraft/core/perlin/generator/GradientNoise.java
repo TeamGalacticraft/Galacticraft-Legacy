@@ -27,9 +27,9 @@ public class GradientNoise extends NoiseModule implements Evaluator
         this.numOctaves = nOctaves;
         this.persistance = p;
         Random rand = new Random(seed);
-        this.offsetX = (rand.nextFloat() / 2.0F) + 0.0D;
-        this.offsetY = (rand.nextFloat() / 2.0F) + 0.0D;
-        this.offsetZ = (rand.nextFloat() / 2.0F) + 0.0D;
+        this.offsetX = rand.nextFloat() / 2.0F + 0.0D;
+        this.offsetY = rand.nextFloat() / 2.0F + 0.0D;
+        this.offsetZ = rand.nextFloat() / 2.0F + 0.0D;
         this.noiseGen = new FishyNoise(seed);
     }
 

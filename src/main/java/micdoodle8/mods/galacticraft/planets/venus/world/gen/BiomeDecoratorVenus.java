@@ -22,13 +22,13 @@ import net.minecraftforge.common.MinecraftForge;
 public class BiomeDecoratorVenus extends BiomeDecorator
 {
 
-    private WorldGenerator aluminumGen;
-    private WorldGenerator copperGen;
-    private WorldGenerator galenaGen;
-    private WorldGenerator quartzGen;
-    private WorldGenerator siliconGen;
-    private WorldGenerator tinGen;
-    private WorldGenerator solarGen;
+    private final WorldGenerator aluminumGen;
+    private final WorldGenerator copperGen;
+    private final WorldGenerator galenaGen;
+    private final WorldGenerator quartzGen;
+    private final WorldGenerator siliconGen;
+    private final WorldGenerator tinGen;
+    private final WorldGenerator solarGen;
     private World world;
 
     public BiomeDecoratorVenus()
@@ -68,7 +68,7 @@ public class BiomeDecoratorVenus extends BiomeDecorator
 
     private void generateVenus(Random random)
     {
-        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, random, chunkPos));
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, random, this.chunkPos));
         if (!ConfigManagerVenus.disableAluminumGen)
             this.genStandardOre(18, this.aluminumGen, 0, 60, random);
         if (!ConfigManagerVenus.disableCopperGen)
@@ -83,6 +83,6 @@ public class BiomeDecoratorVenus extends BiomeDecorator
             this.genStandardOre(22, this.tinGen, 0, 60, random);
         if (!ConfigManagerVenus.disableSolarGen)
             this.genStandardOre(6, this.solarGen, 0, 50, random);
-        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, random, chunkPos));
+        MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, random, this.chunkPos));
     }
 }

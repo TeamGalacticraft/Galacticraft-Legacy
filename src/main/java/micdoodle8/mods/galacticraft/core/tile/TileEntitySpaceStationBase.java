@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 
 import net.minecraft.block.state.IBlockState;

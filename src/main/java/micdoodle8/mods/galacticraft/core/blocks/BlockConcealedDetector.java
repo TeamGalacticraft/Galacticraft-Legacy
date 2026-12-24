@@ -13,7 +13,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
@@ -45,7 +44,7 @@ public class BlockConcealedDetector extends Block implements ISortableBlock, ITi
         this.setSoundType(SoundType.METAL);
         this.blockResistance = 15F;
         this.setTranslationKey(assetName);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, Integer.valueOf(0)).withProperty(VARIANT, Integer.valueOf(0)).withProperty(DETECTED, false));
+        this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, 0).withProperty(VARIANT, 0).withProperty(DETECTED, false));
     }
 
     @Override
@@ -70,39 +69,26 @@ public class BlockConcealedDetector extends Block implements ISortableBlock, ITi
     public IBlockState getStateFromMeta(int meta)
     {
         int facing = meta & 3;
-        int var = (meta >> 2) & 1;
-        return this.getDefaultState().withProperty(FACING, Integer.valueOf(facing)).withProperty(VARIANT, Integer.valueOf(var)).withProperty(DETECTED, Boolean.valueOf(meta >= 8));
+        int variant = meta >> 2 & 1;
+        return this.getDefaultState().withProperty(FACING, facing).withProperty(VARIANT, variant).withProperty(DETECTED, meta >= 8);
     }
 
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return state.getValue(FACING).intValue() + state.getValue(VARIANT).intValue() * 4 + (state.getValue(DETECTED) ? 8 : 0);
+        return state.getValue(FACING) + state.getValue(VARIANT) * 4 + (state.getValue(DETECTED) ? 8 : 0);
     }
 
     @Override
     protected BlockStateContainer createBlockState()
     {
-        return new BlockStateContainer(this, new IProperty[]
-        {FACING, VARIANT, DETECTED});
+        return new BlockStateContainer(this, FACING, VARIANT, DETECTED);
     }
 
     @Override
     public int getLightOpacity(IBlockState state)
     {
         return 0;
-    }
-
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return true;
-    }
-
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return true;
     }
 
     @Override
@@ -135,7 +121,7 @@ public class BlockConcealedDetector extends Block implements ISortableBlock, ITi
     public void updateState(World worldObj, BlockPos pos, boolean result)
     {
         IBlockState bs = worldObj.getBlockState(pos);
-        if (result != (boolean) bs.getValue(DETECTED))
+        if (result != bs.getValue(DETECTED))
         {
             worldObj.setBlockState(pos, bs.withProperty(DETECTED, result), 3);
         }

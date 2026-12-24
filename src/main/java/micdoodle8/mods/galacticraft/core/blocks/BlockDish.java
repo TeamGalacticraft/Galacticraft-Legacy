@@ -16,7 +16,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
@@ -57,7 +56,7 @@ public class BlockDish extends BlockTileGC implements IShiftDescription, IPartia
             {
                 for (int z = -1; z <= 1; z++)
                 {
-                    BlockPos pos1 = pos.add((y == 2 ? x : 0), y, (y == 2 ? z : 0));
+                    BlockPos pos1 = pos.add(y == 2 ? x : 0, y, y == 2 ? z : 0);
                     Block block = world.getBlockState(pos1).getBlock();
 
                     if (block.getMaterial(world.getBlockState(pos)) != Material.AIR && !block.isReplaceable(world, pos1))
@@ -180,9 +179,4 @@ public class BlockDish extends BlockTileGC implements IShiftDescription, IPartia
         return EnumSortCategoryBlock.GENERAL;
     }
 
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
 }

@@ -54,7 +54,7 @@ public class BlockGratingExtendedState extends ExtendedBlockState
     {
 
         private final ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties;
-        private IBlockState cleanState;
+        private final IBlockState cleanState;
         private final Block blockBase;
 
         protected ExtendedStateImplementation(Block block, ImmutableMap<IProperty<?>, Comparable<?>> properties, ImmutableMap<IUnlistedProperty<?>, Optional<?>> unlistedProperties, @Nullable ImmutableTable<IProperty<?>, Comparable<?>, IBlockState> table, IBlockState clean)
@@ -79,21 +79,13 @@ public class BlockGratingExtendedState extends ExtendedBlockState
                 return this;
             }
 
-            if (Iterables.all(unlistedProperties.values(), Predicates.<Optional<?>>equalTo(Optional.empty())))
-            { // no
-              // dynamic
-              // properties
-              // present,
-              // looking
-              // up
-              // in
-              // the
-              // normal
-              // table
+            if (Iterables.all(this.unlistedProperties.values(), Predicates.equalTo(Optional.empty())))
+            {
+                // no dynamic properties present, looking up in the normal table
                 return clean;
             }
 
-            return new ExtendedStateImplementation(getBlock(), clean.getProperties(), unlistedProperties, ((StateImplementation) clean).getPropertyValueTable(), this.cleanState);
+            return new ExtendedStateImplementation(this.getBlock(), clean.getProperties(), this.unlistedProperties, ((StateImplementation) clean).getPropertyValueTable(), this.cleanState);
         }
 
         @Override
@@ -101,31 +93,31 @@ public class BlockGratingExtendedState extends ExtendedBlockState
         {
             if (!this.unlistedProperties.containsKey(property))
             {
-                throw new IllegalArgumentException("Cannot set unlisted property " + property + " as it does not exist in " + getBlock().getBlockState());
+                throw new IllegalArgumentException("Cannot set unlisted property " + property + " as it does not exist in " + this.getBlock().getBlockState());
             }
             if (!property.isValid(value))
             {
                 throw new IllegalArgumentException(
-                    "Cannot set unlisted property " + property + " to " + value + " on block " + Block.REGISTRY.getNameForObject(getBlock()) + ", it is not an allowed value");
+                    "Cannot set unlisted property " + property + " to " + value + " on block " + Block.REGISTRY.getNameForObject(this.getBlock()) + ", it is not an allowed value");
             }
-            Map<IUnlistedProperty<?>, Optional<?>> newMap = new HashMap<IUnlistedProperty<?>, Optional<?>>(unlistedProperties);
+            Map<IUnlistedProperty<?>, Optional<?>> newMap = new HashMap<>(this.unlistedProperties);
             newMap.put(property, Optional.ofNullable(value));
-            if (Iterables.all(newMap.values(), Predicates.<Optional<?>>equalTo(Optional.empty())))
+            if (Iterables.all(newMap.values(), Predicates.equalTo(Optional.empty())))
             { // no
               // dynamic
               // properties,
               // lookup
               // normal
               // state
-                return (IExtendedBlockState) cleanState;
+                return (IExtendedBlockState) this.cleanState;
             }
-            return new ExtendedStateImplementation(getBlock(), getProperties(), ImmutableMap.copyOf(newMap), propertyValueTable, this.cleanState);
+            return new ExtendedStateImplementation(this.getBlock(), this.getProperties(), ImmutableMap.copyOf(newMap), this.propertyValueTable, this.cleanState);
         }
 
         @Override
         public Collection<IUnlistedProperty<?>> getUnlistedNames()
         {
-            return Collections.unmodifiableCollection(unlistedProperties.keySet());
+            return Collections.unmodifiableCollection(this.unlistedProperties.keySet());
         }
 
         @Override
@@ -133,7 +125,7 @@ public class BlockGratingExtendedState extends ExtendedBlockState
         {
             if (!this.unlistedProperties.containsKey(property))
             {
-                throw new IllegalArgumentException("Cannot get unlisted property " + property + " as it does not exist in " + getBlock().getBlockState());
+                throw new IllegalArgumentException("Cannot get unlisted property " + property + " as it does not exist in " + this.getBlock().getBlockState());
             }
             return property.getType().cast(this.unlistedProperties.get(property).orElse(null));
         }
@@ -141,13 +133,13 @@ public class BlockGratingExtendedState extends ExtendedBlockState
         @Override
         public ImmutableMap<IUnlistedProperty<?>, Optional<?>> getUnlistedProperties()
         {
-            return unlistedProperties;
+            return this.unlistedProperties;
         }
 
         @Override
         public IBlockState getClean()
         {
-            return cleanState;
+            return this.cleanState;
         }
 
         @Override
@@ -155,7 +147,7 @@ public class BlockGratingExtendedState extends ExtendedBlockState
         {
             if (JavaUtil.instance.isCalledBy(BlockFluidClassic.class, BlockFluidBase.class, BlockFluidGC.class))
             {
-                IBlockState bs = ((BlockGrating) blockBase).getLiquidBlock(this);
+                IBlockState bs = ((BlockGrating) this.blockBase).getLiquidBlock(this);
                 if (bs != null)
                     return bs.getBlock();
             }

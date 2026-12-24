@@ -27,6 +27,7 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -38,13 +39,14 @@ public class TileEntityPlatform extends TileEntity implements ITickable
 {
 
     private static final int MAXRANGE = 16;
-    private int corner = 0;
-    private AxisAlignedBB detection = null;
+    private int corner;
+    private AxisAlignedBB detection;
     private boolean noCollide;
+    @Getter
     private boolean moving;
-    private boolean lightOn = false;
-    private int colorState = 0; // 0 = green 1 = red
-    private int colorTicks = 0;
+    private boolean lightOn;
+    private int colorState; // 0 = green 1 = red
+    private int colorTicks;
     private AxisAlignedBB renderAABB;
     private int lightA;
     private int lightB;
@@ -57,7 +59,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
 
     public TileEntityPlatform(int meta)
     {
-        this.corner = (meta > 4 || meta < 0) ? 0 : meta;
+        this.corner = meta > 4 || meta < 0 ? 0 : meta;
     }
 
     @Override
@@ -119,7 +121,6 @@ public class TileEntityPlatform extends TileEntity implements ITickable
                 for (final TileEntityPlatform tile : adjacentPlatforms)
                 {
                     tile.setWhole(index++);
-                    ;
                 }
             }
         } else if (this.world.isRemote)
@@ -149,9 +150,9 @@ public class TileEntityPlatform extends TileEntity implements ITickable
                 this.detection = new AxisAlignedBB(this.getPos().getX() + 0.9D, this.getPos().getY() + 0.75D, this.getPos().getZ() + 0.9D, this.getPos().getX() + 1.1D, this.getPos().getY() + 1.85D,
                     this.getPos().getZ() + 1.1D);
             }
-            final List<Entity> list = this.world.getEntitiesWithinAABB(EntityPlayer.class, detection);
+            final List<Entity> list = this.world.getEntitiesWithinAABB(EntityPlayer.class, this.detection);
 
-            if (list.size() > 0)
+            if (!list.isEmpty())
             {
                 // Light up the platform
                 this.lightOn = true;
@@ -245,7 +246,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
             // Good platform on all four corners
             if (c1 == 0)
                 continue;
-            if (this.motionObstructed(thisY + 1, y - thisY))
+            if (this.motionObstructed(thisY + 1d, y - thisY))
             {
                 return -1;
             }
@@ -267,7 +268,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
         }
         if (b.getBlock() == GCBlocks.platform && b.getValue(BlockPlatform.CORNER) == corner)
         {
-            return (this.world.getBlockState(blockPos.up(1)).causesSuffocation() || this.world.getBlockState(blockPos.up(2)).causesSuffocation()) ? 2 : 1;
+            return this.world.getBlockState(blockPos.up(1)).causesSuffocation() || this.world.getBlockState(blockPos.up(2)).causesSuffocation() ? 2 : 1;
         }
         if (b.causesSuffocation() || b.getBlock().isFullBlock(b))
         {
@@ -282,11 +283,11 @@ public class TileEntityPlatform extends TileEntity implements ITickable
         this.world.setBlockState(this.getPos(), GCBlocks.platform.getDefaultState().withProperty(BlockPlatform.CORNER, EnumCorner.byMetadata(index)));
     }
 
-    public void onDestroy(TileEntity callingBlock)
+    public void onDestroy()
     {
         if (this.corner > 0)
         {
-            resetBlocks();
+            this.resetBlocks();
         }
         this.world.destroyBlock(this.pos, true);
     }
@@ -344,7 +345,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
     private boolean checkIntact()
     {
         IBlockState bs = this.world.getBlockState(this.pos);
-        if (bs.getBlock() != GCBlocks.platform || ((BlockPlatform.EnumCorner) bs.getValue(BlockPlatform.CORNER)).getMeta() != this.corner)
+        if (bs.getBlock() != GCBlocks.platform || bs.getValue(BlockPlatform.CORNER).getMeta() != this.corner)
         {
             this.resetBlocks();
             return false;
@@ -359,24 +360,24 @@ public class TileEntityPlatform extends TileEntity implements ITickable
                 count = 3;
                 break;
             case 1:
-                count += checkState(new BlockPos(x + 1, y, z), 3);
-                count += checkState(new BlockPos(x, y, z + 1), 2);
-                count += checkState(new BlockPos(x + 1, y, z + 1), 4);
+                count += this.checkState(new BlockPos(x + 1, y, z), 3);
+                count += this.checkState(new BlockPos(x, y, z + 1), 2);
+                count += this.checkState(new BlockPos(x + 1, y, z + 1), 4);
                 break;
             case 2:
-                count += checkState(new BlockPos(x + 1, y, z), 4);
-                count += checkState(new BlockPos(x, y, z - 1), 1);
-                count += checkState(new BlockPos(x + 1, y, z - 1), 3);
+                count += this.checkState(new BlockPos(x + 1, y, z), 4);
+                count += this.checkState(new BlockPos(x, y, z - 1), 1);
+                count += this.checkState(new BlockPos(x + 1, y, z - 1), 3);
                 break;
             case 3:
-                count += checkState(new BlockPos(x - 1, y, z), 1);
-                count += checkState(new BlockPos(x, y, z + 1), 4);
-                count += checkState(new BlockPos(x - 1, y, z + 1), 2);
+                count += this.checkState(new BlockPos(x - 1, y, z), 1);
+                count += this.checkState(new BlockPos(x, y, z + 1), 4);
+                count += this.checkState(new BlockPos(x - 1, y, z + 1), 2);
                 break;
             case 4:
-                count += checkState(new BlockPos(x - 1, y, z), 2);
-                count += checkState(new BlockPos(x, y, z - 1), 3);
-                count += checkState(new BlockPos(x - 1, y, z - 1), 1);
+                count += this.checkState(new BlockPos(x - 1, y, z), 2);
+                count += this.checkState(new BlockPos(x, y, z - 1), 3);
+                count += this.checkState(new BlockPos(x - 1, y, z - 1), 1);
                 break;
         }
 
@@ -395,7 +396,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
             return 4;
 
         IBlockState bs = this.world.getBlockState(blockPos);
-        if (bs.getBlock() == GCBlocks.platform && ((BlockPlatform.EnumCorner) bs.getValue(BlockPlatform.CORNER)).getMeta() == meta)
+        if (bs.getBlock() == GCBlocks.platform && bs.getValue(BlockPlatform.CORNER).getMeta() == meta)
         {
             final TileEntity tile = this.world.getTileEntity(blockPos);
             if (tile instanceof TileEntityPlatform)
@@ -458,11 +459,6 @@ public class TileEntityPlatform extends TileEntity implements ITickable
         return this.colorState;
     }
 
-    public boolean isMoving()
-    {
-        return this.moving;
-    }
-
     public void stopMoving()
     {
         this.moving = false;
@@ -475,7 +471,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable
         {
             EntityPlayerSP p = FMLClientHandler.instance().getClientPlayerEntity();
             float playerY = (float) (p.lastTickPosY + (p.posY - p.lastTickPosY) * (double) partialTicks);
-            return (playerY - this.pos.getY() - BlockPlatform.HEIGHT);
+            return playerY - this.pos.getY() - BlockPlatform.HEIGHT;
         } else
             return 0.0F;
     }
@@ -494,7 +490,8 @@ public class TileEntityPlatform extends TileEntity implements ITickable
     @SideOnly(Side.CLIENT)
     public int getBlendedLight()
     {
-        int j = 0, k = 0;
+        int j = 0;
+        int k = 0;
         int light = this.world.getCombinedLight(this.getPos().up(), 0);
         j += light % 65536;
         k += light / 65536;
@@ -515,16 +512,16 @@ public class TileEntityPlatform extends TileEntity implements ITickable
     {
         float a = (float) (this.lightA % 65536);
         float b = (float) (this.lightB % 65536);
-        float f = yOffset / deltaY;
+        float f = yOffset / this.deltaY;
         return (1 - f) * a + f * b;
     }
 
     @SideOnly(Side.CLIENT)
     public float getMeanLightZ(float yOffset)
     {
-        float a = (float) (this.lightA / 65536);
-        float b = (float) (this.lightB / 65536);
-        float f = yOffset / deltaY;
+        float a = this.lightA / 65536f;
+        float b = this.lightB / 65536f;
+        float f = yOffset / this.deltaY;
         return (1 - f) * a + f * b;
     }
 

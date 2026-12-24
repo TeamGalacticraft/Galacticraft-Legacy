@@ -28,13 +28,13 @@ public class ConfigManagerVenus
             if (file.exists())
             {
                 ConfigManagerVenus.config = new Configuration(file);
-                ConfigManagerVenus.syncConfig(true, true);
+                ConfigManagerVenus.syncConfig(true);
                 file.delete();
                 config = ConfigManagerMars.config;
             } else
             {
                 config = ConfigManagerMars.config;
-                ConfigManagerVenus.syncConfig(true, false);
+                ConfigManagerVenus.syncConfig(false);
             }
         }
     }
@@ -52,7 +52,7 @@ public class ConfigManagerVenus
     public static boolean disableTinGen;
     public static boolean disableSolarGen;
 
-    public static void syncConfig(boolean load, boolean update)
+    public static void syncConfig(boolean update)
     {
         try
         {

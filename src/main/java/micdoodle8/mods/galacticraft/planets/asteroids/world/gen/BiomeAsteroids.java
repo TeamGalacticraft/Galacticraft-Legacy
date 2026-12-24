@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
-import java.util.LinkedList;
+import java.util.List;
 
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
@@ -57,7 +57,7 @@ public class BiomeAsteroids extends BiomeGenBaseGC
     }
 
     @Override
-    public void initialiseMobLists(LinkedList<SpawnListEntry> mobInfo)
+    public void initialiseMobLists(List<SpawnListEntry> mobInfo)
     {
     }
 

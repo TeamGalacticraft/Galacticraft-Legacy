@@ -80,7 +80,7 @@ public class ConfigManagerMars
             //
 
             prop = config.get(Constants.CONFIG_CATEGORY_GENERAL, "launchControllerChunkLoad", true);
-            prop.setComment("Whether or not the launch controller acts as a chunk loader. Will cause issues if disabled!");
+            prop.setComment("Whether the launch controller acts as a chunk loader. Will cause issues if disabled!");
             prop.setLanguageKey("gc.configgui.launch_controller_chunk_load");
             launchControllerChunkLoad = prop.getBoolean(true);
             GalacticraftPlanets.finishProp(prop, Constants.CONFIG_CATEGORY_GENERAL);

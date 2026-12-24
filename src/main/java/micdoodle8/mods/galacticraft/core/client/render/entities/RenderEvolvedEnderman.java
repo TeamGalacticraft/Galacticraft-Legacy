@@ -26,8 +26,8 @@ public class RenderEvolvedEnderman extends RenderLiving<EntityEvolvedEnderman>
 {
 
     private static final ResourceLocation endermanTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/evolved_enderman.png");
-    private ModelEvolvedEnderman endermanModel;
-    private Random rnd = new Random();
+    private final ModelEvolvedEnderman endermanModel;
+    private final Random rnd = new Random();
     private boolean texSwitch;
 
     public RenderEvolvedEnderman(RenderManager manager)
@@ -41,7 +41,7 @@ public class RenderEvolvedEnderman extends RenderLiving<EntityEvolvedEnderman>
     @Override
     protected ResourceLocation getEntityTexture(EntityEvolvedEnderman entity)
     {
-        return texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedEnderman.endermanTexture;
+        return this.texSwitch ? OverlaySensorGlasses.altTexture : RenderEvolvedEnderman.endermanTexture;
     }
 
     @Override
@@ -60,9 +60,9 @@ public class RenderEvolvedEnderman extends RenderLiving<EntityEvolvedEnderman>
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
         if (OverlaySensorGlasses.overrideMobTexture())
         {
-            texSwitch = true;
+            this.texSwitch = true;
             super.doRender(entity, x, y, z, entityYaw, partialTicks);
-            texSwitch = false;
+            this.texSwitch = false;
             OverlaySensorGlasses.postRenderMobs();
         }
     }
@@ -70,7 +70,7 @@ public class RenderEvolvedEnderman extends RenderLiving<EntityEvolvedEnderman>
     @Override
     protected void preRenderCallback(EntityEvolvedEnderman entity, float partialTickTime)
     {
-        if (texSwitch)
+        if (this.texSwitch)
         {
             OverlaySensorGlasses.preRenderMobs();
         }

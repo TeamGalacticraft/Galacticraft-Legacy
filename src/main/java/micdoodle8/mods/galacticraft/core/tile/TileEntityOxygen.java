@@ -100,7 +100,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
 
     public int getScaledOxygenLevel(int scale)
     {
-        return (int) Math.floor(this.getOxygenStored() * scale / (this.getMaxOxygenStored() - this.oxygenPerTick));
+        return this.getOxygenStored() * scale / (this.getMaxOxygenStored() - this.oxygenPerTick);
     }
 
     public abstract boolean shouldUseOxygen();
@@ -228,7 +228,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
                 return this.getOxygenRequest(from);
             }
 
-            return this.receiveOxygen(receive, doReceive);
+            return this.receiveOxygen(receive, true);
         }
 
         return 0;
@@ -385,7 +385,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
         {
             return 0;
         }
-        return (int) Math.floor(this.receiveOxygen(stack.amount, doTransfer));
+        return this.receiveOxygen(stack.amount, doTransfer);
     }
 
     @Method(modid = CompatibilityManager.modidMekanism)
@@ -398,7 +398,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     @Method(modid = CompatibilityManager.modidMekanism)
     public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer)
     {
-        return new GasStack((Gas) EnergyConfigHandler.gasOxygen, (int) Math.floor(this.drawOxygen(amount, doTransfer)));
+        return new GasStack((Gas) EnergyConfigHandler.gasOxygen, this.drawOxygen(amount, doTransfer));
     }
 
     @Method(modid = CompatibilityManager.modidMekanism)
@@ -448,7 +448,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     @Override
     public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain)
     {
-        return resource == null ? null : drain(from, resource.amount, doDrain);
+        return resource == null ? null : this.drain(from, resource.amount, doDrain);
     }
 
     @Override
@@ -477,7 +477,7 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        if (canConnect(from, NetworkType.FLUID))
+        if (this.canConnect(from, NetworkType.FLUID))
         {
             return new FluidTankInfo[] {this.tank.getInfo()};
         }

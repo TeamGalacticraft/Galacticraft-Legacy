@@ -47,7 +47,7 @@ public class EntityLander extends EntityLanderBase implements IIgnoreShift, ICam
 
     public EntityLander(EntityPlayerMP player)
     {
-        super(player, 0.0F);
+        super(player);
     }
 
     @Override
@@ -185,7 +185,7 @@ public class EntityLander extends EntityLanderBase implements IIgnoreShift, ICam
 
         new Vector3(this);
 
-        final Map<Vector3, Vector3> particleMap = new HashMap<Vector3, Vector3>();
+        final Map<Vector3, Vector3> particleMap = new HashMap<>();
         particleMap.put(new Vector3(this.posX, this.posY + 1D + this.motionY / 2, this.posZ), new Vector3(x1, y1 + this.motionY / 2, z1));
         return particleMap;
     }
@@ -294,12 +294,6 @@ public class EntityLander extends EntityLanderBase implements IIgnoreShift, ICam
     }
 
     @Override
-    protected boolean canTriggerWalking()
-    {
-        return false;
-    }
-
-    @Override
     public AxisAlignedBB getCollisionBoundingBox()
     {
         return null;
@@ -309,17 +303,5 @@ public class EntityLander extends EntityLanderBase implements IIgnoreShift, ICam
     public AxisAlignedBB getCollisionBox(Entity par1Entity)
     {
         return null;
-    }
-
-    @Override
-    public boolean canBePushed()
-    {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith()
-    {
-        return !this.isDead;
     }
 }

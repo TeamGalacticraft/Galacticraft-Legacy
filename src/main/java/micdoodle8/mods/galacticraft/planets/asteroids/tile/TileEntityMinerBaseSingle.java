@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
@@ -17,15 +19,14 @@ import net.minecraft.world.World;
 
 public class TileEntityMinerBaseSingle extends TileEntity implements ITickable
 {
-
-    private int corner = 0;
+    private int corner;
 
     @Override
     public void update()
     {
         if (!this.world.isRemote && this.corner == 0)
         {
-            final ArrayList<TileEntity> attachedBaseBlocks = new ArrayList<TileEntity>();
+            List<TileEntity> attachedBaseBlocks = new ArrayList<>();
 
             final int thisX = this.getPos().getX();
             final int thisY = this.getPos().getY();

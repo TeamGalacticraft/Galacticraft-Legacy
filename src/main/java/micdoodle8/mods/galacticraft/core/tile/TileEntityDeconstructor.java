@@ -8,12 +8,10 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
 import net.minecraft.init.Items;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
@@ -49,16 +47,14 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
 
-public class TileEntityDeconstructor extends TileBaseElectricBlock implements IInventoryDefaults, ISidedInventory, IMachineSides
+public class TileEntityDeconstructor extends TileBaseElectricBlock implements IInventoryDefaults, IMachineSides
 {
 
 	public static final float					SALVAGE_CHANCE				= 0.75F;
 	public static final int						PROCESS_TIME_REQUIRED_BASE	= 250;
 	public int									processTimeRequired			= PROCESS_TIME_REQUIRED_BASE;
 	@NetworkedField(targetSide = Side.CLIENT)
-	public int									processTicks				= 0;
-	private ItemStack							producingStack				= ItemStack.EMPTY;
-	private long								ticks;
+	public int									processTicks;
 
 	public static List<ItemStack>				salvageable					= new LinkedList<>();
 	public static List<INasaWorkbenchRecipe>	knownRecipes				= new LinkedList<>();
@@ -153,7 +149,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 				{
 					++this.processTicks;
 
-					if ((this.processTicks * 5) % this.processTimeRequired == 5)
+					if (this.processTicks * 5 % this.processTimeRequired == 5)
 					{
 						this.world.playSound(null, this.getPos(), GCSounds.deconstructor, SoundCategory.BLOCKS, 0.25F, this.world.rand.nextFloat() * 0.04F + 0.38F);
 					}
@@ -233,13 +229,9 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 				{
 					if (done != null)
 					{
-						Iterator<ItemStack> it = ingredients2.iterator();
-						while (it.hasNext())
-						{
-							if (ItemStack.areItemStacksEqual(it.next(), done))
-								it.remove(); // prevent recursive A->{B} B->{A}
-								             // type recipe chains
-						}
+                        // prevent recursive A->{B} B->{A}
+                        // type recipe chains
+                        ingredients2.removeIf(itemStack -> ItemStack.areItemStacksEqual(itemStack, done));
 					}
 					List<ItemStack> recursive = this.getSalvageable(ingredients2, stack);
 					if (recursive != null && !recursive.isEmpty())
@@ -314,7 +306,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 			ItemStack test = recipe.getRecipeOutput();
 			if (ItemStack.areItemsEqual(test, stack) && test.getCount() == 1)
 			{
-				return toItemStackList(recipe.getRecipeInput().values());
+				return this.toItemStackList(recipe.getRecipeInput().values());
 			}
 		}
 		for (IRecipe recipe : ForgeRegistries.RECIPES)
@@ -324,19 +316,19 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 			{
 				if (recipe instanceof ShapedRecipes)
 				{
-					return expandRecipeInputs(((ShapedRecipes) recipe).recipeItems);
+					return this.expandRecipeInputs(((ShapedRecipes) recipe).recipeItems);
 				}
 				else if (recipe instanceof ShapelessRecipes)
 				{
-					return expandRecipeInputs(((ShapelessRecipes) recipe).recipeItems);
+					return this.expandRecipeInputs(((ShapelessRecipes) recipe).recipeItems);
 				}
 				else if (recipe instanceof ShapedOreRecipe)
 				{
-					return expandRecipeInputs(((ShapedOreRecipe) recipe).getIngredients());
+					return this.expandRecipeInputs(recipe.getIngredients());
 				}
 				else if (recipe instanceof ShapelessOreRecipe)
 				{
-					return expandRecipeInputs(((ShapelessOreRecipe) recipe).getIngredients());
+					return this.expandRecipeInputs(recipe.getIngredients());
 				}
 			}
 		}
@@ -348,7 +340,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 		List<ItemStack> ret = new LinkedList<>();
 		for (Object input : inputs)
 		{
-			ItemStack toAdd = parseRecipeInput(input);
+			ItemStack toAdd = this.parseRecipeInput(input);
 			if (toAdd != null && !toAdd.isEmpty())
 			{
 				ret.add(toAdd);
@@ -363,7 +355,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 		{
 			for (ItemStack obj : ((Ingredient) input).getMatchingStacks())
 			{
-				ItemStack ret = parseRecipeInput(obj);
+				ItemStack ret = this.parseRecipeInput(obj);
 				if (ret != null)
 				{
 					return ret;
@@ -396,13 +388,13 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 					return stack.copy();
 				}
 			}
-			return stacks.get(0) == null ? null : stacks.get(0).copy();
+			return stacks.get(0).copy();
 		}
 		else if (input instanceof Iterable)
 		{
-			for (Object obj : (Iterable) input)
+			for (Object obj : (Iterable<?>) input)
 			{
-				ItemStack ret = parseRecipeInput(obj);
+				ItemStack ret = this.parseRecipeInput(obj);
 				if (ret != null)
 				{
 					return ret;
@@ -435,7 +427,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 				this.getInventory().set(i, stack);
 				return;
 			}
-			if (!(ItemStack.areItemsEqual(stack, this.getInventory().get(i))))
+			if (!ItemStack.areItemsEqual(stack, this.getInventory().get(i)))
 			{
 				continue;
 			}
@@ -476,7 +468,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 	{
 		if (slotID == 0)
 		{
-			return itemStack != null && !itemStack.isEmpty() && ItemElectricBase.isElectricItem(itemStack.getItem());
+			return !itemStack.isEmpty() && ItemElectricBase.isElectricItem(itemStack.getItem());
 		}
 
 		return slotID == 1;
@@ -508,7 +500,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 	@Override
 	public EnumFacing byIndex()
 	{
-		return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
+		return BlockMachineBase.byIndex(this.world.getBlockState(this.getPos()));
 	}
 
 	@Override
@@ -517,16 +509,16 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 		switch (this.getSide(MachineSide.ELECTRIC_IN))
 		{
 			case RIGHT:
-				return byIndex().rotateYCCW();
+				return this.byIndex().rotateYCCW();
 			case REAR:
-				return byIndex().getOpposite();
+				return this.byIndex().getOpposite();
 			case TOP:
 				return EnumFacing.UP;
 			case BOTTOM:
 				return EnumFacing.DOWN;
 			case LEFT:
 			default:
-				return byIndex().rotateY();
+				return this.byIndex().rotateY();
 		}
 	}
 

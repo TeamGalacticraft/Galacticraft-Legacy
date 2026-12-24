@@ -26,8 +26,8 @@ public class ParticleSparks extends Particle
         this.motionX += par8;
         this.motionY += 0.06;
         this.motionZ += par12;
-        this.particleRed = 255F / 255F;
-        this.particleGreen = 255F / 255F;
+        this.particleRed = 1.0f;
+        this.particleGreen = 1.0f;
         this.particleBlue = 0F / 255F + this.rand.nextFloat() / 6;
         this.particleScale *= 0.15F;
         this.particleScale *= 1.0F * 3;

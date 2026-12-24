@@ -18,38 +18,38 @@ import net.minecraft.util.math.MathHelper;
 public class ModelEvolvedSkeletonBoss extends ModelBase
 {
 
-    private ModelRenderer upperHead;
-    private ModelRenderer pelvis;
-    private ModelRenderer sternum;
-    private ModelRenderer rightLeg;
-    private ModelRenderer rightArm;
-    private ModelRenderer spine;
-    private ModelRenderer leftArm;
-    private ModelRenderer leftLeg;
-    private ModelRenderer leftFrontBotRib;
-    private ModelRenderer leftFrontTopRib;
-    private ModelRenderer leftFront2ndRib;
-    private ModelRenderer leftFront3rdRib;
-    private ModelRenderer leftSideBotRib;
-    private ModelRenderer leftSide3rdRib;
-    private ModelRenderer leftSide2ndRib;
-    private ModelRenderer leftSideTopRib;
-    private ModelRenderer rightSideTopRib;
-    private ModelRenderer rightSide2ndRib;
-    private ModelRenderer rightSide3rdRib;
-    private ModelRenderer rightSideBotRib;
-    private ModelRenderer rightFrontBotRib;
-    private ModelRenderer rightFront3rdRib;
-    private ModelRenderer rightFront2ndRib;
-    private ModelRenderer rightFrontTopRib;
-    private ModelRenderer leftBackTopRib;
-    private ModelRenderer leftBack2ndRib;
-    private ModelRenderer leftBack3rdRib;
-    private ModelRenderer leftBackBotRib;
-    private ModelRenderer rightBackBotRib;
-    private ModelRenderer rightBack3rdRib;
-    private ModelRenderer rightBack2ndRib;
-    private ModelRenderer rightBackTopRib;
+    private final ModelRenderer upperHead;
+    private final ModelRenderer pelvis;
+    private final ModelRenderer sternum;
+    private final ModelRenderer rightLeg;
+    private final ModelRenderer rightArm;
+    private final ModelRenderer spine;
+    private final ModelRenderer leftArm;
+    private final ModelRenderer leftLeg;
+    private final ModelRenderer leftFrontBotRib;
+    private final ModelRenderer leftFrontTopRib;
+    private final ModelRenderer leftFront2ndRib;
+    private final ModelRenderer leftFront3rdRib;
+    private final ModelRenderer leftSideBotRib;
+    private final ModelRenderer leftSide3rdRib;
+    private final ModelRenderer leftSide2ndRib;
+    private final ModelRenderer leftSideTopRib;
+    private final ModelRenderer rightSideTopRib;
+    private final ModelRenderer rightSide2ndRib;
+    private final ModelRenderer rightSide3rdRib;
+    private final ModelRenderer rightSideBotRib;
+    private final ModelRenderer rightFrontBotRib;
+    private final ModelRenderer rightFront3rdRib;
+    private final ModelRenderer rightFront2ndRib;
+    private final ModelRenderer rightFrontTopRib;
+    private final ModelRenderer leftBackTopRib;
+    private final ModelRenderer leftBack2ndRib;
+    private final ModelRenderer leftBack3rdRib;
+    private final ModelRenderer leftBackBotRib;
+    private final ModelRenderer rightBackBotRib;
+    private final ModelRenderer rightBack3rdRib;
+    private final ModelRenderer rightBack2ndRib;
+    private final ModelRenderer rightBackTopRib;
 
     public ModelEvolvedSkeletonBoss()
     {
@@ -320,8 +320,8 @@ public class ModelEvolvedSkeletonBoss extends ModelBase
 
         if (this.isRiding)
         {
-            this.rightArm.rotateAngleX += -(floatPI / 5F);
-            this.leftArm.rotateAngleX += -(floatPI / 5F);
+            this.rightArm.rotateAngleX -= floatPI / 5F;
+            this.leftArm.rotateAngleX -= floatPI / 5F;
             this.rightLeg.rotateAngleX = -(floatPI * 2F / 5F);
             this.leftLeg.rotateAngleX = -(floatPI * 2F / 5F);
             this.rightLeg.rotateAngleY = floatPI / 10F;
@@ -360,7 +360,7 @@ public class ModelEvolvedSkeletonBoss extends ModelBase
         final float f7 = MathHelper.sin((1.0F - (1.0F - this.swingProgress) * (1.0F - this.swingProgress)) * floatPI);
         this.rightArm.rotateAngleZ = 0.0F;
         this.leftArm.rotateAngleZ = 0.0F;
-        this.rightArm.rotateAngleY = 0.5F * (par4 / Constants.RADIANS_TO_DEGREES) + -(0.1F - f6 * 0.6F);
+        this.rightArm.rotateAngleY = 0.5F * (par4 / Constants.RADIANS_TO_DEGREES) - (0.1F - f6 * 0.6F);
         this.leftArm.rotateAngleY = 0.5F * (par4 / Constants.RADIANS_TO_DEGREES) + 0.1F - f6 * 0.6F;
         this.rightArm.rotateAngleX = -(floatPI / 2F);
         this.leftArm.rotateAngleX = -(floatPI / 2F);
@@ -371,10 +371,10 @@ public class ModelEvolvedSkeletonBoss extends ModelBase
         this.rightArm.rotateAngleX += MathHelper.sin(par3 * 0.067F) * 0.05F;
         this.leftArm.rotateAngleX -= MathHelper.sin(par3 * 0.067F) * 0.05F;
 
-        if (((EntitySkeletonBoss) e).deathTicks > 0)
+        if (boss.deathTicks > 0)
         {
-            this.leftArm.rotateAngleX = -(floatPI / 2F) + (float) (Math.pow(((EntitySkeletonBoss) e).deathTicks, 2) / 5.0F) / 3.0F / Constants.RADIANS_TO_DEGREES;
-            this.rightArm.rotateAngleX = -(floatPI / 2F) + (float) (Math.pow(((EntitySkeletonBoss) e).deathTicks, 2) / 5.0F) / 2.0F / Constants.RADIANS_TO_DEGREES;
+            this.leftArm.rotateAngleX = -(floatPI / 2F) + (float) (Math.pow(boss.deathTicks, 2) / 5.0F) / 3.0F / Constants.RADIANS_TO_DEGREES;
+            this.rightArm.rotateAngleX = -(floatPI / 2F) + (float) (Math.pow(boss.deathTicks, 2) / 5.0F) / 2.0F / Constants.RADIANS_TO_DEGREES;
         }
 
         if (boss.throwTimer + boss.postThrowDelay > 0)

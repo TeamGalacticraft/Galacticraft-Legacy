@@ -11,6 +11,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.world.gen.structure.template.TemplateManager;
 
+import lombok.Getter;
+
+@Getter
 public abstract class SizedPiece extends DirectionalPiece
 {
 
@@ -50,18 +53,4 @@ public abstract class SizedPiece extends DirectionalPiece
         this.sizeZ = nbt.getInteger("sizeZ");
     }
 
-    public int getSizeX()
-    {
-        return sizeX;
-    }
-
-    public int getSizeY()
-    {
-        return sizeY;
-    }
-
-    public int getSizeZ()
-    {
-        return sizeZ;
-    }
 }

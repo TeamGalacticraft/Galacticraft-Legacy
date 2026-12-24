@@ -23,7 +23,7 @@ public class GCCoreDataFixers extends AbstractFixer
     @Override
     public void registerAll()
     {
-        registerFixer(new CoreTileEntityFixer());
+        this.registerFixer(new CoreTileEntityFixer());
     }
 
 }

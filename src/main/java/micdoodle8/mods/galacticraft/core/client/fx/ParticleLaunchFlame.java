@@ -26,9 +26,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ParticleLaunchFlame extends Particle
 {
 
-    private float smokeParticleScale;
-    private boolean spawnSmokeShort;
-    private EntityLivingBase ridingEntity;
+    private final float smokeParticleScale;
+    private final boolean spawnSmokeShort;
+    private final EntityLivingBase ridingEntity;
 
     public ParticleLaunchFlame(World par1World, Vector3 position, Vector3 motion, boolean launched, EntityLivingBase ridingEntity)
     {
@@ -36,7 +36,7 @@ public class ParticleLaunchFlame extends Particle
         this.motionX = motion.x;
         this.motionY = motion.y;
         this.motionZ = motion.z;
-        this.particleRed = 255F / 255F;
+        this.particleRed = 1.0f;
         this.particleGreen = 120F / 255F + this.rand.nextFloat() / 3;
         this.particleBlue = 55F / 255F;
         this.particleScale *= launched ? 4F : 0.1F;
@@ -115,20 +115,14 @@ public class ParticleLaunchFlame extends Particle
 
         if (this.world.rand.nextInt(5) == 1)
         {
-            final List<?> var3 = this.world.getEntitiesWithinAABB(Entity.class, this.getBoundingBox().grow(1.0D, 0.5D, 1.0D));
+            List<Entity> entityList = this.world.getEntitiesWithinAABB(Entity.class, this.getBoundingBox().grow(1.0D, 0.5D, 1.0D));
 
-            if (var3 != null)
+            for (Entity entity : entityList)
             {
-                for (int var4 = 0; var4 < var3.size(); ++var4)
+                if (entity instanceof EntityLivingBase && !entity.isDead && !entity.isBurning() && !entity.equals(this.ridingEntity))
                 {
-                    final Entity var5 = (Entity) var3.get(var4);
-
-                    if (var5 instanceof EntityLivingBase && !var5.isDead && !var5.isBurning() && !var5.equals(this.ridingEntity))
-                    {
-                        var5.setFire(3);
-                        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_SET_ENTITY_FIRE, GCCoreUtil.getDimensionID(var5.world), new Object[]
-                        {var5.getEntityId()}));
-                    }
+                    entity.setFire(3);
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_SET_ENTITY_FIRE, GCCoreUtil.getDimensionID(entity.world), new Object[] { entity.getEntityId() }));
                 }
             }
         }

@@ -8,11 +8,7 @@
 package micdoodle8.mods.galacticraft.core.entities;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -34,21 +30,21 @@ import io.netty.buffer.ByteBuf;
 public abstract class EntityAdvanced extends Entity implements IPacketReceiver
 {
 
-    protected long ticks = 0;
+    protected long ticks;
     private LinkedHashSet<Field> fieldCacheClient;
     private LinkedHashSet<Field> fieldCacheServer;
-    private Map<Field, Object> lastSentData = new HashMap<Field, Object>();
-    private boolean networkDataChanged = false;
+    private final Map<Field, Object> lastSentData = new HashMap<>();
+    private boolean networkDataChanged;
 
     public EntityAdvanced(World world)
     {
         super(world);
 
-        if (world != null && world.isRemote)
+        if (world.isRemote)
         {
             // Empty packet client->server just to kickstart the server into
             // sending this client an initial packet
-            this.fieldCacheServer = new LinkedHashSet<Field>();
+            this.fieldCacheServer = new LinkedHashSet<>();
             GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
         }
     }
@@ -135,7 +131,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
                 }
 
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
+                if (this.networkDataChanged)
                 {
                     GalacticraftCore.packetPipeline.sendToAllAround(packet, new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, this.getPacketRange()));
                 }
@@ -157,7 +153,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
                 }
 
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
+                if (this.networkDataChanged)
                 {
                     GalacticraftCore.packetPipeline.sendToServer(packet);
                 }
@@ -165,10 +161,10 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
         }
     }
 
-    private void initFieldCache() throws IllegalArgumentException, IllegalAccessException
+    private void initFieldCache() throws IllegalArgumentException
     {
-        this.fieldCacheClient = new LinkedHashSet<Field>();
-        this.fieldCacheServer = new LinkedHashSet<Field>();
+        this.fieldCacheClient = new LinkedHashSet<>();
+        this.fieldCacheServer = new LinkedHashSet<>();
 
         for (Field field : this.getClass().getFields())
         {
@@ -188,9 +184,9 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
-        Set<Field> fieldList = null;
+        Set<Field> fieldList;
         boolean changed = false;
 
         if (this.world.isRemote)
@@ -207,7 +203,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
             try
             {
                 Object data = f.get(this);
-                Object lastData = lastSentData.get(f);
+                Object lastData = this.lastSentData.get(f);
 
                 if (!NetworkUtil.fuzzyEquals(lastData, data))
                 {
@@ -218,7 +214,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
 
                 if (fieldChanged)
                 {
-                    lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
+                    this.lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
                 }
             } catch (Exception e)
             {
@@ -236,7 +232,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
 //        }
 //        else
 //        {
-//            ArrayList<Object> prevSendData = new ArrayList<Object>(sendData);
+//            List<Object> prevSendData = new ArrayList<Object>(sendData);
 //
 //            this.addExtraNetworkedData(sendData);
 //
@@ -246,7 +242,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
 //            }
 //        }
 
-        networkDataChanged = changed;
+        this.networkDataChanged = changed;
     }
 
     @Override
@@ -272,7 +268,7 @@ public abstract class EntityAdvanced extends Entity implements IPacketReceiver
 //            return;
 //        }
 
-        Set<Field> fieldSet = null;
+        Set<Field> fieldSet;
 
         if (this.world.isRemote)
         {

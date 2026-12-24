@@ -51,7 +51,6 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
 {
 
     public FluidTankGC    buffer      = new FluidTankGC(1000, this);
-    private boolean       dataRequest = false;
     private AxisAlignedBB renderAABB;
 
     public TileEntityFluidPipe()
@@ -118,17 +117,11 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
     }
 
     @Override
-    public boolean isNetworkedTile()
-    {
-        return false;
-    }
-
-    @Override
     public void onLoad()
     {
         if (this.world.isRemote)
         {
-            this.world.notifyLightSet(getPos());
+            this.world.notifyLightSet(this.getPos());
             GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_DATA, GCCoreUtil.getDimensionID(this.world), new Object[] {GCCoreUtil.getDimensionID(this.world), this.getPos()}));
         }
     }
@@ -140,7 +133,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
         {
             if (this.world.isRemote)
             {
-                this.world.notifyLightSet(getPos());
+                this.world.notifyLightSet(this.getPos());
             } else
             {
                 this.getNetwork().split(this);
@@ -196,7 +189,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
         if (tagCompound.hasKey("pipeColor"))
         {
             // Backwards compatibility
-            this.world.setBlockState(getPos(), this.world.getBlockState(getPos()).withProperty(BlockFluidPipe.COLOR, EnumDyeColor.byDyeDamage(tagCompound.getByte("pipeColor"))));
+            this.world.setBlockState(this.getPos(), this.world.getBlockState(this.getPos()).withProperty(BlockFluidPipe.COLOR, EnumDyeColor.byDyeDamage(tagCompound.getByte("pipeColor"))));
         }
 
         if (tagCompound.hasKey("buff"))
@@ -208,7 +201,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
     @Override
     public FluidStack getBuffer()
     {
-        return buffer.getFluid() == null ? null : buffer.getFluid();
+        return this.buffer.getFluid() == null ? null : this.buffer.getFluid();
     }
 
     @Override
@@ -287,7 +280,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
         }
 
         BlockFluidPipe.ignoreDrop = true;
-        this.world.setBlockState(pos, block.getStateFromMeta(currentType.getMetaFromState(this.world.getBlockState(pos))));
+        this.world.setBlockState(this.pos, block.getStateFromMeta(currentType.getMetaFromState(this.world.getBlockState(this.pos))));
         BlockFluidPipe.ignoreDrop = false;
         if (this.hasNetwork())
         {
@@ -318,7 +311,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
     {
         if (this.renderAABB == null)
         {
-            this.renderAABB = new AxisAlignedBB(pos, pos.add(1, 1, 1));
+            this.renderAABB = new AxisAlignedBB(this.pos, this.pos.add(1, 1, 1));
         }
         return this.renderAABB;
     }
@@ -339,7 +332,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
         {
             return 0;
         }
-        FluidStack mekEquivalent = null;
+        FluidStack mekEquivalent;
         if (mekGas.equals("oxygen"))
         {
             mekEquivalent = new FluidStack(GCFluids.fluidOxygenGas, stack.amount);
@@ -363,13 +356,6 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
     @Override
     @Optional.Method(modid = "mekanism")
     public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer)
-    {
-        return null;
-    }
-
-    @Override
-    @Optional.Method(modid = "mekanism")
-    public GasStack drawGas(EnumFacing side, int amount)
     {
         return null;
     }

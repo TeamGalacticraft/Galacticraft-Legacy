@@ -18,13 +18,7 @@ public class MapGenDungeonMars extends MapGenDungeon
 
     static
     {
-        try
-        {
-            MapGenDungeonMars.initiateStructures();
-        } catch (Throwable e)
-        {
-
-        }
+        MapGenDungeonMars.initiateStructures();
     }
 
     public MapGenDungeonMars(DungeonConfiguration configuration)
@@ -32,7 +26,7 @@ public class MapGenDungeonMars extends MapGenDungeon
         super(configuration);
     }
 
-    public static void initiateStructures() throws Throwable
+    public static void initiateStructures()
     {
         if (!MapGenDungeonMars.initialized)
         {

@@ -25,7 +25,7 @@ public class GuiCoalGenerator extends GuiContainerGC
 
     private static final ResourceLocation coalGeneratorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/coal_generator.png");
 
-    private TileEntityCoalGenerator tileEntity;
+    private final TileEntityCoalGenerator tileEntity;
 
     public GuiCoalGenerator(InventoryPlayer playerInventory, TileEntityCoalGenerator tileEntity)
     {

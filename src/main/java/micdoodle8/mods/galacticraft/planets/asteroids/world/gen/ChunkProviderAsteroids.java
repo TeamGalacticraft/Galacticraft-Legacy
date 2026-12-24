@@ -7,11 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
@@ -66,9 +63,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
     final BlockFlower FLOWER = Blocks.RED_FLOWER;
 
     final Block LAVA = Blocks.LAVA;
-    final byte LAVA_META = 0;
     final Block WATER = Blocks.WATER;
-    final byte WATER_META = 0;
 
     private final Random rand;
 
@@ -133,9 +128,9 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
     private static final int LAVA_CHANCE = 2;
     private static final int GLOWSTONE_CHANCE = 20;
 
-    private LinkedList<AsteroidData> largeAsteroids = new LinkedList<AsteroidData>();
-    private int largeCount = 0;
-    private static HashSet<BlockVec3> chunksDone = new HashSet<BlockVec3>();
+    private final LinkedList<AsteroidData> largeAsteroids = new LinkedList<>();
+    private int largeCount;
+    private static final Set<BlockVec3> chunksDone = new HashSet<>();
     private int largeAsteroidsLastChunkX;
     private int largeAsteroidsLastChunkZ;
     private final MapGenAbandonedBase dungeonGenerator = new MapGenAbandonedBase();
@@ -231,7 +226,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                         // generated. getNoise is a little slow.
                         if (this.randFromPointPos(x, z) < (this.asteroidDensity.getNoise(x, z) + .4) / asteroidChance)
                         {
-                            random.setSeed(x + z * 3067);
+                            random.setSeed(x + z * 3067L);
                             int y = random.nextInt(rangeY) + ChunkProviderAsteroids.MIN_ASTEROID_Y;
                             int size = random.nextInt(rangeSize) + ChunkProviderAsteroids.MIN_ASTEROID_RADIUS;
 
@@ -389,60 +384,42 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                         distanceAbove += this.asteroidTurbulance.getNoise(xx, y + 1, zz);
                         if (distanceAbove <= 1)
                         {
-                            if ((y - 1) == terrainYY)
+                            if (y - 1 == terrainYY)
                             {
-                                int index = indexBase | (y + 1);
                                 primer.setBlockState(x, y + 1, z, this.LIGHT.getStateFromMeta(this.LIGHT_META));
-//                                blockArray[index] = this.LIGHT;
-//                                metaArray[index] = this.LIGHT_META;
                             }
                         }
                     }
 
                     if (distance <= 1)
                     {
-                        int index = indexBase | y;
                         if (isHollow && distance <= hollowSize)
                         {
                             if (y == terrainY)
                             {
                                 primer.setBlockState(x, y, z, grassBlock);
-//                                blockArray[index] = this.GRASS;
-//                                metaArray[index] = this.GRASS_META;
                             } else if (y < terrainY)
                             {
                                 primer.setBlockState(x, y, z, dirtBlock);
-//                                blockArray[index] = this.DIRT;
-//                                metaArray[index] = this.DIRT_META;
                             } else
                             {
                                 primer.setBlockState(x, y, z, airBlock);
-//                                blockArray[index] = Blocks.air;
-//                                metaArray[index] = 0;
                             }
                         } else if (distance <= core.thickness)
                         {
                             if (rand.nextBoolean())
                             {
                                 primer.setBlockState(x, y, z, asteroidCore);
-//	                        	blockArray[index] = core.block;
-//	                            metaArray[index] = core.meta;
                             } else
                             {
                                 primer.setBlockState(x, y, z, asteroidRock0);
-//	                        	blockArray[index] = this.ASTEROID_STONE;
-//	                            metaArray[index] = this.ASTEROID_STONE_META_0;
                             }
                         } else if (shell != null && distance >= shellThickness)
                         {
                             primer.setBlockState(x, y, z, asteroidShell);
-//                            blockArray[index] = shell.block;
-//                            metaArray[index] = shell.meta;
                         } else
                         {
                             primer.setBlockState(x, y, z, asteroidRock1);
-//                            blockArray[index] = this.ASTEROID_STONE;
-//                            metaArray[index] = this.ASTEROID_STONE_META_1;
                         }
                     }
                 }
@@ -451,11 +428,6 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 
         if (isHollow)
         {
-            shellThickness = 0;
-            if (shell != null)
-            {
-                shellThickness = 1.0 - shell.thickness;
-            }
             for (int x = xMin; x < xMax; x++)
             {
                 int indexXY = (x - xMin) * ySize - yMin;
@@ -465,7 +437,6 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 
                 for (int z = zMin; z < zMax; z++)
                 {
-                    float sizeModY = sizeYArray[indexXZ + z];
                     float sizeY = size + sizeYArray[indexXZ + z];
                     sizeY *= sizeY;
                     int distanceZ = asteroidZ - (z + chunkZ);
@@ -486,13 +457,11 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                         {
                             IBlockState state = primer.getBlockState(x, y, z);
                             IBlockState stateAbove = primer.getBlockState(x, y + 1, z);
-                            if (Blocks.AIR == stateAbove.getBlock() && (state.getBlock() == ASTEROID_STONE || state.getBlock() == GRASS))
+                            if (Blocks.AIR == stateAbove.getBlock() && (state.getBlock() == this.ASTEROID_STONE || state.getBlock() == this.GRASS))
                             {
                                 if (this.rand.nextInt(GLOWSTONE_CHANCE) == 0)
                                 {
                                     primer.setBlockState(x, y, z, this.LIGHT.getStateFromMeta(this.LIGHT_META));
-//                                    blockArray[index] = this.LIGHT;
-//                                    metaArray[index] = this.LIGHT_META;
                                 }
                             }
                         }
@@ -502,7 +471,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         }
     }
 
-    private final void setOtherAxisFrequency(float frequency)
+    private void setOtherAxisFrequency(float frequency)
     {
         this.asteroidSkewX.frequencyY = frequency;
         this.asteroidSkewX.frequencyZ = frequency;
@@ -514,7 +483,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         this.asteroidSkewZ.frequencyY = frequency;
     }
 
-    private final int clamp(int x, int min, int max)
+    private int clamp(int x, int min, int max)
     {
         if (x < min)
         {
@@ -526,7 +495,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         return x;
     }
 
-    private final double clamp(double x, double min, double max)
+    private double clamp(double x, double min, double max)
     {
         if (x < min)
         {
@@ -538,12 +507,12 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         return x;
     }
 
-    private final int getTerrainHeightFor(float yMod, int asteroidY, int asteroidSize)
+    private int getTerrainHeightFor(float yMod, int asteroidY, int asteroidSize)
     {
-        return (int) (asteroidY - asteroidSize / 4 + yMod * 1.5F);
+        return (int) (asteroidY - asteroidSize / 4f + yMod * 1.5F);
     }
 
-    private final int getTerrainHeightAt(int x, int z, float[] yModArray, int xMin, int zMin, int zSize, int asteroidY, int asteroidSize)
+    private int getTerrainHeightAt(int x, float[] yModArray, int xMin, int zMin, int zSize, int asteroidY, int asteroidSize)
     {
         final int index = (x - xMin) * zSize - zMin;
         if (index < yModArray.length && index >= 0)
@@ -560,12 +529,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         ChunkPrimer primer = new ChunkPrimer();
 //        long time1 = System.nanoTime();
         this.rand.setSeed(par1 * 341873128712L + par2 * 132897987541L);
-//        final Block[] ids = new Block[65536];
-//        final byte[] meta = new byte[65536];
         this.generateTerrain(par1, par2, primer, false);
-        // this.biomesForGeneration =
-        // this.world.getWorldChunkManager().loadBlockGeneratorData(this.biomesForGeneration,
-        // par1 * 16, par2 * 16, 16, 16);
 
         if (this.world.provider instanceof WorldProviderAsteroids && ((WorldProviderAsteroids) this.world.provider).checkHasAsteroids())
         {
@@ -577,10 +541,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         final byte[] biomesArray = var4.getBiomeArray();
 
         final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
-        for (int i = 0; i < biomesArray.length; ++i)
-        {
-            biomesArray[i] = b;
-        }
+        Arrays.fill(biomesArray, b);
 
 //        long time3 = System.nanoTime();
         this.generateSkylightMap(var4, par1, par2);
@@ -603,9 +564,8 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
     private String timeString(long time1, long time2)
     {
         int ms100 = (int) ((time2 - time1) / 10000);
-        int msdecimal = ms100 % 100;
-        String msd = ((ms100 < 10) ? "0" : "") + ms100;
-        return "" + ms100 / 100 + "." + msd + "ms";
+        String msd = (ms100 < 10 ? "0" : "") + ms100;
+        return ms100 / 100 + "." + msd + "ms";
     }
 
     private float randFromPoint(int x, int y, int z)
@@ -642,10 +602,6 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
             return;
         }
 
-//        BlockFalling.fallInstantly = true;
-//        this.world.getBiome(new BlockPos(x + 16, 0, z + 16));
-//        BlockFalling.fallInstantly = false;
-
         this.rand.setSeed(this.world.getSeed());
         long var7 = this.rand.nextLong() / 2L * 2L + 1L;
         long var9 = this.rand.nextLong() / 2L * 2L + 1L;
@@ -668,7 +624,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 int y = this.rand.nextInt(yRange) + ChunkProviderAsteroids.MIN_ASTEROID_Y;
 
                 // 50:50 chance vertically as well
-                if (y0 == (y / 16) % 2)
+                if (y0 == y / 16 % 2)
                 {
                     int px = x + this.rand.nextInt(ChunkProviderAsteroids.CHUNK_SIZE_X);
                     int pz = z + this.rand.nextInt(ChunkProviderAsteroids.CHUNK_SIZE_Z);
@@ -702,18 +658,18 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                         }
                     }
 
-                    world.setBlockState(new BlockPos(px, y, pz), block.getStateFromMeta(meta), 2);
+                    this.world.setBlockState(new BlockPos(px, y, pz), block.getStateFromMeta(meta), 2);
                     int count = 9;
-                    if (!(world.getBlockState(new BlockPos(px - 1, y, pz)).getBlock() instanceof BlockAir))
+                    if (!(this.world.getBlockState(new BlockPos(px - 1, y, pz)).getBlock() instanceof BlockAir))
                     {
                         count = 1;
-                    } else if (!(world.getBlockState(new BlockPos(px - 2, y, pz)).getBlock() instanceof BlockAir))
+                    } else if (!(this.world.getBlockState(new BlockPos(px - 2, y, pz)).getBlock() instanceof BlockAir))
                     {
                         count = 3;
-                    } else if (!(world.getBlockState(new BlockPos(px - 3, y, pz)).getBlock() instanceof BlockAir))
+                    } else if (!(this.world.getBlockState(new BlockPos(px - 3, y, pz)).getBlock() instanceof BlockAir))
                     {
                         count = 5;
-                    } else if (!(world.getBlockState(new BlockPos(px - 4, y, pz)).getBlock() instanceof BlockAir))
+                    } else if (!(this.world.getBlockState(new BlockPos(px - 4, y, pz)).getBlock() instanceof BlockAir))
                     {
                         count = 7;
                     }
@@ -732,7 +688,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         // Look for hollow asteroids to populate
         if (!this.largeAsteroids.isEmpty())
         {
-            for (AsteroidData asteroidIndex : new ArrayList<AsteroidData>(this.largeAsteroids))
+            for (AsteroidData asteroidIndex : this.largeAsteroids)
             {
                 if (!asteroidIndex.isHollow)
                 {
@@ -747,53 +703,47 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 int asteroidSize = asteroidIndex.asteroidSizeArray;
                 boolean treesdone = false;
 
-                if (ConfigManagerCore.challengeAsteroidPopulation || rand.nextInt(ChunkProviderAsteroids.TREE_CHANCE) == 0)
+                if (ConfigManagerCore.challengeAsteroidPopulation || this.rand.nextInt(ChunkProviderAsteroids.TREE_CHANCE) == 0)
                 {
-                    int treeType = rand.nextInt(3);
-                    if (treeType == 1)
-                    {
-                        treeType = 0;
-                    }
                     IBlockState log = Blocks.LOG.getDefaultState().withProperty(BlockOldLog.VARIANT, BlockPlanks.EnumType.OAK);
-                    IBlockState leaves = Blocks.LEAVES.getDefaultState().withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.OAK).withProperty(BlockLeaves.CHECK_DECAY, Boolean.valueOf(false));
+                    IBlockState leaves = Blocks.LEAVES.getDefaultState().withProperty(BlockOldLeaf.VARIANT, BlockPlanks.EnumType.OAK).withProperty(BlockLeaves.CHECK_DECAY, false);
                     WorldGenTrees wg = new WorldGenTrees(false, 2, log, leaves, false);
                     for (int tries = 0; tries < 5; tries++)
                     {
-                        int i = rand.nextInt(16) + x + 8;
-                        int k = rand.nextInt(16) + z + 8;
-                        if (wg.generate(world, rand, new BlockPos(i, this.getTerrainHeightAt(i - x, k - z, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k)))
+                        int i = this.rand.nextInt(16) + x + 8;
+                        int k = this.rand.nextInt(16) + z + 8;
+                        if (wg.generate(this.world, this.rand, new BlockPos(i, this.getTerrainHeightAt(i - x, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k)))
                         {
                             break;
                         }
                     }
                     treesdone = true;
                 }
-                if (!treesdone || rand.nextInt(ChunkProviderAsteroids.TALL_GRASS_CHANCE) == 0)
+                if (!treesdone || this.rand.nextInt(ChunkProviderAsteroids.TALL_GRASS_CHANCE) == 0)
                 {
-                    int i = rand.nextInt(16) + x + 8;
-                    int k = rand.nextInt(16) + z + 8;
-                    new WorldGenTallGrass(GRASS_TYPE).generate(world, rand, new BlockPos(i, this.getTerrainHeightAt(i - x, k - z, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
+                    int i = this.rand.nextInt(16) + x + 8;
+                    int k = this.rand.nextInt(16) + z + 8;
+                    new WorldGenTallGrass(this.GRASS_TYPE).generate(this.world, this.rand, new BlockPos(i, this.getTerrainHeightAt(i - x, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
                 }
-                if (rand.nextInt(ChunkProviderAsteroids.FLOWER_CHANCE) == 0)
+                if (this.rand.nextInt(ChunkProviderAsteroids.FLOWER_CHANCE) == 0)
                 {
-                    int i = rand.nextInt(16) + x + 8;
-                    int k = rand.nextInt(16) + z + 8;
-                    int[] types = new int[]
-                    {2, 4, 5, 7};
-                    new WorldGenFlowers(this.FLOWER, EnumFlowerType.getType(BlockFlower.EnumFlowerColor.RED, types[rand.nextInt(types.length)])).generate(world, rand,
-                        new BlockPos(i, this.getTerrainHeightAt(i - x, k - z, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
+                    int i = this.rand.nextInt(16) + x + 8;
+                    int k = this.rand.nextInt(16) + z + 8;
+                    int[] types = {2, 4, 5, 7};
+                    new WorldGenFlowers(this.FLOWER, EnumFlowerType.getType(BlockFlower.EnumFlowerColor.RED, types[this.rand.nextInt(types.length)])).generate(this.world, this.rand,
+                        new BlockPos(i, this.getTerrainHeightAt(i - x, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
                 }
-                if (rand.nextInt(ChunkProviderAsteroids.LAVA_CHANCE) == 0)
+                if (this.rand.nextInt(ChunkProviderAsteroids.LAVA_CHANCE) == 0)
                 {
-                    int i = rand.nextInt(16) + x + 8;
-                    int k = rand.nextInt(16) + z + 8;
-                    new WorldGenLakes(this.LAVA).generate(world, rand, new BlockPos(i, this.getTerrainHeightAt(i - x, k - z, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
+                    int i = this.rand.nextInt(16) + x + 8;
+                    int k = this.rand.nextInt(16) + z + 8;
+                    new WorldGenLakes(this.LAVA).generate(this.world, this.rand, new BlockPos(i, this.getTerrainHeightAt(i - x, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
                 }
-                if (rand.nextInt(ChunkProviderAsteroids.WATER_CHANCE) == 0)
+                if (this.rand.nextInt(ChunkProviderAsteroids.WATER_CHANCE) == 0)
                 {
-                    int i = rand.nextInt(16) + x + 8;
-                    int k = rand.nextInt(16) + z + 8;
-                    new WorldGenLakes(this.WATER).generate(world, rand, new BlockPos(i, this.getTerrainHeightAt(i - x, k - z, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
+                    int i = this.rand.nextInt(16) + x + 8;
+                    int k = this.rand.nextInt(16) + z + 8;
+                    new WorldGenLakes(this.WATER).generate(this.world, this.rand, new BlockPos(i, this.getTerrainHeightAt(i - x, sizeYArray, xMin, zMin, zSize, asteroidY, asteroidSize), k));
                 }
             }
         }
@@ -833,7 +783,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 //        boolean flagXZUChunk = w.getChunkProvider().chunkExists(cx - 1, cz + 1);
 //        boolean flagXZDChunk = w.getChunkProvider().chunkExists(cx - 1, cz - 1);
 
-        boolean flag = world.provider.hasSkyLight();
+        boolean flag = this.world.provider.hasSkyLight();
         for (int j = 0; j < 16; j++)
         {
             if (chunk.getBlockStorageArray()[j] == null)
@@ -907,65 +857,69 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
 
                             if (x > 1)
                             {
-                                if ((chunk.getBlockState(x - 2, y, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 2, y, z).getBlock() instanceof BlockAir)
                                 {
                                     count += 2;
                                 }
                             }
                             if (x > 2)
                             {
-                                if ((chunk.getBlockState(x - 3, y, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 3, y, z).getBlock() instanceof BlockAir)
                                 {
                                     count += 2;
                                 }
-                                if ((chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
-                                if ((chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
-                                if ((z > 0 /*
-                                            * || ((xPos & 15) > 2 ? flagZDChunk
-                                            * : flagXZDChunk)
-                                            */) && (chunk.getBlockState(x - 3, y, z - 1).getBlock() instanceof BlockAir))
+                                /*
+                                 * || ((xPos & 15) > 2 ? flagZDChunk
+                                 * : flagXZDChunk)
+                                 */
+                                if (z > 0 && chunk.getBlockState(x - 3, y, z - 1).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
-                                if ((z < 15/*
-                                            * || ((xPos & 15) > 2 ? flagZUChunk
-                                            * : flagXZUChunk)
-                                            */) && (chunk.getBlockState(x - 3, y, z + 1).getBlock() instanceof BlockAir))
+                                /*
+                                 * || ((xPos & 15) > 2 ? flagZUChunk
+                                 * : flagXZUChunk)
+                                 */
+                                if (z < 15 && chunk.getBlockState(x - 3, y, z + 1).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
                             }
                             if (x > 3)
                             {
-                                if ((chunk.getBlockState(x - 4, y, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 4, y, z).getBlock() instanceof BlockAir)
                                 {
                                     count += 2;
                                 }
-                                if ((chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
-                                if ((chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir))
+                                if (chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir)
                                 {
                                     count++;
                                 }
-                                if ((z > 0/*
-                                           * || ((xPos & 15) > 3 ? flagZDChunk :
-                                           * flagXZDChunk)
-                                           */) && !(chunk.getBlockState(x - 4, y, z - 1).getBlock() instanceof BlockAir))
+                                /*
+                                 * || ((xPos & 15) > 3 ? flagZDChunk :
+                                 * flagXZDChunk)
+                                 */
+                                if (z > 0 && !(chunk.getBlockState(x - 4, y, z - 1).getBlock() instanceof BlockAir))
                                 {
                                     count++;
                                 }
-                                if ((z < 15/*
-                                            * || ((xPos & 15) > 3 ? flagZUChunk
-                                            * : flagXZUChunk)
-                                            */) && !(chunk.getBlockState(x - 4, y, z + 1).getBlock() instanceof BlockAir))
+                                /*
+                                 * || ((xPos & 15) > 3 ? flagZUChunk
+                                 * : flagXZUChunk)
+                                 */
+                                if (z < 15 && !(chunk.getBlockState(x - 4, y, z + 1).getBlock() instanceof BlockAir))
                                 {
                                     count++;
                                 }
@@ -974,8 +928,6 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                             {
                                 count = 12;
                             }
-                            if (count > 12)
-                                count = 12;
                             chunk.setBlockState(new BlockPos(x - 1, y, z), GCBlocks.brightAir.getStateFromMeta(13 - count));
                             ExtendedBlockStorage extendedblockstorage = chunk.getBlockStorageArray()[y >> 4];
                             if (extendedblockstorage != null)
@@ -1021,7 +973,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 xToCheck = (x0 >> 4) + i0;
                 zToCheck = (z0 >> 4) + i1;
 
-                if (isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
+                if (this.isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
                 {
                     return new BlockVec3(xToCheck * 16, 0, zToCheck * 16);
                 }
@@ -1029,7 +981,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 xToCheck = (x0 >> 4) + i0;
                 zToCheck = (z0 >> 4) - i1;
 
-                if (isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
+                if (this.isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
                 {
                     return new BlockVec3(xToCheck * 16, 0, zToCheck * 16);
                 }
@@ -1037,7 +989,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 xToCheck = (x0 >> 4) - i0;
                 zToCheck = (z0 >> 4) + i1;
 
-                if (isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
+                if (this.isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
                 {
                     return new BlockVec3(xToCheck * 16, 0, zToCheck * 16);
                 }
@@ -1045,7 +997,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                 xToCheck = (x0 >> 4) - i0;
                 zToCheck = (z0 >> 4) - i1;
 
-                if (isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
+                if (this.isLargeAsteroidAt0(xToCheck * 16, zToCheck * 16))
                 {
                     return new BlockVec3(xToCheck * 16, 0, zToCheck * 16);
                 }
@@ -1061,7 +1013,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         {
             for (int z = z0; z < z0 + ChunkProviderAsteroids.CHUNK_SIZE_Z; z += 2)
             {
-                if ((Math.abs(this.randFromPoint(x, z)) < (this.asteroidDensity.getNoise(x, z) + .4) / ChunkProviderAsteroids.ASTEROID_CHANCE))
+                if (Math.abs(this.randFromPoint(x, z)) < (this.asteroidDensity.getNoise(x, z) + .4) / ChunkProviderAsteroids.ASTEROID_CHANCE)
                 {
                     return true;
                 }
@@ -1076,7 +1028,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         chunksDone.clear();
     }
 
-    private class AsteroidData
+    private static class AsteroidData
     {
 
         public boolean isHollow;

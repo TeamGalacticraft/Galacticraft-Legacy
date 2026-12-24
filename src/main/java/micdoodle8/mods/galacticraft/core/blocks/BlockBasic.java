@@ -31,6 +31,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -39,8 +40,8 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 
 /**
  * Metadata: 3 = Tin Decoration Block 1; 4 = Tin Decoration Block 2; 5 = Copper
- * Ore; 6 = Tin Ore; 7 = Aluminium Ore; 8 = Silicon Ore; 9 = Copper Block; 10 =
- * Tin Block; 11 = Aluminium Block; 12 = Meteoric Iron Block; 13 = Silicon
+ * Ore; 6 = Tin Ore; 7 = Aluminum Ore; 8 = Silicon Ore; 9 = Copper Block; 10 =
+ * Tin Block; 11 = Aluminum Block; 12 = Meteoric Iron Block; 13 = Silicon
  * Block;
  */
 public class BlockBasic extends Block implements IDetectableResource, ISortableBlock
@@ -63,6 +64,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
         DECO_BLOCK_METEOR_IRON(12, "block_meteoric_iron_gc"),
         DECO_BLOCK_SILICON(13, "block_silicon_gc");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -70,11 +72,6 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
         {
             this.meta = meta;
             this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return this.meta;
         }
 
         public static EnumBlockBasic byMetadata(int meta)
@@ -112,7 +109,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     @Override
     public Item getItemDropped(IBlockState state, Random rand, int fortune)
     {
-        switch (getMetaFromState(state))
+        switch (this.getMetaFromState(state))
         {
             case 8:
                 return GCItems.basicItem;
@@ -124,12 +121,12 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     @Override
     public int damageDropped(IBlockState state)
     {
-        switch (getMetaFromState(state))
+        switch (this.getMetaFromState(state))
         {
             case 8:
                 return 2;
             default:
-                return getMetaFromState(state);
+                return this.getMetaFromState(state);
         }
     }
 
@@ -160,7 +157,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     @Override
     public float getExplosionResistance(World world, BlockPos pos, Entity exploder, Explosion explosion)
     {
-        int metadata = getMetaFromState(world.getBlockState(pos));
+        int metadata = this.getMetaFromState(world.getBlockState(pos));
 
         if (metadata < 5)
         {
@@ -182,7 +179,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     @Override
     public float getBlockHardness(IBlockState blockState, World worldIn, BlockPos pos)
     {
-        int metadata = getMetaFromState(blockState);
+        int metadata = this.getMetaFromState(blockState);
 
         if (metadata == 5 || metadata == 6)
         {
@@ -248,7 +245,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumBlockBasic) state.getValue(BASIC_TYPE)).getMeta();
+        return state.getValue(BASIC_TYPE).getMeta();
     }
 
     @Override

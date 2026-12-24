@@ -58,8 +58,8 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     private int ticksInGround;
     private int ticksInAir;
     private boolean inGround;
-    private float randYawInc;
-    private float randPitchInc;
+    private final float randYawInc;
+    private final float randPitchInc;
 
     private int knockbackStrength;
 
@@ -69,15 +69,15 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     {
         super(world);
         this.setSize(0.25F, 0.25F);
-        this.randPitchInc = rand.nextFloat() * 20 - 10;
-        this.randYawInc = rand.nextFloat() * 20 - 10;
+        this.randPitchInc = this.rand.nextFloat() * 20 - 10;
+        this.randYawInc = this.rand.nextFloat() * 20 - 10;
     }
 
     public EntityMeteorChunk(World par1World, EntityLivingBase par2EntityLivingBase, float speed)
     {
         super(par1World);
-        this.randPitchInc = rand.nextFloat() * 20 - 10;
-        this.randYawInc = rand.nextFloat() * 20 - 10;
+        this.randPitchInc = this.rand.nextFloat() * 20 - 10;
+        this.randYawInc = this.rand.nextFloat() * 20 - 10;
         this.shootingEntity = par2EntityLivingBase;
 
         if (par2EntityLivingBase instanceof EntityPlayer)
@@ -150,7 +150,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             if (this.isHot)
             {
                 this.isHot = false;
-                this.setHot(this.isHot);
+                this.setHot(false);
             }
         } else if (!this.world.isRemote)
         {
@@ -219,7 +219,6 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             List<Entity> list = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().expand(this.motionX, this.motionY, this.motionZ).grow(1.0D, 1.0D, 1.0D));
             double d0 = 0.0D;
             int l;
-            float f1;
             final double border = 0.3D;
 
             for (l = 0; l < list.size(); ++l)
@@ -249,7 +248,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                 movingobjectposition = new RayTraceResult(entity);
             }
 
-            if (movingobjectposition != null && movingobjectposition.entityHit != null && movingobjectposition.entityHit instanceof EntityPlayer)
+            if (movingobjectposition != null && movingobjectposition.entityHit instanceof EntityPlayer)
             {
                 EntityPlayer entityplayer = (EntityPlayer) movingobjectposition.entityHit;
 
@@ -270,7 +269,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                     f2 = MathHelper.sqrt(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
                     int i1 = MathHelper.ceil(f2 * damage);
 
-                    DamageSource damagesource = null;
+                    DamageSource damagesource;
 
                     if (this.shootingEntity == null)
                     {
@@ -361,7 +360,6 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             this.posX += this.motionX;
             this.posY += this.motionY;
             this.posZ += this.motionZ;
-            f2 = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
 
             if (!this.onGround)
             {
@@ -370,7 +368,6 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             }
 
             float f4 = 0.99F;
-            f1 = 0.05F;
 
             if (this.isInWater())
             {

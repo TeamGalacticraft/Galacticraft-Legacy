@@ -208,7 +208,7 @@ public class EntityTier3Rocket extends EntityTieredRocket
             Vector3 mv4 = motionVec.clone().translate(d4);
             // T3 - Four flameballs which spread
             EntityLivingBase riddenByEntity = this.getPassengers().isEmpty() || !(this.getPassengers().get(0) instanceof EntityLivingBase) ? null : (EntityLivingBase) this.getPassengers().get(0);
-            Object[] rider = new Object[] {riddenByEntity};
+            Object[] rider = {riddenByEntity};
             this.makeFlame(x2 + d1.x, y2 + d1.y, z2 + d1.z, mv1, this.getLaunched(), rider);
             this.makeFlame(x2 + d2.x, y2 + d2.y, z2 + d2.z, mv2, this.getLaunched(), rider);
             this.makeFlame(x2 + d3.x, y2 + d3.y, z2 + d3.z, mv3, this.getLaunched(), rider);

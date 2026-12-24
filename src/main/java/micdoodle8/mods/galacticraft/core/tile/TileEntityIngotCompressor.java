@@ -17,7 +17,6 @@ import java.util.Set;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.nbt.NBTTagCompound;
@@ -40,23 +39,23 @@ import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class TileEntityIngotCompressor extends TileEntityAdvanced implements IInventoryDefaults, ISidedInventory
+public class TileEntityIngotCompressor extends TileEntityAdvanced implements IInventoryDefaults
 {
 
     public static final int PROCESS_TIME_REQUIRED = 200;
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
-    @NetworkedField(targetSide = Side.CLIENT) public int furnaceBurnTime = 0;
-    @NetworkedField(targetSide = Side.CLIENT) public int currentItemBurnTime = 0;
-    private long ticks;
+    @NetworkedField(targetSide = Side.CLIENT) public int processTicks;
+    @NetworkedField(targetSide = Side.CLIENT) public int furnaceBurnTime;
+    @NetworkedField(targetSide = Side.CLIENT) public int currentItemBurnTime;
 
     private ItemStack producingStack = ItemStack.EMPTY;
     public PersistantInventoryCrafting compressingCraftMatrix = new PersistantInventoryCrafting();
-    private static Random random = new Random();
+    public final Set<EntityPlayer> playersUsing = new HashSet<>();
+    private static final Random random = new Random();
 
     public TileEntityIngotCompressor()
     {
         super("tile.machine.3.name");
-        inventory = NonNullList.withSize(2, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     }
 
     @Override
@@ -126,7 +125,6 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             }
         }
 
-        this.ticks++;
     }
 
     public void updateInput()
@@ -168,7 +166,7 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
                 }
             } else if (recipe instanceof ShapelessOreRecipeGC)
             {
-                ArrayList<Object> required = new ArrayList<Object>(((ShapelessOreRecipeGC) recipe).getInput());
+                List<Object> required = new ArrayList<>(((ShapelessOreRecipeGC) recipe).getInput());
 
                 Iterator<Object> req = required.iterator();
 
@@ -186,7 +184,7 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
                         }
                     } else if (next instanceof List)
                     {
-                        for (ItemStack itemStack : ((List<ItemStack>) next))
+                        for (ItemStack itemStack : (List<ItemStack>) next)
                         {
                             if (OreDictionary.itemMatches(itemStack, stack, false))
                             {
@@ -262,7 +260,6 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
     {
         super.readFromNBT(nbt);
         this.processTicks = nbt.getInteger("smeltingTicks");
-        NBTTagList var2 = nbt.getTagList("Items", 10);
 
         this.inventory = NonNullList.withSize(this.getSizeInventory() - this.compressingCraftMatrix.getSizeInventory(), ItemStack.EMPTY);
 
@@ -273,7 +270,7 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             NBTTagCompound nbttagcompound = nbttaglist.getCompoundTagAt(i);
             int j = nbttagcompound.getByte("Slot") & 255;
 
-            if (j >= 0 && j < this.getInventory().size())
+            if (j < this.getInventory().size())
             {
                 this.getInventory().set(j, new ItemStack(nbttagcompound));
             } else if (j < this.getInventory().size() + this.compressingCraftMatrix.getSizeInventory())
@@ -364,8 +361,6 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             {
                 var3 = this.getInventory().get(par1);
                 this.getInventory().set(par1, ItemStack.EMPTY);
-                this.markDirty();
-                return var3;
             } else
             {
                 var3 = this.getInventory().get(par1).splitStack(par2);
@@ -375,9 +370,9 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
                     this.getInventory().set(par1, ItemStack.EMPTY);
                 }
 
-                this.markDirty();
-                return var3;
             }
+            this.markDirty();
+            return var3;
         } else
         {
             return ItemStack.EMPTY;
@@ -450,12 +445,6 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
         return this.world.getTileEntity(this.getPos()) == this && entityPlayer.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
     }
 
-//    @Override
-//    public boolean hasCustomName()
-//    {
-//        return true;
-//    }
-
     @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemStack)
     {
@@ -483,9 +472,8 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             return new int[]
             {1};
         }
-        int[] slots = new int[]
-        {0, 2, 3, 4, 5, 6, 7, 8, 9, 10};
-        ArrayList<Integer> removeSlots = new ArrayList<>();
+        int[] slots = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+        List<Integer> removeSlots = new ArrayList<>();
 
         for (int i = 2; i < 11; i++)
         {
@@ -525,7 +513,7 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             }
         }
 
-        if (removeSlots.size() > 0)
+        if (!removeSlots.isEmpty())
         {
             int[] returnSlots = new int[slots.length - removeSlots.size()];
             int j = 0;

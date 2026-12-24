@@ -32,10 +32,10 @@ public class WeatherRendererVenus extends IRenderHandler
     {
         for (int i = 0; i < 32; ++i)
         {
-            float f1 = (float) (i - 16);
+            float f1 = i - 16f;
             for (int j = 0; j < 32; ++j)
             {
-                float f = (float) (j - 16);
+                float f = j - 16f;
                 float f2 = MathHelper.sqrt(f * f + f1 * f1);
                 this.rainXCoords[i << 5 | j] = -f1 / f2;
                 this.rainYCoords[i << 5 | j] = f / f2;
@@ -101,16 +101,11 @@ public class WeatherRendererVenus extends IRenderHandler
                         ymax = yHeight;
                     }
 
-                    int yBase = yHeight;
-
-                    if (yHeight < l)
-                    {
-                        yBase = l;
-                    }
+                    int yBase = Math.max(yHeight, l);
 
                     if (y != ymax)
                     {
-                        this.random.setSeed((long) (x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761));
+                        this.random.setSeed((long) x * x * 3121 + x * 45238971L ^ (long) z * z * 418711 + z * 13761L);
 
                         if (drawFlag != 0)
                         {
@@ -125,8 +120,8 @@ public class WeatherRendererVenus extends IRenderHandler
                         }
 
                         int index = indexZ + x - px + 16;
-                        double dx = (double) this.rainXCoords[index] * 0.5D;
-                        double dz = (double) this.rainYCoords[index] * 0.5D;
+                        double dx = this.rainXCoords[index] * 0.5D;
+                        double dz = this.rainYCoords[index] * 0.5D;
                         double dy =
                             -((double) (rendererUpdateCount + x * x * 3121 + x * 45238971 + z * z * 418711 + z * 13761 & 31) + (double) partialTicks) / 80.0D * (3.0D + this.random.nextDouble());
                         double yo = this.random.nextDouble() / 1.8D;
@@ -146,15 +141,15 @@ public class WeatherRendererVenus extends IRenderHandler
                         int ly = light & 65535;
                         double xc = x + 0.5D;
                         double zc = z + 0.5D;
-                        worldrenderer.pos(xc - dx, (double) ymax - yo, zc - dz).tex(0.0D, (double) y * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
-                        worldrenderer.pos(xc + dx, (double) ymax - yo, zc + dz).tex(1.0D, (double) y * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
-                        worldrenderer.pos(xc + dx, (double) y - yo, zc + dz).tex(1.0D, (double) ymax * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
-                        worldrenderer.pos(xc - dx, (double) y - yo, zc - dz).tex(0.0D, (double) ymax * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
+                        worldrenderer.pos(xc - dx, ymax - yo, zc - dz).tex(0.0D, y * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
+                        worldrenderer.pos(xc + dx, ymax - yo, zc + dz).tex(1.0D, y * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
+                        worldrenderer.pos(xc + dx, y - yo, zc + dz).tex(1.0D, ymax * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
+                        worldrenderer.pos(xc - dx, y - yo, zc - dz).tex(0.0D, ymax * 0.25D + dy).color(1.0F, 1.0F, 1.0F, alpha).lightmap(lx, ly).endVertex();
                     }
                 }
             }
 
-            if (drawFlag >= 0)
+            if (drawFlag == 0)
             {
                 tessellator.draw();
             }

@@ -15,10 +15,10 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
-public class ItemSpadeGC extends ItemSpade implements ISortableItem, GCRarity
+public class ItemShovelGC extends ItemSpade implements ISortableItem, GCRarity
 {
 
-    public ItemSpadeGC(String assetName)
+    public ItemShovelGC(String assetName)
     {
         super(GCItems.TOOL_STEEL);
         this.setTranslationKey(assetName);

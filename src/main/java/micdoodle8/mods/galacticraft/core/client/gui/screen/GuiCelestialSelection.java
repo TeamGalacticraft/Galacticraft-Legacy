@@ -7,20 +7,15 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.screen;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import java.io.IOException;
 import java.nio.FloatBuffer;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
@@ -70,7 +65,6 @@ import org.lwjgl.util.vector.Vector4f;
 
 public class GuiCelestialSelection extends GuiScreen
 {
-
     protected enum EnumView
     {
         PREVIEW, PROFILE
@@ -83,59 +77,59 @@ public class GuiCelestialSelection extends GuiScreen
 
     protected static final int MAX_SPACE_STATION_NAME_LENGTH = 32;
 
-    protected float zoom = 0.0F;
-    protected float planetZoom = 0.0F;
-    protected boolean doneZooming = false;
-    protected float preSelectZoom = 0.0F;
+    protected float zoom;
+    protected float planetZoom;
+    protected boolean doneZooming;
+    protected float preSelectZoom;
     protected Vector2f preSelectPosition = new Vector2f();
     protected static ResourceLocation guiMain0 = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialselection.png");
     protected static ResourceLocation guiMain1 = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialselection1.png");
-    protected float ticksSinceSelectionF = 0;
+    protected float ticksSinceSelectionF;
     protected float ticksSinceUnselectionF = -1;
-    protected float ticksSinceMenuOpenF = 0;
-    protected float ticksTotalF = 0;
+    protected float ticksSinceMenuOpenF;
+    protected float ticksTotalF;
     @Deprecated
-    protected int ticksSinceSelection = (int) ticksSinceSelectionF;
+    protected int ticksSinceSelection = (int) this.ticksSinceSelectionF;
     @Deprecated
-    protected int ticksSinceUnselection = (int) ticksSinceUnselectionF;
+    protected int ticksSinceUnselection = (int) this.ticksSinceUnselectionF;
     @Deprecated
-    protected int ticksSinceMenuOpen = (int) ticksSinceMenuOpenF;
+    protected int ticksSinceMenuOpen = (int) this.ticksSinceMenuOpenF;
     @Deprecated
-    protected int ticksTotal = (int) ticksTotalF;
-    protected int animateGrandchildren = 0;
+    protected int ticksTotal = (int) this.ticksTotalF;
+    protected int animateGrandchildren;
     protected Vector2f position = new Vector2f(0, 0);
-    protected Map<CelestialBody, Vector3f> planetPosMap = Maps.newHashMap();
+    protected Map<CelestialBody, Vector3f> planetPosMap = new HashMap<>();
     @Deprecated
-    protected Map<CelestialBody, Integer> celestialBodyTicks = Maps.newHashMap();
+    protected Map<CelestialBody, Integer> celestialBodyTicks = new HashMap<>();
     protected CelestialBody selectedBody;
     protected CelestialBody lastSelectedBody;
-    protected static int BORDER_SIZE = 0;
-    protected static int BORDER_EDGE_SIZE = 0;
+    protected static int BORDER_SIZE;
+    protected static int BORDER_EDGE_SIZE;
     protected int canCreateOffset = 24;
     protected EnumView viewState = EnumView.PREVIEW;
     protected EnumSelection selectionState = EnumSelection.UNSELECTED;
-    protected int zoomTooltipPos = 0;
+    protected int zoomTooltipPos;
     protected Object selectedParent = GalacticraftCore.solarSystemSol;
     protected final boolean mapMode;
     public List<CelestialBody> possibleBodies;
 
     // Each home planet has a map of owner's names linked with their station
     // data:
-    public Map<Integer, Map<String, StationDataGUI>> spaceStationMap = Maps.newHashMap();
+    public Map<Integer, Map<String, StationDataGUI>> spaceStationMap = new HashMap<>();
 
     protected String selectedStationOwner = "";
-    protected int spaceStationListOffset = 0;
+    protected int spaceStationListOffset;
     protected boolean renamingSpaceStation;
     protected String renamingString = "";
     protected Vector2f translation = new Vector2f(0.0F, 0.0F);
-    protected boolean mouseDragging = false;
+    protected boolean mouseDragging;
     protected int lastMovePosX = -1;
     protected int lastMovePosY = -1;
-    protected boolean errorLogged = false;
-    public boolean canCreateStations = false;
-    protected List<CelestialBody> bodiesToRender = Lists.newArrayList();
+    protected boolean errorLogged;
+    public boolean canCreateStations;
+    protected List<CelestialBody> bodiesToRender = new ArrayList<>();
 
-    // String colours
+    // String colors
     protected static final int WHITE = ColorUtil.to32BitColor(255, 255, 255, 255);
     protected static final int GREY5 = ColorUtil.to32BitColor(255, 150, 150, 150);
     protected static final int GREY4 = ColorUtil.to32BitColor(255, 140, 140, 140);
@@ -163,11 +157,11 @@ public class GuiCelestialSelection extends GuiScreen
 
         for (SolarSystem solarSystem : GalaxyRegistry.getRegisteredSolarSystems().values())
         {
-            bodiesToRender.add(solarSystem.getMainStar());
+            this.bodiesToRender.add(solarSystem.getMainStar());
         }
-        bodiesToRender.addAll(GalaxyRegistry.getRegisteredPlanets().values());
-        bodiesToRender.addAll(GalaxyRegistry.getRegisteredMoons().values());
-        bodiesToRender.addAll(GalaxyRegistry.getRegisteredSatellites().values());
+        this.bodiesToRender.addAll(GalaxyRegistry.getRegisteredPlanets().values());
+        this.bodiesToRender.addAll(GalaxyRegistry.getRegisteredMoons().values());
+        this.bodiesToRender.addAll(GalaxyRegistry.getRegisteredSatellites().values());
     }
 
     protected String getGrandparentName()
@@ -258,7 +252,7 @@ public class GuiCelestialSelection extends GuiScreen
 
     protected List<CelestialBody> getSiblings(CelestialBody celestialBody)
     {
-        List<CelestialBody> bodyList = Lists.newArrayList();
+        List<CelestialBody> bodyList = new ArrayList<>();
 
         if (celestialBody instanceof Planet)
         {
@@ -298,14 +292,14 @@ public class GuiCelestialSelection extends GuiScreen
             }
         }
 
-        Collections.sort(bodyList);
+        bodyList.sort(null);
 
         return bodyList;
     }
 
     protected List<CelestialBody> getChildren(Object object)
     {
-        List<CelestialBody> bodyList = Lists.newArrayList();
+        List<CelestialBody> bodyList = new ArrayList<>();
 
         if (object instanceof Planet)
         {
@@ -317,7 +311,7 @@ public class GuiCelestialSelection extends GuiScreen
             bodyList.addAll(planets);
         }
 
-        Collections.sort(bodyList);
+        bodyList.sort(null);
 
         return bodyList;
     }
@@ -374,7 +368,7 @@ public class GuiCelestialSelection extends GuiScreen
         return 12 + this.planetZoom;
     }
 
-    protected Vector2f getTranslationAdvanced(float partialTicks)
+    protected Vector2f getTranslationAdvanced()
     {
         if (this.selectedBody == null)
         {
@@ -388,7 +382,7 @@ public class GuiCelestialSelection extends GuiScreen
                 return this.lerpVec2(this.position, this.preSelectPosition, f0);
             }
 
-            return new Vector2f(this.position.x + translation.x, this.position.y + translation.y);
+            return new Vector2f(this.position.x + this.translation.x, this.position.y + this.translation.y);
         }
 
         if (!this.isZoomed())
@@ -399,7 +393,7 @@ public class GuiCelestialSelection extends GuiScreen
                 return new Vector2f(posVec.x, posVec.y);
             }
 
-            return new Vector2f(this.position.x + translation.x, this.position.y + translation.y);
+            return new Vector2f(this.position.x + this.translation.x, this.position.y + this.translation.y);
         }
 
         Vector2f pos = this.position;
@@ -436,7 +430,7 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (keyID == Keyboard.KEY_BACK)
             {
-                if (this.renamingString != null && this.renamingString.length() > 0)
+                if (this.renamingString != null && !this.renamingString.isEmpty())
                 {
                     String toBeParsed = this.renamingString.substring(0, this.renamingString.length() - 1);
 
@@ -452,15 +446,10 @@ public class GuiCelestialSelection extends GuiScreen
             {
                 String pastestring = GuiScreen.getClipboardString();
 
-                if (pastestring == null)
-                {
-                    pastestring = "";
-                }
-
                 if (this.isValid(this.renamingString + pastestring))
                 {
                     this.renamingString = this.renamingString + pastestring;
-                    this.renamingString = this.renamingString.substring(0, Math.min(String.valueOf(this.renamingString).length(), MAX_SPACE_STATION_NAME_LENGTH));
+                    this.renamingString = this.renamingString.substring(0, Math.min(this.renamingString.length(), MAX_SPACE_STATION_NAME_LENGTH));
                 }
             } else if (this.isValid(this.renamingString + keyChar))
             {
@@ -480,8 +469,7 @@ public class GuiCelestialSelection extends GuiScreen
 
     public boolean isValid(String string)
     {
-        return string.length() > 0 && ChatAllowedCharacters.isAllowedCharacter(string.charAt(string.length() - 1));
-
+        return !string.isEmpty() && ChatAllowedCharacters.isAllowedCharacter(string.charAt(string.length() - 1));
     }
 
     protected boolean canCreateSpaceStation(CelestialBody atBody)
@@ -491,7 +479,7 @@ public class GuiCelestialSelection extends GuiScreen
             return false;
         }
 
-        if (!atBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(atBody)))
+        if (!atBody.isReachable() || this.possibleBodies != null && !this.possibleBodies.contains(atBody))
         {
             // If parent body is unreachable, the satellite is also unreachable
             return false;
@@ -503,6 +491,7 @@ public class GuiCelestialSelection extends GuiScreen
             if (type.getWorldToOrbitID() == atBody.getDimensionID())
             {
                 foundRecipe = true;
+                break;
             }
         }
 
@@ -544,26 +533,26 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (GameSettings.isKeyDown(KeyHandlerClient.leftKey))
             {
-                translation.x += -2.0F;
-                translation.y += -2.0F;
+                this.translation.x -= 2.0F;
+                this.translation.y -= 2.0F;
             }
 
             if (GameSettings.isKeyDown(KeyHandlerClient.rightKey))
             {
-                translation.x += 2.0F;
-                translation.y += 2.0F;
+                this.translation.x += 2.0F;
+                this.translation.y += 2.0F;
             }
 
             if (GameSettings.isKeyDown(KeyHandlerClient.upKey))
             {
-                translation.x += 2.0F;
-                translation.y += -2.0F;
+                this.translation.x += 2.0F;
+                this.translation.y -= 2.0F;
             }
 
             if (GameSettings.isKeyDown(KeyHandlerClient.downKey))
             {
-                translation.x += -2.0F;
-                translation.y += 2.0F;
+                this.translation.x -= 2.0F;
+                this.translation.y += 2.0F;
             }
         }
     }
@@ -587,7 +576,7 @@ public class GuiCelestialSelection extends GuiScreen
                             return;
                         }
                         Satellite selectedSatellite = (Satellite) this.selectedBody;
-                        Integer mapping = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner).getStationDimensionID();
+                        Integer mapping = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner).getStationDimensionID();
                         // No need to check lowercase as selectedStationOwner is
                         // taken from keys.
                         if (mapping == null)
@@ -615,16 +604,8 @@ public class GuiCelestialSelection extends GuiScreen
                     {
                         this.mc.gameSettings.thirdPersonView = 0;
                     }
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCCoreUtil.getDimensionID(mc.world), new Object[] {dimensionID}));
-
-                    if (dimensionID == 666)
-                    {
-                        mc.displayGuiScreen(new CFPage());
-                    } else
-                    {
-                        mc.displayGuiScreen(new GuiTeleporting(dimensionID));
-                    }
-
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCCoreUtil.getDimensionID(this.mc.world), new Object[] {dimensionID}));
+                    this.mc.displayGuiScreen(new GuiTeleporting(dimensionID));
                 } catch (Exception e)
                 {
                     e.printStackTrace();
@@ -646,10 +627,10 @@ public class GuiCelestialSelection extends GuiScreen
     {
         super.mouseClickMove(x, y, lastButtonClicked, timeSinceMouseClick);
 
-        if (mouseDragging && lastMovePosX != -1 && lastButtonClicked == 0)
+        if (this.mouseDragging && this.lastMovePosX != -1 && lastButtonClicked == 0)
         {
-            int deltaX = x - lastMovePosX;
-            int deltaY = y - lastMovePosY;
+            int deltaX = x - this.lastMovePosX;
+            int deltaY = y - this.lastMovePosY;
             float scollMultiplier = -Math.abs(this.zoom);
 
             if (this.zoom == -1.0F)
@@ -667,12 +648,12 @@ public class GuiCelestialSelection extends GuiScreen
                 scollMultiplier = -0.15F;
             }
 
-            translation.x += (deltaX - deltaY) * scollMultiplier * (ConfigManagerCore.invertMapMouseScroll ? -1.0F : 1.0F) * ConfigManagerCore.mapMouseScrollSensitivity * 0.2F;
-            translation.y += (deltaY + deltaX) * scollMultiplier * (ConfigManagerCore.invertMapMouseScroll ? -1.0F : 1.0F) * ConfigManagerCore.mapMouseScrollSensitivity * 0.2F;
+            this.translation.x += (deltaX - deltaY) * scollMultiplier * (ConfigManagerCore.invertMapMouseScroll ? -1.0F : 1.0F) * ConfigManagerCore.mapMouseScrollSensitivity * 0.2F;
+            this.translation.y += (deltaY + deltaX) * scollMultiplier * (ConfigManagerCore.invertMapMouseScroll ? -1.0F : 1.0F) * ConfigManagerCore.mapMouseScrollSensitivity * 0.2F;
         }
 
-        lastMovePosX = x;
-        lastMovePosY = y;
+        this.lastMovePosX = x;
+        this.lastMovePosY = y;
     }
 
     @Override
@@ -680,9 +661,9 @@ public class GuiCelestialSelection extends GuiScreen
     {
         super.mouseReleased(x, y, button);
 
-        mouseDragging = false;
-        lastMovePosX = -1;
-        lastMovePosY = -1;
+        this.mouseDragging = false;
+        this.lastMovePosX = -1;
+        this.lastMovePosY = -1;
     }
 
     @Override
@@ -692,7 +673,7 @@ public class GuiCelestialSelection extends GuiScreen
         boolean clickHandled = false;
 
         final int LHS = GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE;
-        final int RHS = width - LHS;
+        final int RHS = this.width - LHS;
         final int TOP = LHS;
 
         if (this.selectedBody != null && x > LHS && x < LHS + 88 && y > TOP && y < TOP + 13)
@@ -703,7 +684,7 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (!this.mapMode)
         {
-            if (x >= RHS - 95 && x < RHS && y > TOP + 181 + canCreateOffset && y < TOP + 182 + 12 + canCreateOffset)
+            if (x >= RHS - 95 && x < RHS && y > TOP + 181 + this.canCreateOffset && y < TOP + 182 + 12 + this.canCreateOffset)
             {
                 if (this.selectedBody != null)
                 {
@@ -746,7 +727,7 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (x > RHS - 88 && x < RHS && y > TOP && y < TOP + 13)
             {
-                if (!(this.selectedBody instanceof Satellite) || !this.selectedStationOwner.equals(""))
+                if (!(this.selectedBody instanceof Satellite) || !this.selectedStationOwner.isEmpty())
                 {
                     this.teleportToSelectedBody();
                 }
@@ -763,27 +744,26 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (this.renamingSpaceStation)
             {
-                if (x >= width / 2 - 90 && x <= width / 2 + 90 && y >= this.height / 2 - 38 && y <= this.height / 2 + 38)
+                if (x >= this.width / 2 - 90 && x <= this.width / 2 + 90 && y >= this.height / 2 - 38 && y <= this.height / 2 + 38)
                 {
                     // Apply
-                    if (x >= width / 2 - 90 + 17 && x <= width / 2 - 90 + 17 + 72 && y >= this.height / 2 - 38 + 59 && y <= this.height / 2 - 38 + 59 + 12)
+                    if (x >= this.width / 2 - 90 + 17 && x <= this.width / 2 - 90 + 17 + 72 && y >= this.height / 2 - 38 + 59 && y <= this.height / 2 - 38 + 59 + 12)
                     {
                         String strName = PlayerUtil.getName(this.mc.player);
                         Satellite selectedSatellite = (Satellite) this.selectedBody;
-                        Integer spacestationID = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName).getStationDimensionID();
+                        Integer spacestationID = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(strName).getStationDimensionID();
                         if (spacestationID == null)
                         {
-                            spacestationID = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName.toLowerCase()).getStationDimensionID();
+                            spacestationID = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(strName.toLowerCase()).getStationDimensionID();
                         }
                         if (spacestationID != null)
                         {
-                            this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName).setStationName(this.renamingString);
+                            this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(strName).setStationName(this.renamingString);
                             GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[] {this.renamingString, spacestationID}));
                         }
-                        this.renamingSpaceStation = false;
                     }
                     // Cancel
-                    if (x >= width / 2 && x <= width / 2 + 72 && y >= this.height / 2 - 38 + 59 && y <= this.height / 2 - 38 + 59 + 12)
+                    if (x >= this.width / 2 && x <= this.width / 2 + 72 && y >= this.height / 2 - 38 + 59 && y <= this.height / 2 - 38 + 59 + 12)
                     {
                         this.renamingSpaceStation = false;
                     }
@@ -791,11 +771,11 @@ public class GuiCelestialSelection extends GuiScreen
                 }
             } else
             {
-                this.drawTexturedModalRect(width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
+                this.drawTexturedModalRect(this.width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
 
-                if (x >= width / 2 - 47 && x <= width / 2 - 47 + 94 && y >= TOP && y <= TOP + 11)
+                if (x >= this.width / 2 - 47 && x <= this.width / 2 - 47 + 94 && y >= TOP && y <= TOP + 11)
                 {
-                    if (this.selectedStationOwner.length() != 0 && this.selectedStationOwner.equalsIgnoreCase(PlayerUtil.getName(this.mc.player)))
+                    if (!this.selectedStationOwner.isEmpty() && this.selectedStationOwner.equalsIgnoreCase(PlayerUtil.getName(this.mc.player)))
                     {
                         this.renamingSpaceStation = true;
                         this.renamingString = null;
@@ -804,8 +784,8 @@ public class GuiCelestialSelection extends GuiScreen
                 }
 
                 Satellite selectedSatellite = (Satellite) this.selectedBody;
-                int stationListSize = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).size();
-                int max = Math.min((this.height / 2) / 14, stationListSize);
+                int stationListSize = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).size();
+                int max = Math.min(this.height / 2 / 14, stationListSize);
 
                 int xPos;
                 int yPos;
@@ -829,14 +809,14 @@ public class GuiCelestialSelection extends GuiScreen
 
                 if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4)
                 {
-                    if (max + spaceStationListOffset < stationListSize)
+                    if (max + this.spaceStationListOffset < stationListSize)
                     {
                         this.spaceStationListOffset++;
                     }
                     clickHandled = true;
                 }
 
-                Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).entrySet().iterator();
+                Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).entrySet().iterator();
                 int i = 0;
                 int j = 0;
                 while (it.hasNext() && i < max)
@@ -1048,7 +1028,7 @@ public class GuiCelestialSelection extends GuiScreen
                 this.planetZoom = 0.0F;
             }
 
-            mouseDragging = true;
+            this.mouseDragging = true;
         }
 
         Object selectedParent = this.selectedParent;
@@ -1147,11 +1127,11 @@ public class GuiCelestialSelection extends GuiScreen
 
             if (wheel != 0)
             {
-                if (this.selectedBody == null || (this.viewState == EnumView.PREVIEW && !this.isZoomed()))
+                if (this.selectedBody == null || this.viewState == EnumView.PREVIEW && !this.isZoomed())
                 {
                     // Minimum zoom increased from 0.55F to 1F to allow zoom out
                     // to see other solar systems
-                    this.zoom = Math.min(Math.max(this.zoom + wheel * ((this.zoom + 2.0F)) / 10.0F, -1.0F), 3);
+                    this.zoom = Math.min(Math.max(this.zoom + wheel * (this.zoom + 2.0F) / 10.0F, -1.0F), 3);
                 } else
                 {
                     this.planetZoom = Math.min(Math.max(this.planetZoom + wheel, -4.9F), 5);
@@ -1166,8 +1146,8 @@ public class GuiCelestialSelection extends GuiScreen
         Matrix4f.translate(new Vector3f(0.0F, 0.0F, -9000.0F), camMatrix, camMatrix); // See
                                                                                       // EntityRenderer.java:setupOverlayRendering
         Matrix4f viewMatrix = new Matrix4f();
-        viewMatrix.m00 = 2.0F / width;
-        viewMatrix.m11 = 2.0F / -height;
+        viewMatrix.m00 = 2.0F / this.width;
+        viewMatrix.m11 = 2.0F / -this.height;
         viewMatrix.m22 = -2.0F / 9000.0F;
         viewMatrix.m30 = -1.0F;
         viewMatrix.m31 = 1.0F;
@@ -1192,15 +1172,15 @@ public class GuiCelestialSelection extends GuiScreen
         this.setBlackBackground();
 
         GlStateManager.pushMatrix();
-        Matrix4f worldMatrix = this.setIsometric(partialTicks);
+        Matrix4f worldMatrix = this.setIsometric();
         float gridSize = 7000F; // 194.4F;
         // TODO: Add dynamic map sizing, to allow the map to be small by default
         // and expand when more distant solar systems are added.
-        this.drawGrid(gridSize, height / 3 / 3.5F);
+        this.drawGrid(gridSize, this.height / 3f / 3.5F);
         this.drawCircles();
         GlStateManager.popMatrix();
 
-        HashMap<CelestialBody, Matrix4f> matrixMap = this.drawCelestialBodies(worldMatrix);
+        Map<CelestialBody, Matrix4f> matrixMap = this.drawCelestialBodies(worldMatrix);
 
         this.planetPosMap.clear();
 
@@ -1217,7 +1197,7 @@ public class GuiCelestialSelection extends GuiScreen
             scaleVec.m11 = matrix0.m11;
             scaleVec.m22 = matrix0.m22;
             Vector4f newVec = Matrix4f.transform(scaleVec, new Vector4f(2, -2, 0, 0), null);
-            float iconSize = (newVec.y * (Minecraft.getMinecraft().displayHeight / 2.0F)) * (e.getKey() instanceof Star ? 2 : 1) * (e.getKey() == this.selectedBody ? 1.5F : 1.0F);
+            float iconSize = newVec.y * (Minecraft.getMinecraft().displayHeight / 2.0F) * (e.getKey() instanceof Star ? 2 : 1) * (e.getKey() == this.selectedBody ? 1.5F : 1.0F);
 
             this.planetPosMap.put(e.getKey(), new Vector3f(vec.x, vec.y, iconSize)); // Store
                                                                                      // size
@@ -1238,7 +1218,7 @@ public class GuiCelestialSelection extends GuiScreen
             if (!this.errorLogged)
             {
                 this.errorLogged = true;
-                GalacticraftCore.logger.error("Problem identifying planet or dimension in an add on for Galacticraft!");
+                GalacticraftCore.logger.error("Problem identifying planet or dimension in an add-on for Galacticraft!");
                 GalacticraftCore.logger.error("(The problem is likely caused by a dimension ID conflict.  Check configs for dimension clashes.  You can also try disabling Mars space station in configs.)");
                 e.printStackTrace();
             }
@@ -1261,13 +1241,13 @@ public class GuiCelestialSelection extends GuiScreen
             case SELECTED:
                 if (this.selectedBody != null)
                 {
-                    setupMatrix(this.selectedBody, worldMatrix, fb);
+                    this.setupMatrix(this.selectedBody, worldMatrix, fb);
                     fb.clear();
                     GlStateManager.scale(1 / 15.0F, 1 / 15.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                     float colMod = this.getZoomAdvanced() < 4.9F ? (float) (Math.sin(this.ticksSinceSelectionF / 2.0F) * 0.5F + 0.5F) : 1.0F;
                     GlStateManager.color(1.0F, 1.0F, 0.0F, 1 * colMod);
-                    int width = (int) Math.floor((getWidthForCelestialBody(this.selectedBody) / 2.0) * (this.selectedBody instanceof IChildBody ? 9.0 : 30.0));
+                    int width = (int) Math.floor(this.getWidthForCelestialBody(this.selectedBody) / 2.0 * (this.selectedBody instanceof IChildBody ? 9.0 : 30.0));
 
                     this.drawTexturedModalRect(-width, -width, width * 2, width * 2, 266, 29, 100, 100, false, false);
                 }
@@ -1275,15 +1255,15 @@ public class GuiCelestialSelection extends GuiScreen
             case ZOOMED:
                 if (this.selectedBody != null)
                 {
-                    setupMatrix(this.selectedBody, worldMatrix, fb);
+                    this.setupMatrix(this.selectedBody, worldMatrix, fb);
                     fb.clear();
-                    float div = (this.zoom + 1.0F - this.planetZoom);
+                    float div = this.zoom + 1.0F - this.planetZoom;
                     float scale = Math.max(0.3F, 1.5F / (this.ticksSinceSelectionF / 5.0F)) * 2.0F / div;
                     GlStateManager.scale(scale, scale, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
-                    float colMod = this.getZoomAdvanced() < 4.9F ? (float) (Math.sin(this.ticksSinceSelectionF / 1.0F) * 0.5F + 0.5F) : 1.0F;
+                    float colMod = this.getZoomAdvanced() < 4.9F ? (float) (Math.sin(this.ticksSinceSelectionF) * 0.5F + 0.5F) : 1.0F;
                     GlStateManager.color(0.4F, 0.8F, 1.0F, 1 * colMod);
-                    int width = getWidthForCelestialBody(this.selectedBody) * 13;
+                    int width = this.getWidthForCelestialBody(this.selectedBody) * 13;
                     this.drawTexturedModalRect(-width, -width, width * 2, width * 2, 266, 29, 100, 100, false, false);
                 }
                 break;
@@ -1310,7 +1290,7 @@ public class GuiCelestialSelection extends GuiScreen
 
         float timeScale = cBody instanceof Planet ? 200.0F : 2.0F;
         float distanceFromCenter = this.getScale(cBody);
-        Vector3f cBodyPos = new Vector3f((float) Math.sin(ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, (float) Math.cos(ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, 0);
+        Vector3f cBodyPos = new Vector3f((float) Math.sin(this.ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, (float) Math.cos(this.ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, 0);
 
         if (cBody instanceof Planet)
         {
@@ -1330,44 +1310,25 @@ public class GuiCelestialSelection extends GuiScreen
     public int getWidthForCelestialBody(CelestialBody celestialBody)
     {
         boolean zoomed = celestialBody == this.selectedBody && this.selectionState == EnumSelection.SELECTED;
-        return celestialBody instanceof Star ? (zoomed ? 12 : 8) : celestialBody instanceof Planet ? (zoomed ? 6 : 4) : celestialBody instanceof IChildBody ? (zoomed ? 6 : 4) : 2;
+        return celestialBody instanceof Star ? zoomed ? 12 : 8 : celestialBody instanceof Planet ? zoomed ? 6 : 4 : celestialBody instanceof IChildBody ? zoomed ? 6 : 4 : 2;
     }
 
-    //    public int getWidthForCelestialBody(CelestialBody celestialBody)
-    //    {
-    //        float size = celestialBody.getRelativeSize();
-    //        boolean zoomed = celestialBody == this.selectedBody && this.selectionState == EnumSelection.SELECTED;
-    //        if (celestialBody instanceof Star)
-    //        {
-    //            return (int) (zoomed ? (12 * size) : (8 * size));
-    //        } else if (celestialBody instanceof Planet)
-    //        {
-    //            return (int) (zoomed ? (6 * size) : (4 * size));
-    //        } else if (celestialBody instanceof IChildBody)
-    //        {
-    //            return (int) (zoomed ? (6 * size) : (4 * size));
-    //        } else
-    //        {
-    //            return 2;
-    //        }
-    //    }
-
-    public HashMap<CelestialBody, Matrix4f> drawCelestialBodies(Matrix4f worldMatrix)
+    public Map<CelestialBody, Matrix4f> drawCelestialBodies(Matrix4f worldMatrix)
     {
         GlStateManager.color(1.0F, 1.0F, 1.0F);
         FloatBuffer fb = BufferUtils.createFloatBuffer(16 * Float.SIZE);
-        HashMap<CelestialBody, Matrix4f> matrixMap = Maps.newHashMap();
+        Map<CelestialBody, Matrix4f> matrixMap = new HashMap<>();
 
-        for (CelestialBody body : bodiesToRender)
+        for (CelestialBody body : this.bodiesToRender)
         {
             boolean hasParent = body instanceof IChildBody;
 
-            float alpha = getAlpha(body);
+            float alpha = this.getAlpha(body);
 
             if (alpha > 0.0F)
             {
                 GlStateManager.pushMatrix();
-                Matrix4f worldMatrixLocal = setupMatrix(body, worldMatrix, fb, hasParent ? 0.25F : 1.0F);
+                Matrix4f worldMatrixLocal = this.setupMatrix(body, worldMatrix, fb, hasParent ? 0.25F : 1.0F);
                 CelestialBodyRenderEvent.Pre preEvent = new CelestialBodyRenderEvent.Pre(body, body.getBodyIcon(), 16);
                 MinecraftForge.EVENT_BUS.post(preEvent);
 
@@ -1379,8 +1340,8 @@ public class GuiCelestialSelection extends GuiScreen
 
                 if (!preEvent.isCanceled())
                 {
-                    int size = getWidthForCelestialBody(body);
-                    this.drawTexturedModalRect(-size / 2, -size / 2, size, size, 0, 0, preEvent.textureSize, preEvent.textureSize, false, false, preEvent.textureSize, preEvent.textureSize);
+                    int size = this.getWidthForCelestialBody(body);
+                    this.drawTexturedModalRect(-size / 2f, -size / 2f, size, size, 0, 0, preEvent.textureSize, preEvent.textureSize, false, false, preEvent.textureSize, preEvent.textureSize);
                     matrixMap.put(body, worldMatrixLocal);
                 }
 
@@ -1394,18 +1355,18 @@ public class GuiCelestialSelection extends GuiScreen
     }
 
     /**
-     * Draws gray border around outside of gui
+     * Draws gray border around outside gui
      */
     public void drawBorder()
     {
-        Gui.drawRect(0, 0, GuiCelestialSelection.BORDER_SIZE, height, GREY2);
-        Gui.drawRect(width - GuiCelestialSelection.BORDER_SIZE, 0, width, height, GREY2);
-        Gui.drawRect(0, 0, width, GuiCelestialSelection.BORDER_SIZE, GREY2);
-        Gui.drawRect(0, height - GuiCelestialSelection.BORDER_SIZE, width, height, GREY2);
-        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, height - GuiCelestialSelection.BORDER_SIZE, GREY0);
-        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE, width - GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, GREY0);
-        Gui.drawRect(width - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE, GuiCelestialSelection.BORDER_SIZE, width - GuiCelestialSelection.BORDER_SIZE, height - GuiCelestialSelection.BORDER_SIZE, GREY1);
-        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE, width - GuiCelestialSelection.BORDER_SIZE, height - GuiCelestialSelection.BORDER_SIZE, GREY1);
+        Gui.drawRect(0, 0, GuiCelestialSelection.BORDER_SIZE, this.height, GREY2);
+        Gui.drawRect(this.width - GuiCelestialSelection.BORDER_SIZE, 0, this.width, this.height, GREY2);
+        Gui.drawRect(0, 0, this.width, GuiCelestialSelection.BORDER_SIZE, GREY2);
+        Gui.drawRect(0, this.height - GuiCelestialSelection.BORDER_SIZE, this.width, this.height, GREY2);
+        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, this.height - GuiCelestialSelection.BORDER_SIZE, GREY0);
+        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE, this.width - GuiCelestialSelection.BORDER_SIZE, GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, GREY0);
+        Gui.drawRect(this.width - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE, GuiCelestialSelection.BORDER_SIZE, this.width - GuiCelestialSelection.BORDER_SIZE, this.height - GuiCelestialSelection.BORDER_SIZE, GREY1);
+        Gui.drawRect(GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE, this.width - GuiCelestialSelection.BORDER_SIZE, this.height - GuiCelestialSelection.BORDER_SIZE, GREY1);
     }
 
     public void drawButtons(int mousePosX, int mousePosY)
@@ -1414,17 +1375,17 @@ public class GuiCelestialSelection extends GuiScreen
         boolean handledSliderPos = false;
 
         final int LHS = GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE;
-        final int RHS = width - LHS;
+        final int RHS = this.width - LHS;
         final int TOP = LHS;
-        final int BOT = height - LHS;
+        final int BOT = this.height - LHS;
 
         if (this.viewState == EnumView.PROFILE)
         {
             this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
             GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
-            this.drawTexturedModalRect(width / 2 - 43, TOP, 86, 15, 266, 0, 172, 29, false, false);
+            this.drawTexturedModalRect(this.width / 2 - 43, TOP, 86, 15, 266, 0, 172, 29, false, false);
             String str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
-            this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + this.fontRenderer.FONT_HEIGHT / 2, WHITE);
+            this.fontRenderer.drawString(str, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + this.fontRenderer.FONT_HEIGHT / 2, WHITE);
 
             if (this.selectedBody != null)
             {
@@ -1456,7 +1417,7 @@ public class GuiCelestialSelection extends GuiScreen
                 GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                 this.drawTexturedModalRect(LHS, BOT - 13, 88, 13, 0, 392, 148, 22, false, true);
                 this.drawTexturedModalRect(RHS - 88, BOT - 13, 88, 13, 0, 392, 148, 22, true, true);
-                int menuTopLeft = TOP - 115 + height / 2 - 4;
+                int menuTopLeft = TOP - 115 + this.height / 2 - 4;
                 int posX = LHS + Math.min((int) this.ticksSinceSelectionF * 10, 133) - 134;
                 int posX2 = (int) (LHS + Math.min(this.ticksSinceSelectionF * 1.25F, 15) - 15);
                 int fontPosY = menuTopLeft + GuiCelestialSelection.BORDER_EDGE_SIZE + this.fontRenderer.FONT_HEIGHT / 2 - 2;
@@ -1525,7 +1486,7 @@ public class GuiCelestialSelection extends GuiScreen
             this.drawTexturedModalRect(LHS, TOP, 74, 11, 0, 392, 148, 22, false, false);
             str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.fontRenderer.drawString(str, LHS + 40 - fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
+            this.fontRenderer.drawString(str, LHS + 40 - this.fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
 
             int scale = (int) Math.min(95, this.ticksSinceMenuOpenF * 12.0F);
             boolean planetZoomedNotMoon = this.isZoomed() && !(this.selectedParent instanceof Planet);
@@ -1548,7 +1509,7 @@ public class GuiCelestialSelection extends GuiScreen
             GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
 
             List<CelestialBody> children = this.getChildren(planetZoomedNotMoon ? this.selectedBody : this.selectedParent);
-            drawChildren(children, 0, 0, true);
+            this.drawChildren(children, 0, 0, true);
 
             if (this.mapMode)
             {
@@ -1558,7 +1519,7 @@ public class GuiCelestialSelection extends GuiScreen
                 this.drawTexturedModalRect(RHS - 74, TOP, 74, 11, 0, 392, 148, 22, true, false);
                 str = GCCoreUtil.translate("gui.message.exit.name").toUpperCase();
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                this.fontRenderer.drawString(str, RHS - 40 - fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
+                this.fontRenderer.drawString(str, RHS - 40 - this.fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
             }
 
             if (this.selectedBody != null)
@@ -1570,11 +1531,11 @@ public class GuiCelestialSelection extends GuiScreen
                 if (this.selectedBody instanceof Satellite)
                 {
                     Satellite selectedSatellite = (Satellite) this.selectedBody;
-                    int stationListSize = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).size();
+                    int stationListSize = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).size();
 
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
-                    int max = Math.min((this.height / 2) / 14, stationListSize);
-                    this.drawTexturedModalRect(RHS - 95, TOP, 95, 53, this.selectedStationOwner.length() == 0 ? 95 : 0, 186, 95, 53, false, false);
+                    int max = Math.min(this.height / 2 / 14, stationListSize);
+                    this.drawTexturedModalRect(RHS - 95, TOP, 95, 53, this.selectedStationOwner.isEmpty() ? 95 : 0, 186, 95, 53, false, false);
                     if (this.spaceStationListOffset <= 0)
                     {
                         GlStateManager.color(0.65F, 0.65F, 0.65F, 1);
@@ -1583,7 +1544,7 @@ public class GuiCelestialSelection extends GuiScreen
                         GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                     }
                     this.drawTexturedModalRect(RHS - 85, TOP + 45, 61, 4, 0, 239, 61, 4, false, false);
-                    if (max + spaceStationListOffset >= stationListSize)
+                    if (max + this.spaceStationListOffset >= stationListSize)
                     {
                         GlStateManager.color(0.65F, 0.65F, 0.65F, 1);
                     } else
@@ -1593,7 +1554,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.drawTexturedModalRect(RHS - 85, TOP + 49 + max * 14, 61, 4, 0, 239, 61, 4, false, true);
                     GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
 
-                    if (this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner) == null)
+                    if (this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner) == null)
                     {
                         str = GCCoreUtil.translate("gui.message.select_ss.name");
                         this.drawSplitString(str, RHS - 47, TOP + 20, 91, WHITE, false, false);
@@ -1605,7 +1566,7 @@ public class GuiCelestialSelection extends GuiScreen
                         this.fontRenderer.drawString(str, RHS - 47 - this.fontRenderer.getStringWidth(str) / 2, TOP + 30, WHITE);
                     }
 
-                    Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).entrySet().iterator();
+                    Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).entrySet().iterator();
                     int i = 0;
                     int j = 0;
                     while (it.hasNext() && i < max)
@@ -1629,7 +1590,7 @@ public class GuiCelestialSelection extends GuiScreen
                             int point = 0;
                             while (this.fontRenderer.getStringWidth(str) < 80 && point < str0.length())
                             {
-                                str = str + str0.substring(point, point + 1);
+                                str = str + str0.charAt(point);
                                 point++;
                             }
                             if (this.fontRenderer.getStringWidth(str) >= 80)
@@ -1647,19 +1608,19 @@ public class GuiCelestialSelection extends GuiScreen
                     this.drawTexturedModalRect(RHS - 96, TOP, 96, 139, 63, 0, 96, 139, false, false);
                 }
 
-                if (this.canCreateSpaceStation(this.selectedBody) && (!(this.selectedBody instanceof Satellite)))
+                if (this.canCreateSpaceStation(this.selectedBody) && !(this.selectedBody instanceof Satellite))
                 {
                     GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
                     int canCreateLength = Math.max(0, this.drawSplitString(GCCoreUtil.translate("gui.message.can_create_space_station.name"), 0, 0, 91, 0, true, true) - 2);
-                    canCreateOffset = canCreateLength * this.fontRenderer.FONT_HEIGHT;
+                    this.canCreateOffset = canCreateLength * this.fontRenderer.FONT_HEIGHT;
 
                     this.drawTexturedModalRect(RHS - 95, TOP + 134, 93, 4, 159, 102, 93, 4, false, false);
                     for (int barY = 0; barY < canCreateLength; ++barY)
                     {
                         this.drawTexturedModalRect(RHS - 95, TOP + 138 + barY * this.fontRenderer.FONT_HEIGHT, 93, this.fontRenderer.FONT_HEIGHT, 159, 106, 93, this.fontRenderer.FONT_HEIGHT, false, false);
                     }
-                    this.drawTexturedModalRect(RHS - 95, TOP + 138 + canCreateOffset, 93, 43, 159, 106, 93, 43, false, false);
+                    this.drawTexturedModalRect(RHS - 95, TOP + 138 + this.canCreateOffset, 93, 43, 159, 106, 93, 43, false, false);
                     this.drawTexturedModalRect(RHS - 79, TOP + 129, 61, 4, 0, 170, 61, 4, false, false);
 
                     SpaceStationRecipe recipe = WorldUtil.getSpaceStationRecipe(this.selectedBody.getDimensionID());
@@ -1673,15 +1634,15 @@ public class GuiCelestialSelection extends GuiScreen
                         {
                             Object next = e.getKey();
                             int xPos = (int) (RHS - 95 + i * 93 / (double) recipe.getInput().size() + 5);
-                            int yPos = TOP + 154 + canCreateOffset;
+                            int yPos = TOP + 154 + this.canCreateOffset;
 
                             if (next instanceof ItemStack)
                             {
-                                int amount = getAmountInInventory((ItemStack) next);
+                                int amount = this.getAmountInInventory((ItemStack) next);
                                 RenderHelper.enableGUIStandardItemLighting();
                                 ItemStack toRender = ((ItemStack) next).copy();
                                 this.itemRender.renderItemAndEffectIntoGUI(toRender, xPos, yPos);
-                                this.itemRender.renderItemOverlayIntoGUI(mc.fontRenderer, toRender, xPos, yPos, null);
+                                this.itemRender.renderItemOverlayIntoGUI(this.mc.fontRenderer, toRender, xPos, yPos, null);
                                 RenderHelper.disableStandardItemLighting();
                                 GlStateManager.enableBlend();
 
@@ -1698,7 +1659,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                                     if (j2 + k > this.width)
                                     {
-                                        j2 -= (j2 - this.width + k);
+                                        j2 -= j2 - this.width + k;
                                     }
 
                                     if (k2 + i1 + 6 > this.height)
@@ -1730,8 +1691,8 @@ public class GuiCelestialSelection extends GuiScreen
                                 {
                                     validInputMaterials = false;
                                 }
-                                int color = valid | this.mc.player.capabilities.isCreativeMode ? GREEN : RED;
-                                this.fontRenderer.drawString(str, xPos + 8 - this.fontRenderer.getStringWidth(str) / 2, TOP + 170 + canCreateOffset, color);
+                                int color = valid || this.mc.player.capabilities.isCreativeMode ? GREEN : RED;
+                                this.fontRenderer.drawString(str, xPos + 8 - this.fontRenderer.getStringWidth(str) / 2, TOP + 170 + this.canCreateOffset, color);
                             } else if (next instanceof Collection)
                             {
                                 Collection<ItemStack> items = (Collection<ItemStack>) next;
@@ -1740,14 +1701,14 @@ public class GuiCelestialSelection extends GuiScreen
 
                                 for (ItemStack stack : items)
                                 {
-                                    amount += getAmountInInventory(stack);
+                                    amount += this.getAmountInInventory(stack);
                                 }
 
                                 RenderHelper.enableGUIStandardItemLighting();
 
                                 Iterator<ItemStack> it = items.iterator();
                                 int count = 0;
-                                int toRenderIndex = ((int) this.ticksSinceMenuOpenF / 20) % items.size();
+                                int toRenderIndex = (int) this.ticksSinceMenuOpenF / 20 % items.size();
                                 ItemStack toRender = null;
                                 while (it.hasNext())
                                 {
@@ -1766,7 +1727,7 @@ public class GuiCelestialSelection extends GuiScreen
                                 }
 
                                 this.itemRender.renderItemAndEffectIntoGUI(toRender, xPos, yPos);
-                                this.itemRender.renderItemOverlayIntoGUI(mc.fontRenderer, toRender, xPos, yPos, null);
+                                this.itemRender.renderItemOverlayIntoGUI(this.mc.fontRenderer, toRender, xPos, yPos, null);
                                 RenderHelper.disableStandardItemLighting();
                                 GlStateManager.enableBlend();
 
@@ -1783,7 +1744,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                                     if (j2 + k > this.width)
                                     {
-                                        j2 -= (j2 - this.width + k);
+                                        j2 -= j2 - this.width + k;
                                     }
 
                                     if (k2 + i1 + 6 > this.height)
@@ -1815,8 +1776,8 @@ public class GuiCelestialSelection extends GuiScreen
                                 {
                                     validInputMaterials = false;
                                 }
-                                int color = valid | this.mc.player.capabilities.isCreativeMode ? GREEN : RED;
-                                this.fontRenderer.drawString(str, xPos + 8 - this.fontRenderer.getStringWidth(str) / 2, TOP + 170 + canCreateOffset, color);
+                                int color = valid || this.mc.player.capabilities.isCreativeMode ? GREEN : RED;
+                                this.fontRenderer.drawString(str, xPos + 8 - this.fontRenderer.getStringWidth(str) / 2, TOP + 170 + this.canCreateOffset, color);
                             }
 
                             i++;
@@ -1834,20 +1795,20 @@ public class GuiCelestialSelection extends GuiScreen
 
                         if (!this.mapMode)
                         {
-                            if (mousePosX >= RHS - 95 && mousePosX <= RHS && mousePosY >= TOP + 182 + canCreateOffset && mousePosY <= TOP + 182 + 12 + canCreateOffset)
+                            if (mousePosX >= RHS - 95 && mousePosX <= RHS && mousePosY >= TOP + 182 + this.canCreateOffset && mousePosY <= TOP + 182 + 12 + this.canCreateOffset)
                             {
-                                this.drawTexturedModalRect(RHS - 95, TOP + 182 + canCreateOffset, 93, 12, 0, 174, 93, 12, false, false);
+                                this.drawTexturedModalRect(RHS - 95, TOP + 182 + this.canCreateOffset, 93, 12, 0, 174, 93, 12, false, false);
                             }
                         }
 
-                        this.drawTexturedModalRect(RHS - 95, TOP + 182 + canCreateOffset, 93, 12, 0, 174, 93, 12, false, false);
+                        this.drawTexturedModalRect(RHS - 95, TOP + 182 + this.canCreateOffset, 93, 12, 0, 174, 93, 12, false, false);
 
                         int color = (int) ((Math.sin(this.ticksSinceMenuOpenF / 5.0) * 0.5 + 0.5) * 255);
                         this.drawSplitString(GCCoreUtil.translate("gui.message.can_create_space_station.name"), RHS - 48, TOP + 137, 91, ColorUtil.to32BitColor(255, color, 255, color), true, false);
 
-                        if (!mapMode)
+                        if (!this.mapMode)
                         {
-                            this.drawSplitString(GCCoreUtil.translate("gui.message.create_ss.name").toUpperCase(), RHS - 48, TOP + 185 + canCreateOffset, 91, WHITE, false, false);
+                            this.drawSplitString(GCCoreUtil.translate("gui.message.create_ss.name").toUpperCase(), RHS - 48, TOP + 185 + this.canCreateOffset, 91, WHITE, false, false);
                         }
                     } else
                     {
@@ -1860,29 +1821,29 @@ public class GuiCelestialSelection extends GuiScreen
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 0.3F - Math.min(0.3F, this.ticksSinceSelectionF / 50.0F));
                 this.drawTexturedModalRect(LHS, TOP, 74, 11, 0, 392, 148, 22, false, false);
                 str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
-                this.fontRenderer.drawString(str, LHS + 40 - fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
+                this.fontRenderer.drawString(str, LHS + 40 - this.fontRenderer.getStringWidth(str) / 2, TOP + 1, WHITE);
 
                 // Top bar title:
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                 GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                 if (this.selectedBody instanceof Satellite)
                 {
-                    if (this.selectedStationOwner.length() == 0 || !this.selectedStationOwner.equalsIgnoreCase(PlayerUtil.getName(this.mc.player)))
+                    if (this.selectedStationOwner.isEmpty() || !this.selectedStationOwner.equalsIgnoreCase(PlayerUtil.getName(this.mc.player)))
                     {
                         GlStateManager.color(1.0F, 0.0F, 0.0F, 1);
                     } else
                     {
                         GlStateManager.color(0.0F, 1.0F, 0.0F, 1);
                     }
-                    this.drawTexturedModalRect(width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
                 } else
                 {
-                    this.drawTexturedModalRect(width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 47, TOP, 94, 11, 0, 414, 188, 22, false, false);
                 }
-                if (this.selectedBody.getTierRequirement() >= 0 && (!(this.selectedBody instanceof Satellite)))
+                if (this.selectedBody.getTierRequirement() >= 0 && !(this.selectedBody instanceof Satellite))
                 {
                     boolean canReach;
-                    if (!this.selectedBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody)))
+                    if (!this.selectedBody.isReachable() || this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody))
                     {
                         canReach = false;
                         GlStateManager.color(1.0F, 0.0F, 0.0F, 1);
@@ -1891,10 +1852,10 @@ public class GuiCelestialSelection extends GuiScreen
                         canReach = true;
                         GlStateManager.color(0.0F, 1.0F, 0.0F, 1);
                     }
-                    this.drawTexturedModalRect(width / 2 - 30, TOP + 11, 30, 11, 0, 414, 60, 22, false, false);
-                    this.drawTexturedModalRect(width / 2, TOP + 11, 30, 11, 128, 414, 60, 22, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 30, TOP + 11, 30, 11, 0, 414, 60, 22, false, false);
+                    this.drawTexturedModalRect(this.width / 2, TOP + 11, 30, 11, 128, 414, 60, 22, false, false);
                     str = GCCoreUtil.translateWithFormat("gui.message.tier.name", this.selectedBody.getTierRequirement() == 0 ? "?" : this.selectedBody.getTierRequirement());
-                    this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + 13, canReach ? GREY4 : RED3);
+                    this.fontRenderer.drawString(str, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + 13, canReach ? GREY4 : RED3);
                 }
 
                 str = this.selectedBody.getTranslatedName();
@@ -1904,7 +1865,7 @@ public class GuiCelestialSelection extends GuiScreen
                     str = GCCoreUtil.translate("gui.message.rename.name").toUpperCase();
                 }
 
-                this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + 2, WHITE);
+                this.fontRenderer.drawString(str, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2, TOP + 2, WHITE);
 
                 // Catalog wedge:
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
@@ -1913,7 +1874,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                 if (!this.mapMode)
                 {
-                    if (!this.selectedBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody)) || (this.selectedBody instanceof Satellite && this.selectedStationOwner.equals("")))
+                    if (!this.selectedBody.isReachable() || this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody) || this.selectedBody instanceof Satellite && this.selectedStationOwner.isEmpty())
                     {
                         GlStateManager.color(1.0F, 0.0F, 0.0F, 1);
                     } else
@@ -1925,7 +1886,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.drawTexturedModalRect(RHS - 74, TOP, 74, 11, 0, 392, 148, 22, true, false);
                     str = GCCoreUtil.translate("gui.message.launch.name").toUpperCase();
                     GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.fontRenderer.drawString(str, RHS - 40 - fontRenderer.getStringWidth(str) / 2, TOP + 2, WHITE);
+                    this.fontRenderer.drawString(str, RHS - 40 - this.fontRenderer.getStringWidth(str) / 2, TOP + 2, WHITE);
                 }
 
                 if (this.selectionState == EnumSelection.SELECTED && !(this.selectedBody instanceof Satellite))
@@ -1933,7 +1894,7 @@ public class GuiCelestialSelection extends GuiScreen
                     handledSliderPos = true;
 
                     int sliderPos = this.zoomTooltipPos;
-                    if (zoomTooltipPos != 38)
+                    if (this.zoomTooltipPos != 38)
                     {
                         sliderPos = Math.min((int) this.ticksSinceSelectionF * 2, 38);
                         this.zoomTooltipPos = sliderPos;
@@ -1941,51 +1902,51 @@ public class GuiCelestialSelection extends GuiScreen
 
                     GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
-                    this.drawTexturedModalRect(RHS - 182, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE - sliderPos, 83, 38, 512 - 166, 512 - 76, 166, 76, true, false);
+                    this.drawTexturedModalRect(RHS - 182, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE - sliderPos, 83, 38, 512 - 166, 512 - 76, 166, 76, true, false);
 
-                    boolean flag0 = GalaxyRegistry.getSatellitesForCelestialBody(this.selectedBody).size() > 0;
-                    boolean flag1 = this.selectedBody instanceof Planet && GalaxyRegistry.getMoonsForPlanet((Planet) this.selectedBody).size() > 0;
+                    boolean flag0 = !GalaxyRegistry.getSatellitesForCelestialBody(this.selectedBody).isEmpty();
+                    boolean flag1 = this.selectedBody instanceof Planet && !GalaxyRegistry.getMoonsForPlanet((Planet) this.selectedBody).isEmpty();
                     if (flag0 && flag1)
                     {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.0.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 2 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.0.name"), RHS - 182 + 41, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 2 - sliderPos, 79, GREY5, false, false);
                     } else if (!flag0 && flag1)
                     {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.1.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.1.name"), RHS - 182 + 41, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
                     } else if (flag0)
                     {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.2.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.2.name"), RHS - 182 + 41, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
                     } else
                     {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.3.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 11 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.3.name"), RHS - 182 + 41, this.height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 11 - sliderPos, 79, GREY5, false, false);
                     }
 
                 }
 
-                if (this.selectedBody instanceof Satellite && renamingSpaceStation)
+                if (this.selectedBody instanceof Satellite && this.renamingSpaceStation)
                 {
                     this.drawDefaultBackground();
                     GlStateManager.color(0.0F, 0.6F, 1.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
-                    this.drawTexturedModalRect(width / 2 - 90, this.height / 2 - 38, 179, 67, 159, 0, 179, 67, false, false);
-                    this.drawTexturedModalRect(width / 2 - 90 + 4, this.height / 2 - 38 + 2, 171, 10, 159, 92, 171, 10, false, false);
-                    this.drawTexturedModalRect(width / 2 - 90 + 8, this.height / 2 - 38 + 18, 161, 13, 159, 67, 161, 13, false, false);
-                    this.drawTexturedModalRect(width / 2 - 90 + 17, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, true, false);
-                    this.drawTexturedModalRect(width / 2, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 90, this.height / 2 - 38, 179, 67, 159, 0, 179, 67, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 90 + 4, this.height / 2 - 38 + 2, 171, 10, 159, 92, 171, 10, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 90 + 8, this.height / 2 - 38 + 18, 161, 13, 159, 67, 161, 13, false, false);
+                    this.drawTexturedModalRect(this.width / 2 - 90 + 17, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, true, false);
+                    this.drawTexturedModalRect(this.width / 2, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, false, false);
                     str = GCCoreUtil.translate("gui.message.assign_name.name");
-                    this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 - 35, WHITE);
+                    this.fontRenderer.drawString(str, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 - 35, WHITE);
                     str = GCCoreUtil.translate("gui.message.apply.name");
-                    this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2 - 36, this.height / 2 + 23, WHITE);
+                    this.fontRenderer.drawString(str, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2 - 36, this.height / 2 + 23, WHITE);
                     str = GCCoreUtil.translate("gui.message.cancel.name");
-                    this.fontRenderer.drawString(str, width / 2 + 36 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 + 23, WHITE);
+                    this.fontRenderer.drawString(str, this.width / 2 + 36 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 + 23, WHITE);
 
                     if (this.renamingString == null)
                     {
                         Satellite selectedSatellite = (Satellite) this.selectedBody;
                         String playerName = PlayerUtil.getName(this.mc.player);
-                        this.renamingString = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(playerName).getStationName();
+                        this.renamingString = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(playerName).getStationName();
                         if (this.renamingString == null)
                         {
-                            this.renamingString = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(playerName.toLowerCase()).getStationName();
+                            this.renamingString = this.spaceStationMap.get(this.getSatelliteParentID(selectedSatellite)).get(playerName.toLowerCase()).getStationName();
                         }
                         if (this.renamingString == null)
                         {
@@ -1996,12 +1957,12 @@ public class GuiCelestialSelection extends GuiScreen
                     str = this.renamingString;
                     String str0 = this.renamingString;
 
-                    if ((this.ticksSinceMenuOpenF / 10) % 2 == 0)
+                    if (this.ticksSinceMenuOpenF / 10 % 2 == 0)
                     {
                         str0 += "_";
                     }
 
-                    this.fontRenderer.drawString(str0, width / 2 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 - 17, WHITE);
+                    this.fontRenderer.drawString(str0, this.width / 2 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 - 17, WHITE);
                 }
             }
         }
@@ -2024,7 +1985,7 @@ public class GuiCelestialSelection extends GuiScreen
         {
             CelestialBody child = children.get(i);
             int xOffset = xOffsetBase + (child.equals(this.selectedBody) ? 5 : 0);
-            final int scale = (int) Math.min(95.0F, Math.max(0.0F, (this.ticksSinceMenuOpenF * 25.0F) - 95 * i));
+            final int scale = (int) Math.min(95.0F, Math.max(0.0F, this.ticksSinceMenuOpenF * 25.0F - 95 * i));
 
             this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
             float brightness = child.equals(this.selectedBody) ? 0.2F : 0.0F;
@@ -2050,11 +2011,11 @@ public class GuiCelestialSelection extends GuiScreen
             if (recursive && child.equals(this.selectedBody))
             {
                 List<CelestialBody> grandchildren = this.getChildren(child);
-                if (grandchildren.size() > 0)
+                if (!grandchildren.isEmpty())
                 {
                     if (this.animateGrandchildren == 14 * grandchildren.size())
                     {
-                        yOffset += drawChildren(grandchildren, 10, yOffset, false);
+                        yOffset += this.drawChildren(grandchildren, 10, yOffset, false);
                     } else
                     {
                         if (this.animateGrandchildren >= 14)
@@ -2064,7 +2025,7 @@ public class GuiCelestialSelection extends GuiScreen
                             {
                                 partial.add(grandchildren.get(j));
                             }
-                            drawChildren(partial, 10, yOffset, false);
+                            this.drawChildren(partial, 10, yOffset, false);
                         }
                         yOffset += this.animateGrandchildren;
                         this.animateGrandchildren += 2;
@@ -2083,12 +2044,9 @@ public class GuiCelestialSelection extends GuiScreen
         {
             final ItemStack slot = FMLClientHandler.instance().getClientPlayerEntity().inventory.getStackInSlot(x);
 
-            if (slot != null)
+            if (SpaceStationRecipe.checkItemEquals(stack, slot))
             {
-                if (SpaceStationRecipe.checkItemEquals(stack, slot))
-                {
-                    amountInInv += slot.getCount();
-                }
+                amountInInv += slot.getCount();
             }
         }
 
@@ -2141,14 +2099,14 @@ public class GuiCelestialSelection extends GuiScreen
             x = x + width - i1;
         }
 
-        this.fontRenderer.drawString(text, x - this.fontRenderer.getStringWidth(text) / 2, y, color, false);
+        this.fontRenderer.drawString(text, x - this.fontRenderer.getStringWidth(text) / 2f, y, color, false);
     }
 
     protected String bidiReorder(String text)
     {
         try
         {
-            Bidi bidi = new Bidi((new ArabicShaping(8)).shape(text), 127);
+            Bidi bidi = new Bidi(new ArabicShaping(8).shape(text), 127);
             bidi.setReorderingMode(0);
             return bidi.writeReordered(2);
         } catch (ArabicShapingException arabicshapingexception)
@@ -2195,9 +2153,9 @@ public class GuiCelestialSelection extends GuiScreen
         BufferBuilder worldRenderer = tessellator.getBuffer();
         GlStateManager.color(0.0F, 0.0F, 0.0F, 1.0F);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-        worldRenderer.pos(0.0D, height, -90.0D).endVertex();
-        worldRenderer.pos(width, height, -90.0D).endVertex();
-        worldRenderer.pos(width, 0.0D, -90.0D).endVertex();
+        worldRenderer.pos(0.0D, this.height, -90.0D).endVertex();
+        worldRenderer.pos(this.width, this.height, -90.0D).endVertex();
+        worldRenderer.pos(this.width, 0.0D, -90.0D).endVertex();
         worldRenderer.pos(0.0D, 0.0D, -90.0D).endVertex();
         tessellator.draw();
         GlStateManager.depthMask(true);
@@ -2210,17 +2168,17 @@ public class GuiCelestialSelection extends GuiScreen
      * Rotates/translates/scales to appropriate values before drawing celestial
      * bodies
      */
-    public Matrix4f setIsometric(float partialTicks)
+    public Matrix4f setIsometric()
     {
         Matrix4f mat0 = new Matrix4f();
-        Matrix4f.translate(new Vector3f(width / 2.0F, height / 2, 0), mat0, mat0);
+        Matrix4f.translate(new Vector3f(this.width / 2.0F, this.height / 2f, 0), mat0, mat0);
         Matrix4f.rotate((float) Math.toRadians(55), new Vector3f(1, 0, 0), mat0, mat0);
         Matrix4f.rotate((float) Math.toRadians(-45), new Vector3f(0, 0, 1), mat0, mat0);
         float zoomLocal = this.getZoomAdvanced();
         this.zoom = zoomLocal;
         Matrix4f.scale(new Vector3f(1.1f + zoomLocal, 1.1F + zoomLocal, 1.1F + zoomLocal), mat0, mat0);
-        Vector2f cBodyPos = this.getTranslationAdvanced(partialTicks);
-        this.position = this.getTranslationAdvanced(partialTicks);
+        Vector2f cBodyPos = this.getTranslationAdvanced();
+        this.position = this.getTranslationAdvanced();
         Matrix4f.translate(new Vector3f(-cBodyPos.x, -cBodyPos.y, 0), mat0, mat0);
         FloatBuffer fb = BufferUtils.createFloatBuffer(16);
         fb.rewind();
@@ -2264,7 +2222,7 @@ public class GuiCelestialSelection extends GuiScreen
         final float cos = (float) Math.cos(theta);
         final float sin = (float) Math.sin(theta);
 
-        for (CelestialBody body : bodiesToRender)
+        for (CelestialBody body : this.bodiesToRender)
         {
             Vector3f systemOffset = new Vector3f(0.0F, 0.0F, 0.0F);
             if (body instanceof IChildBody)
@@ -2278,7 +2236,7 @@ public class GuiCelestialSelection extends GuiScreen
             float x = this.getScale(body);
             float y = 0;
 
-            float alpha = getAlpha(body);
+            float alpha = this.getAlpha(body);
 
             if (alpha > 0.0F)
             {
@@ -2337,14 +2295,14 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (body instanceof IChildBody)
         {
-            boolean selected = body == this.selectedBody || (((IChildBody) body).getParentPlanet() == this.selectedBody && this.selectionState != EnumSelection.SELECTED);
+            boolean selected = body == this.selectedBody || ((IChildBody) body).getParentPlanet() == this.selectedBody && this.selectionState != EnumSelection.SELECTED;
             boolean ready = this.lastSelectedBody != null || this.ticksSinceSelectionF > 35;
-            boolean isSibling = getSiblings(this.selectedBody).contains(body);
-            boolean isPossible = !(body instanceof Satellite) || (this.possibleBodies != null && this.possibleBodies.contains(body));
-            if ((!selected && !isSibling) || !isPossible)
+            boolean isSibling = this.getSiblings(this.selectedBody).contains(body);
+            boolean isPossible = !(body instanceof Satellite) || this.possibleBodies != null && this.possibleBodies.contains(body);
+            if (!selected && !isSibling || !isPossible)
             {
                 alpha = 0.0F;
-            } else if (this.isZoomed() && ((!selected || !ready) && !isSibling))
+            } else if (this.isZoomed() && (!selected || !ready) && !isSibling)
             {
                 alpha = Math.min(Math.max((this.ticksSinceSelectionF - 30) / 15.0F, 0.0F), 1.0F);
             }
@@ -2369,31 +2327,17 @@ public class GuiCelestialSelection extends GuiScreen
         return alpha;
     }
 
+    @Getter
+    @Setter
     public static class StationDataGUI
     {
-
         private String stationName;
-        private Integer stationDimensionID;
+        private final Integer stationDimensionID;
 
         public StationDataGUI(String stationName, Integer stationDimensionID)
         {
             this.stationName = stationName;
             this.stationDimensionID = stationDimensionID;
-        }
-
-        public String getStationName()
-        {
-            return stationName;
-        }
-
-        public void setStationName(String stationName)
-        {
-            this.stationName = stationName;
-        }
-
-        public Integer getStationDimensionID()
-        {
-            return stationDimensionID;
         }
     }
 
@@ -2409,7 +2353,7 @@ public class GuiCelestialSelection extends GuiScreen
 
     protected Matrix4f setupMatrix(CelestialBody body, Matrix4f worldMatrix, FloatBuffer fb)
     {
-        return setupMatrix(body, worldMatrix, fb, 1.0F);
+        return this.setupMatrix(body, worldMatrix, fb, 1.0F);
     }
 
     protected Matrix4f setupMatrix(CelestialBody body, Matrix4f worldMatrix, FloatBuffer fb, float scaleXZ)

@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.core.entities.player;
 
 import java.util.ArrayList;
+import java.util.List;
+
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -23,7 +25,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     public boolean usingAdvancedGoggles;
     public int thermalLevel;
     public boolean thermalLevelNormalising;
-    public int thirdPersonView = 0;
+    public int thirdPersonView;
     public long tick;
     public boolean oxygenSetupValid = true;
     AxisAlignedBB boundingBoxBefore;
@@ -48,7 +50,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     private double platformVelocityCurrent;
     private boolean platformPacketSent;
 
-    public EnumGravity gdir = EnumGravity.down;
+    public EnumGravity gdir = EnumGravity.DOWN;
     public float gravityTurnRate;
     public float gravityTurnRatePrev;
     public float gravityTurnVecX;
@@ -65,7 +67,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
 
     public FreefallHandler freefallHandler = new FreefallHandler(this);
 
-    public ArrayList<ISchematicPage> unlockedSchematics = new ArrayList<ISchematicPage>();
+    public List<ISchematicPage> unlockedSchematics = new ArrayList<>();
 
     @Override
     public void setGravity(EnumGravity newGravity)
@@ -75,7 +77,6 @@ public class StatsClientCapability extends GCPlayerStatsClient
             return;
         }
         this.gravityTurnRatePrev = this.gravityTurnRate = 0.0F;
-        float turnSpeed = 0.05F;
         this.gravityTurnVecX = 0.0F;
         this.gravityTurnVecY = 0.0F;
         this.gravityTurnVecZ = 0.0F;
@@ -222,6 +223,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
                         break;
                     case 5:
                         this.gravityTurnVecX = -2.0F;
+                        break;
                     case 6:
                 }
                 break;
@@ -233,7 +235,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isUsingParachute()
     {
-        return usingParachute;
+        return this.usingParachute;
     }
 
     @Override
@@ -245,7 +247,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isLastUsingParachute()
     {
-        return lastUsingParachute;
+        return this.lastUsingParachute;
     }
 
     @Override
@@ -257,7 +259,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isUsingAdvancedGoggles()
     {
-        return usingAdvancedGoggles;
+        return this.usingAdvancedGoggles;
     }
 
     @Override
@@ -269,7 +271,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getThermalLevel()
     {
-        return thermalLevel;
+        return this.thermalLevel;
     }
 
     @Override
@@ -281,7 +283,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isThermalLevelNormalising()
     {
-        return thermalLevelNormalising;
+        return this.thermalLevelNormalising;
     }
 
     @Override
@@ -293,7 +295,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getThirdPersonView()
     {
-        return thirdPersonView;
+        return this.thirdPersonView;
     }
 
     @Override
@@ -305,7 +307,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public long getTick()
     {
-        return tick;
+        return this.tick;
     }
 
     @Override
@@ -317,7 +319,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isOxygenSetupValid()
     {
-        return oxygenSetupValid;
+        return this.oxygenSetupValid;
     }
 
     @Override
@@ -329,7 +331,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public AxisAlignedBB getBoundingBoxBefore()
     {
-        return boundingBoxBefore;
+        return this.boundingBoxBefore;
     }
 
     @Override
@@ -341,7 +343,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isLastOnGround()
     {
-        return lastOnGround;
+        return this.lastOnGround;
     }
 
     @Override
@@ -353,7 +355,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public double getDistanceSinceLastStep()
     {
-        return distanceSinceLastStep;
+        return this.distanceSinceLastStep;
     }
 
     @Override
@@ -365,7 +367,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getLastStep()
     {
-        return lastStep;
+        return this.lastStep;
     }
 
     @Override
@@ -377,7 +379,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isInFreefall()
     {
-        return inFreefall;
+        return this.inFreefall;
     }
 
     @Override
@@ -389,7 +391,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isInFreefallLast()
     {
-        return inFreefallLast;
+        return this.inFreefallLast;
     }
 
     @Override
@@ -401,7 +403,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isInFreefallFirstCheck()
     {
-        return inFreefallFirstCheck;
+        return this.inFreefallFirstCheck;
     }
 
     @Override
@@ -413,7 +415,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public double getDownMotionLast()
     {
-        return downMotionLast;
+        return this.downMotionLast;
     }
 
     @Override
@@ -425,7 +427,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isLastRidingCameraZoomEntity()
     {
-        return lastRidingCameraZoomEntity;
+        return this.lastRidingCameraZoomEntity;
     }
 
     @Override
@@ -437,7 +439,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getLandingTicks()
     {
-        return landingTicks;
+        return this.landingTicks;
     }
 
     @Override
@@ -449,7 +451,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public EnumGravity getGdir()
     {
-        return gdir;
+        return this.gdir;
     }
 
     @Override
@@ -461,7 +463,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnRate()
     {
-        return gravityTurnRate;
+        return this.gravityTurnRate;
     }
 
     @Override
@@ -473,7 +475,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnRatePrev()
     {
-        return gravityTurnRatePrev;
+        return this.gravityTurnRatePrev;
     }
 
     @Override
@@ -485,7 +487,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnVecX()
     {
-        return gravityTurnVecX;
+        return this.gravityTurnVecX;
     }
 
     @Override
@@ -497,7 +499,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnVecY()
     {
-        return gravityTurnVecY;
+        return this.gravityTurnVecY;
     }
 
     @Override
@@ -509,7 +511,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnVecZ()
     {
-        return gravityTurnVecZ;
+        return this.gravityTurnVecZ;
     }
 
     @Override
@@ -521,7 +523,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float getGravityTurnYaw()
     {
-        return gravityTurnYaw;
+        return this.gravityTurnYaw;
     }
 
     @Override
@@ -533,7 +535,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getSpaceRaceInviteTeamID()
     {
-        return spaceRaceInviteTeamID;
+        return this.spaceRaceInviteTeamID;
     }
 
     @Override
@@ -545,7 +547,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isLastZoomed()
     {
-        return lastZoomed;
+        return this.lastZoomed;
     }
 
     @Override
@@ -557,7 +559,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public int getBuildFlags()
     {
-        return buildFlags;
+        return this.buildFlags;
     }
 
     @Override
@@ -569,7 +571,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public boolean isSsOnGroundLast()
     {
-        return ssOnGroundLast;
+        return this.ssOnGroundLast;
     }
 
     @Override
@@ -581,7 +583,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public FreefallHandler getFreefallHandler()
     {
-        return freefallHandler;
+        return this.freefallHandler;
     }
 
     @Override
@@ -591,13 +593,13 @@ public class StatsClientCapability extends GCPlayerStatsClient
     }
 
     @Override
-    public ArrayList<ISchematicPage> getUnlockedSchematics()
+    public List<ISchematicPage> getUnlockedSchematics()
     {
-        return unlockedSchematics;
+        return this.unlockedSchematics;
     }
 
     @Override
-    public void setUnlockedSchematics(ArrayList<ISchematicPage> unlockedSchematics)
+    public void setUnlockedSchematics(List<ISchematicPage> unlockedSchematics)
     {
         this.unlockedSchematics = unlockedSchematics;
     }
@@ -611,7 +613,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
     @Override
     public float[] getLandingYOffset()
     {
-        return landingYOffset;
+        return this.landingYOffset;
     }
 
     @Override
@@ -678,7 +680,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
         {
             if (delta > 0D)
             {
-                this.platformVelocityTarget = (delta < 1.0D + 8 * this.platformVelocityCurrent * this.platformVelocityCurrent) ? 0.08D : 0.45D;
+                this.platformVelocityTarget = delta < 1.0D + 8 * this.platformVelocityCurrent * this.platformVelocityCurrent ? 0.08D : 0.45D;
                 if (delta < 0.6D && !this.platformPacketSent)
                 {
                     GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_NOCLIP_PLAYER, GCCoreUtil.getDimensionID(this.platformTarget), new Object[]
@@ -687,7 +689,7 @@ public class StatsClientCapability extends GCPlayerStatsClient
                 }
             } else if (delta < 0D)
             {
-                this.platformVelocityTarget = (delta > -1.0D - 8 * this.platformVelocityCurrent * this.platformVelocityCurrent) ? -0.08D : -0.45D;
+                this.platformVelocityTarget = delta > -1.0D - 8 * this.platformVelocityCurrent * this.platformVelocityCurrent ? -0.08D : -0.45D;
                 if (delta > -1.0D && !this.platformPacketSent)
                 {
                     GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_NOCLIP_PLAYER, GCCoreUtil.getDimensionID(this.platformTarget), new Object[]

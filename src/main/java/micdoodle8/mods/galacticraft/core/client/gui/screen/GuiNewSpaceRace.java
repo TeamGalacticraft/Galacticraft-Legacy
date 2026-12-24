@@ -64,7 +64,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
     }
 
     private int ticksPassed;
-    private EntityPlayer thePlayer;
+    private final EntityPlayer thePlayer;
     private GuiElementCheckbox checkboxPaintbrush;
     private GuiElementCheckbox checkboxShowGrid;
     private GuiElementCheckbox checkboxEraser;
@@ -104,13 +104,13 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
     private int selectionMinY;
     private int selectionMaxY;
 
-    private EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
-    private ModelFlag dummyModel = new ModelFlag();
+    private final EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
+    private final ModelFlag dummyModel = new ModelFlag();
 
     private SpaceRace spaceRaceData;
-    public Map<String, Integer> recentlyInvited = new HashMap<String, Integer>();
+    public Map<String, Integer> recentlyInvited = new HashMap<>();
 
-    private boolean lastMousePressed = false;
+    private boolean lastMousePressed;
     private boolean isDirty = true;
     private boolean canEdit;
 
@@ -125,13 +125,13 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
             this.spaceRaceData = race;
         } else
         {
-            List<String> playerList = new ArrayList<String>();
+            List<String> playerList = new ArrayList<>();
             playerList.add(PlayerUtil.getName(player));
             this.spaceRaceData = new SpaceRace(playerList, SpaceRace.DEFAULT_NAME, new FlagData(48, 32), new Vector3(1, 1, 1));
         }
 
         this.mc = FMLClientHandler.instance().getClient();
-        this.canEdit = canPlayerEdit();
+        this.canEdit = this.canPlayerEdit();
     }
 
     private boolean canPlayerEdit()
@@ -197,7 +197,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                 case ADD_PLAYER:
                     this.buttonList.add(new GuiElementGradientButton(2, this.width / 2 - this.width / 3 + 7, this.height / 2 + this.height / 4 - 15, 64, 15,
                         GCCoreUtil.translate("gui.space_race.create.send_invite.name")));
-                    int xPos0 = ((GuiElementGradientButton) this.buttonList.get(0)).x + ((GuiElementGradientButton) this.buttonList.get(0)).getButtonWidth() + 10;
+                    int xPos0 = this.buttonList.get(0).x + this.buttonList.get(0).getButtonWidth() + 10;
                     int xPos1 = this.width / 2 + this.width / 3 - 10;
                     int yPos0 = this.height / 2 - this.height / 3 + 10;
                     int yPos1 = this.height / 2 + this.height / 3 - 10;
@@ -206,7 +206,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                 case REMOVE_PLAYER:
                     this.buttonList.add(new GuiElementGradientButton(2, this.width / 2 - this.width / 3 + 7, this.height / 2 + this.height / 4 - 15, 64, 15,
                         GCCoreUtil.translate("gui.space_race.create.remove.name")));
-                    int xPos0b = ((GuiElementGradientButton) this.buttonList.get(0)).x + ((GuiElementGradientButton) this.buttonList.get(0)).getButtonWidth() + 10;
+                    int xPos0b = this.buttonList.get(0).x + this.buttonList.get(0).getButtonWidth() + 10;
                     int xPos1b = this.width / 2 + this.width / 3 - 10;
                     int yPos0b = this.height / 2 - this.height / 3 + 10;
                     int yPos1b = this.height / 2 + this.height / 3 - 10;
@@ -218,14 +218,14 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     int guiRight = this.width / 2 + this.width / 3;
                     int guiLeft;
                     this.flagDesignerScale = new Vector2(this.width / 130.0F, this.height / 70.0F);
-                    this.flagDesignerMinX = this.width / 2 - this.spaceRaceData.getFlagData().getWidth() * (float) this.flagDesignerScale.x / 2;
-                    this.flagDesignerMinY = this.height / 2 - this.spaceRaceData.getFlagData().getHeight() * (float) this.flagDesignerScale.y / 2;
+                    this.flagDesignerMinX = this.width / 2f - this.spaceRaceData.getFlagData().getWidth() * (float) this.flagDesignerScale.x / 2;
+                    this.flagDesignerMinY = this.height / 2f - this.spaceRaceData.getFlagData().getHeight() * (float) this.flagDesignerScale.y / 2;
                     this.flagDesignerWidth = this.spaceRaceData.getFlagData().getWidth() * (float) this.flagDesignerScale.x;
                     this.flagDesignerHeight = this.spaceRaceData.getFlagData().getHeight() * (float) this.flagDesignerScale.y;
                     int flagDesignerRight = (int) (this.flagDesignerMinX + this.flagDesignerWidth);
                     int availWidth = (int) ((guiRight - 10 - (this.flagDesignerMinX + this.flagDesignerWidth + 10)) / 3);
-                    float x1 = flagDesignerRight + 10;
-                    float x2 = guiRight - 10;
+                    float x1 = flagDesignerRight + 10f;
+                    float x2 = guiRight - 10f;
                     float y1 = guiBottom - 10 - (x2 - x1);
                     int height = (int) (y1 - 10 - (guiTop + 10));
                     this.sliderColorR = new GuiElementSlider(1, flagDesignerRight + 10, guiTop + 10, availWidth, height, true, new Vector3(0, 0, 0), new Vector3(1, 0, 0));
@@ -263,8 +263,8 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     guiRight = this.width / 2 + this.width / 3;
                     flagDesignerRight = guiLeft;
                     availWidth = (guiRight - guiLeft - 100) / 3;
-                    x1 = flagDesignerRight + 10;
-                    x2 = guiLeft - 10;
+                    x1 = flagDesignerRight + 10f;
+                    x2 = guiLeft - 10f;
                     y1 = guiBottom - 10 - (x2 - x1);
                     height = (int) (y1 - 10 - (guiTop + 30));
                     this.sliderColorR = new GuiElementSlider(1, flagDesignerRight + 25, guiTop + 30, availWidth, height, true, new Vector3(0, 0, 0), new Vector3(1, 0, 0));
@@ -353,7 +353,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(this.thePlayer));
                         if (race != null)
                         {
-                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_INVITE_RACE_PLAYER, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_INVITE_RACE_PLAYER, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                             {playerToInvite.value, race.getSpaceRaceID()}));
                             this.recentlyInvited.put(playerToInvite.value, 20 * 60);
                         }
@@ -366,7 +366,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(this.thePlayer));
                         if (race != null)
                         {
-                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REMOVE_RACE_PLAYER, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REMOVE_RACE_PLAYER, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                             {playerToRemove.value, race.getSpaceRaceID()}));
                         }
                     }
@@ -409,7 +409,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
 
         ++this.ticksPassed;
 
-        for (Entry<String, Integer> e : new HashSet<Entry<String, Integer>>(this.recentlyInvited.entrySet()))
+        for (Entry<String, Integer> e : new HashSet<>(this.recentlyInvited.entrySet()))
         {
             int timeLeft = e.getValue();
             if (--timeLeft < 0)
@@ -423,10 +423,10 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
 
         if (this.currentState == EnumSpaceRaceGui.ADD_PLAYER && this.gradientListAddPlayers != null && this.ticksPassed % 20 == 0)
         {
-            List<ListElement> playerNames = new ArrayList<ListElement>();
+            List<ListElement> playerNames = new ArrayList<>();
             for (int i = 0; i < this.thePlayer.world.playerEntities.size(); i++)
             {
-                EntityPlayer player = (EntityPlayer) this.thePlayer.world.playerEntities.get(i);
+                EntityPlayer player = this.thePlayer.world.playerEntities.get(i);
 
                 if (player.getDistanceSq(this.thePlayer) <= 25 * 25)
                 {
@@ -443,13 +443,13 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
 
             if (this.buttonList.size() >= 2)
             {
-                ((GuiElementGradientButton) this.buttonList.get(1)).enabled = this.gradientListAddPlayers.getSelectedElement() != null;
+                this.buttonList.get(1).enabled = this.gradientListAddPlayers.getSelectedElement() != null;
             }
         }
 
         if (this.currentState == EnumSpaceRaceGui.REMOVE_PLAYER && this.gradientListRemovePlayers != null && this.ticksPassed % 20 == 0)
         {
-            List<ListElement> playerNames = new ArrayList<ListElement>();
+            List<ListElement> playerNames = new ArrayList<>();
             for (int i = 1; i < this.spaceRaceData.getPlayerNames().size(); i++)
             {
                 String playerName = this.spaceRaceData.getPlayerNames().get(i);
@@ -460,7 +460,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
 
             if (this.buttonList.size() >= 2)
             {
-                ((GuiElementGradientButton) this.buttonList.get(1)).enabled = this.gradientListRemovePlayers.getSelectedElement() != null;
+                this.buttonList.get(1).enabled = this.gradientListRemovePlayers.getSelectedElement() != null;
             }
         }
 
@@ -641,7 +641,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
         if (race != null && !this.isDirty)
         {
             this.spaceRaceData = race;
-            this.canEdit = canPlayerEdit();
+            this.canEdit = this.canPlayerEdit();
 
             if (!this.textBoxRename.text.equals(race.getTeamName()))
             {
@@ -654,13 +654,13 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
     {
         if (this.canEdit)
         {
-            List<Object> objList = new ArrayList<Object>();
+            List<Object> objList = new ArrayList<>();
             objList.add(this.spaceRaceData.getSpaceRaceID());
             objList.add(this.spaceRaceData.getTeamName());
             objList.add(this.spaceRaceData.getFlagData());
             objList.add(this.spaceRaceData.getTeamColor());
-            objList.add(this.spaceRaceData.getPlayerNames().toArray(new String[this.spaceRaceData.getPlayerNames().size()]));
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_START_NEW_SPACE_RACE, GCCoreUtil.getDimensionID(mc.world), objList));
+            objList.add(this.spaceRaceData.getPlayerNames().toArray(new String[0]));
+            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_START_NEW_SPACE_RACE, GCCoreUtil.getDimensionID(this.mc.world), objList));
         }
     }
 
@@ -781,9 +781,9 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     int guiRight = this.width / 2 + this.width / 3;
                     int guiBottom = this.height / 2 + this.height / 4;
                     float x1 = this.sliderColorR.x;
-                    float x2 = guiRight - 10;
+                    float x2 = guiRight - 10f;
                     float y1 = guiBottom - 10 - (x2 - x1);
-                    float y2 = guiBottom - 10;
+                    float y2 = guiBottom - 10f;
 
                     worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
                     worldRenderer.pos(x2, y1, this.zLevel).color(0, 0, 0, 1.0F).endVertex();
@@ -818,15 +818,15 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     GlStateManager.shadeModel(GL11.GL_SMOOTH);
                     x1 = this.sliderColorG.x;
                     x2 = this.sliderColorG.x + this.sliderColorG.getButtonWidth();
-                    y1 = this.height / 2 - this.height / 3 + 5;
+                    y1 = this.height / 2f - this.height / 3f + 5;
                     y2 = this.sliderColorG.y - 5;
                     float xDiff = x2 - x1;
                     float yDiff = y2 - y1;
 
                     if (xDiff > yDiff)
                     {
-                        x1 = this.sliderColorG.x + this.sliderColorG.getButtonWidth() / 2 - yDiff / 2;
-                        x2 = this.sliderColorG.x + this.sliderColorG.getButtonWidth() / 2 + yDiff / 2;
+                        x1 = this.sliderColorG.x + this.sliderColorG.getButtonWidth() / 2f - yDiff / 2;
+                        x2 = this.sliderColorG.x + this.sliderColorG.getButtonWidth() / 2f + yDiff / 2;
                     } else
                     {
                         y2 = y1 + xDiff;
@@ -899,8 +899,8 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
         if (this.canEdit)
         {
             String message = GCCoreUtil.translate("gui.space_race.create.customize.name");
-            this.fontRenderer.drawString(message, this.buttonFlag_xPosition + this.buttonFlag_width / 2 - this.fontRenderer.getStringWidth(message) / 2,
-                this.buttonFlag_yPosition + this.buttonFlag_height / 2 - 5, ColorUtil.to32BitColor(255, color, color, color), this.buttonFlag_hover);
+            this.fontRenderer.drawString(message, this.buttonFlag_xPosition + this.buttonFlag_width / 2f - this.fontRenderer.getStringWidth(message) / 2f,
+                this.buttonFlag_yPosition + this.buttonFlag_height / 2f - 5, ColorUtil.to32BitColor(255, color, color, color), this.buttonFlag_hover);
         }
         GlStateManager.popMatrix();
 
@@ -927,18 +927,18 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, 0.0F, 500.0F);
         int color = this.buttonTeamColor_hover ? 170 : 100;
-        if (canEdit)
+        if (this.canEdit)
         {
             this.fontRenderer.drawString(GCCoreUtil.translate("gui.space_race.create.change_color.name.0"),
-                this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2 - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.0")) / 2,
-                this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2 - 13, ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
+                this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2f - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.0")) / 2f,
+                this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2f - 13, ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
         }
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.space_race.create.change_color.name.1"),
-            this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2 - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.1")) / 2,
-            this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2 - (canEdit ? 3 : 9), ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
+            this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2f - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.1")) / 2f,
+            this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2f - (this.canEdit ? 3 : 9), ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.space_race.create.change_color.name.2"),
-            this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2 - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.2")) / 2,
-            this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2 + (canEdit ? 7 : 1), ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
+            this.buttonTeamColor_xPosition + this.buttonTeamColor_width / 2f - this.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.change_color.name.2")) / 2f,
+            this.buttonTeamColor_yPosition + this.buttonTeamColor_height / 2f + (this.canEdit ? 7 : 1), ColorUtil.to32BitColor(255, color, color, color), this.buttonTeamColor_hover);
         GlStateManager.popMatrix();
 
         if (this.buttonTeamColor_hover)

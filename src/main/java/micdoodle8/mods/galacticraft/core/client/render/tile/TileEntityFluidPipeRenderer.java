@@ -7,8 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.tile;
 
-import com.google.common.collect.Maps;
 import java.util.HashMap;
+import java.util.Map;
+
 import micdoodle8.mods.galacticraft.api.transmission.tile.IBufferTransmitter;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.client.EventHandlerClient;
@@ -34,10 +35,8 @@ import org.lwjgl.opengl.GL11;
 
 public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileEntityFluidPipe>
 {
-
-    private static HashMap<Integer, HashMap<Fluid, Integer[]>> cache = new HashMap<>();
-
-    private final int stages = 100;
+    private static final Map<Integer, Map<Fluid, Integer[]>> cache = new HashMap<>();
+    private static final int STAGES = 100;
 
     @Override
     public void render(TileEntityFluidPipe pipe, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
@@ -154,36 +153,36 @@ public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileE
                 TileEntity sideTile = connections[side.ordinal()];
                 if (sideTile != null)
                 {
-                    Integer[] displayLists = getListAndRender(side, fluid);
+                    Integer[] displayLists = this.getListAndRender(side, fluid);
 
                     if (displayLists != null)
                     {
+                        Integer list;
                         if (!gas)
                         {
-                            Integer list = displayLists[Math.max(3, (int) (scale * (stages - 1)))];
-                            GlStateManager.callList(list);
+                            list = displayLists[Math.max(3, (int) (scale * (STAGES - 1)))];
                         } else
                         {
-                            Integer list = displayLists[stages - 1];
-                            GlStateManager.callList(list);
+                            list = displayLists[STAGES - 1];
                         }
+                        GlStateManager.callList(list);
                     }
                 }
             }
 
-            Integer[] displayLists = getListAndRender(null, fluid);
+            Integer[] displayLists = this.getListAndRender(null, fluid);
 
             if (displayLists != null)
             {
+                Integer list;
                 if (!gas)
                 {
-                    Integer list = displayLists[Math.max(3, (int) (scale * (stages - 1)))];
-                    GlStateManager.callList(list);
+                    list = displayLists[Math.max(3, (int) (scale * (STAGES - 1)))];
                 } else
                 {
-                    Integer list = displayLists[stages - 1];
-                    GlStateManager.callList(list);
+                    list = displayLists[STAGES - 1];
                 }
+                GlStateManager.callList(list);
             }
 
             GlStateManager.enableLighting();
@@ -198,7 +197,7 @@ public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileE
     {
         if (fluid == null)
         {
-            return null;
+            return new Integer[0];
         }
 
         TextureAtlasSprite sprite = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(fluid.getStill().toString());
@@ -218,24 +217,24 @@ public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileE
         float minZ;
         float maxZ;
 
-        Integer[] displayLists = new Integer[this.stages];
+        Integer[] displayLists = new Integer[STAGES];
 
         if (cache.containsKey(sideIndex))
         {
             cache.get(sideIndex).put(fluid, displayLists);
         } else
         {
-            HashMap<Fluid, Integer[]> map = Maps.newHashMap();
+            Map<Fluid, Integer[]> map = new HashMap<>();
             map.put(fluid, displayLists);
             cache.put(sideIndex, map);
         }
 
-        for (int i = 0; i < stages; ++i)
+        for (int i = 0; i < STAGES; ++i)
         {
             displayLists[i] = GLAllocation.generateDisplayLists(1);
             GlStateManager.glNewList(displayLists[i], GL11.GL_COMPILE);
 
-            float level = (i / (float) stages);
+            float level = i / (float) STAGES;
 
             switch (sideIndex)
             {
@@ -297,14 +296,14 @@ public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileE
                     break;
             }
 
-            renderBox(minX, maxX, minY, maxY, minZ, maxZ, level, sprite);
+            this.renderBox(minX, maxX, minY, maxY, minZ, maxZ, sprite);
             GlStateManager.glEndList();
         }
 
         return displayLists;
     }
 
-    private void renderBox(float minX, float maxX, float minY, float maxY, float minZ, float maxZ, float level, TextureAtlasSprite sprite)
+    private void renderBox(float minX, float maxX, float minY, float maxY, float minZ, float maxZ, TextureAtlasSprite sprite)
     {
         final double uMin = sprite.getMinU();
         final double uMax = sprite.getMaxU();
@@ -314,8 +313,8 @@ public class TileEntityFluidPipeRenderer extends TileEntitySpecialRenderer<TileE
         Tessellator tess = Tessellator.getInstance();
         BufferBuilder worldRenderer = tess.getBuffer();
 
-        double uDiff = (uMax - uMin);
-        double vDiff = (vMax - vMin);
+        double uDiff = uMax - uMin;
+        double vDiff = vMax - vMin;
         double texMinX_U = uMin + (minX + 0.5F) * uDiff;
         double texMaxX_U = uMin + (maxX + 0.5F) * uDiff;
         double texMinZ_U = uMin + (minZ + 0.5F) * uDiff;

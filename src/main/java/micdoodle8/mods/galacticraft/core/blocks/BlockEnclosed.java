@@ -35,6 +35,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
@@ -55,27 +56,19 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 {
 
     public static Item[] pipeItemsBC = new Item[6];
-    public static Block blockPipeBC = null;
-    public static Method onBlockNeighbourChangeIC2a = null;
-    public static Method onBlockNeighbourChangeIC2b = null;
-    private static Class icCableContainerClass;
-    private static Class icWireRegClass;
+    public static Block blockPipeBC;
+    public static Method onBlockNeighbourChangeIC2a;
+    public static Method onBlockNeighbourChangeIC2b;
+    private static Class<?> icCableContainerClass;
+    private static Class<?> icWireRegClass;
     private static Field icWireRegInstance;
     private static Method icContainerGetMethod;
-    private static Constructor icTileCableConstuctor;
+    private static Constructor<?> icTileCableConstuctor;
 
     public static final PropertyEnum<EnumEnclosedBlockType> TYPE = PropertyEnum.create("type", EnumEnclosedBlockType.class);
 
     public enum EnumEnclosedBlockType implements IStringSerializable
     {
-
-//        copper(1, 1, 0.25F, 0.2D, 128),
-//        glass(0, 0, 0.25F, 0.025D, 8192),
-//        gold(2, 1, 0.1875F, 0.4D, 512),
-//        iron(3, 1, 0.375F, 0.8D, 2048),
-//        tin(1, 1, 0.25F, 0.2D, 32),
-//        detector(0, 2147483647, 0.5F, 0.5D, 8192),
-//        splitter(0, 2147483647, 0.5F, 0.5D, 8192);
         IC2_HV_CABLE(0, "iron", 2, 7, "enclosed_hv_cable"),
         OXYGEN_PIPE(1, "enclosed_fluid_pipe"),
         IC2_COPPER_CABLE(2, "copper", 1, 1, "enclosed_copper_cable"),
@@ -93,9 +86,12 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
         ALUMINUM_WIRE(14, "enclosed_aluminum_wire"),
         ALUMINUM_WIRE_HEAVY(15, "enclosed_heavy_aluminum_wire");
 
+        @Getter
         private final int meta;
         private final String name;
+        @Getter
         private final String ic2Enum;
+        @Getter
         private final int ic2Insulation;
         private final int icClassicMeta;
         private final String bcPipeType;
@@ -125,27 +121,12 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        public String getIc2Enum()
-        {
-            return ic2Enum;
-        }
-
-        public int getIc2Insulation()
-        {
-            return ic2Insulation;
-        }
-
         public String getBCPipeType()
         {
-            return bcPipeType;
+            return this.bcPipeType;
         }
 
-        private final static EnumEnclosedBlockType[] values = values();
+        private static final EnumEnclosedBlockType[] values = values();
 
         public static EnumEnclosedBlockType byMetadata(int meta)
         {
@@ -239,7 +220,6 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
     @Override
     public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
     {
-//        int metadata = state.getBlock().getMetaFromState(state);
         EnumEnclosedBlockType type = state.getValue(TYPE);
         final TileEntity tileEntity = worldIn.getTileEntity(pos);
 
@@ -268,7 +248,6 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     {
                         onBlockNeighbourChangeIC2b.invoke(tileEntity, blockIn, pos);
                     }
-                    return;
                 } catch (Exception ignore)
                 {
                 }
@@ -351,9 +330,9 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     } else
                     {
                         // IndustrialCraft 2 uses enums for types
-                        Enum[] enums = (Enum[]) CompatibilityManager.classIC2cableType.getEnumConstants();
-                        Enum foundEnum = null;
-                        for (Enum e : enums)
+                        Enum<?>[] enums = (Enum<?>[]) CompatibilityManager.classIC2cableType.getEnumConstants();
+                        Enum<?> foundEnum = null;
+                        for (Enum<?> e : enums)
                         {
                             if (e.name().equals(enclosedType.getIc2Enum()))
                             {
@@ -461,7 +440,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                         sendMethod.invoke(manager, placer, te);
                     } else
                     {
-                        INetworkManager manager = null;
+                        INetworkManager manager;
                         Method get = network.getClass().getMethod("get", boolean.class);
                         manager = (INetworkManager) get.invoke(network, true);
                         if (manager != null)

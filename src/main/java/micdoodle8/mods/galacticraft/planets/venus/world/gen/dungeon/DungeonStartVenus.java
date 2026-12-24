@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.world.gen.dungeon;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -17,9 +17,8 @@ import net.minecraft.world.gen.structure.StructureComponent;
 
 public class DungeonStartVenus extends EntranceCraterVenus
 {
-
-    public List<StructureComponent> attachedComponents = Lists.newArrayList();
-    public List<StructureBoundingBox> componentBounds = Lists.newArrayList();
+    public List<StructureComponent> attachedComponents = new ArrayList<>();
+    public List<StructureBoundingBox> componentBounds = new ArrayList<>();
 
     public DungeonStartVenus()
     {
@@ -38,22 +37,22 @@ public class DungeonStartVenus extends EntranceCraterVenus
         int attempts = 0;
         while (!validAttempt && attempts < maxAttempts)
         {
-            attachedComponents.clear();
-            componentBounds.clear();
-            componentBounds.add(this.boundingBox);
+            this.attachedComponents.clear();
+            this.componentBounds.clear();
+            this.componentBounds.add(this.boundingBox);
             listIn.clear();
             listIn.add(this);
-            PieceVenus next = getNextPiece(this, rand);
+            PieceVenus next = this.getNextPiece(this, rand);
             while (next != null)
             {
                 listIn.add(next);
-                attachedComponents.add(next);
-                componentBounds.add(next.getBoundingBox());
+                this.attachedComponents.add(next);
+                this.componentBounds.add(next.getBoundingBox());
 
                 next = next.getNextPiece(this, rand);
             }
-            if (attachedComponents.size() >= 3 && attachedComponents.get(attachedComponents.size() - 1) instanceof RoomTreasureVenus
-                && attachedComponents.get(attachedComponents.size() - 3) instanceof RoomBossVenus)
+            if (this.attachedComponents.size() >= 3 && this.attachedComponents.get(this.attachedComponents.size() - 1) instanceof RoomTreasureVenus
+                && this.attachedComponents.get(this.attachedComponents.size() - 3) instanceof RoomBossVenus)
             {
                 validAttempt = true;
             }
@@ -77,9 +76,9 @@ public class DungeonStartVenus extends EntranceCraterVenus
 
     public boolean checkIntersection(StructureBoundingBox bounds)
     {
-        for (int i = 0; i < componentBounds.size() - 1; ++i)
+        for (int i = 0; i < this.componentBounds.size() - 1; ++i)
         {
-            StructureBoundingBox boundingBox = componentBounds.get(i);
+            StructureBoundingBox boundingBox = this.componentBounds.get(i);
             if (boundingBox.intersectsWith(bounds))
             {
                 return true;

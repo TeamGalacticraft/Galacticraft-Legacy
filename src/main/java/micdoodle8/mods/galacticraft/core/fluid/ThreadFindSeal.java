@@ -7,11 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.fluid;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.minecraft.block.Block;
@@ -47,7 +43,6 @@ import micdoodle8.mods.galacticraft.core.wrappers.ScheduledBlockChange;
 
 public class ThreadFindSeal
 {
-
     public AtomicBoolean sealedFinal = new AtomicBoolean();
     public static AtomicBoolean anylooping = new AtomicBoolean();
     public AtomicBoolean looping = new AtomicBoolean();
@@ -56,10 +51,10 @@ public class ThreadFindSeal
     private BlockVec3 head;
     private boolean sealed;
     private List<TileEntityOxygenSealer> sealers;
-    private static intBucket[] buckets;
+    private static final IntBucket[] buckets;
     private static int checkedSize;
     private int checkCount;
-    private HashMap<BlockVec3, TileEntityOxygenSealer> sealersAround;
+    private Map<BlockVec3, TileEntityOxygenSealer> sealersAround;
     private List<BlockVec3> currentLayer;
     private List<BlockVec3> airToReplace;
     private List<BlockVec3> fireToReplace;
@@ -75,7 +70,7 @@ public class ThreadFindSeal
 
     static
     {
-        buckets = new intBucket[256];
+        buckets = new IntBucket[256];
         checkedInit();
     }
 
@@ -96,7 +91,6 @@ public class ThreadFindSeal
         this.sealers = sealers;
         this.foundAmbientThermal = false;
         checkedClear();
-        checkedSize = 0;
         this.torchesToUpdate = new LinkedList<>();
 
         this.sealersAround = TileEntityOxygenSealer.getSealersAround(world, head, 1024 * 1024);
@@ -108,7 +102,7 @@ public class ThreadFindSeal
             if (checkCount > 0)
             {
                 IBlockState headState = this.world.getBlockState(head);
-                if (!(headState.getBlock().isAir(headState, world, head)))
+                if (!headState.getBlock().isAir(headState, world, head))
                 {
                     this.canBlockPassAirCheck(headState.getBlock(), this.head, 1);
                     // reset the checkCount as canBlockPassAirCheck might have
@@ -171,7 +165,7 @@ public class ThreadFindSeal
         long time1 = System.nanoTime();
 
         this.sealed = true;
-        TileEntity tile = this.head.getTileEntityOnSide(world, EnumFacing.DOWN);
+        TileEntity tile = this.head.getTileEntityOnSide(this.world, EnumFacing.DOWN);
         this.foundAmbientThermal = tile instanceof TileEntityOxygenSealer && ((TileEntityOxygenSealer) tile).thermalControlEnabled();
         this.checkedAdd(this.head);
         this.currentLayer = new LinkedList<>();
@@ -251,8 +245,7 @@ public class ThreadFindSeal
                 // unbreathable actually still has an unchecked sealer in it
                 List<TileEntityOxygenSealer> sealersSave = this.sealers;
                 List<BlockVec3> torchesSave = this.torchesToUpdate;
-                List<TileEntityOxygenSealer> sealersDone = new ArrayList<>();
-                sealersDone.addAll(this.sealers);
+                List<TileEntityOxygenSealer> sealersDone = new ArrayList<>(this.sealers);
                 for (TileEntityOxygenSealer otherSealer : this.otherSealers)
                 {
                     // If it hasn't already been counted, need to check the
@@ -267,7 +260,7 @@ public class ThreadFindSeal
                         this.sealers.add(otherSealer);
                         if (otherSealer.thermalControlEnabled())
                         {
-                            foundAmbientThermal = true;
+                            this.foundAmbientThermal = true;
                         }
                         checkedClear();
                         this.checkedAdd(newhead);
@@ -300,7 +293,7 @@ public class ThreadFindSeal
                                     this.sealers.add(oldHead);
                                     if (oldHead.thermalControlEnabled())
                                     {
-                                        foundAmbientThermal = true;
+                                        this.foundAmbientThermal = true;
                                     }
                                 }
                             }
@@ -328,7 +321,7 @@ public class ThreadFindSeal
                 {
                     // If the second search sealed the area, there may also be
                     // air or torches to update
-                    this.makeSealGood(foundAmbientThermal);
+                    this.makeSealGood(this.foundAmbientThermal);
                 }
             }
             checkedSize = checkedSave;
@@ -392,13 +385,13 @@ public class ThreadFindSeal
             float replacing = (time3 - time2) / 1000000.0F;
             GalacticraftCore.logger.info("Oxygen Sealer Check Completed at x" + this.head.x + " y" + this.head.y + " z" + this.head.z);
             GalacticraftCore.logger.info("   Sealed: " + this.sealed + "  ~  " + this.sealers.size() + " sealers  ~  " + (checkedSize - 1) + " blocks");
-            GalacticraftCore.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms  ~  " + String.format("%.2f", looping) + " + " + String.format("%.2f", replacing) + "");
+            GalacticraftCore.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms  ~  " + String.format("%.2f", looping) + " + " + String.format("%.2f", replacing));
         }
     }
 
     private void makeSealGood(boolean ambientThermal)
     {
-        if (!this.airToReplace.isEmpty() || !this.airToReplaceBright.isEmpty() || !ambientThermalTracked.isEmpty() || !ambientThermalTracked.isEmpty())
+        if (!this.airToReplace.isEmpty() || !this.airToReplaceBright.isEmpty() || !this.ambientThermalTracked.isEmpty())
         {
             List<ScheduledBlockChange> changeList = new LinkedList<>();
             Block breatheableAirID = GCBlocks.breatheableAir;
@@ -476,10 +469,9 @@ public class ThreadFindSeal
         List<BlockVec3> toReplaceLocal = this.breatheableToReplace;
         List<BlockVec3> toReplaceLocalBright = this.breatheableToReplaceBright;
         LinkedList<BlockVec3> nextLayer = new LinkedList<>();
-        World world = this.world;
         int side, bits;
 
-        while (this.currentLayer.size() > 0)
+        while (!this.currentLayer.isEmpty())
         {
             for (BlockVec3 vec : this.currentLayer)
             {
@@ -487,29 +479,29 @@ public class ThreadFindSeal
                 bits = vec.sideDoneBits;
                 do
                 {
-                    if ((bits & (1 << side)) == 0)
+                    if ((bits & 1 << side) == 0)
                     {
-                        if (!checkedContains(vec, side))
+                        if (!this.checkedContains(vec, side))
                         {
                             BlockVec3 sideVec = vec.newVecSide(side);
-                            IBlockState state = sideVec.getBlockStateSafe_noChunkLoad(world);
+                            IBlockState state = sideVec.getBlockStateSafe_noChunkLoad(this.world);
                             Block block = state == null ? null : state.getBlock();
 
                             if (block == breatheableAirID)
                             {
                                 toReplaceLocal.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == breatheableAirIDBright)
                             {
                                 toReplaceLocalBright.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == fireBlock)
                             {
                                 this.fireToReplace.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == oxygenSealerID)
                             {
                                 TileEntityOxygenSealer sealer = this.sealersAround.get(sideVec);
@@ -521,13 +513,13 @@ public class ThreadFindSeal
                                         // Accessing the vent side of the
                                         // sealer, so add it
                                         this.otherSealers.add(sealer);
-                                        checkedAdd(sideVec);
+                                        this.checkedAdd(sideVec);
                                     }
                                     // if side is not 0, do not add to checked
                                     // so can be rechecked from other sides
                                 } else
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                 }
                             } else
                             {
@@ -545,7 +537,7 @@ public class ThreadFindSeal
                                 } else
                                 {
                                     if (state != null)
-                                        checkedAdd(sideVec);
+                                        this.checkedAdd(sideVec);
                                 }
                             }
                         }
@@ -563,7 +555,7 @@ public class ThreadFindSeal
     /**
      * Literally the only difference from unseal() should be this: Block id =
      * sideVec.getBlockID_noChunkLoad(world);
-     * 
+     * <p>
      * In this code, there is a map edge check on the x, z coordinates (outside
      * map edge at 30,000,000 blocks?) This check is skipped in the "safe"
      * version of the same code, for higher performance because doing this check
@@ -581,10 +573,9 @@ public class ThreadFindSeal
         Block airBlockBright = GCBlocks.brightAir;
         List<BlockVec3> toReplaceLocal = this.breatheableToReplace;
         LinkedList<BlockVec3> nextLayer = new LinkedList<>();
-        World world = this.world;
         int side, bits;
 
-        while (this.currentLayer.size() > 0)
+        while (!this.currentLayer.isEmpty())
         {
             for (BlockVec3 vec : this.currentLayer)
             {
@@ -592,29 +583,29 @@ public class ThreadFindSeal
                 bits = vec.sideDoneBits;
                 do
                 {
-                    if ((bits & (1 << side)) == 0)
+                    if ((bits & 1 << side) == 0)
                     {
-                        if (!checkedContains(vec, side))
+                        if (!this.checkedContains(vec, side))
                         {
                             BlockVec3 sideVec = vec.newVecSide(side);
-                            IBlockState state = sideVec.getBlockState_noChunkLoad(world);
+                            IBlockState state = sideVec.getBlockState_noChunkLoad(this.world);
                             Block block = state == null ? null : state.getBlock();
 
                             if (block == breatheableAirID)
                             {
                                 toReplaceLocal.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == breatheableAirIDBright)
                             {
                                 this.breatheableToReplaceBright.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == fireBlock)
                             {
                                 this.fireToReplace.add(sideVec);
                                 nextLayer.add(sideVec);
-                                checkedAdd(sideVec);
+                                this.checkedAdd(sideVec);
                             } else if (block == oxygenSealerID)
                             {
                                 TileEntityOxygenSealer sealer = this.sealersAround.get(sideVec);
@@ -626,13 +617,13 @@ public class ThreadFindSeal
                                         // Accessing the vent side of the
                                         // sealer, so add it
                                         this.otherSealers.add(sealer);
-                                        checkedAdd(sideVec);
+                                        this.checkedAdd(sideVec);
                                     }
                                     // if side is not 0, do not add to checked
                                     // so can be rechecked from other sides
                                 } else
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                 }
                             } else
                             {
@@ -650,7 +641,7 @@ public class ThreadFindSeal
                                 } else
                                 {
                                     if (block != null)
-                                        checkedAdd(sideVec);
+                                        this.checkedAdd(sideVec);
                                 }
                             }
                         }
@@ -674,10 +665,9 @@ public class ThreadFindSeal
         Block airIDBright = GCBlocks.brightAir;
         Block oxygenSealerID = GCBlocks.oxygenSealer;
         LinkedList<BlockVec3> nextLayer = new LinkedList<>();
-        World world = this.world;
         int side, bits;
 
-        while (this.sealed && this.currentLayer.size() > 0)
+        while (this.sealed && !this.currentLayer.isEmpty())
         {
             for (BlockVec3 vec : this.currentLayer)
             {
@@ -690,39 +680,39 @@ public class ThreadFindSeal
                     // Skip the side which this was entered from
                     // This is also used to skip looking on the solid sides of
                     // partially sealable blocks
-                    if ((bits & (1 << side)) == 0)
+                    if ((bits & 1 << side) == 0)
                     {
                         // The sides 0 to 5 correspond with the EnumFacings
                         // but saves a bit of time not to call EnumFacing
 
-                        if (!checkedContains(vec, side))
+                        if (!this.checkedContains(vec, side))
                         {
                             BlockVec3 sideVec = vec.newVecSide(side);
                             if (this.checkCount > 0)
                             {
                                 this.checkCount--;
 
-                                IBlockState state = sideVec.getBlockStateSafe_noChunkLoad(world);
+                                IBlockState state = sideVec.getBlockStateSafe_noChunkLoad(this.world);
                                 Block block = state == null ? null : state.getBlock();
                                 // The most likely case
                                 if (block == breatheableAirID)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.ambientThermalTracked.add(sideVec);
                                 } else if (block == airID)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.airToReplace.add(sideVec);
                                 } else if (block == breatheableAirIDBright)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.ambientThermalTrackedBright.add(sideVec);
                                 } else if (block == airIDBright)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.airToReplaceBright.add(sideVec);
                                 } else if (block == null)
@@ -741,11 +731,11 @@ public class ThreadFindSeal
                                     {
                                         if (side == 0)
                                         {
-                                            checkedAdd(sideVec);
+                                            this.checkedAdd(sideVec);
                                             this.sealers.add(sealer);
                                             if (sealer.thermalControlEnabled())
                                             {
-                                                foundAmbientThermal = true;
+                                                this.foundAmbientThermal = true;
                                             }
                                             this.checkCount += sealer.getFindSealChecks();
                                         }
@@ -776,10 +766,10 @@ public class ThreadFindSeal
                                     || this.canBlockPassAirCheck(block, sideVec, side))
                                 {
                                     this.sealed = false;
-                                    if (this.sealers.size() > 0)
+                                    if (!this.sealers.isEmpty())
                                     {
                                         vec.sideDoneBits = side << 6;
-                                        traceLeak(vec);
+                                        this.traceLeak(vec);
                                     }
                                     return;
                                 }
@@ -799,7 +789,7 @@ public class ThreadFindSeal
     /**
      * Again, literally the only difference from doLayer() should be these two
      * lines: Block id = sideVec.getBlockID_noChunkLoad(world);
-     * 
+     * <p>
      * In this code, there is a map edge check on the x, z coordinates (outside
      * map edge at 30,000,000 blocks?) This check is skipped in the "safe"
      * version of the same code, for higher performance because doing this check
@@ -815,10 +805,9 @@ public class ThreadFindSeal
         Block airIDBright = GCBlocks.brightAir;
         Block oxygenSealerID = GCBlocks.oxygenSealer;
         LinkedList<BlockVec3> nextLayer = new LinkedList<>();
-        World world = this.world;
         int side, bits;
 
-        while (this.sealed && this.currentLayer.size() > 0)
+        while (this.sealed && !this.currentLayer.isEmpty())
         {
             for (BlockVec3 vec : this.currentLayer)
             {
@@ -831,39 +820,39 @@ public class ThreadFindSeal
                     // Skip the side which this was entered from
                     // This is also used to skip looking on the solid sides of
                     // partially sealable blocks
-                    if ((bits & (1 << side)) == 0)
+                    if ((bits & 1 << side) == 0)
                     {
                         // The sides 0 to 5 correspond with the EnumFacings
                         // but saves a bit of time not to call EnumFacing
 
-                        if (!checkedContains(vec, side))
+                        if (!this.checkedContains(vec, side))
                         {
                             BlockVec3 sideVec = vec.newVecSide(side);
                             if (this.checkCount > 0)
                             {
                                 this.checkCount--;
 
-                                IBlockState state = sideVec.getBlockState_noChunkLoad(world);
+                                IBlockState state = sideVec.getBlockState_noChunkLoad(this.world);
                                 Block block = state == null ? null : state.getBlock();
                                 // The most likely case
                                 if (block == breatheableAirID)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.ambientThermalTracked.add(sideVec);
                                 } else if (block == airID)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.airToReplace.add(sideVec);
                                 } else if (block == breatheableAirIDBright)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.ambientThermalTrackedBright.add(sideVec);
                                 } else if (block == airIDBright)
                                 {
-                                    checkedAdd(sideVec);
+                                    this.checkedAdd(sideVec);
                                     nextLayer.add(sideVec);
                                     this.airToReplaceBright.add(sideVec);
                                 } else if (block == null)
@@ -882,11 +871,11 @@ public class ThreadFindSeal
                                     {
                                         if (side == 0)
                                         {
-                                            checkedAdd(sideVec);
+                                            this.checkedAdd(sideVec);
                                             this.sealers.add(sealer);
                                             if (sealer.thermalControlEnabled())
                                             {
-                                                foundAmbientThermal = true;
+                                                this.foundAmbientThermal = true;
                                             }
                                             this.checkCount += sealer.getFindSealChecks();
                                         }
@@ -917,10 +906,10 @@ public class ThreadFindSeal
                                     || this.canBlockPassAirCheck(block, sideVec, side))
                                 {
                                     this.sealed = false;
-                                    if (this.sealers.size() > 0)
+                                    if (!this.sealers.isEmpty())
                                     {
                                         vec.sideDoneBits = side << 6;
-                                        traceLeak(vec);
+                                        this.traceLeak(vec);
                                     }
                                     return;
                                 }
@@ -945,7 +934,7 @@ public class ThreadFindSeal
             return;
         if (dz < -8191 || dz > 8192)
             return;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
         bucket.add(vec.y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) + ((vec.sideDoneBits & 0x1C0) << 18) << 4));
     }
 
@@ -960,7 +949,7 @@ public class ThreadFindSeal
             return true;
         if (dz < -8191 || dz > 8192)
             return true;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
         return bucket.contains(vec.y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
     }
 
@@ -997,7 +986,7 @@ public class ThreadFindSeal
             return true;
         if (dz < -8191 || dz > 8192)
             return true;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
         return bucket.contains(y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
     }
 
@@ -1009,7 +998,7 @@ public class ThreadFindSeal
             return null;
         if (dz < -8191 || dz > 8192)
             return null;
-        intBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
+        IntBucket bucket = buckets[((dx & 15) << 4) + (dz & 15)];
         int side = bucket.getMSB4shifted(y + ((dx & 0x3FF0) + ((dz & 0x3FF0) << 10) << 4));
         if (side >= 0)
         {
@@ -1024,7 +1013,7 @@ public class ThreadFindSeal
     {
         for (int i = 0; i < 256; i++)
         {
-            buckets[i] = new intBucket();
+            buckets[i] = new IntBucket();
         }
     }
 
@@ -1040,23 +1029,23 @@ public class ThreadFindSeal
     public List<BlockPos> checkedAll()
     {
         List<BlockPos> list = new LinkedList<>();
-        int x = head.x;
-        int z = head.z;
+        int x = this.head.x;
+        int z = this.head.z;
         for (int i = 0; i < 256; i++)
         {
-            int size = this.buckets[i].size();
+            int size = buckets[i].size();
             if (size == 0)
                 continue;
             int ddx = i >> 4;
             int ddz = i & 15;
-            int[] ints = this.buckets[i].contents();
+            int[] ints = buckets[i].contents();
             for (int j = 0; j < size; j++)
             {
                 int k = ints[j];
                 int y = k & 255;
                 k >>= 4;
                 int dx = (k & 0x3FF0) + ddx;
-                int dz = ((k >> 10) & 0x3FF0) + ddz;
+                int dz = (k >> 10 & 0x3FF0) + ddz;
                 if (dx > 0x2000)
                     dx -= 0x4000;
                 if (dz > 0x2000)
@@ -1069,7 +1058,7 @@ public class ThreadFindSeal
 
     private void traceLeak(BlockVec3 tracer)
     {
-        ArrayList<BlockVec3> route = new ArrayList<>();
+        List<BlockVec3> route = new ArrayList<>();
         BlockVec3 start = this.head.clone().translate(0, 1, 0);
         int count = 0;
         int x = tracer.x;
@@ -1099,7 +1088,7 @@ public class ThreadFindSeal
                     x++;
                     break;
             }
-            tracer = checkedContainsTrace(x, y, z);
+            tracer = this.checkedContainsTrace(x, y, z);
             if (tracer == null)
             {
                 return;
@@ -1145,7 +1134,7 @@ public class ThreadFindSeal
                     vec.setSideDone(face.getIndex() ^ 1);
                 }
             }
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
@@ -1154,14 +1143,14 @@ public class ThreadFindSeal
         // (See net.minecraft.block.BlockLeaves.isOpaqueCube()!)
         if (block instanceof BlockLeaves)
         {
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
-        IBlockState state = world.getBlockState(vec.toBlockPos());
+        IBlockState state = this.world.getBlockState(vec.toBlockPos());
         if (block.isOpaqueCube(state))
         {
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             // Gravel, wool and sponge are porous
             return block instanceof BlockGravel || block.getMaterial(state) == Material.CLOTH || block instanceof BlockSponge;
 
@@ -1169,7 +1158,7 @@ public class ThreadFindSeal
 
         if (block instanceof BlockGlass || block instanceof BlockStainedGlass)
         {
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return false;
         }
 
@@ -1179,7 +1168,7 @@ public class ThreadFindSeal
             {
                 if (mbsh.getBlockstateList().contains(state))
                 {
-                    checkedAdd(vec);
+                    this.checkedAdd(vec);
                     return false;
                 }
             }
@@ -1199,7 +1188,7 @@ public class ThreadFindSeal
         if (block instanceof BlockUnlitTorch)
         {
             this.torchesToUpdate.add(vec);
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
@@ -1218,7 +1207,7 @@ public class ThreadFindSeal
             }
             // Not sealed
             vec.setSideDone(isTopSlab ? 1 : 0);
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
@@ -1234,13 +1223,12 @@ public class ThreadFindSeal
             }
             // Not sealed
             vec.setSideDone(0);
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
         if (block instanceof BlockPistonBase)
         {
-            BlockPistonBase piston = (BlockPistonBase) block;
             if (state.getValue(BlockPistonBase.EXTENDED))
             {
                 int facing = state.getValue(BlockPistonBase.FACING).getIndex();
@@ -1250,10 +1238,10 @@ public class ThreadFindSeal
                     return false;
                 }
                 vec.setSideDone(facing ^ 1);
-                checkedAdd(vec);
+                this.checkedAdd(vec);
                 return true;
             }
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return false;
         }
 
@@ -1268,7 +1256,7 @@ public class ThreadFindSeal
             // Solid on all sides
             if (block.getMaterial(state).blocksMovement() && block.isFullCube(state))
             {
-                checkedAdd(vec);
+                this.checkedAdd(vec);
                 return false;
             }
             // Sealed from this side but allow other sides still to be checked
@@ -1279,7 +1267,7 @@ public class ThreadFindSeal
         // Easy case: airblock, return without checking other sides
         if (block.getMaterial(state) == Material.AIR)
         {
-            checkedAdd(vec);
+            this.checkedAdd(vec);
             return true;
         }
 
@@ -1299,39 +1287,39 @@ public class ThreadFindSeal
         }
 
         // Not solid from this side, so this is not sealed
-        checkedAdd(vec);
+        this.checkedAdd(vec);
         return true;
     }
 
-    public static class intBucket
+    public static class IntBucket
     {
 
         private int maxSize = 64; // default size
-        private int size = 0;
-        private int[] table = new int[maxSize];
+        private int size;
+        private int[] table = new int[this.maxSize];
 
         public void add(int i)
         {
             if (this.contains(i))
                 return;
 
-            if (size >= maxSize)
+            if (this.size >= this.maxSize)
             {
-                int[] newTable = new int[maxSize + maxSize];
-                System.arraycopy(table, 0, newTable, 0, maxSize);
-                table = newTable;
-                maxSize += maxSize;
+                int[] newTable = new int[this.maxSize + this.maxSize];
+                System.arraycopy(this.table, 0, newTable, 0, this.maxSize);
+                this.table = newTable;
+                this.maxSize += this.maxSize;
             }
-            table[size] = i;
-            size++;
+            this.table[this.size] = i;
+            this.size++;
             checkedSize++;
         }
 
         public boolean contains(int test)
         {
-            for (int i = size - 1; i >= 0; i--)
+            for (int i = this.size - 1; i >= 0; i--)
             {
-                if ((table[i] & 0xFFFFFFF) == test)
+                if ((this.table[i] & 0xFFFFFFF) == test)
                     return true;
             }
             return false;
@@ -1339,11 +1327,11 @@ public class ThreadFindSeal
 
         public int getMSB4shifted(int test)
         {
-            for (int i = size - 1; i >= 0; i--)
+            for (int i = this.size - 1; i >= 0; i--)
             {
-                if ((table[i] & 0xFFFFFFF) == test)
+                if ((this.table[i] & 0xFFFFFFF) == test)
                 {
-                    return (table[i] & 0xF0000000) >> 22;
+                    return (this.table[i] & 0xF0000000) >> 22;
                 }
             }
             return -1;
@@ -1351,17 +1339,17 @@ public class ThreadFindSeal
 
         public void clear()
         {
-            size = 0;
+            this.size = 0;
         }
 
         public int size()
         {
-            return size;
+            return this.size;
         }
 
         public int[] contents()
         {
-            return table;
+            return this.table;
         }
     }
 }

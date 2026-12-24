@@ -41,7 +41,7 @@ import org.apache.logging.log4j.LogManager;
 public class ConnectionEvents
 {
 
-    private static boolean clientConnected = false;
+    private static boolean clientConnected;
 
     static
     {
@@ -51,13 +51,7 @@ public class ConnectionEvents
 
     protected static EnumConnectionState registerPacket(EnumPacketDirection direction, Class<? extends Packet<? extends INetHandler>> packetClass)
     {
-        BiMap<Integer, Class<? extends Packet<?>>> bimap = (BiMap<Integer, Class<? extends Packet<?>>>) EnumConnectionState.PLAY.directionMaps.get(direction);
-
-        if (bimap == null)
-        {
-            bimap = HashBiMap.create();
-            EnumConnectionState.PLAY.directionMaps.put(direction, bimap);
-        }
+        BiMap<Integer, Class<? extends Packet<?>>> bimap = EnumConnectionState.PLAY.directionMaps.computeIfAbsent(direction, k -> HashBiMap.create());
 
         if (bimap.containsValue(packetClass))
         {
@@ -66,7 +60,7 @@ public class ConnectionEvents
             throw new IllegalArgumentException(s);
         } else
         {
-            bimap.put(Integer.valueOf(bimap.size()), packetClass);
+            bimap.put(bimap.size(), packetClass);
             return EnumConnectionState.PLAY;
         }
     }
@@ -102,10 +96,10 @@ public class ConnectionEvents
         if (ConfigManagerCore.enableDebug)
         {
             Integer[] idList = (Integer[]) WorldUtil.getPlanetList().get(0);
-            String ids = "";
-            for (int j = 0; j < idList.length; j++)
+            StringBuilder ids = new StringBuilder();
+            for (Integer integer : idList)
             {
-                ids += idList[j].toString() + " ";
+                ids.append(integer.toString()).append(" ");
             }
             GalacticraftCore.logger.info("Galacticraft server sending dimension IDs to connecting client: " + ids);
         }

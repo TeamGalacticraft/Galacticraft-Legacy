@@ -57,8 +57,8 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
 
     private void renderPainting(EntityHangingSchematic painting, int width, int height)
     {
-        float f = (float) (-width) / 2.0F;
-        float f1 = (float) (-height) / 2.0F;
+        float f = (float) -width / 2.0F;
+        float f1 = (float) -height / 2.0F;
         float f2 = 0.5F;
         float f3 = 0.75F;
         float f4 = 0.8125F;
@@ -77,40 +77,40 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
         {
             for (int j = 0; j < height / 16; ++j)
             {
-                double a = f + (float) ((i + 1) * 16);
-                double b = f + (float) (i * 16);
-                double c = f1 + (float) ((j + 1) * 16);
-                double d = f1 + (float) (j * 16);
+                double a = f + (i + 1) * 16;
+                double b = f + i * 16;
+                double c = f1 + (j + 1) * 16;
+                double d = f1 + j * 16;
                 this.setLightmap(painting, (a + b) / 2.0F, (c + d) / 2.0F);
-                float f19 = (float) (width - i * 16) / 32.0F;
-                float f20 = (float) (width - (i + 1) * 16) / 32.0F;
-                float f21 = (float) (height - j * 16) / 32.0F;
-                float f22 = (float) (height - (j + 1) * 16) / 32.0F;
+                float f19 = (width - i * 16) / 32.0F;
+                float f20 = (width - (i + 1) * 16) / 32.0F;
+                float f21 = (height - j * 16) / 32.0F;
+                float f22 = (height - (j + 1) * 16) / 32.0F;
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder worldrenderer = tessellator.getBuffer();
                 worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX_NORMAL);
-                worldrenderer.pos(a, d, (-f2)).tex(f20, f21).normal(0.0F, 0.0F, -1.0F).endVertex();
-                worldrenderer.pos(b, d, (-f2)).tex(f19, f21).normal(0.0F, 0.0F, -1.0F).endVertex();
-                worldrenderer.pos(b, c, (-f2)).tex(f19, f22).normal(0.0F, 0.0F, -1.0F).endVertex();
-                worldrenderer.pos(a, c, (-f2)).tex(f20, f22).normal(0.0F, 0.0F, -1.0F).endVertex();
+                worldrenderer.pos(a, d, -f2).tex(f20, f21).normal(0.0F, 0.0F, -1.0F).endVertex();
+                worldrenderer.pos(b, d, -f2).tex(f19, f21).normal(0.0F, 0.0F, -1.0F).endVertex();
+                worldrenderer.pos(b, c, -f2).tex(f19, f22).normal(0.0F, 0.0F, -1.0F).endVertex();
+                worldrenderer.pos(a, c, -f2).tex(f20, f22).normal(0.0F, 0.0F, -1.0F).endVertex();
                 worldrenderer.pos(a, c, f2).tex(f3, f5).normal(0.0F, 0.0F, 1.0F).endVertex();
                 worldrenderer.pos(b, c, f2).tex(f4, f5).normal(0.0F, 0.0F, 1.0F).endVertex();
                 worldrenderer.pos(b, d, f2).tex(f4, f6).normal(0.0F, 0.0F, 1.0F).endVertex();
                 worldrenderer.pos(a, d, f2).tex(f3, f6).normal(0.0F, 0.0F, 1.0F).endVertex();
-                worldrenderer.pos(a, c, (-f2)).tex(f7, f9).normal(0.0F, 1.0F, 0.0F).endVertex();
-                worldrenderer.pos(b, c, (-f2)).tex(f8, f9).normal(0.0F, 1.0F, 0.0F).endVertex();
+                worldrenderer.pos(a, c, -f2).tex(f7, f9).normal(0.0F, 1.0F, 0.0F).endVertex();
+                worldrenderer.pos(b, c, -f2).tex(f8, f9).normal(0.0F, 1.0F, 0.0F).endVertex();
                 worldrenderer.pos(b, c, f2).tex(f8, f10).normal(0.0F, 1.0F, 0.0F).endVertex();
                 worldrenderer.pos(a, c, f2).tex(f7, f10).normal(0.0F, 1.0F, 0.0F).endVertex();
                 worldrenderer.pos(a, d, f2).tex(f7, f9).normal(0.0F, -1.0F, 0.0F).endVertex();
                 worldrenderer.pos(b, d, f2).tex(f8, f9).normal(0.0F, -1.0F, 0.0F).endVertex();
-                worldrenderer.pos(b, d, (-f2)).tex(f8, f10).normal(0.0F, -1.0F, 0.0F).endVertex();
-                worldrenderer.pos(a, d, (-f2)).tex(f7, f10).normal(0.0F, -1.0F, 0.0F).endVertex();
+                worldrenderer.pos(b, d, -f2).tex(f8, f10).normal(0.0F, -1.0F, 0.0F).endVertex();
+                worldrenderer.pos(a, d, -f2).tex(f7, f10).normal(0.0F, -1.0F, 0.0F).endVertex();
                 worldrenderer.pos(a, c, f2).tex(f12, f13).normal(-1.0F, 0.0F, 0.0F).endVertex();
                 worldrenderer.pos(a, d, f2).tex(f12, f14).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                worldrenderer.pos(a, d, (-f2)).tex(f11, f14).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                worldrenderer.pos(a, c, (-f2)).tex(f11, f13).normal(-1.0F, 0.0F, 0.0F).endVertex();
-                worldrenderer.pos(b, c, (-f2)).tex(f12, f13).normal(1.0F, 0.0F, 0.0F).endVertex();
-                worldrenderer.pos(b, d, (-f2)).tex(f12, f14).normal(1.0F, 0.0F, 0.0F).endVertex();
+                worldrenderer.pos(a, d, -f2).tex(f11, f14).normal(-1.0F, 0.0F, 0.0F).endVertex();
+                worldrenderer.pos(a, c, -f2).tex(f11, f13).normal(-1.0F, 0.0F, 0.0F).endVertex();
+                worldrenderer.pos(b, c, -f2).tex(f12, f13).normal(1.0F, 0.0F, 0.0F).endVertex();
+                worldrenderer.pos(b, d, -f2).tex(f12, f14).normal(1.0F, 0.0F, 0.0F).endVertex();
                 worldrenderer.pos(b, d, f2).tex(f11, f14).normal(1.0F, 0.0F, 0.0F).endVertex();
                 worldrenderer.pos(b, c, f2).tex(f11, f13).normal(1.0F, 0.0F, 0.0F).endVertex();
                 tessellator.draw();
@@ -121,28 +121,28 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
     private void setLightmap(EntityHanging painting, double p_77008_2_, double p_77008_3_)
     {
         int i = MathHelper.floor(painting.posX);
-        int j = MathHelper.floor(painting.posY + (double) (p_77008_3_ / 16.0F));
+        int j = MathHelper.floor(painting.posY + p_77008_3_ / 16.0F);
         int k = MathHelper.floor(painting.posZ);
         EnumFacing enumfacing = painting.facingDirection;
 
         if (enumfacing == EnumFacing.NORTH)
         {
-            i = MathHelper.floor(painting.posX + (double) (p_77008_2_ / 16.0F));
+            i = MathHelper.floor(painting.posX + p_77008_2_ / 16.0F);
         }
 
         if (enumfacing == EnumFacing.WEST)
         {
-            k = MathHelper.floor(painting.posZ - (double) (p_77008_2_ / 16.0F));
+            k = MathHelper.floor(painting.posZ - p_77008_2_ / 16.0F);
         }
 
         if (enumfacing == EnumFacing.SOUTH)
         {
-            i = MathHelper.floor(painting.posX - (double) (p_77008_2_ / 16.0F));
+            i = MathHelper.floor(painting.posX - p_77008_2_ / 16.0F);
         }
 
         if (enumfacing == EnumFacing.EAST)
         {
-            k = MathHelper.floor(painting.posZ + (double) (p_77008_2_ / 16.0F));
+            k = MathHelper.floor(painting.posZ + p_77008_2_ / 16.0F);
         }
 
         int l = this.renderManager.world.getCombinedLight(new BlockPos(i, j, k), 0);

@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.tile;
 import java.util.EnumSet;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
@@ -23,16 +22,16 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterOxygenInfinite;
 import micdoodle8.mods.galacticraft.core.items.ItemOxygenTank;
 
-public class TileEntityOxygenDecompressor extends TileEntityOxygen implements IInventoryDefaults, ISidedInventory
+public class TileEntityOxygenDecompressor extends TileEntityOxygen implements IInventoryDefaults
 {
 
     public static final int OUTPUT_PER_TICK = 100;
-    private boolean usingEnergy = false;
+    private boolean usingEnergy;
 
     public TileEntityOxygenDecompressor()
     {
         super("container.oxygendecompressor.name", 1200, 0);
-        inventory = NonNullList.withSize(2, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     }
 
     @Override
@@ -137,7 +136,7 @@ public class TileEntityOxygenDecompressor extends TileEntityOxygen implements II
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockOxygenCompressor)
         {
             return state.getValue(BlockOxygenCompressor.FACING).rotateY();

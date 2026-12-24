@@ -10,10 +10,7 @@ package micdoodle8.mods.miccore;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.LoaderException;
 import net.minecraftforge.fml.common.eventhandler.Event;
@@ -30,20 +27,18 @@ public class MicdoodlePlugin implements IFMLLoadingPlugin, IFMLCallHook
 {
 
     public static Logger       miccoreLogger = LogManager.getLogger("MicdoodleCore");
-    public static boolean      hasRegistered = false;
-    public static final String mcVersion     = MinecraftForge.MC_VERSION;
+    public static boolean      hasRegistered;
     public static File         mcDir;
     public static File         canonicalConfigDir;
 
     @Override
     public String[] getASMTransformerClass()
     {
-        final String[] asmStrings =
+        final String[] asm =
         {"micdoodle8.mods.miccore.MicdoodleTransformer"};
 
         if (!MicdoodlePlugin.hasRegistered)
         {
-            final List<String> asm = Arrays.asList(asmStrings);
 
             for (final String s : asm)
             {
@@ -66,7 +61,7 @@ public class MicdoodlePlugin implements IFMLLoadingPlugin, IFMLCallHook
             MicdoodlePlugin.hasRegistered = true;
         }
 
-        return asmStrings;
+        return asm;
     }
 
     @Override
@@ -89,7 +84,7 @@ public class MicdoodlePlugin implements IFMLLoadingPlugin, IFMLCallHook
 
     private static Constructor<?> sleepCancelledConstructor;
     private static Constructor<?> orientCameraConstructor;
-    private static String         eventContainerClass = "micdoodle8.mods.galacticraft.core.event.EventHandlerGC";
+    private static final String         eventContainerClass = "micdoodle8.mods.galacticraft.core.event.EventHandlerGC";
 
     public static void onSleepCancelled()
     {

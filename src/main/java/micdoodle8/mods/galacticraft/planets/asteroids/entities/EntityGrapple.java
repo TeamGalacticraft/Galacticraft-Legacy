@@ -66,7 +66,6 @@ public class EntityGrapple extends Entity implements IProjectile
     {
         super(par1World);
         this.ignoreFrustumCheck = false;
-//        this.yOffset = -1.5F;
         this.setSize(0.75F, 0.75F);
     }
 
@@ -88,7 +87,6 @@ public class EntityGrapple extends Entity implements IProjectile
         this.posX += this.motionX;
         this.posY += this.motionY;
         this.posZ += this.motionZ;
-//        this.yOffset = -1.5F;
         this.setPosition(this.posX, this.posY, this.posZ);
         this.shoot(this.motionX, this.motionY, this.motionZ, par3 * 1.5F, 1.0F);
         this.updateStringStack(stringStack);
@@ -355,7 +353,7 @@ public class EntityGrapple extends Entity implements IProjectile
                 movingobjectposition = new RayTraceResult(entity);
             }
 
-            if (movingobjectposition != null && movingobjectposition.entityHit != null && movingobjectposition.entityHit instanceof EntityPlayer)
+            if (movingobjectposition != null && movingobjectposition.entityHit instanceof EntityPlayer)
             {
                 EntityPlayer entityplayer = (EntityPlayer) movingobjectposition.entityHit;
 
@@ -466,7 +464,7 @@ public class EntityGrapple extends Entity implements IProjectile
         par1NBTTagCompound.setByte("shake", (byte) this.arrowShake);
         par1NBTTagCompound.setByte("inGround", (byte) (this.inGround ? 1 : 0));
         par1NBTTagCompound.setByte("pickup", (byte) this.canBePickedUp);
-        par1NBTTagCompound.setString("stringStack", Objects.requireNonNull(getStringItemStack().getItem().getRegistryName()).toString());
+        par1NBTTagCompound.setString("stringStack", Objects.requireNonNull(this.getStringItemStack().getItem().getRegistryName()).toString());
     }
 
     @Override
@@ -507,7 +505,7 @@ public class EntityGrapple extends Entity implements IProjectile
         {
             boolean flag = this.canBePickedUp == 1 || this.canBePickedUp == 2 && entityPlayer.capabilities.isCreativeMode;
 
-            if (this.canBePickedUp == 1 && getStringItemStack() != ItemStack.EMPTY && !entityPlayer.inventory.addItemStackToInventory(getStringItemStack()))
+            if (this.canBePickedUp == 1 && this.getStringItemStack() != ItemStack.EMPTY && !entityPlayer.inventory.addItemStackToInventory(this.getStringItemStack()))
             {
                 flag = false;
             }
@@ -526,13 +524,6 @@ public class EntityGrapple extends Entity implements IProjectile
     {
         return false;
     }
-
-//    @Override
-//    @SideOnly(Side.CLIENT)
-//    public float getShadowSize()
-//    {
-//        return 0.0F;
-//    }
 
     @Override
     public boolean canBeAttackedWithItem()

@@ -28,6 +28,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -48,6 +49,7 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
 
         ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -57,12 +59,7 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumLandingPadType[] values = values();
+        private static final EnumLandingPadType[] values = values();
 
         public static EnumLandingPadType byMetadata(int meta)
         {
@@ -126,8 +123,8 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     {
         final Block id = GCBlocks.landingPad;
 
-        if (!checkAxis(worldIn, pos, id, EnumFacing.EAST) || !checkAxis(worldIn, pos, id, EnumFacing.WEST) || !checkAxis(worldIn, pos, id, EnumFacing.NORTH)
-            || !checkAxis(worldIn, pos, id, EnumFacing.SOUTH))
+        if (!this.checkAxis(worldIn, pos, id, EnumFacing.EAST) || !this.checkAxis(worldIn, pos, id, EnumFacing.WEST) || !this.checkAxis(worldIn, pos, id, EnumFacing.NORTH)
+            || !this.checkAxis(worldIn, pos, id, EnumFacing.SOUTH))
         {
             return false;
         }
@@ -182,7 +179,7 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state);
+        return this.getMetaFromState(state);
     }
 
     @Override
@@ -210,7 +207,7 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumLandingPadType) state.getValue(PAD_TYPE)).getMeta();
+        return state.getValue(PAD_TYPE).getMeta();
     }
 
     @Override

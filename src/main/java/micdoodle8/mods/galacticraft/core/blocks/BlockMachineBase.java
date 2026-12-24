@@ -17,7 +17,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -63,7 +62,7 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
     @Override
     public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
     {
-        int metadata = getMetaFromState(state);
+        int metadata = this.getMetaFromState(state);
 
         final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
         int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
@@ -72,7 +71,7 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
     }
 
     /**
-     * Called when the block is right clicked by the player
+     * Called when the block is right-clicked by the player
      */
     @Override
     public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
@@ -100,27 +99,27 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
     @Override
     public TileEntity createTileEntity(World world, IBlockState state)
     {
-        int meta = getMetaFromState(state);
-        EnumMachineBase type = typeBase.fromMetadata(meta);
+        int meta = this.getMetaFromState(state);
+        EnumMachineBase type = this.typeBase.fromMetadata(meta);
         return type.tileConstructor();
     }
 
     @Override
     public int damageDropped(IBlockState state)
     {
-        return getMetaFromState(state) & BlockMachineBase.METADATA_MASK;
+        return this.getMetaFromState(state) & BlockMachineBase.METADATA_MASK;
     }
 
     public String getTranslationKey(int meta)
     {
-        EnumMachineBase type = typeBase.fromMetadata(meta);
+        EnumMachineBase type = this.typeBase.fromMetadata(meta);
         return type.getTranslationKey();
     }
 
     @Override
     public String getShiftDescription(int meta)
     {
-        EnumMachineBase type = typeBase.fromMetadata(meta);
+        EnumMachineBase type = this.typeBase.fromMetadata(meta);
         return GCCoreUtil.translate(type.getShiftDescriptionKey());
     }
 
@@ -134,7 +133,7 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
     {
         if (state.getBlock() instanceof BlockMachineBase)
         {
-            return (state.getValue(BlockMachineBase.FACING));
+            return state.getValue(BlockMachineBase.FACING);
         }
         return EnumFacing.NORTH;
     }
@@ -148,11 +147,11 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
     @Override
     public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
     {
-        for (EnumMachineBase type : types)
+        for (EnumMachineBase type : this.types)
             list.add(new ItemStack(this, 1, type.getMetadata()));
     }
 
-    public interface EnumMachineBase<T extends Enum<T> & IStringSerializable>
+    public interface EnumMachineBase
     {
 
         int getMetadata();

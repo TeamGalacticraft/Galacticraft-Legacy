@@ -7,14 +7,14 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.tile;
 
-import java.util.ArrayList;
+import java.util.List;
+
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasStack;
 import mekanism.api.gas.IGasHandler;
 import mekanism.common.capabilities.Capabilities;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
@@ -58,24 +58,23 @@ import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.relauncher.Side;
 
 @Interface(modid = CompatibilityManager.modidMekanism, iface = "mekanism.api.gas.IGasHandler")
-public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInventory implements IDisableableMachine, IFluidHandlerWrapper, IGasHandler
+public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInventory implements IFluidHandlerWrapper, IGasHandler
 {
+    private static final int TANK_CAPACITY = 4000;
 
-    private final int tankCapacity        = 4000;
-
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  gasTank             = new FluidTank(this.tankCapacity);
+    public FluidTank  gasTank             = new FluidTank(TANK_CAPACITY);
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  gasTank2            = new FluidTank(this.tankCapacity / 2);
+    public FluidTank  gasTank2            = new FluidTank(TANK_CAPACITY / 2);
     @NetworkedField(targetSide = Side.CLIENT)
-    public FluidTank  liquidTank          = new FluidTank(this.tankCapacity / 2);
+    public FluidTank  liquidTank          = new FluidTank(TANK_CAPACITY / 2);
 
     public int        processTimeRequired = 3;
     @NetworkedField(targetSide = Side.CLIENT)
     public int        processTicks        = -8;
     private int       hasCO2              = -1;
     private boolean   noCoal              = true;
-    private int       coalPartial         = 0;
+    private int       coalPartial;
 
     public TileEntityMethaneSynthesizer()
     {
@@ -160,7 +159,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
 
             // Now see if any methane from the methane tank needs to be put into
             // the output slot
-            checkFluidTankTransfer(4, this.liquidTank);
+            this.checkFluidTankTransfer(4, this.liquidTank);
 
             if (this.hasEnoughEnergyToRun && this.canProcess())
             {
@@ -251,11 +250,11 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
 
     public int getAirProducts()
     {
-        WorldProvider WP = this.world.provider;
-        if (WP instanceof IGalacticraftWorldProvider)
+        WorldProvider provider = this.world.provider;
+        if (provider instanceof IGalacticraftWorldProvider)
         {
-            ArrayList<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) WP).getCelestialBody().atmosphere.composition;
-            if (atmos.size() > 0)
+            List<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) provider).getCelestialBody().atmosphere.composition;
+            if (!atmos.isEmpty())
             {
                 if (atmos.get(0) == EnumAtmosphericGas.CO2)
                 {
@@ -373,12 +372,6 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
         return nbt;
     }
 
-    @Override
-    public boolean hasCustomName()
-    {
-        return true;
-    }
-
     // ISidedInventory Implementation:
 
     @Override
@@ -492,7 +485,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Override
     public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain)
     {
-        if (from == getHydrogenInputDirection().getOpposite())
+        if (from == this.getHydrogenInputDirection().getOpposite())
         {
             return this.liquidTank.drain(maxDrain, doDrain);
         }
@@ -530,7 +523,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Override
     public FluidTankInfo[] getTankInfo(EnumFacing from)
     {
-        FluidTankInfo[] tankInfo = new FluidTankInfo[] {};
+        FluidTankInfo[] tankInfo = {};
 
         if (from == this.getHydrogenInputDirection())
         {
@@ -549,7 +542,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Override
     public int getBlockMetadata()
     {
-        return this.getBlockType().getMetaFromState(this.world.getBlockState(getPos()));
+        return this.getBlockType().getMetaFromState(this.world.getBlockState(this.getPos()));
     }
 
     @Override
@@ -593,7 +586,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Method(modid = "mekanism")
     public boolean canDrawGas(EnumFacing side, Gas type)
     {
-        return gasTank.canDrain();
+        return this.gasTank.canDrain();
     }
 
     @Method(modid = "mekanism")
@@ -638,7 +631,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     {
         if (from == this.getHydrogenInputDirection() && this.shouldPullHydrogen())
         {
-            FluidStack fluidToFill = FluidRegistry.getFluidStack("hydrogen", (int) (receive));
+            FluidStack fluidToFill = FluidRegistry.getFluidStack("hydrogen", (int) receive);
             return this.gasTank.fill(fluidToFill, doReceive);
         }
 
@@ -648,7 +641,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockMachineMarsT2)
         {
             return state.getValue(BlockMachineMarsT2.FACING);

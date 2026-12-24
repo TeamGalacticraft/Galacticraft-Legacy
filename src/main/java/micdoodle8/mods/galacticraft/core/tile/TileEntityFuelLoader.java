@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.tile;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -45,13 +44,13 @@ import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
 
-public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory implements ISidedInventory, IFluidHandlerWrapper, ILandingPadAttachable, IMachineSides
+public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory implements IFluidHandlerWrapper, ILandingPadAttachable, IMachineSides
 {
 
-    private final int tankCapacity = 12000;
-    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(this.tankCapacity);
+    private static final int TANK_CAPACITY = 12000;
+    @NetworkedField(targetSide = Side.CLIENT) public FluidTank fuelTank = new FluidTank(TANK_CAPACITY);
     public IFuelable attachedFuelable;
-    private boolean loadedFuelLastTick = false;
+    private boolean loadedFuelLastTick;
 
     public TileEntityFuelLoader()
     {
@@ -64,7 +63,7 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
     {
         final double fuelLevel = this.fuelTank.getFluid() == null ? 0 : this.fuelTank.getFluid().amount;
 
-        return (int) (fuelLevel * i / this.tankCapacity);
+        return (int) (fuelLevel * i / TANK_CAPACITY);
     }
 
     @Override
@@ -192,7 +191,7 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
     @Override
     public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
     {
-        return (slotID == 1 && itemstack != null && itemstack.getItem() == GCItems.fuelCanister) || (slotID == 0 ? ItemElectricBase.isElectricItem(itemstack.getItem()) : false);
+        return slotID == 1 && itemstack.getItem() == GCItems.fuelCanister || slotID == 0 && ItemElectricBase.isElectricItem(itemstack.getItem());
     }
 
     @Override
@@ -253,7 +252,7 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
     @Override
     public boolean shouldUseEnergy()
     {
-        return this.fuelTank.getFluid() != null && this.fuelTank.getFluid().amount > 0 && !this.getDisabled(0) && loadedFuelLastTick;
+        return this.fuelTank.getFluid() != null && this.fuelTank.getFluid().amount > 0 && !this.getDisabled(0) && this.loadedFuelLastTick;
     }
 
     @Override
@@ -265,7 +264,7 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockFuelLoader)
         {
             return state.getValue(BlockFuelLoader.FACING);
@@ -314,16 +313,16 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
         switch (this.getSide(MachineSide.ELECTRIC_IN))
         {
             case RIGHT:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
             default:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 
@@ -334,15 +333,15 @@ public class TileEntityFuelLoader extends TileBaseElectricBlockWithInventory imp
         {
             case RIGHT:
             default:
-                return byIndex().rotateYCCW();
+                return this.byIndex().rotateYCCW();
             case REAR:
-                return byIndex().getOpposite();
+                return this.byIndex().getOpposite();
             case TOP:
                 return EnumFacing.UP;
             case BOTTOM:
                 return EnumFacing.DOWN;
             case LEFT:
-                return byIndex().rotateY();
+                return this.byIndex().rotateY();
         }
     }
 

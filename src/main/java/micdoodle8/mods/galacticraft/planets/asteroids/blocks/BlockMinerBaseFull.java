@@ -50,12 +50,6 @@ public class BlockMinerBaseFull extends BlockTileGC
     }
 
     @Override
-    public int damageDropped(IBlockState state)
-    {
-        return 0;
-    }
-
-    @Override
     public int quantityDropped(IBlockState state, int fortune, Random random)
     {
         return 1;
@@ -120,7 +114,7 @@ public class BlockMinerBaseFull extends BlockTileGC
     @Override
     public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
     {
-        ArrayList<ItemStack> ret = new ArrayList<ItemStack>();
+        List<ItemStack> ret = new ArrayList<>();
         ret.add(new ItemStack(Item.getItemFromBlock(AsteroidBlocks.blockMinerBase), 8, 0));
         return ret;
     }

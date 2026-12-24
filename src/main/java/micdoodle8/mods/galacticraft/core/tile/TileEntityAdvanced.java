@@ -36,11 +36,11 @@ import io.netty.buffer.ByteBuf;
 public abstract class TileEntityAdvanced extends TileEntityInventory implements IPacketReceiver, ITickable
 {
 
-    public int ticks = 0;
+    public int ticks;
     private LinkedHashSet<Field> fieldCacheClient;
     private LinkedHashSet<Field> fieldCacheServer;
-    private Map<Field, Object> lastSentData = new HashMap<Field, Object>(4, 1F);
-    private boolean networkDataChanged = false;
+    private final Map<Field, Object> lastSentData = new HashMap<>(4, 1F);
+    private boolean networkDataChanged;
 
     public TileEntityAdvanced(String tileName)
     {
@@ -61,7 +61,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
                     this.initFieldCache();
                 }
 
-                if (this.world != null && this.world.isRemote && this.fieldCacheClient.size() > 0)
+                if (this.world != null && this.world.isRemote && !this.fieldCacheClient.isEmpty())
                 {
                     // Request any networked information from server on first
                     // client update (maybe client just logged on, but server
@@ -75,20 +75,20 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
 
         if (this.isNetworkedTile() && this.ticks % this.getPacketCooldown() == 0)
         {
-            if (this.world.isRemote && this.fieldCacheServer.size() > 0)
+            if (this.world.isRemote && !this.fieldCacheServer.isEmpty())
             {
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
+                if (this.networkDataChanged)
                 {
                     GalacticraftCore.packetPipeline.sendToServer(packet);
                 }
-            } else if (!this.world.isRemote && this.fieldCacheClient.size() > 0)
+            } else if (!this.world.isRemote && !this.fieldCacheClient.isEmpty())
             {
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
+                if (this.networkDataChanged)
                 {
                     GalacticraftCore.packetPipeline.sendToAllAround(packet,
-                        new TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), this.getPacketRange()));
+                        new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPacketRange()));
                 }
             }
         }
@@ -98,8 +98,8 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     {
         try
         {
-            this.fieldCacheClient = new LinkedHashSet<Field>();
-            this.fieldCacheServer = new LinkedHashSet<Field>();
+            this.fieldCacheClient = new LinkedHashSet<>();
+            this.fieldCacheServer = new LinkedHashSet<>();
 
             for (Field field : this.getClass().getFields())
             {
@@ -141,9 +141,9 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
+    public void getNetworkedData(List<Object> sendData)
     {
-        Set<Field> fieldList = null;
+        Set<Field> fieldList;
         boolean changed = false;
 
         if (this.fieldCacheClient == null || this.fieldCacheServer == null)
@@ -165,7 +165,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
             try
             {
                 Object data = f.get(this);
-                Object lastData = lastSentData.get(f);
+                Object lastData = this.lastSentData.get(f);
 
                 if (!NetworkUtil.fuzzyEquals(lastData, data))
                 {
@@ -176,7 +176,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
 
                 if (fieldChanged)
                 {
-                    lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
+                    this.lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
                 }
             } catch (Exception e)
             {
@@ -191,7 +191,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
             this.addExtraNetworkedData(sendData);
         } else
         {
-            ArrayList<Object> prevSendData = new ArrayList<Object>(sendData);
+            List<Object> prevSendData = new ArrayList<>(sendData);
 
             this.addExtraNetworkedData(sendData);
 
@@ -201,7 +201,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
             }
         }
 
-        networkDataChanged = changed;
+        this.networkDataChanged = changed;
     }
 
     @Override
@@ -217,7 +217,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
         {
             this.initFieldCache();
         }
-        Set<Field> fieldSet = null;
+        Set<Field> fieldSet;
 
         if (this.world.isRemote)
         {

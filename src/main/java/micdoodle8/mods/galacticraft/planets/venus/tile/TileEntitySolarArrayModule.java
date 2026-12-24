@@ -32,12 +32,6 @@ public class TileEntitySolarArrayModule extends TileEntitySolarTransmitter
     }
 
     @Override
-    public boolean isNetworkedTile()
-    {
-        return false;
-    }
-
-    @Override
     public NBTTagCompound writeToNBT(NBTTagCompound compound)
     {
         return super.writeToNBT(compound);
@@ -55,6 +49,7 @@ public class TileEntitySolarArrayModule extends TileEntitySolarTransmitter
         return true;
     }
 
+    @Override
     protected boolean handleInventory()
     {
         return false;

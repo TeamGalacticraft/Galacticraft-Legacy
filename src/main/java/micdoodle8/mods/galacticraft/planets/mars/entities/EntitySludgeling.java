@@ -84,26 +84,6 @@ public class EntitySludgeling extends EntityMob implements IEntityBreathable
         return SoundEvents.ENTITY_SILVERFISH_DEATH;
     }
 
-    public EntityPlayer getClosestEntityToAttack(double par1, double par3, double par5, double par7)
-    {
-        double var9 = -1.0D;
-        EntityPlayer var11 = null;
-
-        for (int var12 = 0; var12 < this.world.loadedEntityList.size(); ++var12)
-        {
-            EntityPlayer var13 = (EntityPlayer) this.world.loadedEntityList.get(var12);
-            double var14 = var13.getDistanceSq(par1, par3, par5);
-
-            if ((par7 < 0.0D || var14 < par7 * par7) && (var9 == -1.0D || var14 < var9))
-            {
-                var9 = var14;
-                var11 = var13;
-            }
-        }
-
-        return var11;
-    }
-
     @Override
     protected void playStepSound(BlockPos pos, Block block)
     {

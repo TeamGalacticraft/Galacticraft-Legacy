@@ -47,10 +47,10 @@ import net.minecraft.world.BossInfo;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 
-public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathable, IRangedAttackMob
+public class EntityCreeperBoss extends EntityBossBase<EntityCreeperBoss> implements IEntityBreathable, IRangedAttackMob
 {
 
-    protected long ticks = 0;
+    protected long ticks;
     public int headsRemaining = 3;
     private Entity targetEntity;
 
@@ -87,11 +87,8 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
                         this.setAttackTarget((EntityLivingBase) entity);
                     }
 
-                    return true;
-                } else
-                {
-                    return true;
                 }
+                return true;
             } else
             {
                 return false;
@@ -139,19 +136,6 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
         return null;
     }
 
-    // @Override
-//    protected String getHurtSound()
-//    {
-//        this.playSound(Constants.TEXTURE_PREFIX + "entity.ouch", this.getSoundVolume(), this.getSoundPitch() - 0.15F);
-//        return null;
-//    }
-//
-//    @Override
-//    protected String getDeathSound()
-//    {
-//        return null;
-//    }
-
     @Override
     protected void onDeathUpdate()
     {
@@ -162,7 +146,7 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
             if (this.deathTicks == 1)
             {
                 GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_PLAY_SOUND_BOSS_DEATH, GCCoreUtil.getDimensionID(this.world), new Object[]
-                {getSoundPitch() - 0.1F}), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 40.0D));
+                { this.getSoundPitch() - 0.1F}), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 40.0D));
             }
         }
     }
@@ -250,8 +234,7 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
     @Override
     public ItemStack getGuaranteedLoot(Random rand)
     {
-        List<ItemStack> stackList = new LinkedList<>();
-        stackList.addAll(GalacticraftRegistry.getDungeonLoot(2));
+        List<ItemStack> stackList = new LinkedList<>(GalacticraftRegistry.getDungeonLoot(2));
         boolean hasT3Rocket = false;
         boolean hasAstroMiner = false;
         // Check if player seems to have Tier 3 rocket or Astro Miner already -
@@ -303,7 +286,7 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
         // 50% chance of getting it
         // otherwise return the full list (note: addons could have added more
         // schematics to the list)
-        int range = (!hasT3Rocket) ? 2 : stackList.size();
+        int range = hasT3Rocket ? stackList.size() : 2;
         return stackList.get(rand.nextInt(range)).copy();
     }
 

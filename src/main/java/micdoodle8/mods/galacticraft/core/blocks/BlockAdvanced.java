@@ -133,9 +133,8 @@ public abstract class BlockAdvanced extends Block
             {
                 Method methodCanWrench = wrenchClass.getMethod("canWrench", EntityPlayer.class, BlockPos.class);
                 return (Boolean) methodCanWrench.invoke(item, entityPlayer, pos);
-            } catch (NoClassDefFoundError e)
-            {
-            } catch (Exception e)
+            }
+            catch (Exception e)
             {
             }
 
@@ -198,7 +197,7 @@ public abstract class BlockAdvanced extends Block
     }
 
     /**
-     * Called when the machine is right clicked by the player
+     * Called when the machine is right-clicked by the player
      *
      * @return True if something happens
      */
@@ -239,8 +238,8 @@ public abstract class BlockAdvanced extends Block
     }
 
     @Override
-    public boolean isSideSolid(IBlockState base_state, IBlockAccess world, BlockPos pos, EnumFacing side)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing side)
     {
-        return this.isNormalCube(base_state, world, pos);
+        return this.isNormalCube(baseState, world, pos);
     }
 }

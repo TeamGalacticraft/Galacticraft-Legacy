@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import net.minecraft.block.BlockContainer;
-import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyBool;
@@ -28,7 +27,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDetector;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
-public class BlockOxygenDetector extends BlockContainer implements ITileEntityProvider, IShiftDescription, ISortableBlock
+public class BlockOxygenDetector extends BlockContainer implements IShiftDescription, ISortableBlock
 {
 
     public static final PropertyBool ACTIVE = PropertyBool.create("active");
@@ -63,10 +62,10 @@ public class BlockOxygenDetector extends BlockContainer implements ITileEntityPr
     {
         if (valid)
         {
-            worldIn.setBlockState(pos, getStateFromMeta(1), 3);
+            worldIn.setBlockState(pos, this.getStateFromMeta(1), 3);
         } else
         {
-            worldIn.setBlockState(pos, getStateFromMeta(0), 3);
+            worldIn.setBlockState(pos, this.getStateFromMeta(0), 3);
         }
     }
 
@@ -79,7 +78,7 @@ public class BlockOxygenDetector extends BlockContainer implements ITileEntityPr
     @Override
     public int getWeakPower(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
     {
-        return getMetaFromState(blockState) == 1 ? 15 : 0;
+        return this.getMetaFromState(blockState) == 1 ? 15 : 0;
     }
 
     @Override
@@ -113,7 +112,7 @@ public class BlockOxygenDetector extends BlockContainer implements ITileEntityPr
     }
 
     @Override
-    public boolean isSideSolid(IBlockState base_state, IBlockAccess world, BlockPos pos, EnumFacing side)
+    public boolean isSideSolid(IBlockState baseState, IBlockAccess world, BlockPos pos, EnumFacing side)
     {
         return true;
     }

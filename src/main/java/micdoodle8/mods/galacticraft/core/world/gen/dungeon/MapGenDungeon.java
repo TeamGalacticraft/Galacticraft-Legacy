@@ -7,11 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen.dungeon;
 
-import com.google.common.collect.Lists;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.GridLayout;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JFrame;
@@ -31,19 +31,12 @@ import net.minecraft.world.gen.structure.StructureStart;
 
 public class MapGenDungeon extends MapGenStructure
 {
-
     private static boolean initialized;
-    private DungeonConfiguration configuration;
+    private final DungeonConfiguration configuration;
 
     static
     {
-        try
-        {
-            MapGenDungeon.initiateStructures();
-        } catch (Throwable e)
-        {
-
-        }
+        MapGenDungeon.initiateStructures();
     }
 
     public MapGenDungeon(DungeonConfiguration configuration)
@@ -51,7 +44,7 @@ public class MapGenDungeon extends MapGenStructure
         this.configuration = configuration;
     }
 
-    public static void initiateStructures() throws Throwable
+    public static void initiateStructures()
     {
         if (!MapGenDungeon.initialized)
         {
@@ -100,12 +93,12 @@ public class MapGenDungeon extends MapGenStructure
 
         int k = chunkX / numChunks;
         int l = chunkZ / numChunks;
-        long seed = (long) k * 341873128712L + (long) l * 132897987541L + world.getWorldInfo().getSeed() + (long) (10387340 + world.provider.getDimension());
+        long seed = k * 341873128712L + l * 132897987541L + world.getWorldInfo().getSeed() + (long) (10387340 + world.provider.getDimension());
         Random random = new Random();
         random.setSeed(seed);
         k = k * numChunks + random.nextInt(numChunks);
         l = l * numChunks + random.nextInt(numChunks);
-        return (((long) k) << 32) + l;
+        return ((long) k << 32) + l;
     }
 
     /**
@@ -132,8 +125,8 @@ public class MapGenDungeon extends MapGenStructure
             for (int cz = searchOffsetZ - 1; cz < searchOffsetZ + 1; cz++)
             {
                 long dungeonPos = getDungeonPosForCoords(world, (x + cx * spacing) / 16, (z + cz * spacing) / 16, spacing);
-                int i = 2 + (((int) (dungeonPos >> 32)) << 4);
-                int j = 2 + (((int) dungeonPos) << 4); // Java automatically
+                int i = 2 + ((int) (dungeonPos >> 32) << 4);
+                int j = 2 + ((int) dungeonPos << 4); // Java automatically
                                                        // gives the 32 least
                                                        // significant bits
                 double oX = i - xpos;
@@ -158,15 +151,13 @@ public class MapGenDungeon extends MapGenStructure
     }
 
     @Override
-    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean p_180706_3_)
+    public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean findUnexplored)
     {
         return null;
     }
 
     public static class Start extends StructureStart
     {
-
-        private DungeonConfiguration configuration;
         DungeonStart startPiece;
 
         public Start()
@@ -176,23 +167,22 @@ public class MapGenDungeon extends MapGenStructure
         public Start(World worldIn, Random rand, int chunkX, int chunkZ, DungeonConfiguration configuration)
         {
             super(chunkX, chunkZ);
-            this.configuration = configuration;
-            startPiece = new DungeonStart(worldIn, configuration, rand, (chunkX << 4) + 2, (chunkZ << 4) + 2);
-            startPiece.buildComponent(startPiece, this.components, rand);
-            List<StructureComponent> list = startPiece.attachedComponents;
+            this.startPiece = new DungeonStart(worldIn, configuration, rand, (chunkX << 4) + 2, (chunkZ << 4) + 2);
+            this.startPiece.buildComponent(this.startPiece, this.components, rand);
+            List<StructureComponent> list = this.startPiece.attachedComponents;
 
             while (!list.isEmpty())
             {
                 int i = rand.nextInt(list.size());
                 StructureComponent structurecomponent = list.remove(i);
-                structurecomponent.buildComponent(startPiece, this.components, rand);
+                structurecomponent.buildComponent(this.startPiece, this.components, rand);
             }
 
             this.updateBoundingBox();
         }
     }
 
-    public static void main(String args[])
+    public static void main(String[] args)
     {
         Random rand = new Random();
         Start start = new Start(null, rand, 0, 0, new DungeonConfiguration(null, 25, 8, 16, 5, 6, RoomBoss.class, RoomTreasure.class));
@@ -244,14 +234,13 @@ public class MapGenDungeon extends MapGenStructure
                     absMaxZ = b.maxZ;
                 }
             }
-            setLayout(new GridLayout(absMaxX - absMinX, absMaxZ - absMinZ, 0, 0));
+            this.setLayout(new GridLayout(absMaxX - absMinX, absMaxZ - absMinZ, 0, 0));
 
-            Color[] colors = new Color[]
-            {Color.GREEN, Color.BLUE, Color.RED, Color.MAGENTA};
-            List<List<JPanel>> cells = Lists.newArrayList();
+            Color[] colors = {Color.GREEN, Color.BLUE, Color.RED, Color.MAGENTA};
+            List<List<JPanel>> cells = new ArrayList<>();
             for (int row = 0; row < absMaxX - absMinX; row++)
             {
-                List<JPanel> rowCells = Lists.newArrayList();
+                List<JPanel> rowCells = new ArrayList<>();
                 for (int col = 0; col < absMaxZ - absMinZ; col++)
                 {
                     JPanel cell = new JPanel()
@@ -264,7 +253,7 @@ public class MapGenDungeon extends MapGenStructure
                         }
                     };
                     cell.setBackground(Color.GRAY);
-                    add(cell);
+                    this.add(cell);
                     rowCells.add(cell);
                 }
                 cells.add(rowCells);

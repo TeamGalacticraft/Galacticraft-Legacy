@@ -42,7 +42,7 @@ public class IngotCompressorShapedRecipeWrapper implements IRecipeWrapper
     @Override
     public void drawInfo(Minecraft mc, int recipeWidth, int recipeHeight, int mouseX, int mouseY)
     {
-        if (GalacticraftJEI.hidden.contains(this))
+        if (GalacticraftJEI.HIDDEN_WRAPPERS.contains(this))
         {
             FontRenderer fontRendererObj = mc.fontRenderer;
             String experienceString = "Asteroids Challenge";

@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.entities.ai;
 
-import com.google.common.collect.Sets;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
@@ -32,7 +32,6 @@ import net.minecraft.world.IBlockAccess;
 
 public class WalkNodeProcessorCeiling extends NodeProcessor
 {
-
     private float avoidsWater;
 
     @Override
@@ -57,13 +56,13 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
         if (this.getCanSwim() && this.entity.isInWater())
         {
             i = (int) this.entity.getEntityBoundingBox().minY;
-            BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos(MathHelper.floor(this.entity.posX), i, MathHelper.floor(this.entity.posZ));
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(MathHelper.floor(this.entity.posX), i, MathHelper.floor(this.entity.posZ));
 
-            for (Block block = this.blockaccess.getBlockState(blockpos$mutableblockpos).getBlock(); block == Blocks.FLOWING_WATER || block == Blocks.WATER; block =
-                this.blockaccess.getBlockState(blockpos$mutableblockpos).getBlock())
+            for (Block block = this.blockaccess.getBlockState(mutableBlockPos).getBlock(); block == Blocks.FLOWING_WATER || block == Blocks.WATER; block =
+                this.blockaccess.getBlockState(mutableBlockPos).getBlock())
             {
                 ++i;
-                blockpos$mutableblockpos.setPos(MathHelper.floor(this.entity.posX), i, MathHelper.floor(this.entity.posZ));
+                mutableBlockPos.setPos(MathHelper.floor(this.entity.posX), i, MathHelper.floor(this.entity.posZ));
             }
         } else if (this.entity.onGround)
         {
@@ -76,7 +75,6 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
                 this.entity); (this.blockaccess.getBlockState(blockpos).getMaterial() == Material.AIR || this.blockaccess.getBlockState(blockpos).getBlock().isPassable(this.blockaccess, blockpos))
                     && blockpos.getY() > 0; blockpos = blockpos.down())
             {
-                ;
             }
 
             i = blockpos.up().getY();
@@ -87,11 +85,11 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
 
         if (this.entity.getPathPriority(pathnodetype1) < 0.0F)
         {
-            Set<BlockPos> set = Sets.<BlockPos>newHashSet();
-            set.add(new BlockPos(this.entity.getEntityBoundingBox().minX, (double) i, this.entity.getEntityBoundingBox().minZ));
-            set.add(new BlockPos(this.entity.getEntityBoundingBox().minX, (double) i, this.entity.getEntityBoundingBox().maxZ));
-            set.add(new BlockPos(this.entity.getEntityBoundingBox().maxX, (double) i, this.entity.getEntityBoundingBox().minZ));
-            set.add(new BlockPos(this.entity.getEntityBoundingBox().maxX, (double) i, this.entity.getEntityBoundingBox().maxZ));
+            Set<BlockPos> set = new HashSet<>();
+            set.add(new BlockPos(this.entity.getEntityBoundingBox().minX, i, this.entity.getEntityBoundingBox().minZ));
+            set.add(new BlockPos(this.entity.getEntityBoundingBox().minX, i, this.entity.getEntityBoundingBox().maxZ));
+            set.add(new BlockPos(this.entity.getEntityBoundingBox().maxX, i, this.entity.getEntityBoundingBox().minZ));
+            set.add(new BlockPos(this.entity.getEntityBoundingBox().maxX, i, this.entity.getEntityBoundingBox().maxZ));
 
             for (BlockPos blockpos1 : set)
             {
@@ -125,7 +123,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
             j = MathHelper.floor(Math.max(1.0F, this.entity.stepHeight));
         }
 
-        BlockPos blockpos = (new BlockPos(currentPoint.x, currentPoint.y, currentPoint.z)).down();
+        BlockPos blockpos = new BlockPos(currentPoint.x, currentPoint.y, currentPoint.z).down();
         double d0 = (double) currentPoint.y - (1.0D - this.blockaccess.getBlockState(blockpos).getBoundingBox(this.blockaccess, blockpos).maxY);
         PathPoint pathpoint = this.getSafePoint(currentPoint.x, currentPoint.y, currentPoint.z + 1, j, d0, EnumFacing.SOUTH);
         PathPoint pathpoint1 = this.getSafePoint(currentPoint.x - 1, currentPoint.y, currentPoint.z, j, d0, EnumFacing.WEST);
@@ -224,10 +222,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
                 pathpoint.costMalus = Math.max(pathpoint.costMalus, f);
             }
 
-            if (pathnodetype == PathNodeType.WALKABLE)
-            {
-                return pathpoint;
-            } else
+            if (pathnodetype != PathNodeType.WALKABLE)
             {
                 if (pathpoint == null && p_186332_4_ > 0 && pathnodetype != PathNodeType.FENCE && pathnodetype != PathNodeType.TRAPDOOR)
                 {
@@ -237,7 +232,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
                     {
                         double d2 = (double) (x - facing.getXOffset()) + 0.5D;
                         double d3 = (double) (z - facing.getZOffset()) + 0.5D;
-                        AxisAlignedBB axisalignedbb = new AxisAlignedBB(d2 - d1, (double) y + 0.001D, d3 - d1, d2 + d1, (double) ((float) y + this.entity.height), d3 + d1);
+                        AxisAlignedBB axisalignedbb = new AxisAlignedBB(d2 - d1, y + 0.001D, d3 - d1, d2 + d1, (float) y + this.entity.height, d3 + d1);
                         AxisAlignedBB axisalignedbb1 = this.blockaccess.getBlockState(blockpos).getBoundingBox(this.blockaccess, blockpos);
                         AxisAlignedBB axisalignedbb2 = axisalignedbb.expand(0.0D, axisalignedbb1.maxY - 0.002D, 0.0D);
 
@@ -250,8 +245,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
 
                 if (pathnodetype == PathNodeType.OPEN)
                 {
-                    AxisAlignedBB axisalignedbb3 = new AxisAlignedBB((double) x - d1 + 0.5D, (double) y + 0.001D, (double) z - d1 + 0.5D, (double) x + d1 + 0.5D,
-                        (double) ((float) y + this.entity.height), (double) z + d1 + 0.5D);
+                    AxisAlignedBB axisalignedbb3 = new AxisAlignedBB(x - d1 + 0.5D, y + 0.001D, z - d1 + 0.5D, x + d1 + 0.5D, (float) y + this.entity.height, z + d1 + 0.5D);
 
                     if (this.entity.world.collidesWithAnyBlock(axisalignedbb3))
                     {
@@ -299,18 +293,16 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
                         }
                     }
                 }
-
-                return pathpoint;
             }
+            return pathpoint;
         }
     }
 
     @Override
     public PathNodeType getPathNodeType(IBlockAccess blockaccessIn, int x, int y, int z, EntityLiving entitylivingIn, int xSize, int ySize, int zSize, boolean canBreakDoorsIn, boolean canEnterDoorsIn)
     {
-        EnumSet<PathNodeType> enumset = EnumSet.<PathNodeType>noneOf(PathNodeType.class);
+        EnumSet<PathNodeType> enumset = EnumSet.noneOf(PathNodeType.class);
         PathNodeType pathnodetype = PathNodeType.BLOCKED;
-        double d0 = (double) entitylivingIn.width / 2.0D;
         BlockPos blockpos = new BlockPos(entitylivingIn);
 
         for (int i = 0; i < xSize; ++i)
@@ -413,7 +405,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
             }
         }
 
-        BlockPos.PooledMutableBlockPos blockpos$pooledmutableblockpos = BlockPos.PooledMutableBlockPos.retain();
+        BlockPos.PooledMutableBlockPos pooledMutableBlockPos = BlockPos.PooledMutableBlockPos.retain();
 
         if (pathnodetype == PathNodeType.WALKABLE)
         {
@@ -423,7 +415,7 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
                 {
                     if (j != 0 || i != 0)
                     {
-                        Block block1 = blockaccessIn.getBlockState(blockpos$pooledmutableblockpos.setPos(j + x, y, i + z)).getBlock();
+                        Block block1 = blockaccessIn.getBlockState(pooledMutableBlockPos.setPos(j + x, y, i + z)).getBlock();
 
                         if (block1 == Blocks.CACTUS)
                         {
@@ -437,33 +429,33 @@ public class WalkNodeProcessorCeiling extends NodeProcessor
             }
         }
 
-        blockpos$pooledmutableblockpos.release();
+        pooledMutableBlockPos.release();
         return pathnodetype;
     }
 
-    private PathNodeType getPathNodeTypeRaw(IBlockAccess p_189553_1_, int p_189553_2_, int p_189553_3_, int p_189553_4_)
+    private PathNodeType getPathNodeTypeRaw(IBlockAccess blockAccess, int x, int y, int z)
     {
-        BlockPos blockpos = new BlockPos(p_189553_2_, p_189553_3_, p_189553_4_);
-        IBlockState iblockstate = p_189553_1_.getBlockState(blockpos);
+        BlockPos blockpos = new BlockPos(x, y, z);
+        IBlockState iblockstate = blockAccess.getBlockState(blockpos);
         Block block = iblockstate.getBlock();
         Material material = iblockstate.getMaterial();
         return material == Material.AIR ? PathNodeType.OPEN
-            : (block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR
+            : block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR
                 && block != Blocks.WATERLILY
-                    ? (block == Blocks.FIRE ? PathNodeType.DAMAGE_FIRE
-                        : (block == Blocks.CACTUS ? PathNodeType.DAMAGE_CACTUS
-                            : (block instanceof BlockDoor && material == Material.WOOD
-                                && !((Boolean) iblockstate.getValue(BlockDoor.OPEN)).booleanValue()
+                    ? block == Blocks.FIRE ? PathNodeType.DAMAGE_FIRE
+                        : block == Blocks.CACTUS ? PathNodeType.DAMAGE_CACTUS
+                            : block instanceof BlockDoor && material == Material.WOOD
+                                && !iblockstate.getValue(BlockDoor.OPEN)
                                     ? PathNodeType.DOOR_WOOD_CLOSED
-                                    : (block instanceof BlockDoor && material == Material.IRON
-                                        && !((Boolean) iblockstate.getValue(BlockDoor.OPEN)).booleanValue()
+                                    : block instanceof BlockDoor && material == Material.IRON
+                                        && !iblockstate.getValue(BlockDoor.OPEN)
                                             ? PathNodeType.DOOR_IRON_CLOSED
-                                            : (block instanceof BlockDoor && ((Boolean) iblockstate.getValue(BlockDoor.OPEN)).booleanValue() ? PathNodeType.DOOR_OPEN
-                                                : (block instanceof BlockRailBase ? PathNodeType.RAIL : (!(block instanceof BlockFence) && !(block instanceof BlockWall)
-                                                    && (!(block instanceof BlockFenceGate) || ((Boolean) iblockstate.getValue(BlockFenceGate.OPEN)).booleanValue())
-                                                        ? (material == Material.WATER ? PathNodeType.WATER
-                                                            : (material == Material.LAVA ? PathNodeType.LAVA : (block.isPassable(p_189553_1_, blockpos) ? PathNodeType.OPEN : PathNodeType.BLOCKED)))
-                                                        : PathNodeType.FENCE)))))))
-                    : PathNodeType.TRAPDOOR);
+                                            : block instanceof BlockDoor && iblockstate.getValue(BlockDoor.OPEN) ? PathNodeType.DOOR_OPEN
+                                                : block instanceof BlockRailBase ? PathNodeType.RAIL : !(block instanceof BlockFence) && !(block instanceof BlockWall)
+                                                    && (!(block instanceof BlockFenceGate) || iblockstate.getValue(BlockFenceGate.OPEN))
+                                                        ? material == Material.WATER ? PathNodeType.WATER
+                                                            : material == Material.LAVA ? PathNodeType.LAVA : block.isPassable(blockAccess, blockpos) ? PathNodeType.OPEN : PathNodeType.BLOCKED
+                                                        : PathNodeType.FENCE
+                    : PathNodeType.TRAPDOOR;
     }
 }

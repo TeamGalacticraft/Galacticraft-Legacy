@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.client.render.tile;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.model.block.ModelTreasureChest;
-import micdoodle8.mods.galacticraft.core.client.model.block.ModelTreasureChestLarge;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTreasureChest;
 
 import net.minecraft.client.renderer.GlStateManager;
@@ -42,10 +41,6 @@ public class TileEntityTreasureChestRenderer extends TileEntitySpecialRenderer<T
             var9 = chest.getBlockMetadata();
         }
 
-        ModelTreasureChest var14 = null;
-        ModelTreasureChestLarge var14b = null;
-
-        var14 = this.chestModel;
         this.bindTexture(TileEntityTreasureChestRenderer.treasureChestTexture);
 
         GlStateManager.pushMatrix();
@@ -83,11 +78,8 @@ public class TileEntityTreasureChestRenderer extends TileEntitySpecialRenderer<T
         var12 = 1.0F - var12;
         var12 = 1.0F - var12 * var12 * var12;
 
-        if (var14 != null)
-        {
-            var14.chestLid.rotateAngleX = -(var12 * (float) Math.PI / 4.0F);
-            var14.renderAll(!chest.locked);
-        }
+        this.chestModel.chestLid.rotateAngleX = -(var12 * (float) Math.PI / 4.0F);
+        this.chestModel.renderAll(!chest.locked);
 
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

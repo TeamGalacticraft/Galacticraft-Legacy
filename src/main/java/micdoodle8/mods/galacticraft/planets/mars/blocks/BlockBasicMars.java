@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
 import com.google.common.base.Predicate;
+
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
@@ -64,21 +66,17 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
         DESH_BLOCK(8, "desh_block"),
         MARS_STONE(9, "mars_stone");
 
+        @Getter
         private final int meta;
         private final String name;
 
-        private EnumBlockBasic(int meta, String name)
+        EnumBlockBasic(int meta, String name)
         {
             this.meta = meta;
             this.name = name;
         }
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumBlockBasic[] values = values();
+        private static final EnumBlockBasic[] values = values();
 
         public static EnumBlockBasic byMetadata(int meta)
         {
@@ -178,7 +176,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
     {
         if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_DESH && fortune >= 1)
         {
-            return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
+            return random.nextFloat() < fortune * 0.29F - 0.25F ? 2 : 1;
         }
 
         return 1;
@@ -262,7 +260,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
     @Override
     public boolean isReplaceableOreGen(IBlockState state, IBlockAccess world, BlockPos pos, Predicate<IBlockState> target)
     {
-        return (state.getValue(BASIC_TYPE) == EnumBlockBasic.MIDDLE || state.getValue(BASIC_TYPE) == EnumBlockBasic.MARS_STONE);
+        return state.getValue(BASIC_TYPE) == EnumBlockBasic.MIDDLE || state.getValue(BASIC_TYPE) == EnumBlockBasic.MARS_STONE;
     }
 
     @Override
@@ -280,7 +278,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
     @Override
     public int getMetaFromState(IBlockState state)
     {
-        return ((EnumBlockBasic) state.getValue(BASIC_TYPE)).getMeta();
+        return state.getValue(BASIC_TYPE).getMeta();
     }
 
     @Override

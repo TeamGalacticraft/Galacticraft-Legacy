@@ -19,17 +19,17 @@ import net.minecraftforge.fml.relauncher.Side;
 public interface IPlanetsModuleClient
 {
 
-    public void preInit(FMLPreInitializationEvent event);
+    void preInit(FMLPreInitializationEvent event);
 
-    public void registerVariants();
+    void registerVariants();
 
-    public void init(FMLInitializationEvent event);
+    void init(FMLInitializationEvent event);
 
-    public void postInit(FMLPostInitializationEvent event);
+    void postInit(FMLPostInitializationEvent event);
 
-    public void getGuiIDs(List<Integer> idList);
+    void getGuiIDs(List<Integer> idList);
 
-    public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z);
+    Object getGuiElement(Side side, int id, EntityPlayer player, World world, int x, int y, int z);
 
-    public void spawnParticle(String particleID, Vector3 position, Vector3 motion, Object... extraData);
+    void spawnParticle(String particleID, Vector3 position, Vector3 motion, Object... extraData);
 }

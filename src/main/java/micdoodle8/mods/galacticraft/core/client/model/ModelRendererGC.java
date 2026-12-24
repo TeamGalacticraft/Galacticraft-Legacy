@@ -33,82 +33,81 @@ public class ModelRendererGC extends ModelRenderer
     @SideOnly(Side.CLIENT)
     public void render(float par1)
     {
-        if (!this.isHidden)
+        if (this.isHidden || !this.showModel)
         {
-            if (this.showModel)
-            {
-                if (!this.compiled)
-                {
-                    this.compileDisplayList(par1);
-                }
-
-                GlStateManager.translate(this.offsetX, this.offsetY, this.offsetZ);
-                int i;
-
-                if (this.rotateAngleX == 0.0F && this.rotateAngleY == 0.0F && this.rotateAngleZ == 0.0F)
-                {
-                    if (this.rotationPointX == 0.0F && this.rotationPointY == 0.0F && this.rotationPointZ == 0.0F)
-                    {
-                        GlStateManager.callList(this.displayList);
-
-                        if (this.childModels != null)
-                        {
-                            for (i = 0; i < this.childModels.size(); ++i)
-                            {
-                                ((ModelRenderer) this.childModels.get(i)).render(par1);
-                            }
-                        }
-                    } else
-                    {
-                        GlStateManager.translate(this.rotationPointX * par1, this.rotationPointY * par1, this.rotationPointZ * par1);
-                        GlStateManager.callList(this.displayList);
-
-                        if (this.childModels != null)
-                        {
-                            for (i = 0; i < this.childModels.size(); ++i)
-                            {
-                                ((ModelRenderer) this.childModels.get(i)).render(par1);
-                            }
-                        }
-
-                        GlStateManager.translate(-this.rotationPointX * par1, -this.rotationPointY * par1, -this.rotationPointZ * par1);
-                    }
-                } else
-                {
-                    GlStateManager.pushMatrix();
-                    GlStateManager.translate(this.rotationPointX * par1, this.rotationPointY * par1, this.rotationPointZ * par1);
-
-                    if (this.rotateAngleY != 0.0F)
-                    {
-                        GlStateManager.rotate(this.rotateAngleY * Constants.RADIANS_TO_DEGREES, 0.0F, 1.0F, 0.0F);
-                    }
-//
-                    if (this.rotateAngleZ != 0.0F)
-                    {
-                        GlStateManager.rotate(this.rotateAngleZ * Constants.RADIANS_TO_DEGREES, 0.0F, 0.0F, 1.0F);
-                    }
-
-                    if (this.rotateAngleX != 0.0F)
-                    {
-                        GlStateManager.rotate(this.rotateAngleX * Constants.RADIANS_TO_DEGREES, 1.0F, 0.0F, 0.0F);
-                    }
-
-                    GlStateManager.callList(this.displayList);
-
-                    if (this.childModels != null)
-                    {
-                        for (i = 0; i < this.childModels.size(); ++i)
-                        {
-                            ((ModelRenderer) this.childModels.get(i)).render(par1);
-                        }
-                    }
-
-                    GlStateManager.popMatrix();
-                }
-
-                GlStateManager.translate(-this.offsetX, -this.offsetY, -this.offsetZ);
-            }
+            return;
         }
+
+        if (!this.compiled)
+        {
+            this.compileDisplayList(par1);
+        }
+
+        GlStateManager.translate(this.offsetX, this.offsetY, this.offsetZ);
+        int i;
+
+        if (this.rotateAngleX == 0.0F && this.rotateAngleY == 0.0F && this.rotateAngleZ == 0.0F)
+        {
+            if (this.rotationPointX == 0.0F && this.rotationPointY == 0.0F && this.rotationPointZ == 0.0F)
+            {
+                GlStateManager.callList(this.displayList);
+
+                if (this.childModels != null)
+                {
+                    for (i = 0; i < this.childModels.size(); ++i)
+                    {
+                        this.childModels.get(i).render(par1);
+                    }
+                }
+            } else
+            {
+                GlStateManager.translate(this.rotationPointX * par1, this.rotationPointY * par1, this.rotationPointZ * par1);
+                GlStateManager.callList(this.displayList);
+
+                if (this.childModels != null)
+                {
+                    for (i = 0; i < this.childModels.size(); ++i)
+                    {
+                        this.childModels.get(i).render(par1);
+                    }
+                }
+
+                GlStateManager.translate(-this.rotationPointX * par1, -this.rotationPointY * par1, -this.rotationPointZ * par1);
+            }
+        } else
+        {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(this.rotationPointX * par1, this.rotationPointY * par1, this.rotationPointZ * par1);
+
+            if (this.rotateAngleY != 0.0F)
+            {
+                GlStateManager.rotate(this.rotateAngleY * Constants.RADIANS_TO_DEGREES, 0.0F, 1.0F, 0.0F);
+            }
+
+            if (this.rotateAngleZ != 0.0F)
+            {
+                GlStateManager.rotate(this.rotateAngleZ * Constants.RADIANS_TO_DEGREES, 0.0F, 0.0F, 1.0F);
+            }
+
+            if (this.rotateAngleX != 0.0F)
+            {
+                GlStateManager.rotate(this.rotateAngleX * Constants.RADIANS_TO_DEGREES, 1.0F, 0.0F, 0.0F);
+            }
+
+            GlStateManager.callList(this.displayList);
+
+            if (this.childModels != null)
+            {
+                for (i = 0; i < this.childModels.size(); ++i)
+                {
+                    this.childModels.get(i).render(par1);
+                }
+            }
+
+            GlStateManager.popMatrix();
+        }
+
+        GlStateManager.translate(-this.offsetX, -this.offsetY, -this.offsetZ);
     }
 
     @SideOnly(Side.CLIENT)
@@ -118,9 +117,9 @@ public class ModelRendererGC extends ModelRenderer
         GlStateManager.glNewList(this.displayList, GL11.GL_COMPILE);
         Tessellator tessellator = Tessellator.getInstance();
 
-        for (int i = 0; i < this.cubeList.size(); ++i)
+        for (ModelBox modelBox : this.cubeList)
         {
-            ((ModelBox) this.cubeList.get(i)).render(tessellator.getBuffer(), par1);
+            modelBox.render(tessellator.getBuffer(), par1);
         }
 
         GlStateManager.glEndList();

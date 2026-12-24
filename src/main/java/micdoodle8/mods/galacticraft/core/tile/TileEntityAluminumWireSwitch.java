@@ -196,7 +196,7 @@ public class TileEntityAluminumWireSwitch extends TileBaseUniversalConductor
     @Override
     public boolean acceptsEnergyFrom(IEnergyEmitter emitter, EnumFacing side)
     {
-        return this.disableConnections() ? false : super.acceptsEnergyFrom(emitter, side);
+        return !this.disableConnections() && super.acceptsEnergyFrom(emitter, side);
     }
 
     // IC2
@@ -210,7 +210,7 @@ public class TileEntityAluminumWireSwitch extends TileBaseUniversalConductor
     @Override
     public boolean emitsEnergyTo(IEnergyAcceptor receiver, EnumFacing side)
     {
-        return this.disableConnections() ? false : super.emitsEnergyTo(receiver, side);
+        return !this.disableConnections() && super.emitsEnergyTo(receiver, side);
     }
 
     // RF
@@ -224,13 +224,13 @@ public class TileEntityAluminumWireSwitch extends TileBaseUniversalConductor
     @Override
     public boolean canConnectEnergy(EnumFacing from)
     {
-        return this.disableConnections() ? false : super.canConnectEnergy(from);
+        return !this.disableConnections() && super.canConnectEnergy(from);
     }
 
     // Mekanism
     @Override
     public boolean canReceiveEnergy(EnumFacing side)
     {
-        return this.disableConnections() ? false : super.canReceiveEnergy(side);
+        return !this.disableConnections() && super.canReceiveEnergy(side);
     }
 }

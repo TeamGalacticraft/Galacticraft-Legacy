@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -44,7 +43,7 @@ public class SkyProviderMars extends IRenderHandler
     public int starList;
     public int glSkyList;
     public int glSkyList2;
-    private float sunSize;
+    private final float sunSize;
 
     public SkyProviderMars(IGalacticraftWorldProvider marsProvider)
     {
@@ -186,7 +185,6 @@ public class SkyProviderMars extends IRenderHandler
         float b = f8 * f18;
         float a = afloat[3] * 2 / f18;
         worldRenderer1.pos(0.0D, 100.0D, 0.0D).color(r, g, b, a).endVertex();
-        byte b0 = 16;
         r = afloat[0] * f18;
         g = afloat[1] * f18;
         b = afloat[2] * f18;
@@ -393,28 +391,5 @@ public class SkyProviderMars extends IRenderHandler
         }
 
         var2.draw();
-    }
-
-    private Vec3d getCustomSkyColor()
-    {
-        return new Vec3d(0.26796875D, 0.1796875D, 0.0D);
-    }
-
-    public float getSkyBrightness(float par1)
-    {
-        final float var2 = FMLClientHandler.instance().getClient().world.getCelestialAngle(par1);
-        float var3 = 1.0F - (MathHelper.sin(var2 * Constants.twoPI) * 2.0F + 0.25F);
-
-        if (var3 < 0.0F)
-        {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F)
-        {
-            var3 = 1.0F;
-        }
-
-        return var3 * var3 * 1F;
     }
 }

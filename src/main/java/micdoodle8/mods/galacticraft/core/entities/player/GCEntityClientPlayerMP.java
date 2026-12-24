@@ -20,7 +20,6 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
 import net.minecraft.entity.Entity;
@@ -39,14 +38,15 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+@SuppressWarnings("unused")
 public class GCEntityClientPlayerMP extends EntityPlayerSP
 {
 
     private boolean lastIsFlying;
     private boolean sneakLast;
     private int lastLandingTicks;
-    private boolean checkedCape = false;
-    private ResourceLocation galacticraftCape = null;
+    private boolean checkedCape;
+    private ResourceLocation galacticraftCape;
 
     public GCEntityClientPlayerMP(Minecraft mcIn, World worldIn, NetHandlerPlayClient netHandler, StatisticsManager statFileWriter, RecipeBook book)
     {
@@ -66,12 +66,6 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
     public boolean isEntityInsideOpaqueBlock()
     {
         return ClientProxyCore.playerClientHandler.isEntityInsideOpaqueBlock(this, super.isEntityInsideOpaqueBlock());
-    }
-
-    @Override
-    public boolean isServerWorld()
-    {
-        return true;
     }
 
     @Override
@@ -104,7 +98,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
                 {
                     if (this.mc.currentScreen != null && !this.mc.currentScreen.doesGuiPauseGame())
                     {
-                        this.mc.displayGuiScreen((GuiScreen) null);
+                        this.mc.displayGuiScreen(null);
                     }
 
                     if (this.timeInPortal == 0.0F)
@@ -285,7 +279,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
 
                 // CUSTOM--------------
                 AxisAlignedBB aABB = this.getEntityBoundingBox();
-                if ((aABB.minY % 1D) == 0.5D)
+                if (aABB.minY % 1D == 0.5D)
                     this.setEntityBoundingBox(aABB.offset(0D, 0.00001D, 0D));
                 // -----------END CUSTOM
 
@@ -332,7 +326,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
 
                 if (this.getHealth() > 0.0F && !this.isSpectator())
                 {
-                    AxisAlignedBB axisalignedbb = null;
+                    AxisAlignedBB axisalignedbb;
 
                     if (this.getRidingEntity() != null && !this.getRidingEntity().isDead)
                     {
@@ -368,7 +362,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
         {
             GalacticraftCore.logger.error(e,
                 "A mod has crashed while Minecraft was doing a normal player tick update.  See details below.  GCEntityClientPlayerMP is in this because that is the player class name when Galacticraft is installed.  This is =*NOT*= a bug in Galacticraft, please report it to the mod indicated by the first lines of the crash report.");
-            throw (e);
+            throw e;
         }
         ClientProxyCore.playerClientHandler.onLivingUpdatePost(this);
     }
@@ -406,7 +400,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
                     this.lastLandingTicks = stats.getLandingTicks();
 
                 this.sneakLast = stats.getLandingTicks() < this.lastLandingTicks;
-                return sneakLast;
+                return this.sneakLast;
             }
             this.lastLandingTicks = 0;
             if (stats.getFreefallHandler().pjumpticks > 0)
@@ -426,11 +420,11 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
                     return false;
                 }
             }
-            this.sneakLast = this.movementInput == null ? false : this.movementInput.sneak;
+            this.sneakLast = this.movementInput != null && this.movementInput.sneak;
         } else
         {
             this.sneakLast = false;
-            if (EventHandlerClient.sneakRenderOverride && this.onGround && this.inventory.getCurrentItem() != null && this.inventory.getCurrentItem().getItem() instanceof IHoldableItem && !(this.getRidingEntity() instanceof ICameraZoomEntity))
+            if (EventHandlerClient.sneakRenderOverride && this.onGround && !this.inventory.getCurrentItem().isEmpty() && this.inventory.getCurrentItem().getItem() instanceof IHoldableItem && !(this.getRidingEntity() instanceof ICameraZoomEntity))
             {
                 IHoldableItem holdableItem = (IHoldableItem) this.inventory.getCurrentItem().getItem();
 
@@ -446,7 +440,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
     @Override
     public float getEyeHeight()
     {
-        float f = eyeHeight;
+        float f = this.eyeHeight;
 
         if (this.isPlayerSleeping())
         {
@@ -504,9 +498,9 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
             this.checkedCape = true;
         }
 
-        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && galacticraftCape != null)
+        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && this.galacticraftCape != null)
         {
-            return galacticraftCape;
+            return this.galacticraftCape;
         }
 
         return vanillaCape;

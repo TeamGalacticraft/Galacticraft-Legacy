@@ -39,12 +39,6 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
     }
 
     @Override
-    public boolean shouldCombineTextures()
-    {
-        return false;
-    }
-
-    @Override
     protected void setModelSlotVisible(ModelBiped model, EntityEquipmentSlot slotIn)
     {
         model.setVisible(false);
@@ -52,9 +46,6 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
         switch (slotIn)
         {
             case HEAD:
-                model.bipedRightLeg.showModel = true;
-                model.bipedLeftLeg.showModel = true;
-                break;
             case CHEST:
                 model.bipedRightLeg.showModel = true;
                 model.bipedLeftLeg.showModel = true;
@@ -67,6 +58,7 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
             case FEET:
                 model.bipedHead.showModel = true;
                 model.bipedHeadwear.showModel = true;
+                break;
             default:
                 break;
         }
@@ -135,7 +127,7 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
             float sTime = (float) Math.sin(time) * 0.5F + 0.5F;
 
             float r = 0.2F * sTime;
-            float g = 1.0F * sTime;
+            float g = sTime;
             float b = 0.2F * sTime;
 
             if (entityLivingBaseIn.world.provider instanceof IGalacticraftWorldProvider)

@@ -25,7 +25,7 @@ import net.minecraft.world.World;
  *
  * @author radfast, micdoodle8, Calclavia, Aidancbrady
  */
-public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITransmitter, TileEntity>
+public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITransmitter>
 {
 
     private final Set<ITransmitter> transmitters = new HashSet<>();
@@ -154,7 +154,7 @@ public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITra
             {
                 World world = ((TileEntity) splitPoint).getWorld();
 
-                if (this.getTransmitters().size() > 0)
+                if (!this.getTransmitters().isEmpty())
                 {
                     ITransmitter[] nextToSplit = new ITransmitter[6];
                     boolean[] toDo =
@@ -234,7 +234,7 @@ public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITra
                 }
             }
             // Splitting a 1-block network leaves nothing
-            else if (this.getTransmitters().size() == 0)
+            else if (this.getTransmitters().isEmpty())
             {
                 this.destroy();
             }
@@ -270,7 +270,7 @@ public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITra
     @Override
     public Set<ITransmitter> getTransmitters()
     {
-        return transmitters;
+        return this.transmitters;
     }
 
     @Override

@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
@@ -20,14 +21,14 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 public class TileEntityLandingPadSingle extends TileEntity implements ITickable
 {
 
-    private int corner = 0;
+    private int corner;
 
     @Override
     public void update()
     {
         if (!this.world.isRemote && this.corner == 0)
         {
-            final ArrayList<TileEntity> attachedLaunchPads = new ArrayList<>();
+            List<TileEntity> attachedLaunchPads = new ArrayList<>();
 
             for (int x = this.getPos().getX() - 1; x < this.getPos().getX() + 2; x++)
             {

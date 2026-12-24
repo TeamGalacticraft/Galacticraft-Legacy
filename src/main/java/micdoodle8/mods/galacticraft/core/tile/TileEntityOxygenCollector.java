@@ -40,14 +40,14 @@ public class TileEntityOxygenCollector extends TileEntityOxygen
     public static float OXYGEN_PER_PLANT = 0.75F;
     @NetworkedField(targetSide = Side.CLIENT) public float lastOxygenCollected;
     private boolean noAtmosphericOxygen = true;
-    private boolean isInitialised = false;
-    private boolean producedLastTick = false;
+    private boolean isInitialised;
+    private boolean producedLastTick;
 
     public TileEntityOxygenCollector()
     {
         super("container.oxygencollector.name", 6000, 0);
         this.noRedstoneControl = true;
-        inventory = NonNullList.withSize(1, ItemStack.EMPTY);
+        this.inventory = NonNullList.withSize(1, ItemStack.EMPTY);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class TileEntityOxygenCollector extends TileEntityOxygen
 
         if (!this.world.isRemote)
         {
-            producedLastTick = this.getOxygenStored() < this.getMaxOxygenStored();
+            this.producedLastTick = this.getOxygenStored() < this.getMaxOxygenStored();
 
             this.produceOxygen();
 
@@ -80,8 +80,7 @@ public class TileEntityOxygenCollector extends TileEntityOxygen
 
                     if (!this.isInitialised)
                     {
-                        this.noAtmosphericOxygen =
-                            (this.world.provider instanceof IGalacticraftWorldProvider && !((IGalacticraftWorldProvider) this.world.provider).isGasPresent(EnumAtmosphericGas.OXYGEN));
+                        this.noAtmosphericOxygen = this.world.provider instanceof IGalacticraftWorldProvider && !((IGalacticraftWorldProvider) this.world.provider).isGasPresent(EnumAtmosphericGas.OXYGEN);
                         this.isInitialised = true;
                     }
 
@@ -197,13 +196,13 @@ public class TileEntityOxygenCollector extends TileEntityOxygen
     @Override
     public boolean shouldUseEnergy()
     {
-        return this.getOxygenStored() > 0F && producedLastTick;
+        return this.getOxygenStored() > 0F && this.producedLastTick;
     }
 
     @Override
     public EnumFacing byIndex()
     {
-        IBlockState state = this.world.getBlockState(getPos());
+        IBlockState state = this.world.getBlockState(this.getPos());
         if (state.getBlock() instanceof BlockOxygenCollector)
         {
             return state.getValue(BlockOxygenCollector.FACING);
@@ -214,7 +213,7 @@ public class TileEntityOxygenCollector extends TileEntityOxygen
     @Override
     public EnumFacing getElectricInputDirection()
     {
-        return byIndex().rotateY();
+        return this.byIndex().rotateY();
     }
 
     @Override

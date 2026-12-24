@@ -39,6 +39,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.tile.IColorable;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -49,19 +50,19 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
+@Getter
 public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvider, IShiftDescription, ISortableBlock
 {
 
     public static final PropertyEnum<EnumDyeColor> COLOR = PropertyEnum.create("color", EnumDyeColor.class);
 
-    public static boolean ignoreDrop = false;
+    public static boolean ignoreDrop;
 
-    private EnumPipeMode mode;
+    private final EnumPipeMode mode;
 
     private static final float MIN = 0.35F;
     private static final float MAX = 0.65F;
-    protected static final AxisAlignedBB[] BOUNDING_BOXES = new AxisAlignedBB[]
-    {
+    protected static final AxisAlignedBB[] BOUNDING_BOXES = {
 
             new AxisAlignedBB(MIN, MIN, MIN, MAX, MAX, MAX), // No connection
                                                              // 000000
@@ -229,32 +230,32 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
     {
         int i = 0;
 
-        if (state.getValue(NORTH).booleanValue())
+        if (state.getValue(NORTH))
         {
             i |= 1 << EnumFacing.NORTH.getHorizontalIndex();
         }
 
-        if (state.getValue(EAST).booleanValue())
+        if (state.getValue(EAST))
         {
             i |= 1 << EnumFacing.EAST.getHorizontalIndex();
         }
 
-        if (state.getValue(SOUTH).booleanValue())
+        if (state.getValue(SOUTH))
         {
             i |= 1 << EnumFacing.SOUTH.getHorizontalIndex();
         }
 
-        if (state.getValue(WEST).booleanValue())
+        if (state.getValue(WEST))
         {
             i |= 1 << EnumFacing.WEST.getHorizontalIndex();
         }
 
-        if (state.getValue(DOWN).booleanValue())
+        if (state.getValue(DOWN))
         {
             i |= 1 << 4;
         }
 
-        if (state.getValue(UP).booleanValue())
+        if (state.getValue(UP))
         {
             i |= 1 << 5;
         }
@@ -270,7 +271,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
         if (!ignoreDrop && tile != null && pipeColor != 15)
         {
-            spawnItem(worldIn, pos, pipeColor);
+            this.spawnItem(worldIn, pos, pipeColor);
         }
 
         super.breakBlock(worldIn, pos, state);
@@ -349,7 +350,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
                     if (colorBefore != (byte) dyeColor && colorBefore != 15)
                     {
-                        spawnItem(worldIn, pos, colorBefore);
+                        this.spawnItem(worldIn, pos, colorBefore);
                     }
 
                     // GCCorePacketManager.sendPacketToClients(GCCorePacketManager.getPacket(GalacticraftCore.CHANNELENTITIES,
@@ -361,7 +362,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
                     {
                         final TileEntity tileAt = worldIn.getTileEntity(tileVec.offset(dir));
 
-                        if (tileAt != null && tileAt instanceof IColorable)
+                        if (tileAt instanceof IColorable)
                         {
                             ((IColorable) tileAt).onAdjacentColorChanged(dir);
                         }
@@ -474,16 +475,12 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
         return EnumSortCategoryBlock.TRANSMITTER;
     }
 
-    public EnumPipeMode getMode()
-    {
-        return mode;
-    }
-
     public enum EnumPipeMode implements IStringSerializable
     {
 
         NORMAL(0, "normal"), PULL(1, "pull");
 
+        @Getter
         private final int meta;
         private final String name;
 
@@ -491,11 +488,6 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
         {
             this.meta = meta;
             this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return meta;
         }
 
         public static EnumPipeMode byMetadata(int ordinal)

@@ -35,11 +35,7 @@ public class ContainerRocketInventory extends Container
                 this.addSlotsNoInventory();
                 break;
             case 18:
-                this.addSlotsWithInventory(rocketType.getInventorySpace());
-                break;
             case 36:
-                this.addSlotsWithInventory(rocketType.getInventorySpace());
-                break;
             case 54:
                 this.addSlotsWithInventory(rocketType.getInventorySpace());
                 break;
@@ -145,11 +141,4 @@ public class ContainerRocketInventory extends Container
         this.lowerChestInventory.closeInventory(entityPlayer);
     }
 
-    /**
-     * Return this chest container's lower chest inventory.
-     */
-    public IInventory getLowerChestInventory()
-    {
-        return this.lowerChestInventory;
-    }
 }

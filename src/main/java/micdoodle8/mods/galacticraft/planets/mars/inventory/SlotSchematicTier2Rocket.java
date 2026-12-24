@@ -49,9 +49,6 @@ public class SlotSchematicTier2Rocket extends Slot
     @Override
     public boolean isItemValid(ItemStack par1ItemStack)
     {
-        if (par1ItemStack == null)
-            return false;
-
         List<INasaWorkbenchRecipe> recipes = GalacticraftRegistry.getRocketT2Recipes();
         for (INasaWorkbenchRecipe recipe : recipes)
         {

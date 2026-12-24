@@ -39,7 +39,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 
     private static final ResourceLocation launchControllerGui = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/launch_controller.png");
 
-    private TileEntityLaunchController launchController;
+    private final TileEntityLaunchController launchController;
 
     private GuiElementCheckbox enablePadRemovalButton;
     private GuiElementCheckbox launchWhenCheckbox;
@@ -63,8 +63,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
             this.enablePadRemovalButton.enabled = false;
         } else
         {
-            boolean isOwner = PlayerUtil.getName(this.mc.player).equals(this.launchController.getOwnerName());
-            this.enablePadRemovalButton.enabled = isOwner;
+            this.enablePadRemovalButton.enabled = PlayerUtil.getName(this.mc.player).equals(this.launchController.getOwnerName());
         }
 
         // Hacky way of rendering buttons properly, possibly bugs here:
@@ -85,12 +84,12 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         int k;
         for (k = 0; k < buttonList.size(); ++k)
         {
-            ((GuiButton) buttonList.get(k)).drawButton(this.mc, par1, par2, par3);
+            buttonList.get(k).drawButton(this.mc, par1, par2, par3);
         }
 
         for (k = 0; k < labelList.size(); ++k)
         {
-            ((GuiLabel) labelList.get(k)).drawLabel(this.mc, par1, par2);
+            labelList.get(k).drawLabel(this.mc, par1, par2);
         }
 
         for (k = 0; k < infoRegions.size(); ++k)
@@ -102,7 +101,6 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         this.labelList = labelList;
         this.infoRegions = infoRegions;
 
-//		GlStateManager.enableTexture2D();
         GlStateManager.enableLighting();
         GlStateManager.enableDepth();
         RenderHelper.enableStandardItemLighting();
@@ -125,15 +123,13 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         this.buttonList.add(this.launchWhenCheckbox);
         this.buttonList.add(this.dropdownTest);
         this.buttonList.add(this.closeAdvancedConfig);
-        List<String> batterySlotDesc = new ArrayList<String>();
+        List<String> batterySlotDesc = new ArrayList<>();
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
         batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 151, yTop + 104, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
-        batterySlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.2"));
+        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.2"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 27, yTop + 20, 13, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<String>();
-        batterySlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.3"));
+        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.3"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 52, yTop + 53, 99, 13, batterySlotDesc, this.width, this.height, this));
     }
 
@@ -151,7 +147,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
             switch (button.id)
             {
                 case 4:
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
                     {this.launchController.getPos(), 1}));
                     break;
                 default:
@@ -214,7 +210,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         if (dropdown.equals(this.dropdownTest))
         {
             this.launchController.launchDropdownSelection = selection;
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
             {1, this.launchController.getPos(), this.launchController.launchDropdownSelection}));
         }
     }
@@ -236,12 +232,12 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         if (checkbox.equals(this.enablePadRemovalButton))
         {
             this.launchController.launchPadRemovalDisabled = !newSelected;
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
             {3, this.launchController.getPos(), this.launchController.launchPadRemovalDisabled ? 1 : 0}));
         } else if (checkbox.equals(this.launchWhenCheckbox))
         {
             this.launchController.launchSchedulingEnabled = newSelected;
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
             {4, this.launchController.getPos(), this.launchController.launchSchedulingEnabled ? 1 : 0}));
         }
     }

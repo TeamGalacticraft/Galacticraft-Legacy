@@ -32,9 +32,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISortableItem, GCRarity
 {
-
-    public static String[] names =
-    {"thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2"};
+    public static final String[] NAMES = {"thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2"};
 
     public ItemThermalPaddingTier2(String assetName)
     {
@@ -63,7 +61,7 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemThermalPaddingTier2.names.length; i++)
+            for (int i = 0; i < ItemThermalPaddingTier2.NAMES.length; i++)
             {
                 subItems.add(new ItemStack(this, 1, i));
             }
@@ -73,9 +71,9 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (names.length > par1ItemStack.getItemDamage())
+        if (NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemThermalPaddingTier2.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemThermalPaddingTier2.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";

@@ -42,7 +42,7 @@ public class TileEntityOxygenDetector extends TileEntity implements ITickable
                     {
                         BlockPos offset = this.pos.offset(side, 1);
                         IBlockState bs = this.world.getBlockState(offset);
-                        if (!bs.getBlock().isSideSolid(bs, world, offset, side.getOpposite()))
+                        if (!bs.getBlock().isSideSolid(bs, this.world, offset, side.getOpposite()))
                         {
                             oxygenFound = true;
                             break;

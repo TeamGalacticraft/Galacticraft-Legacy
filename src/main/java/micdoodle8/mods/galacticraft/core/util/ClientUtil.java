@@ -12,7 +12,6 @@ import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -109,11 +108,6 @@ public class ClientUtil
     public static void registerItemJson(String texturePrefix, Item item, int meta, String name)
     {
         FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(item, meta, new ModelResourceLocation(texturePrefix + name, "inventory"));
-    }
-
-    public static ScaledResolution getScaledRes(Minecraft minecraft, int width, int height)
-    {
-        return new ScaledResolution(minecraft);
     }
 
     public static FlagData updateFlagData(String playerName, boolean sendPacket)

@@ -25,9 +25,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemBasicMars extends Item implements ISortableItem, GCRarity
 {
-
-    public static String[] names =
-    {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "slimeling_cargo", "compressed_desh", "fluid_manip"};
+    public static final String[] NAMES = {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "slimeling_cargo", "compressed_desh", "fluid_manip"};
 
     public ItemBasicMars(String name)
     {
@@ -49,7 +47,7 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity
     {
         if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
-            for (int i = 0; i < ItemBasicMars.names.length; i++)
+            for (int i = 0; i < ItemBasicMars.NAMES.length; i++)
             {
                 list.add(new ItemStack(this, 1, i));
             }
@@ -59,9 +57,9 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity
     @Override
     public String getTranslationKey(ItemStack par1ItemStack)
     {
-        if (names.length > par1ItemStack.getItemDamage())
+        if (NAMES.length > par1ItemStack.getItemDamage())
         {
-            return "item." + ItemBasicMars.names[par1ItemStack.getItemDamage()];
+            return "item." + ItemBasicMars.NAMES[par1ItemStack.getItemDamage()];
         }
 
         return "unnamed";
@@ -71,7 +69,7 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
     {
-        if (par1ItemStack != null && par1ItemStack.getItemDamage() == 3)
+        if (par1ItemStack.getItemDamage() == 3)
         {
             tooltip.add(GCCoreUtil.translate("item.tier2.desc"));
         }

@@ -48,7 +48,7 @@ public class MarsItems
         MarsItems.deshPickSlime = new ItemPickaxeStickyMars(MarsItems.TOOLDESH).setTranslationKey("desh_pick_slime");
         MarsItems.deshAxe = new ItemAxeMars(MarsItems.TOOLDESH).setTranslationKey("desh_axe");
         MarsItems.deshHoe = new ItemHoeMars(MarsItems.TOOLDESH).setTranslationKey("desh_hoe");
-        MarsItems.deshSpade = new ItemSpadeMars(MarsItems.TOOLDESH).setTranslationKey("desh_spade");
+        MarsItems.deshSpade = new ItemShovelMars(MarsItems.TOOLDESH).setTranslationKey("desh_spade");
         MarsItems.deshSword = new ItemSwordMars(MarsItems.TOOLDESH).setTranslationKey("desh_sword");
         MarsItems.deshHelmet = new ItemArmorMars(MarsItems.ARMORDESH, 7, EntityEquipmentSlot.HEAD).setTranslationKey("desh_helmet");
         MarsItems.deshChestplate = new ItemArmorMars(MarsItems.ARMORDESH, 7, EntityEquipmentSlot.CHEST).setTranslationKey("desh_chestplate");
@@ -93,7 +93,7 @@ public class MarsItems
     public static void registerItem(Item item)
     {
         String name = item.getTranslationKey().substring(5);
-        GCCoreUtil.registerGalacticraftItem(name, item);
+        GCCoreUtil.registerGalacticraftItem(item);
         GalacticraftCore.itemListTrue.add(item);
         item.setRegistryName(name);
         GalacticraftPlanets.proxy.postRegisterItem(item);
