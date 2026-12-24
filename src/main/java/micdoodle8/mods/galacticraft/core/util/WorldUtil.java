@@ -48,6 +48,7 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldType;
 
 import net.minecraftforge.common.DimensionManager;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.relauncher.Side;
@@ -59,6 +60,7 @@ import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.entity.IAntiGrav;
 import micdoodle8.mods.galacticraft.api.entity.IWorldTransferCallback;
+import micdoodle8.mods.galacticraft.api.event.celestial.PlayerArrivalEvent;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.Moon;
@@ -1049,8 +1051,16 @@ public class WorldUtil
             if (dimChange)
                 FMLCommonHandler.instance().firePlayerChangedDimensionEvent((EntityPlayerMP) entity, oldDimID, dimID);
 
-            // Spawn in a lander if appropriate
-            type.onSpaceDimensionChanged(worldNew, (EntityPlayerMP) entity, ridingRocket != null);
+            if (MinecraftForge.EVENT_BUS.post(new PlayerArrivalEvent((EntityPlayerMP) entity, worldNew, ridingRocket != null)))
+            {
+                GCPlayerStats stats = GCPlayerStats.get(entity);
+                GCPlayerHandler.setUsingParachute((EntityPlayerMP) entity, stats, false);
+                stats.setChestSpawnVector(null);
+                stats.setChestSpawnCooldown(0);
+            } else
+            {
+                type.onSpaceDimensionChanged(worldNew, (EntityPlayerMP) entity, ridingRocket != null);
+            }
         }
 
         return entity;

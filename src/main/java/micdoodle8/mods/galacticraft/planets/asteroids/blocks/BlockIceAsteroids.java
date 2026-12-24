@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -114,7 +115,7 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
     @Override
     public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand)
     {
-        if (worldIn.getLightFor(EnumSkyBlock.BLOCK, pos) > 13 - this.getLightOpacity(state))
+        if (worldIn.getLightFor(EnumSkyBlock.BLOCK, pos) > 13 - this.getLightOpacity(state) && this.isNextToHeatSource(worldIn, pos))
         {
             if (GCCoreUtil.getDimensionID(worldIn) == -1 || worldIn.provider instanceof IGalacticraftWorldProvider)
             {
@@ -125,6 +126,32 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
             this.dropBlockAsItem(worldIn, pos, state, 0);
             worldIn.setBlockState(pos, Blocks.WATER.getDefaultState());
         }
+    }
+
+    // The asteroids' invisible bright air has light level 15, but must not melt the ice
+    private boolean isNextToHeatSource(World worldIn, BlockPos pos)
+    {
+        final int minLight = 14 - this.getLightOpacity(worldIn.getBlockState(pos));
+
+        for (EnumFacing side : EnumFacing.VALUES)
+        {
+            BlockPos sidePos = pos.offset(side);
+
+            if (!worldIn.isBlockLoaded(sidePos))
+            {
+                continue;
+            }
+
+            IBlockState sideState = worldIn.getBlockState(sidePos);
+            Block sideBlock = sideState.getBlock();
+
+            if (sideBlock != GCBlocks.brightAir && sideBlock != GCBlocks.brightBreatheableAir && sideState.getLightValue(worldIn, sidePos) > minLight)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override

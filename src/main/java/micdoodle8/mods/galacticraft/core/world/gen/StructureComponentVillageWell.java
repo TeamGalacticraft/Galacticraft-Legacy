@@ -22,6 +22,8 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 public class StructureComponentVillageWell extends StructureComponentVillage
 {
 
+    private static final int RIM_HEIGHT = 11;
+
     private int averageGroundLevel = -1;
 
     public StructureComponentVillageWell()
@@ -78,14 +80,14 @@ public class StructureComponentVillageWell extends StructureComponentVillage
     {
         if (this.averageGroundLevel < 0)
         {
-            this.averageGroundLevel = this.getAverageGroundLevel(par1World, par3StructureBoundingBox);
+            this.averageGroundLevel = this.getGroundLevel(par1World, par3StructureBoundingBox, this.boundingBox.minX + 3, this.boundingBox.minZ + 3);
 
             if (this.averageGroundLevel < 0)
             {
                 return true;
             }
 
-            this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 3, 0);
+            this.boundingBox.offset(0, this.averageGroundLevel - 1 - RIM_HEIGHT - this.boundingBox.minY, 0);
         }
 
         this.fillWithBlocks(par1World, par3StructureBoundingBox, 1, 0, 1, 4, 12, 4, GCBlocks.basicBlock.getStateFromMeta(4), Blocks.FLOWING_WATER.getDefaultState(), false);
@@ -109,8 +111,9 @@ public class StructureComponentVillageWell extends StructureComponentVillage
             {
                 if (var5 == 0 || var5 == 5 || var4 == 0 || var4 == 5)
                 {
-                    this.setBlockState(par1World, Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.SPRUCE), var5, 11, var4, par3StructureBoundingBox);
-                    this.clearCurrentPositionBlocksUpwards(par1World, var5, 12, var4, par3StructureBoundingBox);
+                    this.setBlockState(par1World, Blocks.PLANKS.getDefaultState().withProperty(BlockPlanks.VARIANT, BlockPlanks.EnumType.SPRUCE), var5, RIM_HEIGHT, var4, par3StructureBoundingBox);
+                    this.clearCurrentPositionBlocksUpwards(par1World, var5, RIM_HEIGHT + 1, var4, par3StructureBoundingBox);
+                    this.replaceAirAndLiquidDownwards(par1World, ChunkProviderMoon.BLOCK_LOWER, var5, RIM_HEIGHT - 1, var4, par3StructureBoundingBox);
                 }
             }
         }

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -24,6 +25,7 @@ public class MapGenVillageMoon extends MapGenStructure
 
     public static List<Biome> villageSpawnBiomes = Arrays.asList(new Biome[]
     {BiomeAdaptive.biomeDefault});
+    private static final int SEED_SALT = 10387312;
     private final int terrainType;
     private static boolean initialized;
 
@@ -64,37 +66,25 @@ public class MapGenVillageMoon extends MapGenStructure
     @Override
     protected boolean canSpawnStructureAtCoords(int i, int j)
     {
-        final byte numChunks = 32;
-        final byte offsetChunks = 8;
-        final int oldi = i;
-        final int oldj = j;
+        final int spacing = ConfigManagerCore.moonVillageSpacing;
+        final int separation = ConfigManagerCore.moonVillageSeparation;
+        final int regionX = Math.floorDiv(i, spacing);
+        final int regionZ = Math.floorDiv(j, spacing);
 
-        if (i < 0)
-        {
-            i -= numChunks - 1;
-        }
+        // Seeded with the region, not the chunk: all chunks of a region must agree on the village
+        // position, and findNearestStructurePosBySpacing() relies on it
+        final Random regionRand = this.world.setRandomSeed(regionX, regionZ, SEED_SALT);
+        final int villageX = regionX * spacing + regionRand.nextInt(spacing - separation);
+        final int villageZ = regionZ * spacing + regionRand.nextInt(spacing - separation);
 
-        if (j < 0)
-        {
-            j -= numChunks - 1;
-        }
-
-        int randX = i / numChunks;
-        int randZ = j / numChunks;
-        final Random var7 = this.world.setRandomSeed(i, j, 10387312);
-        randX *= numChunks;
-        randZ *= numChunks;
-        randX += var7.nextInt(numChunks - offsetChunks);
-        randZ += var7.nextInt(numChunks - offsetChunks);
-
-        return oldi == randX && oldj == randZ;
+        return i == villageX && j == villageZ;
     }
 
     @Override
     public BlockPos getNearestStructurePos(World worldIn, BlockPos pos, boolean p_180706_3_)
     {
         this.world = worldIn;
-        return findNearestStructurePosBySpacing(worldIn, this, pos, 32, 8, 10387312, false, 100, p_180706_3_);
+        return findNearestStructurePosBySpacing(worldIn, this, pos, ConfigManagerCore.moonVillageSpacing, ConfigManagerCore.moonVillageSeparation, SEED_SALT, false, 100, p_180706_3_);
     }
 
     @Override

@@ -78,7 +78,9 @@ public class StructureVillagePiecesMoon
             var10 = StructureComponentVillageHouse.func_74921_a(par0ComponentVillageStartPiece, par2List, par3Random, par4, par5, par6, par7, par8);
         }
 
-        return (StructureComponentVillage) var10;
+        final StructureComponentVillage piece = (StructureComponentVillage) var10;
+        final ChunkProviderMoon terrain = par0ComponentVillageStartPiece.terrain;
+        return piece == null || terrain == null || piece.fitsTerrain(terrain) ? piece : null;
     }
 
     private static StructureComponentVillage getNextVillageComponent(StructureComponentVillageStartPiece par0ComponentVillageStartPiece, List<StructureComponent> par1List, Random par2Random, int par3, int par4, int par5, EnumFacing par6, int par7)
@@ -127,6 +129,11 @@ public class StructureVillagePiecesMoon
                         }
                     }
                 }
+            }
+
+            if (par0ComponentVillageStartPiece.terrain != null && par2Random.nextInt(4) != 0)
+            {
+                return null;
             }
 
             final StructureBoundingBox var14 = StructureComponentVillageTorch.func_74904_a(par0ComponentVillageStartPiece, par1List, par2Random, par3, par4, par5, par6);

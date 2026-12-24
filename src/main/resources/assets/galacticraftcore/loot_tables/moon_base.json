@@ -1,0 +1,207 @@
+{
+    "pools": [
+        {
+            "name": "moon_base",
+            "rolls": {
+                "min": 5,
+                "max": 8
+            },
+            "entries": [
+                {
+                    "type": "item",
+                    "entryName": "canned_carrot",
+                    "name": "galacticraftcore:food",
+                    "weight": 10,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 1
+                        },
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 3
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "canned_melon",
+                    "name": "galacticraftcore:food",
+                    "weight": 10,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 2
+                        },
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 3
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "oxygen_fan",
+                    "name": "galacticraftcore:air_fan",
+                    "weight": 7,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 2
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "oxygen_vent",
+                    "name": "galacticraftcore:air_vent",
+                    "weight": 7,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 2
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "compressed_steel",
+                    "name": "galacticraftcore:basic_item",
+                    "weight": 10,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 9
+                        },
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 4
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "compressed_bronze",
+                    "name": "galacticraftcore:basic_item",
+                    "weight": 8,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 10
+                        },
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 4
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "basic_wafer",
+                    "name": "galacticraftcore:basic_item",
+                    "weight": 6,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 13
+                        },
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 2
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "iron_ingot",
+                    "name": "minecraft:iron_ingot",
+                    "weight": 10,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 2,
+                                "max": 7
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "glowstone",
+                    "name": "minecraft:glowstone_dust",
+                    "weight": 8,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 2,
+                                "max": 6
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "steel_pickaxe",
+                    "name": "galacticraftcore:steel_pickaxe",
+                    "weight": 4
+                },
+                {
+                    "type": "item",
+                    "entryName": "oxygen_concentrator",
+                    "name": "galacticraftcore:oxygen_concentrator",
+                    "weight": 3
+                },
+                {
+                    "type": "item",
+                    "entryName": "meteoric_iron_raw",
+                    "name": "galacticraftcore:meteoric_iron_raw",
+                    "weight": 5,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_count",
+                            "count": {
+                                "min": 1,
+                                "max": 4
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "item",
+                    "entryName": "advanced_wafer",
+                    "name": "galacticraftcore:basic_item",
+                    "weight": 2,
+                    "functions": [
+                        {
+                            "function": "minecraft:set_data",
+                            "data": 14
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

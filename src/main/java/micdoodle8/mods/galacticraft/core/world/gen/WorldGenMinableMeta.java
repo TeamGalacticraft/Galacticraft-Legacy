@@ -14,6 +14,7 @@ import net.minecraft.block.state.pattern.BlockMatcher;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 
 public class WorldGenMinableMeta extends WorldGenMinable
@@ -60,6 +61,7 @@ public class WorldGenMinableMeta extends WorldGenMinable
         final IBlockState oreState = this.minableBlockId.getStateFromMeta(this.usingMetadata ? this.metadata : 0);
         float concentricRadius = this.numberOfBlocks;
         double size = (rand.nextDouble() * (double) this.numberOfBlocks + 1D) / 16.0D;
+        Chunk chunk = null;
 
         for (int i = 0; i < this.numberOfBlocks; ++i)
         {
@@ -85,7 +87,7 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
                 if (dx * dx < 1.0D)
                 {
-                    for (int y = ymin; y <= ymax; ++y)
+                    for (int y = Math.max(ymin, 0); y <= ymax && y < 256; ++y)
                     {
                         double dy = ((double) y - centreY) / sizeY;
                         double xySquared = dx * dx + dy * dy;
@@ -98,12 +100,17 @@ public class WorldGenMinableMeta extends WorldGenMinable
 
                                 if (xySquared + dz * dz < 1.0D)
                                 {
-                                    BlockPos blockpos = new BlockPos(x, y, z);
-                                    IBlockState state = worldIn.getBlockState(blockpos);
+                                    // Avoids the chunk lookup of World.getBlockState() for every block
+                                    if (chunk == null || chunk.x != x >> 4 || chunk.z != z >> 4)
+                                    {
+                                        chunk = worldIn.getChunk(x >> 4, z >> 4);
+                                    }
+                                    IBlockState state = chunk.getBlockState(x, y, z);
 
                                     if (state.getBlock() == this.fillerID && state.getBlock().getMetaFromState(state) == this.fillerMetadata)
                                     {
-                                        worldIn.setBlockState(blockpos, oreState, 2);
+                                        // 16: no observer updates
+                                        worldIn.setBlockState(new BlockPos(x, y, z), oreState, 2 | 16);
                                     }
                                 }
                             }

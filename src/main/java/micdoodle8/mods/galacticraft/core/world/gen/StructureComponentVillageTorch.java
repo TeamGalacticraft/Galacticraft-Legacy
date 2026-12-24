@@ -9,8 +9,7 @@ package micdoodle8.mods.galacticraft.core.world.gen;
 
 import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.blocks.BlockGlowstoneTorch;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -21,6 +20,8 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
 
 public class StructureComponentVillageTorch extends StructureComponentVillage
 {
+
+    private static final IBlockState LANTERN = Blocks.WOOL.getStateFromMeta(15);
 
     private int averageGroundLevel = -1;
 
@@ -66,28 +67,25 @@ public class StructureComponentVillageTorch extends StructureComponentVillage
     {
         if (this.averageGroundLevel < 0)
         {
-            this.averageGroundLevel = this.getAverageGroundLevel(par1World, par3StructureBoundingBox);
+            this.averageGroundLevel = this.getFrontGroundLevel(par1World, par3StructureBoundingBox);
 
             if (this.averageGroundLevel < 0)
             {
                 return true;
             }
 
-            this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.minY, 0);
         }
 
         this.fillWithBlocks(par1World, par3StructureBoundingBox, 0, 0, 0, 2, 3, 1, Blocks.AIR.getDefaultState(), Blocks.AIR.getDefaultState(), false);
         this.setBlockState(par1World, Blocks.DARK_OAK_FENCE.getDefaultState(), 1, 0, 0, par3StructureBoundingBox);
         this.setBlockState(par1World, Blocks.DARK_OAK_FENCE.getDefaultState(), 1, 1, 0, par3StructureBoundingBox);
         this.setBlockState(par1World, Blocks.DARK_OAK_FENCE.getDefaultState(), 1, 2, 0, par3StructureBoundingBox);
-        this.setBlockState(par1World, Blocks.WOOL.getStateFromMeta(15), 1, 3, 0, par3StructureBoundingBox);
-        boolean flag = this.getCoordBaseMode() == EnumFacing.EAST || this.getCoordBaseMode() == EnumFacing.NORTH;
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().rotateY()), flag ? 2 : 0, 3, 0,
-            par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode()), 1, 3, 1, par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().rotateYCCW()), flag ? 0 : 2, 3, 0,
-            par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().getOpposite()), 1, 3, -1, par3StructureBoundingBox);
+        this.setBlockState(par1World, LANTERN, 1, 3, 0, par3StructureBoundingBox);
+        this.placeTorch(par1World, par3StructureBoundingBox, 2, 3, 0, 1, 0, LANTERN);
+        this.placeTorch(par1World, par3StructureBoundingBox, 1, 3, 1, 1, 0, LANTERN);
+        this.placeTorch(par1World, par3StructureBoundingBox, 0, 3, 0, 1, 0, LANTERN);
+        this.placeTorch(par1World, par3StructureBoundingBox, 1, 3, -1, 1, 0, LANTERN);
         return true;
     }
 }

@@ -17,6 +17,7 @@ public class StructureComponentVillageStartPiece extends StructureComponentVilla
 {
 
     public BiomeProvider biomeProvider;
+    ChunkProviderMoon terrain;
     public int terrainType;
     public StructureVillagePieceWeightMoon structVillagePieceWeight;
     public ArrayList<StructureVillagePieceWeightMoon> structureVillageWeightedPieceList;

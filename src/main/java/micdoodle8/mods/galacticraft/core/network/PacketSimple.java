@@ -66,6 +66,7 @@ import micdoodle8.mods.galacticraft.api.tile.ITileClientUpdates;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkProvider;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.api.world.SpaceTravelAPI;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -958,8 +959,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 break;
             case S_BIND_SPACE_STATION_ID:
                 int homeID = (Integer) this.data.get(0);
-                if ((!stats.getSpaceStationDimensionData().containsKey(homeID) || stats.getSpaceStationDimensionData().get(homeID) == -1 || stats.getSpaceStationDimensionData().get(homeID) == 0)
-                    && !ConfigManagerCore.disableSpaceStationCreation)
+                if (SpaceTravelAPI.getSpaceStation(playerBase, homeID) == null && !ConfigManagerCore.disableSpaceStationCreation)
                 {
                     if (playerBase.capabilities.isCreativeMode || WorldUtil.getSpaceStationRecipe(homeID).matches(playerBase, true))
                     {

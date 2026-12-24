@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.world.gen;
 import java.util.List;
 import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.blocks.BlockGlowstoneTorch;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
@@ -66,16 +65,17 @@ public class StructureComponentVillageHouse extends StructureComponentVillage
     {
         if (this.averageGroundLevel < 0)
         {
-            this.averageGroundLevel = this.getAverageGroundLevel(par1World, par3StructureBoundingBox);
+            this.averageGroundLevel = this.getFrontGroundLevel(par1World, par3StructureBoundingBox);
 
             if (this.averageGroundLevel < 0)
             {
                 return true;
             }
 
-            this.boundingBox.offset(0, this.averageGroundLevel - this.boundingBox.maxY + 9 - 1, 0);
+            this.boundingBox.offset(0, this.averageGroundLevel - 1 - this.boundingBox.minY, 0);
         }
 
+        this.placeDoorstep(par1World, par3StructureBoundingBox);
         this.fillWithAir(par1World, par3StructureBoundingBox, 3, 0, 3, 13, 9, 13);
         this.fillWithAir(par1World, par3StructureBoundingBox, 5, 0, 2, 11, 9, 14);
         this.fillWithAir(par1World, par3StructureBoundingBox, 2, 0, 5, 14, 9, 11);
@@ -211,11 +211,10 @@ public class StructureComponentVillageHouse extends StructureComponentVillage
         this.setBlockState(par1World, GCBlocks.basicBlock.getStateFromMeta(4), 6, yLevel, 1, par3StructureBoundingBox);
         this.setBlockState(par1World, GCBlocks.basicBlock.getStateFromMeta(4), 5, yLevel, 1, par3StructureBoundingBox);
 
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode()), 8, yLevel, 2, par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().rotateY()), 14, yLevel, 8, par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().getOpposite()), 8, yLevel, 14,
-            par3StructureBoundingBox);
-        this.setBlockState(par1World, GCBlocks.glowstoneTorch.getDefaultState().withProperty(BlockGlowstoneTorch.FACING, this.getCoordBaseMode().rotateYCCW()), 2, yLevel, 8, par3StructureBoundingBox);
+        this.placeTorch(par1World, par3StructureBoundingBox, 8, yLevel, 2, 8, 1, GCBlocks.basicBlock.getStateFromMeta(4));
+        this.placeTorch(par1World, par3StructureBoundingBox, 14, yLevel, 8, 15, 8, GCBlocks.basicBlock.getStateFromMeta(4));
+        this.placeTorch(par1World, par3StructureBoundingBox, 8, yLevel, 14, 8, 15, GCBlocks.basicBlock.getStateFromMeta(4));
+        this.placeTorch(par1World, par3StructureBoundingBox, 2, yLevel, 8, 1, 8, GCBlocks.basicBlock.getStateFromMeta(4));
 
         yLevel = 5;
 
