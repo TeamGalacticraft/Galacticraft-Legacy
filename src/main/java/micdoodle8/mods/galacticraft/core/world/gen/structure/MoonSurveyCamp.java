@@ -29,6 +29,8 @@ public class MoonSurveyCamp extends MoonStructure
     private static final int RIG_Z = 8;
     private static final int RIG_HEIGHT = 11;
     private static final int SHAFT_DEPTH = 18;
+    private static final double CAVE_RADIUS = 6.6D;
+    private static final double CAVE_HEIGHT = 5.5D;
 
     private static final IBlockState WHITE = concrete(EnumDyeColor.WHITE);
     private static final IBlockState GRAY = concrete(EnumDyeColor.GRAY);
@@ -43,7 +45,8 @@ public class MoonSurveyCamp extends MoonStructure
     @Override
     protected boolean canBuild(int ground)
     {
-        return this.isUndisturbed(RIG_X - 4, ground - SHAFT_DEPTH - 1, RIG_Z - 4, RIG_X + 4, ground - 3, RIG_Z + 4);
+        final int bottom = ground - SHAFT_DEPTH;
+        return this.isUndisturbed(0, bottom - 1, 0, SIZE - 1, bottom + 5, SIZE - 1) && this.isUndisturbed(RIG_X - 2, bottom, RIG_Z - 2, RIG_X + 2, ground - 3, RIG_Z + 2);
     }
 
     @Override
@@ -143,43 +146,116 @@ public class MoonSurveyCamp extends MoonStructure
 
         this.fill(RIG_X - 1, ground + RIG_HEIGHT, RIG_Z - 1, RIG_X + 1, ground + RIG_HEIGHT, RIG_Z + 1, PANEL);
         this.fill(RIG_X, ground + 4, RIG_Z, RIG_X, ground + RIG_HEIGHT - 1, RIG_Z, BARS);
-        this.place(RIG_X, ground + 3, RIG_Z, BLACK);
+        this.placeCoal(ground + 3);
         this.placeArcLamp(RIG_X + 1, ground + RIG_HEIGHT - 1, RIG_Z, EnumFacing.UP);
         this.placeMachine(RIG_X + 2, ground, RIG_Z - 2, GCBlocks.machineBase.getDefaultState(), EnumFacing.SOUTH);
         this.placeMachine(RIG_X + 2, ground, RIG_Z + 1, GCBlocks.oxygenCollector.getDefaultState(), EnumFacing.EAST);
         this.placeChest(RIG_X - 2, ground, RIG_Z - 2, EnumFacing.SOUTH, LootHandlerGC.TABLE_MOON_SUPPLIES);
     }
 
+    private void placeCoal(int centerY)
+    {
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    final int distance = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+
+                    if (distance < 2 || distance == 2 && this.rand.nextInt(3) == 0)
+                    {
+                        this.place(RIG_X + dx, centerY + dy, RIG_Z + dz, Blocks.COAL_BLOCK.getDefaultState());
+                    }
+                }
+            }
+        }
+    }
+
     private void placeShaft(int ground)
     {
         final int bottom = ground - SHAFT_DEPTH;
+        this.placeCave(bottom);
+        this.placeMinerTunnel(15, bottom, RIG_Z, EnumFacing.WEST, 15);
+        this.placeMinerTunnel(RIG_X, bottom, 13, EnumFacing.SOUTH, 14);
+        this.placeMinerTunnel(5, bottom, 9, EnumFacing.SOUTH, 14);
+        this.placeChest(5, bottom, 22, EnumFacing.NORTH, LootHandlerGC.TABLE_MOON_SUPPLIES);
+        this.fill(RIG_X - 2, bottom + 6, RIG_Z - 2, RIG_X + 2, ground - 2, RIG_Z + 2, PANEL);
+        this.fill(RIG_X, bottom, RIG_Z - 2, RIG_X, bottom + 5, RIG_Z - 2, PANEL);
+        this.fill(RIG_X - 1, bottom, RIG_Z - 1, RIG_X + 1, ground - 1, RIG_Z + 1, AIR);
+        this.placeLadder(RIG_X, bottom, ground - 1, RIG_Z - 1, EnumFacing.SOUTH);
+        this.placeTorch(RIG_X - 1, ground - 4, RIG_Z, EnumFacing.EAST);
+        this.placeTorch(RIG_X + 1, ground - 4, RIG_Z, EnumFacing.WEST);
+        this.placeChest(RIG_X + 2, bottom, RIG_Z + 1, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_BASE);
+        this.placeMachine(17, bottom, 5, GCBlocks.machineTiered.getDefaultState(), EnumFacing.SOUTH);
+        this.fill(18, bottom, 4, 18, bottom + 1, 4, GCBlocks.fluidTank.getDefaultState());
+        this.placeTorch(16, bottom, 5, EnumFacing.UP);
+        this.placeTorch(24, bottom, 5, EnumFacing.UP);
+        this.placeTorch(24, bottom, 11, EnumFacing.UP);
+        this.placeTorch(RIG_X - 2, bottom, RIG_Z + 1, EnumFacing.UP);
+    }
 
-        for (int dx = -4; dx <= 4; dx++)
+    private void placeCave(int bottom)
+    {
+        for (int dx = -7; dx <= 7; dx++)
         {
-            for (int dy = 0; dy <= 4; dy++)
+            for (int dz = -7; dz <= 7; dz++)
             {
-                for (int dz = -4; dz <= 4; dz++)
-                {
-                    final double distance = getDistance(getDistance(dx, dz), dy);
+                final double horizontal = getDistance(dx, dz) / CAVE_RADIUS;
 
-                    if (distance <= 3.6D)
+                if (horizontal <= 1)
+                {
+                    this.place(RIG_X + dx, bottom - 1, RIG_Z + dz, ROCK);
+                }
+
+                for (int dy = 0; dy <= 6; dy++)
+                {
+                    final double distance = getDistance(horizontal, dy / CAVE_HEIGHT);
+
+                    if (distance <= 1)
                     {
                         this.place(RIG_X + dx, bottom + dy, RIG_Z + dz, AIR);
-                    } else if (distance <= 4.7D && this.rand.nextInt(4) == 0)
+                    } else if (distance <= 1.17D && this.rand.nextInt(4) == 0)
                     {
                         this.place(RIG_X + dx, bottom + dy, RIG_Z + dz, this.getOre());
                     }
                 }
             }
         }
+    }
 
-        this.fill(RIG_X - 4, bottom - 1, RIG_Z - 4, RIG_X + 4, bottom - 1, RIG_Z + 4, ROCK);
-        this.fill(RIG_X - 1, bottom + 4, RIG_Z - 1, RIG_X + 1, ground - 2, RIG_Z + 1, PANEL);
-        this.fill(RIG_X, bottom, RIG_Z - 1, RIG_X, bottom + 3, RIG_Z - 1, PANEL);
-        this.fill(RIG_X, bottom, RIG_Z, RIG_X, ground - 1, RIG_Z, AIR);
-        this.placeLadder(RIG_X, bottom, ground - 1, RIG_Z, EnumFacing.SOUTH);
-        this.placeChest(RIG_X + 2, bottom, RIG_Z + 1, EnumFacing.WEST, LootHandlerGC.TABLE_MOON_BASE);
-        this.placeTorch(RIG_X - 2, bottom, RIG_Z + 1, EnumFacing.UP);
+    /** Has the shape of the tunnels which an Astro Miner digs */
+    private void placeMinerTunnel(int startX, int floor, int startZ, EnumFacing direction, int length)
+    {
+        final boolean alongX = direction.getAxis() == EnumFacing.Axis.X;
+
+        for (int i = 0; i <= length; i++)
+        {
+            final int x = startX + direction.getXOffset() * i;
+            final int z = startZ + direction.getZOffset() * i;
+
+            for (int side = -2; side <= 1; side++)
+            {
+                for (int dy = 0; dy <= 3; dy++)
+                {
+                    final boolean corner = (side == -2 || side == 1) && (dy == 0 || dy == 3);
+
+                    if (!corner && i < length)
+                    {
+                        this.place(alongX ? x : x + side, floor + dy, alongX ? z + side : z, AIR);
+                    } else if (!corner && this.rand.nextInt(2) == 0)
+                    {
+                        this.place(alongX ? x : x + side, floor + dy, alongX ? z + side : z, this.getOre());
+                    }
+                }
+            }
+
+            if (i % 5 == 4 && i < length)
+            {
+                this.place(alongX ? x : x - 3, floor + 2, alongX ? z - 3 : z, ROCK);
+                this.placeTorch(alongX ? x : x - 2, floor + 2, alongX ? z - 2 : z, alongX ? EnumFacing.SOUTH : EnumFacing.EAST);
+            }
+        }
     }
 
     private IBlockState getOre()
