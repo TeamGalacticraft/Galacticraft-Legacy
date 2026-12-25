@@ -16,6 +16,8 @@ import net.minecraft.util.math.MathHelper;
 public class EntityAIArrowAttack extends EntityAIBase
 {
 
+    private static final int DRAW_TIME = 15;
+
     private final EntityLiving entityHost;
 
     private final IRangedAttackMob rangedAttackEntityHost;
@@ -89,6 +91,7 @@ public class EntityAIArrowAttack extends EntityAIBase
     {
         this.attackTarget = null;
         this.rangedAttackTime = -1;
+        this.rangedAttackEntityHost.setSwingingArms(false);
     }
 
     /**
@@ -105,7 +108,10 @@ public class EntityAIArrowAttack extends EntityAIBase
         this.entityHost.getLookHelper().setLookPositionWithEntity(this.attackTarget, 30.0F, 30.0F);
         float f;
 
-        if (--this.rangedAttackTime == 0)
+        --this.rangedAttackTime;
+        this.rangedAttackEntityHost.setSwingingArms(this.rangedAttackTime > 0 && this.rangedAttackTime <= DRAW_TIME && d0 <= this.field_82642_h && flag);
+
+        if (this.rangedAttackTime == 0)
         {
             if (d0 > this.field_82642_h || !flag)
             {

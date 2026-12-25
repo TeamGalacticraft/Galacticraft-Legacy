@@ -39,7 +39,6 @@ public class RenderEvolvedSkeletonBoss extends RenderLiving<EntitySkeletonBoss>
     @Override
     protected void preRenderCallback(EntitySkeletonBoss entity, float partialTicks)
     {
-        GlStateManager.scale(1.2F, 1.2F, 1.2F);
-        GlStateManager.rotate((float) (Math.pow(entity.deathTicks, 2) / 5.0F + (Math.pow(entity.deathTicks, 2) / 5.0F - Math.pow(entity.deathTicks - 1, 2) / 5.0F) * partialTicks), 0.0F, 1.0F, 0.0F);
+        GlStateManager.scale(ModelEvolvedSkeletonBoss.SCALE, ModelEvolvedSkeletonBoss.SCALE, ModelEvolvedSkeletonBoss.SCALE);
     }
 }

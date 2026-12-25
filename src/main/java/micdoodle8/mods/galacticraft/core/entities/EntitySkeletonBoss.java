@@ -30,6 +30,9 @@ import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.DataSerializers;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntitySelectors;
 import net.minecraft.util.SoundEvent;
@@ -58,11 +61,24 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
 
     protected long ticks = 0;
     private static final ItemStack defaultHeldItem = new ItemStack(Items.BOW, 1);
+    private static final DataParameter<Boolean> DRAWING = EntityDataManager.createKey(EntitySkeletonBoss.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> SHOWING_OFF = EntityDataManager.createKey(EntitySkeletonBoss.class, DataSerializers.BOOLEAN);
 
     public int throwTimer;
     public int postThrowDelay = 20;
     public Entity thrownEntity;
     public Entity targetEntity;
+
+    // For the animations, known on the client only. Times are in ticksExisted.
+    public boolean drawing;
+    public boolean holding;
+    public boolean showingOff;
+    public int shots;
+    public int showStart = -1000;
+    public int drawStart = -1000;
+    public int shotTick = -1000;
+    public int grabStart = -1000;
+    public int throwStart = -1000;
 
     public EntitySkeletonBoss(World par1World)
     {
@@ -70,12 +86,44 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
         this.setSize(1.5F, 4.0F);
         this.isImmuneToFire = true;
         this.tasks.addTask(1, new EntityAISwimming(this));
+        this.tasks.addTask(1, new EntityAIShowOff(this));
         this.tasks.addTask(2, new EntityAIArrowAttack(this, 1.0D, 25, 10.0F));
         this.tasks.addTask(2, new EntityAIWander(this, 1.0D));
         this.tasks.addTask(3, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         this.tasks.addTask(3, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
         this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, false, true));
+    }
+
+    @Override
+    protected void entityInit()
+    {
+        super.entityInit();
+        this.dataManager.register(DRAWING, false);
+        this.dataManager.register(SHOWING_OFF, false);
+    }
+
+    @Override
+    public void notifyDataManagerChange(DataParameter<?> key)
+    {
+        super.notifyDataManagerChange(key);
+        if (this.world.isRemote && DRAWING.equals(key) && this.dataManager.get(DRAWING) != this.drawing)
+        {
+            this.drawing = !this.drawing;
+            if (this.drawing)
+            {
+                this.drawStart = this.ticksExisted;
+            } else if (this.ticksExisted - this.drawStart >= 12)
+            {
+                this.shotTick = this.ticksExisted;
+                this.shots++;
+            }
+        }
+        if (this.world.isRemote && SHOWING_OFF.equals(key) && this.dataManager.get(SHOWING_OFF) != this.showingOff)
+        {
+            this.showingOff = !this.showingOff;
+            this.showStart = this.ticksExisted;
+        }
     }
 
     @Override
@@ -130,10 +178,15 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
         {
             final double offsetX = Math.sin(-this.rotationYawHead / Constants.RADIANS_TO_DEGREES_D);
             final double offsetZ = Math.cos(this.rotationYawHead / Constants.RADIANS_TO_DEGREES_D);
-            final double offsetY = 2 * Math.cos((this.throwTimer + this.postThrowDelay) * 0.05F);
 
-            passenger.setPosition(this.posX + offsetX, this.posY + this.getMountedYOffset() + passenger.getYOffset() + offsetY, this.posZ + offsetZ);
+            passenger.setPosition(this.posX + offsetX, this.posY + passenger.getYOffset() + liftedTo(this.throwTimer + this.postThrowDelay), this.posZ + offsetZ);
         }
+    }
+
+    /** Height at which a grabbed player is held, as far as the arms reach. */
+    public static double liftedTo(float ticksLeft)
+    {
+        return 2.9D + 1.05D * Math.cos(ticksLeft * 0.05F);
     }
 
     @Override
@@ -144,7 +197,7 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
     @Override
     public void onCollideWithPlayer(EntityPlayer entityPlayer)
     {
-        if (!this.isAIDisabled() && this.getPassengers().isEmpty() && this.postThrowDelay == 0 && this.throwTimer == 0 && entityPlayer.equals(this.targetEntity) && this.deathTicks == 0)
+        if (!this.isAIDisabled() && this.getPassengers().isEmpty() && !this.isShowingOff() && this.postThrowDelay == 0 && this.throwTimer == 0 && entityPlayer.equals(this.targetEntity) && this.deathTicks == 0)
         {
             if (!this.world.isRemote)
             {
@@ -287,6 +340,18 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
         }
 
         super.onLivingUpdate();
+
+        if (this.world.isRemote && this.isBeingRidden() != this.holding)
+        {
+            this.holding = !this.holding;
+            if (this.holding)
+            {
+                this.grabStart = this.ticksExisted;
+            } else
+            {
+                this.throwStart = this.ticksExisted;
+            }
+        }
     }
 
     @Override
@@ -389,7 +454,16 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
     @Override
     public void setSwingingArms(boolean swingingArms)
     {
-        // TODO Auto-generated method stub
-        // Unused in this Galacticraft entity
+        this.dataManager.set(DRAWING, swingingArms && !this.isBeingRidden());
+    }
+
+    public boolean isShowingOff()
+    {
+        return this.dataManager.get(SHOWING_OFF);
+    }
+
+    public void setShowingOff(boolean showingOff)
+    {
+        this.dataManager.set(SHOWING_OFF, showingOff);
     }
 }
